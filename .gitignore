@@ -1,0 +1,51 @@
+# Local-only private notes (personal context, prior-art research, dogfood logs)
+/notes/
+
+# What Cloudflare's tool leaves behind (apps/reports)
+.wrangler/
+
+# Design mocks
+/apps/web/src/mocks/
+/apps/web/src/routes/mocks.*
+
+# Editor / OS
+.obsidian/
+nvim.log
+*.swp
+.DS_Store
+.idea/
+.vscode/
+
+# Logs
+*.log
+npm-debug.log*
+pnpm-debug.log*
+
+# Dependencies & build output
+node_modules/
+dist/
+out/
+build/
+release/
+coverage/
+.vite/
+.vitest-tmp/
+.tanstack/
+*.tsbuildinfo
+
+# Env & secrets
+.env
+.env.*
+!.env.example
+
+# Local data (never commit study libraries or databases)
+*.sqlite
+*.sqlite-shm
+*.sqlite-wal
+*.db
+*.db-shm
+*.db-wal
+
+# Astro
+.astro/
+.cloudflare/

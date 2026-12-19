@@ -1,0 +1,32 @@
+packages:
+  - 'packages/*'
+  - 'apps/*'
+  - 'plugins'
+
+catalog:
+  # The Node inside Electron, which the server runs on in the app, not the one for development.
+  '@types/node': ^24.19.5
+  typescript: ^7.1.2
+  vite-plus: ^1.11.1
+
+overrides:
+  # Excalidraw asks for 2.2.2, which brings a Mermaid 11 of its own. It uses only the one function.
+  '@excalidraw/excalidraw>@excalidraw/mermaid-to-excalidraw': 3.6.0
+  vite@*: npm:@voidzero-dev/vite-plus-core@8.4.4001
+  # For `pnpm audit`: each parent asks for a version with a known weakness, and none has a release yet
+  # that does not (as of 2026-12-27). An entry can go once its parent asks for that version itself.
+  '@excalidraw/excalidraw>nanoid': ^3.3.18
+  '@excalidraw/mermaid-to-excalidraw>nanoid': ^5.1.16
+  electron-updater>semver: ^7.8.6
+  app-builder-lib>semver: ^7.8.6
+  # linkedom takes only the parser of htmlparser2 10, which itself uses domutils for nothing but feeds.
+  # Not htmlparser2 12 for linkedom: another parser could move the pages of what was saved.
+  htmlparser2@10>domutils: ^4.1.0
+  # Astro brings SVGO, which the website does not use.
+  svgo>css-select: ^7.0.0
+  svgo>css-what: ^8.1.0
+
+patchedDependencies:
+  # It has the names that a later Excalidraw gives the ends of lines in ER diagrams. 0.18.1 draws a
+  # plain arrow for those, so “one to many” would be lost.
+  '@excalidraw/mermaid-to-excalidraw@3.6.0': patches/@excalidraw__mermaid-to-excalidraw@3.6.0.patch

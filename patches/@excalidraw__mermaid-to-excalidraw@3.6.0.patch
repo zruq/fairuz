@@ -1,0 +1,21 @@
+diff --git a/dist/pele/er.js b/dist/pele/er.js
+index 9c96cc6fa408d1332772be649d832d8988063831..e47339a9336f45918be3daadb0b717c6aba4cad6 100644
+--- a/dist/pele/er.js
++++ b/dist/pele/er.js
+@@ -3,11 +3,11 @@ import { decodeMermaidText } from "../text.js";
+ import { getLabelPosition, orientRoute, pathToLines, readEdge, routeToArrow, toBounds, toText, } from "./elements.js";
+ import { getElementsByDataId, getFontSize, getShapeBounds, getStyleColor, getStyleValue, getTextLines, lengthenRouteEnds, } from "./svg.js";
+ const CARDINALITY_ARROWHEADS = {
+-    ONLY_ONE: "cardinality_exactly_one",
+-    ZERO_OR_ONE: "cardinality_zero_or_one",
+-    ZERO_OR_MORE: "cardinality_zero_or_many",
+-    ONE_OR_MORE: "cardinality_one_or_many",
+-    MD_PARENT: "cardinality_one",
++    ONLY_ONE: "crowfoot_one",
++    ZERO_OR_ONE: "crowfoot_one",
++    ZERO_OR_MORE: "crowfoot_many",
++    ONE_OR_MORE: "crowfoot_one_or_many",
++    MD_PARENT: "crowfoot_one",
+ };
+ /**
+  * An entity: its box, labeled with its name, the divider below the name, and

@@ -1,0 +1,19 @@
+{
+  "name": "@fairuz/brand",
+  "private": true,
+  "type": "module",
+  "sideEffects": [
+    "**/*.css"
+  ],
+  "exports": {
+    ".": "./src/index.ts",
+    "./reacting-mark.css": "./src/reactions/reacting-mark.css"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@fairuz/contracts": "workspace:*",
+    "typescript": "catalog:"
+  }
+}

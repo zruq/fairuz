@@ -1,0 +1,17 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "lib": ["ES2024", "DOM", "DOM.Iterable"],
+    "jsx": "react-jsx",
+    "noEmit": true,
+    "allowImportingTsExtensions": true,
+    "types": ["vite-plus/client"]
+  },
+  "include": [
+    "src",
+    "../../plugins/fairuz.d.ts",
+    "vite.config.ts",
+    "fairuz-for-ours.ts",
+    "lingui.config.ts"
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "name": "@fairuz/reports",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "try": "pnpm dlx wrangler@4.173.1 dev --var REPORT_TO:you@example.com"
+  },
+  "dependencies": {
+    "@fairuz/contracts": "workspace:*"
+  },
+  "devDependencies": {
+    "@types/node": "catalog:",
+    "typescript": "catalog:"
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "name": "@fairuz/site",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "typecheck": "astro check",
+    "check": "astro check && astro build && node scripts/check-build.ts",
+    "deploy": "pnpm dlx cf@1.4.0 deploy ./dist",
+    "deploy:preview": "pnpm dlx cf@1.4.0 previews deploy ./dist",
+    "card": "node scripts/draw-card.ts"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.12",
+    "@astrojs/sitemap": "^3.7.8",
+    "@fairuz/brand": "workspace:*",
+    "@types/node": "catalog:",
+    "astro": "^7.5.3",
+    "sharp": "^0.35.4",
+    "typescript": "^6.0.0"
+  }
+}

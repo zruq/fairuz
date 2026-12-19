@@ -1,0 +1,37 @@
+{
+  "name": "@fairuz/desktop",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Open-source app for reading and learning with an AI tutor beside you",
+  "homepage": "https://github.com/zruq/fairuz",
+  "license": "MIT",
+  "author": {
+    "name": "Mehdi",
+    "email": "hello@fairuz.app"
+  },
+  "type": "module",
+  "main": "./dist/main.mjs",
+  "scripts": {
+    "dev": "vp pack && electron .",
+    "build": "vp pack",
+    "start": "electron .",
+    "package": "node scripts/third-party-notices.ts && electron-builder --publish never",
+    "package:smoke": "node scripts/smoke-package.ts",
+    "test:typing": "node scripts/type-and-quit.ts",
+    "typecheck": "tsc --noEmit",
+    "test": "vp test"
+  },
+  "dependencies": {
+    "@fairuz/contracts": "workspace:*",
+    "electron-updater": "^6.8.11",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "catalog:",
+    "electron": "^45.8.2",
+    "electron-builder": "^26.18.0",
+    "typescript": "catalog:",
+    "vite-plus": "catalog:"
+  },
+  "desktopName": "app.fairuz.Fairuz.desktop"
+}
