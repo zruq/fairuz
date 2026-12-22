@@ -1,0 +1,13 @@
+/* The Fairuz mark while it plays a reaction. What it does can reach past its own square. */
+.reacting-mark {
+  overflow: visible;
+}
+.reacting-mark :is([data-part='nuqta'], [data-part='nuqta-behind'], [data-tone='nuqta']) {
+  fill: var(--color-nuqta);
+}
+.reacting-mark [data-tone='light'] {
+  fill: var(--color-indigo-300);
+}
+[data-theme='dark'] .reacting-mark [data-tone='light'] {
+  fill: var(--color-indigo-800);
+}
