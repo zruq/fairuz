@@ -1,0 +1,46 @@
+=== in a chat where nothing is worked on (refused)
+error: "Tool not available here: review_work"
+
+=== at a step with nothing to look at
+saved: true
+marked: 0
+
+=== not right
+saved: true
+marked: 1
+notInTheNote: ["80: huitante"]
+note: "A mark needs one whole line of their note, word for word."
+
+=== right, with no mark
+saved: true
+marked: 0
+
+=== of a drawing, with a mark
+saved: true
+marked: 1
+
+=== once it is ticked off
+saved: true
+marked: 0
+
+=== while it looked, they went on
+saved: true
+marked: 1
+
+=== while it looked, they began again
+saved: false
+note: "They have begun again since: go on with that."
+
+=== while it looked, they ticked it off
+saved: true
+marked: 0
+notInTheNote: ["70: soixante-dix"]
+note: "A mark needs one whole line of their note, word for word."
+
+=== a look at their work after that
+saved: true
+marked: 0
+
+=== and while it looked, they went on
+saved: true
+marked: 0
