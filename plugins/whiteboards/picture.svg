@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 300" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <!-- Where rain comes from, drawn by hand. -->
+  <style>
+    .g { fill: #eaf1f3 }
+    .k { stroke: #1d2a2e }
+    .s { stroke: #d08a1c }
+    .b { stroke: #23809f }
+    .f { fill: #fff }
+    @media (prefers-color-scheme: dark) {
+      .g { fill: #263033 }
+      .k { stroke: #dfe6e8 }
+      .s { stroke: #eab354 }
+      .b { stroke: #4db4d2 }
+      .f { fill: #354246 }
+    }
+  </style>
+  <rect class="g" width="480" height="300"/>
+  <g class="s" stroke-width="4">
+    <path d="M183 128c-24-3-41-22-39-46 2-25 24-43 49-40 17 2 31 12 38 27"/>
+    <path d="M184 26l-2-15M221 34l8-13M149 39l-10-12M126 66l-16-5M124 98l-16 5M142 125l-10 11"/>
+  </g>
+  <path class="k f" stroke-width="4.4" d="M196 170c-27 2-46-13-44-36 2-20 20-32 39-29 4-29 30-49 60-45 25 3 43 18 50 40 27-10 57 7 58 36 1 23-17 35-41 35-40 2-81 0-122-1z"/>
+  <g class="b" stroke-width="4.2">
+    <path d="M199 189l-9 23M238 189l-14 37M280 190l-10 26M320 189l-13 35"/>
+    <path d="M34 262c17-13 34-13 51 0s34 13 51 0 34-13 51 0 34 13 51 0 34-13 51 0 34 13 51 0 34-13 51 0 34 12 52 0"/>
+  </g>
+  <path class="k" stroke-width="5.4" stroke-dasharray=".5 12" d="M414 238c22-46 8-96-40-122"/>
+  <path class="k" stroke-width="4.2" d="M396 103l-24 11 12 24"/>
+</svg>

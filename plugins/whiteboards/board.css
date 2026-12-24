@@ -1,0 +1,90 @@
+/* Excalidraw: the app's turquoise instead of its purple. The indigo scale
+   flips in dark mode, so the same mapping works for both themes. */
+.fairuz-board .excalidraw,
+.fairuz-board .excalidraw.theme--dark {
+  --color-primary: var(--color-indigo-600);
+  --color-primary-darker: var(--color-indigo-700);
+  --color-primary-darkest: var(--color-indigo-800);
+  --color-primary-hover: var(--color-indigo-700);
+  --color-primary-light: var(--color-indigo-100);
+  --color-primary-light-darker: var(--color-indigo-200);
+  --color-surface-primary-container: var(--color-indigo-100);
+  --color-on-primary-container: var(--color-indigo-900);
+  --color-brand-hover: var(--color-indigo-700);
+  --color-brand-active: var(--color-indigo-800);
+  --color-surface-low: var(--color-stone-100);
+  --color-surface-mid: var(--color-stone-100);
+  --color-surface-high: var(--color-stone-200);
+  --color-slider-track: var(--color-indigo-200);
+  --island-bg-color: var(--color-sheet);
+}
+
+/*
+ * In a note there is less room. These have no setting in Excalidraw 0.18.1 that hides them: the main
+ * menu, the library, the tool lock, the diamond, the menu with more tools, and the help button.
+ */
+.fairuz-board-in-note .excalidraw .App-menu_top__left > :has(.main-menu-trigger),
+.fairuz-board-in-note .excalidraw .main-menu-trigger {
+  display: none;
+}
+
+.fairuz-board-in-note .excalidraw .default-sidebar-trigger {
+  display: none;
+}
+
+.fairuz-board-in-note .excalidraw .ToolIcon__lock,
+.fairuz-board-in-note .excalidraw .ToolIcon__lock + .App-toolbar__divider {
+  display: none;
+}
+
+.fairuz-board-in-note .excalidraw .App-toolbar label:has([data-testid='toolbar-diamond']) {
+  display: none;
+}
+
+.fairuz-board-in-note .excalidraw .App-toolbar__extra-tools-trigger,
+.fairuz-board-in-note .excalidraw .App-toolbar__divider:has(+ .App-toolbar__extra-tools-trigger) {
+  display: none;
+}
+
+.fairuz-board-in-note .excalidraw .help-icon,
+.fairuz-board-in-note .excalidraw .layer-ui__wrapper__footer-right {
+  display: none;
+}
+
+/* Keep the toolbar and properties panel comfortable inside a ~600px note column. */
+.fairuz-board-in-note .excalidraw .layer-ui__wrapper {
+  --editor-container-padding: 0.5rem;
+}
+
+.fairuz-board-in-note .excalidraw .App-menu_top {
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  grid-gap: 0.375rem;
+}
+
+.fairuz-board-in-note .excalidraw .Island.App-toolbar {
+  padding: 0.125rem;
+}
+
+.fairuz-board-in-note .excalidraw .App-toolbar-container .ToolIcon__icon {
+  width: 1.875rem;
+  height: 1.875rem;
+}
+
+.fairuz-board-in-note .excalidraw .layer-ui__wrapper__top-right {
+  gap: 0.375rem;
+}
+
+/* Restore roomy sizing when the same canvas is expanded over the viewport. */
+.fairuz-board-in-note.is-expanded .excalidraw .layer-ui__wrapper {
+  --editor-container-padding: 0.75rem;
+}
+
+.fairuz-board-in-note.is-expanded .excalidraw .App-menu_top {
+  grid-template-columns: 1fr 2fr 1fr;
+  grid-gap: 1rem;
+}
+
+.fairuz-board-in-note.is-expanded .excalidraw .App-toolbar-container .ToolIcon__icon {
+  width: var(--lg-button-size);
+  height: var(--lg-button-size);
+}

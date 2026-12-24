@@ -1,0 +1,241 @@
+{
+  "id": "whiteboards",
+  "version": "1.0.0",
+  "api": 1,
+  "name": {
+    "en": "Whiteboards",
+    "fr": "Tableaux blancs",
+    "ar": "السبّورات"
+  },
+  "about": {
+    "en": "Work things out by hand. Fairuz can draw on them too.",
+    "fr": "Écrivez et dessinez à la main. Fairuz peut aussi y dessiner.",
+    "ar": "اكتب وارسم بيدك. ويستطيع فيروز الرسم عليها أيضًا."
+  },
+  "picture": "picture.svg",
+  "author": "Fairuz",
+  "icon": "pen.svg",
+  "items": {
+    "board": {
+      "name": {
+        "en": "Whiteboard",
+        "fr": "Tableau blanc",
+        "ar": "سبّورة"
+      },
+      "plural": {
+        "en": "Whiteboards",
+        "fr": "Tableaux blancs",
+        "ar": "السبّورات"
+      },
+      "create": {
+        "en": "New whiteboard",
+        "fr": "Nouveau tableau blanc",
+        "ar": "سبّورة جديدة"
+      },
+      "about": {
+        "en": "Work a problem out by hand, then send it to the chat.",
+        "fr": "Résolvez un problème à la main, puis envoyez-le dans la discussion.",
+        "ar": "حُلّ مسألة بخط اليد، ثم أرسلها إلى المحادثة."
+      },
+      "counted": {
+        "en": {
+          "one": "{count} whiteboard",
+          "other": "{count} whiteboards"
+        },
+        "fr": {
+          "one": "{count} tableau blanc",
+          "other": "{count} tableaux blancs"
+        },
+        "ar": {
+          "zero": "لا سبّورات",
+          "one": "سبّورة واحدة",
+          "two": "سبّورتان",
+          "few": "{count} سبّورات",
+          "many": "{count} سبّورة",
+          "other": "{count} سبّورة"
+        }
+      },
+      "openers": [
+        {
+          "message": {
+            "en": "Check what I drew",
+            "fr": "Vérifie ce que j’ai dessiné",
+            "ar": "راجع ما رسمته"
+          }
+        },
+        {
+          "message": {
+            "en": "What’s missing?",
+            "fr": "Que manque-t-il ?",
+            "ar": "ماذا ينقص؟"
+          }
+        },
+        {
+          "message": {
+            "en": "Quiz me on this whiteboard",
+            "fr": "Interroge-moi sur ce tableau",
+            "ar": "اختبرني في هذه السبّورة"
+          },
+          "aid": "practice-drill"
+        }
+      ],
+      "icon": "pen.svg",
+      "inNote": {
+        "label": {
+          "en": "Sketch",
+          "fr": "Croquis",
+          "ar": "رسم"
+        },
+        "hint": {
+          "en": "Freehand drawing or diagram",
+          "fr": "Dessin à main levée ou diagramme",
+          "ar": "رسم حرّ أو مخطط"
+        },
+        "keywords": "draw drawing excalidraw whiteboard pen hand figure graph",
+        "caption": {
+          "en": "Sketch",
+          "fr": "Croquis",
+          "ar": "رسم"
+        },
+        "minWidth": 730
+      }
+    }
+  },
+  "drawing": "board",
+  "instructions": "When a small diagram would explain better than prose, draw it with whiteboards_draw.",
+  "tools": [
+    {
+      "name": "whiteboards_draw",
+      "label": {
+        "en": "Drew on your whiteboard",
+        "fr": "Dessin sur votre tableau blanc",
+        "ar": "رسم على سبّورتك"
+      },
+      "description": "Draw on a whiteboard of the learner's, right away. Use it when a picture explains better than prose: a process or algorithm, a tree or hierarchy, how ideas connect, a geometric or physical setup, a labelled sketch to fill in. Do not draw what a sentence says just as well.\n\nThe drawing goes beside what is on the board, never over it, and nothing of the learner's changes. You get its drawingId and a picture of the board: if something in your drawing is wrong or can't be read, send it again once with replaces. Then tell the learner which board to look at.\n\nSend exactly one of:\n- mermaid: flowchart, sequenceDiagram, classDiagram, stateDiagram or erDiagram. Prefer it for flowcharts, trees and sequences: the layout is automatic. Example: \"flowchart TD\\n  A[Prior] --> B[Likelihood]\\n  B --> C[Posterior]\". Keep labels of decisions (diamonds) to a word or two. Other Mermaid diagrams arrive as a picture, not as shapes.\n- elements: a list of shapes, where positions matter. Pixels, x to the right and y down, from an origin of your own. An arrow with start and end is routed between those shapes for you. Example: [{\"type\":\"rectangle\",\"id\":\"a\",\"x\":0,\"y\":0,\"width\":160,\"height\":60,\"label\":{\"text\":\"Cause\"}},{\"type\":\"ellipse\",\"id\":\"b\",\"x\":260,\"y\":0,\"width\":160,\"height\":60,\"label\":{\"text\":\"Effect\"}},{\"type\":\"arrow\",\"start\":{\"id\":\"a\"},\"end\":{\"id\":\"b\"},\"label\":{\"text\":\"leads to\"}}]\n\nKeep it small: a handful to about 20 shapes, with short labels in the learner's language. Write maths as plain text (x², √2, ∫ f dx): LaTeX is not typeset.\n\nSay where with itemId, boardTitle or inNote. Without one it goes on the sidebar board changed last. To know what is there first, call read_plugin_item.",
+      "input": {
+        "type": "object",
+        "properties": {
+          "itemId": {
+            "type": "string",
+            "description": "A sidebar board, or a sketch in a note, as read_plugin_item names it"
+          },
+          "boardTitle": {
+            "type": "string",
+            "description": "Name of a sidebar board; made when there is none. Never finds a sketch in a note."
+          },
+          "inNote": {
+            "type": "object",
+            "description": "Draw a new sketch in a note. The learner sees it there once they open the note.",
+            "properties": {
+              "notePageId": {
+                "type": "string",
+                "description": "The note"
+              },
+              "noteTitle": {
+                "type": "string",
+                "description": "Or its name; made when there is none"
+              },
+              "caption": {
+                "type": "string",
+                "description": "A few words shown under the sketch"
+              }
+            }
+          },
+          "replaces": {
+            "type": "string",
+            "description": "The drawingId of a drawing of yours on this board: this one takes its place. What the learner wrote in that one stays, so say it in this one too where it belongs."
+          },
+          "mermaid": {
+            "type": "string",
+            "description": "Mermaid source, at most 8000 characters"
+          },
+          "elements": {
+            "type": "array",
+            "description": "At most 120",
+            "items": {
+              "type": "object",
+              "properties": {
+                "type": {
+                  "type": "string",
+                  "enum": ["rectangle", "ellipse", "diamond", "text", "arrow", "line"]
+                },
+                "id": {
+                  "type": "string",
+                  "description": "For arrows of this list to name it"
+                },
+                "x": {
+                  "type": "number"
+                },
+                "y": {
+                  "type": "number"
+                },
+                "width": {
+                  "type": "number"
+                },
+                "height": {
+                  "type": "number"
+                },
+                "text": {
+                  "type": "string",
+                  "description": "For type text"
+                },
+                "fontSize": {
+                  "type": "number"
+                },
+                "label": {
+                  "type": "object",
+                  "properties": {
+                    "text": {
+                      "type": "string"
+                    }
+                  },
+                  "required": ["text"],
+                  "description": "At most 1000 characters. Not for type text."
+                },
+                "points": {
+                  "type": "array",
+                  "description": "Arrows and lines without start and end: [[0,0],[dx,dy],…] from x and y",
+                  "items": {
+                    "type": "array",
+                    "items": {
+                      "type": "number"
+                    }
+                  }
+                },
+                "start": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "end": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "strokeColor": {
+                  "type": "string",
+                  "description": "Hex or a colour name"
+                },
+                "backgroundColor": {
+                  "type": "string",
+                  "description": "Hex or a colour name"
+                },
+                "strokeStyle": {
+                  "type": "string",
+                  "enum": ["solid", "dashed", "dotted"]
+                }
+              },
+              "required": ["type"]
+            }
+          }
+        }
+      }
+    }
+  ]
+}
