@@ -1,0 +1,121 @@
+import type { NormalizedBBox } from '@fairuz/contracts';
+import { type RefObject, useEffect, useRef } from 'react';
+import { partInView } from '../../lib/page-layout.ts';
+import { canvasScale } from '../../lib/pdfium-browser.ts';
+import { placed } from './page-marks.tsx';
+import type { OpenPdf } from './use-pdf-document.ts';
+
+/** While zooming, the old picture stretches; it is drawn again once the size settles. */
+const REDRAW_DELAY_MS = 140;
+/** The same while scrolling over a page too large to be sharp as a whole. */
+const SCROLL_SETTLE_MS = 80;
+
+interface PdfCanvasProps {
+  pdf: OpenPdf;
+  page: number;
+  /** CSS width to draw for. The canvas always fills its parent. */
+  width: number;
+  canvasRef?: RefObject<HTMLCanvasElement | null>;
+  /** What the page scrolls in. With it, the part in view stays sharp however far zoomed in. */
+  viewport?: RefObject<HTMLElement | null>;
+  /** After each drawing, with whether it worked. */
+  onDrawn?: (ok: boolean) => void;
+}
+
+/** One drawn page. Mounted only for pages near the screen, so a long book costs a few pages. */
+export function PdfCanvas({ pdf, page, width, canvasRef, viewport, onDrawn }: PdfCanvasProps) {
+  const own = useRef<HTMLCanvasElement | null>(null);
+  const ref = canvasRef ?? own;
+  const drawn = useRef<OpenPdf | null>(null);
+  const report = useRef(onDrawn);
+  report.current = onDrawn;
+
+  const dpr = Math.max(1.5, window.devicePixelRatio || 1);
+  useEffect(() => {
+    const canvas = ref.current;
+    if (!canvas) return;
+    // Even the first drawing waits its turn: a page flown past is unmounted before it starts.
+    const timer = window.setTimeout(
+      () => {
+        try {
+          pdf.doc.renderPageToCanvas(page, canvas, width, dpr);
+          drawn.current = pdf;
+          report.current?.(true);
+        } catch (err) {
+          console.error(`[fairuz] could not draw page ${page}:`, err);
+          report.current?.(false);
+        }
+      },
+      drawn.current === pdf ? REDRAW_DELAY_MS : 0,
+    );
+    return () => window.clearTimeout(timer);
+  }, [pdf, page, width, dpr, ref]);
+
+  const size = pdf.sizes[page - 1];
+  const aspect = size ? size.height / size.width : 1;
+  const blurred = viewport && canvasScale(width, aspect, dpr) < Math.min(3, dpr) * 0.95;
+
+  return (
+    <>
+      <canvas ref={ref} data-pdf-page className="block size-full" />
+      {blurred ? (
+        <Detail pdf={pdf} page={page} width={width} dpr={dpr} viewport={viewport} />
+      ) : null}
+    </>
+  );
+}
+
+/** The part of a page in view, drawn sharply over the rest. */
+function Detail({
+  pdf,
+  page,
+  width,
+  dpr,
+  viewport,
+}: {
+  pdf: OpenPdf;
+  page: number;
+  width: number;
+  dpr: number;
+  viewport: RefObject<HTMLElement | null>;
+}) {
+  const ref = useRef<HTMLCanvasElement | null>(null);
+  const from = useRef(pdf);
+
+  useEffect(() => {
+    const canvas = ref.current;
+    const view = viewport.current;
+    const paper = canvas?.parentElement;
+    if (!canvas || !view || !paper) return;
+    if (from.current !== pdf) canvas.width = 0;
+    from.current = pdf;
+    let shown: NormalizedBBox | null = null;
+    const draw = () => {
+      const part = partInView(paper.getBoundingClientRect(), view.getBoundingClientRect(), shown);
+      if (!part) return;
+      try {
+        pdf.doc.renderPageToCanvas(page, canvas, width, dpr, part);
+        Object.assign(canvas.style, placed(part));
+        shown = part;
+      } catch (err) {
+        // The whole page is still there, only less sharp.
+        console.error(`[fairuz] could not draw part of page ${page}:`, err);
+      }
+    };
+    let timer = window.setTimeout(draw, REDRAW_DELAY_MS);
+    const soon = () => {
+      window.clearTimeout(timer);
+      timer = window.setTimeout(draw, SCROLL_SETTLE_MS);
+    };
+    view.addEventListener('scroll', soon, { passive: true });
+    const sizes = new ResizeObserver(soon);
+    sizes.observe(view);
+    return () => {
+      window.clearTimeout(timer);
+      view.removeEventListener('scroll', soon);
+      sizes.disconnect();
+    };
+  }, [pdf, page, width, dpr, viewport]);
+
+  return <canvas ref={ref} data-pdf-detail className="pointer-events-none absolute" />;
+}
