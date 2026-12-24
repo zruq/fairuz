@@ -1,0 +1,14 @@
+{
+  "id": "calendar",
+  "version": "1.0.0",
+  "api": 1,
+  "name": { "en": "Calendar", "fr": "Calendrier", "ar": "التقويم" },
+  "about": {
+    "en": "Your study plans and exams, day by day.",
+    "fr": "Vos programmes et vos examens, jour par jour.",
+    "ar": "خطط دراستك وامتحاناتك، يومًا بيوم."
+  },
+  "picture": "picture.svg",
+  "author": "Fairuz",
+  "icon": "calendar.svg"
+}

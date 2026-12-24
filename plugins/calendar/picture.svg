@@ -1,0 +1,77 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 300">
+  <!-- Four weeks: today, the work of each day, and an exam at the end. -->
+  <style>
+    .g { fill: #eaf1f3 }
+    .d { fill: #fff }
+    .p { fill: #f5f9fa }
+    .t { fill: #b5dfe4 }
+    .x { fill: #114858 }
+    .w { stroke: #fff }
+    .a { fill: #c4623f }
+    .b { fill: #6f63b8 }
+    .c { fill: #3a8a55 }
+    @media (prefers-color-scheme: dark) {
+      .g { fill: #263033 }
+      .d { fill: #354246 }
+      .p { fill: #2b3639 }
+      .t { fill: #0f5f70 }
+      .x { fill: #a5c8d4 }
+      .w { stroke: #0f2830 }
+      .a { fill: #ea9272 }
+      .b { fill: #aaa1ec }
+      .c { fill: #7cc795 }
+    }
+  </style>
+  <rect class="g" width="480" height="300"/>
+  <rect class="p" x="18" y="25.5" width="54" height="54" rx="15"/>
+  <rect class="p" x="83" y="25.5" width="54" height="54" rx="15"/>
+  <rect class="p" x="148" y="25.5" width="54" height="54" rx="15"/>
+  <rect class="p" x="213" y="25.5" width="54" height="54" rx="15"/>
+  <rect class="p" x="278" y="25.5" width="54" height="54" rx="15"/>
+  <rect class="p" x="343" y="25.5" width="54" height="54" rx="15"/>
+  <rect class="p" x="408" y="25.5" width="54" height="54" rx="15"/>
+  <rect class="d" x="18" y="90.5" width="54" height="54" rx="15"/>
+  <rect class="d" x="83" y="90.5" width="54" height="54" rx="15"/>
+  <rect class="d" x="148" y="90.5" width="54" height="54" rx="15"/>
+  <rect class="t" x="213" y="90.5" width="54" height="54" rx="15"/>
+  <circle class="a" cx="233" cy="129.5" r="4.5"/>
+  <circle class="b" cx="247" cy="129.5" r="4.5"/>
+  <rect class="d" x="278" y="90.5" width="54" height="54" rx="15"/>
+  <circle class="a" cx="305" cy="129.5" r="4.5"/>
+  <rect class="d" x="343" y="90.5" width="54" height="54" rx="15"/>
+  <circle class="c" cx="370" cy="129.5" r="4.5"/>
+  <rect class="d" x="408" y="90.5" width="54" height="54" rx="15"/>
+  <circle class="b" cx="435" cy="129.5" r="4.5"/>
+  <rect class="d" x="18" y="155.5" width="54" height="54" rx="15"/>
+  <circle class="a" cx="38" cy="194.5" r="4.5"/>
+  <circle class="b" cx="52" cy="194.5" r="4.5"/>
+  <rect class="d" x="83" y="155.5" width="54" height="54" rx="15"/>
+  <circle class="a" cx="110" cy="194.5" r="4.5"/>
+  <rect class="d" x="148" y="155.5" width="54" height="54" rx="15"/>
+  <circle class="b" cx="168" cy="194.5" r="4.5"/>
+  <circle class="c" cx="182" cy="194.5" r="4.5"/>
+  <rect class="d" x="213" y="155.5" width="54" height="54" rx="15"/>
+  <circle class="a" cx="240" cy="194.5" r="4.5"/>
+  <rect class="d" x="278" y="155.5" width="54" height="54" rx="15"/>
+  <rect class="d" x="343" y="155.5" width="54" height="54" rx="15"/>
+  <circle class="a" cx="363" cy="194.5" r="4.5"/>
+  <circle class="c" cx="377" cy="194.5" r="4.5"/>
+  <rect class="d" x="408" y="155.5" width="54" height="54" rx="15"/>
+  <circle class="b" cx="435" cy="194.5" r="4.5"/>
+  <rect class="d" x="18" y="220.5" width="54" height="54" rx="15"/>
+  <rect class="d" x="83" y="220.5" width="54" height="54" rx="15"/>
+  <circle class="a" cx="103" cy="259.5" r="4.5"/>
+  <circle class="b" cx="117" cy="259.5" r="4.5"/>
+  <rect class="d" x="148" y="220.5" width="54" height="54" rx="15"/>
+  <circle class="a" cx="175" cy="259.5" r="4.5"/>
+  <rect class="d" x="213" y="220.5" width="54" height="54" rx="15"/>
+  <circle class="a" cx="240" cy="259.5" r="4.5"/>
+  <rect class="x" x="278" y="220.5" width="54" height="54" rx="15"/>
+  <path class="w" d="M297 259.5V235.5h17l-4.5 6.5 4.5 6.5H297" fill="none" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect class="d" x="343" y="220.5" width="54" height="54" rx="15"/>
+  <circle class="c" cx="370" cy="259.5" r="4.5"/>
+  <rect class="d" x="408" y="220.5" width="54" height="54" rx="15"/>
+  <circle class="b" cx="435" cy="259.5" r="4.5"/>
+  <circle class="c" cx="110" cy="129.5" r="4.5"/>
+  <circle class="a" cx="175" cy="129.5" r="4.5"/>
+</svg>

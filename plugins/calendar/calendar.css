@@ -1,0 +1,262 @@
+/*
+ * A project's colour is only ever a small mark beside its name. One lightness and strength for every
+ * hue, so no project is louder than another and a new one only needs a hue.
+ */
+.calendar-ink {
+  --mark: oklch(0.57 0.125 var(--hue));
+}
+[data-theme='dark'] .calendar-ink {
+  --mark: oklch(0.74 0.11 var(--hue));
+}
+/* On a deadline such as an exam, which is dark in light mode and light in dark mode. */
+.calendar-deadline {
+  --mark: oklch(0.78 0.11 var(--hue));
+}
+[data-theme='dark'] .calendar-deadline {
+  --mark: oklch(0.52 0.125 var(--hue));
+}
+@media (forced-colors: active) {
+  .calendar-deadline {
+    outline: 1px solid ButtonBorder;
+    outline-offset: -1px;
+  }
+}
+
+/* Titles in another script than the app still start where the app starts a line. */
+.calendar-name {
+  text-align: -webkit-match-parent;
+  text-align: match-parent;
+  /* Room for Arabic letters below the line, which cutting off a long title would cut too. */
+  margin-block: -3px;
+  padding-block: 3px;
+}
+
+/* The side panel sits beside the calendar when there is room, and is a row of projects when not. */
+.calendar {
+  container: calendar / inline-size;
+}
+.calendar-layout {
+  display: grid;
+  height: 100%;
+  grid-template-rows: auto auto minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr);
+}
+.calendar-body {
+  container: calendar-body / size;
+}
+.calendar-months {
+  display: none;
+}
+@container calendar (min-width: 66rem) {
+  .calendar-layout {
+    grid-template-rows: auto minmax(0, 1fr);
+    grid-template-columns: 16rem minmax(0, 1fr);
+  }
+  .calendar-side {
+    grid-row: 1 / -1;
+    grid-column: 1;
+  }
+  .calendar-bar,
+  .calendar-body {
+    grid-column: 2;
+  }
+  .calendar-months {
+    display: block;
+  }
+}
+
+/* Dark mode has less contrast between neighboring grays, so edges are one step stronger. */
+[data-theme='dark'] .calendar-sheet {
+  border-color: var(--color-stone-300);
+  background: color-mix(in oklab, var(--color-stone-200) 60%, transparent);
+}
+[data-theme='dark'] .calendar-work {
+  &::before {
+    border-color: var(--color-stone-300);
+  }
+  & > :is(:hover, [data-popup-open])[data-items] {
+    background: color-mix(in oklab, var(--color-stone-300) 50%, transparent);
+  }
+}
+
+/*
+ * A minute has one height all week, as tall as the window allows for the fullest day. The week has the
+ * height of the window, but for the start of what comes after it: one week more, or two in a tall one.
+ */
+.calendar-week {
+  --later: 1.75rem;
+  --minute: clamp(1.8px, calc((100cqh - var(--around)) / var(--fullest)), 2.3px);
+
+  min-height: calc(100cqh - var(--later));
+}
+.calendar-later-week {
+  min-height: 9.5rem;
+}
+@container calendar-body (min-height: 38rem) {
+  .calendar-week {
+    --later: 9.5rem;
+  }
+}
+@container calendar-body (min-height: 52rem) {
+  .calendar-week {
+    --later: 19rem;
+  }
+}
+/* It takes no room, and is only seen while it is at the top. */
+.calendar-stuck {
+  position: sticky;
+  z-index: 10;
+  top: 0;
+  height: 0;
+  container-type: scroll-state;
+}
+.calendar-stuck > * {
+  visibility: hidden;
+}
+@container scroll-state(stuck: top) {
+  .calendar-stuck > * {
+    visibility: visible;
+  }
+}
+
+/* ——— A small day: its number, and under it how full it is or what is due ——— */
+
+.calendar-small-day {
+  --number: 24px;
+
+  position: relative;
+  display: flex;
+  height: 36px;
+  cursor: pointer;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  padding-top: 3px;
+  border-radius: 9px;
+  color: var(--color-stone-800);
+  font-size: 12px;
+}
+.calendar-small-day > :first-child {
+  display: grid;
+  min-width: var(--number);
+  height: var(--number);
+  place-items: center;
+  border-radius: 8px;
+  line-height: 1;
+}
+.calendar-small-day:hover > :first-child {
+  background: var(--color-tint);
+}
+.calendar-small-day.is-quiet {
+  color: var(--color-stone-500);
+}
+.calendar-small-day.is-due {
+  color: var(--color-stone-950);
+  font-weight: 600;
+}
+.calendar-small-day[aria-pressed='true'] > :first-child {
+  background: var(--color-chosen);
+  color: var(--color-chosen-words);
+  font-weight: 600;
+}
+.calendar-small-day[aria-current='date'] > :first-child {
+  background: var(--color-indigo-600);
+  color: var(--color-stone-50);
+  font-weight: 600;
+  forced-color-adjust: none;
+}
+.calendar-small-day > .calendar-small-marks {
+  display: flex;
+  height: 4px;
+  align-items: center;
+  gap: 2px;
+}
+.calendar-small-marks > i {
+  height: 3px;
+  border-radius: 1.5px;
+  background: var(--fill, var(--color-stone-300));
+}
+[data-theme='dark'] .calendar-small-marks > i {
+  background: var(--fill, var(--color-stone-400));
+}
+.calendar-small-marks > .is-past {
+  --fill: var(--color-stone-200);
+}
+[data-theme='dark'] .calendar-small-marks > .is-past {
+  --fill: var(--color-stone-300);
+}
+
+/* The weeks on Projects Home, which have a card for themselves. */
+.calendar-weeks {
+  display: grid;
+  grid-template-columns: minmax(2.25rem, max-content) repeat(7, minmax(0, 1fr));
+  align-items: start;
+  row-gap: 4px;
+}
+.calendar-weeks > span {
+  color: var(--color-stone-600);
+  font-size: 12px;
+}
+.calendar-weeks > .is-weekday {
+  padding-bottom: 4px;
+  text-align: center;
+}
+/* On one line with the numbers beside it. */
+.calendar-weeks > .is-month {
+  padding-inline-end: 6px;
+  line-height: 36px;
+  white-space: nowrap;
+}
+.calendar-weeks > .calendar-small-day {
+  --number: 30px;
+
+  height: 44px;
+  gap: 4px;
+  font-size: 13px;
+}
+.calendar-weeks > .calendar-small-day > :first-child {
+  border-radius: 10px;
+}
+
+/* In narrow columns the day's total goes under the date, and the minutes under the title. */
+.calendar-day-head {
+  height: 3rem;
+}
+@container calendar-body (max-width: 70rem) {
+  .calendar-day-head {
+    height: 4rem;
+    flex-direction: column;
+    justify-content: flex-start;
+    gap: 0.25rem;
+  }
+  .calendar-item {
+    flex-direction: column;
+    gap: 0;
+  }
+  .calendar-item > .calendar-name {
+    flex: none;
+    width: 100%;
+  }
+}
+
+/* Today and its deadlines beside the days after it, on one page. */
+.calendar-agenda {
+  display: grid;
+  gap: 2.5rem;
+}
+@container calendar-body (min-width: 54rem) {
+  .calendar-agenda {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 4rem;
+  }
+  /* The negative margin of the section, which would be cut off here. */
+  .calendar-agenda-today {
+    margin-inline: -0.75rem;
+    padding-inline: 0.75rem;
+    position: sticky;
+    top: 0;
+    align-self: start;
+    max-height: 100cqh;
+    overflow-y: auto;
+  }
+}
