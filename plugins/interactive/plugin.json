@@ -1,0 +1,400 @@
+{
+  "id": "interactive",
+  "version": "1.0.0",
+  "api": 1,
+  "name": {
+    "en": "Activities",
+    "fr": "Activités",
+    "ar": "أنشطة"
+  },
+  "about": {
+    "en": "Fairuz makes you something to try: a simulation, a drill, a game.",
+    "fr": "Fairuz vous prépare quelque chose à essayer : une simulation, un exercice, un jeu.",
+    "ar": "يصنع لك فيروز شيئًا تجرّبه: محاكاة أو تدريبًا أو لعبة."
+  },
+  "picture": "picture.svg",
+  "author": "Fairuz",
+  "icon": "slider.svg",
+  "items": {
+    "page": {
+      "name": {
+        "en": "Activity",
+        "fr": "Activité",
+        "ar": "نشاط"
+      },
+      "plural": {
+        "en": "Activities",
+        "fr": "Activités",
+        "ar": "أنشطة"
+      },
+      "create": {
+        "en": "Make an activity",
+        "fr": "Créer une activité",
+        "ar": "إنشاء نشاط"
+      },
+      "counted": {
+        "en": {
+          "one": "{count} activity",
+          "other": "{count} activities"
+        },
+        "fr": {
+          "one": "{count} activité",
+          "other": "{count} activités"
+        },
+        "ar": {
+          "zero": "لا أنشطة",
+          "one": "نشاط واحد",
+          "two": "نشاطان",
+          "few": "{count} أنشطة",
+          "many": "{count} نشاطًا",
+          "other": "{count} نشاط"
+        }
+      },
+      "askForNew": {
+        "message": {
+          "en": "Make me an activity.",
+          "fr": "Fais-moi une activité.",
+          "ar": "اصنع لي نشاطًا."
+        },
+        "aid": "make"
+      },
+      "openers": [
+        {
+          "message": {
+            "en": "What should I try first?",
+            "fr": "Qu’est-ce que je devrais essayer en premier ?",
+            "ar": "ماذا أجرّب أولًا؟"
+          }
+        },
+        {
+          "message": {
+            "en": "Make it easier",
+            "fr": "Rends-la plus facile",
+            "ar": "اجعله أسهل"
+          }
+        },
+        {
+          "message": {
+            "en": "Make it harder",
+            "fr": "Rends-la plus difficile",
+            "ar": "اجعله أصعب"
+          }
+        }
+      ],
+      "icon": "slider.svg"
+    }
+  },
+  "aids": {
+    "make": {
+      "label": {
+        "en": "Something to try out",
+        "fr": "Quelque chose à essayer",
+        "ar": "شيء للتجربة"
+      },
+      "message": {
+        "en": "Make me something to try this out with.",
+        "fr": "Fais-moi quelque chose pour essayer ça.",
+        "ar": "اصنع لي شيئًا أجرّب به هذا."
+      },
+      "description": "Something interactive to try out, practise with or use, such as a simulation, a drill, a step-by-step animation, a calculator, a timer or a game.",
+      "recipe": "aids/make.md",
+      "makes": "page"
+    }
+  },
+  "instructions": "Where trying something out would do more than words or a drawing, offer the learner an activity, made with interactive_make: a simulation, a drill, a process to go through step by step. Making one takes minutes, so answer first: call ask_learner with one question, whether they want to try it out and what they could do there, then write your whole answer as the reply. Make it once they say yes, or at once when they asked for one. Not with every answer, and not again after a no. Speak of it as what it is (“a simulation of…”), never as an app or a page of code.",
+  "tools": [
+    {
+      "name": "interactive_make",
+      "label": {
+        "en": "Made an activity",
+        "fr": "Création d’une activité",
+        "ar": "إنشاء نشاط"
+      },
+      "doing": {
+        "en": "Making an activity",
+        "fr": "Prépare une activité",
+        "ar": "يصنع نشاطًا"
+      },
+      "description": "Make an activity for the learner: something interactive on one page of HTML, CSS and JavaScript, which opens in a tab beside what they read. Use it when they asked for something to try or said yes to one you offered: to see what happens when something changes, to practise, to hear or watch a process step by step. Also for whatever they ask you to build, from a timer to a game. Not for what a sentence or a picture says as well, and not for a quiz whose answers should count: save_quiz makes those, unless they ask for one of this kind.\n\nGet the recipe `interactive/make` first (get_recipe), when this chat does not have it: it has all that the page can use, and what makes a good one.\n\n`page` is what goes in <body>, with its own <style> and <script>, in plain JavaScript. Nothing loads from the web. It is run out of sight right away; you get its errors, its text, a picture and what jumped, and the learner gets it only once it runs. So pass `steps` to use it too, or do that next with interactive_try. Then show it with open_item (kind plugin_item, beside true).",
+      "input": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string",
+            "maxLength": 120,
+            "description": "A short name in their language, as it stands in their list. No other of these has it."
+          },
+          "page": {
+            "type": "string",
+            "maxLength": 400000
+          },
+          "about": {
+            "type": "object",
+            "description": "The passage of a file that it is about, if there is one: it leads there, and gets a sign beside it in the margin that leads back",
+            "properties": {
+              "resourceId": {
+                "type": "string",
+                "description": "The resourceId of the file"
+              },
+              "page": {
+                "type": "integer",
+                "description": "The pageNum in that file, not the number printed there"
+              },
+              "passage": {
+                "type": "string",
+                "description": "Its first 5 to 10 words … and its last 5 to 10, copied as they are on that page. Left out only when it is about the page as a whole"
+              }
+            },
+            "required": ["resourceId", "page"]
+          },
+          "nextStep": {
+            "type": "string",
+            "maxLength": 300,
+            "description": "What you do once they are done with it, when that depends on how it went. When they first come to the end, where the page calls fairuz.done(), you hear at once how it went and take this step. A Done button does the same for who stops before. Leave it out for practice, a game or a tool: what they tried then comes with their next message."
+          },
+          "steps": {
+            "type": "array",
+            "maxItems": 30,
+            "description": "What to do in it, in order, as the learner would, within 40 seconds in all: {do: click, on} | {do: type, text, on?} | {do: press, key} (Enter, ArrowRight) | {do: drag, on, to? or byX, byY in pixels} | {do: set, on, value} (sliders, lists, dates) | {do: wait, ms}. `on` and `to` are the words on a control, its label, or a CSS selector.",
+            "items": {
+              "type": "object",
+              "properties": {
+                "do": {
+                  "type": "string",
+                  "enum": ["click", "type", "press", "drag", "set", "wait"]
+                },
+                "on": {
+                  "type": "string"
+                },
+                "to": {
+                  "type": "string"
+                },
+                "text": {
+                  "type": "string"
+                },
+                "key": {
+                  "type": "string"
+                },
+                "value": {
+                  "type": "string"
+                },
+                "byX": {
+                  "type": "number"
+                },
+                "byY": {
+                  "type": "number"
+                },
+                "ms": {
+                  "type": "number"
+                }
+              },
+              "required": ["do"]
+            }
+          }
+        },
+        "required": ["title", "page"]
+      }
+    },
+    {
+      "name": "interactive_change",
+      "label": {
+        "en": "Changed an activity",
+        "fr": "Modification d’une activité",
+        "ar": "تعديل نشاط"
+      },
+      "doing": {
+        "en": "Improving the activity",
+        "fr": "Améliore l’activité",
+        "ar": "يحسّن النشاط"
+      },
+      "description": "Change an activity: to fix what went wrong when it was tried, or when the learner wants it otherwise. Send only the pieces that change, as `edits`; call interactive_read first when its page is not in this chat. It is run again, and the learner keeps what they have until this one runs without errors. They can go back to the one before. What it remembers of them stays, so the new page must still understand it. When it is good, show it with open_item (kind plugin_item, beside true).",
+      "input": {
+        "type": "object",
+        "properties": {
+          "itemId": {
+            "type": "string",
+            "description": "The one to use, as read_plugin_item and the results of these tools name it"
+          },
+          "draftId": {
+            "type": "string",
+            "description": "Instead of itemId: one that has not run without errors yet, so only you have it"
+          },
+          "edits": {
+            "type": "array",
+            "description": "Pieces to replace, in order. Each `find` is copied exactly from the page and is there only once: take enough around it.",
+            "items": {
+              "type": "object",
+              "properties": {
+                "find": {
+                  "type": "string"
+                },
+                "replace": {
+                  "type": "string"
+                }
+              },
+              "required": ["find", "replace"]
+            }
+          },
+          "page": {
+            "type": "string",
+            "description": "The whole page anew, instead of edits"
+          },
+          "nextStep": {
+            "type": "string",
+            "maxLength": 300,
+            "description": "Another next step for when they are done with it. Left out, it stays; empty, there is none any more. You hear by itself of the end once for each step: when they came to it with this one before, only another one brings you how it goes with what you changed"
+          },
+          "title": {
+            "type": "string",
+            "maxLength": 120,
+            "description": "Another name, only for a draft the learner never had"
+          },
+          "steps": {
+            "type": "array",
+            "maxItems": 30,
+            "description": "What to do in it, in order, as the learner would, within 40 seconds in all: {do: click, on} | {do: type, text, on?} | {do: press, key} (Enter, ArrowRight) | {do: drag, on, to? or byX, byY in pixels} | {do: set, on, value} (sliders, lists, dates) | {do: wait, ms}. `on` and `to` are the words on a control, its label, or a CSS selector.",
+            "items": {
+              "type": "object",
+              "properties": {
+                "do": {
+                  "type": "string",
+                  "enum": ["click", "type", "press", "drag", "set", "wait"]
+                },
+                "on": {
+                  "type": "string"
+                },
+                "to": {
+                  "type": "string"
+                },
+                "text": {
+                  "type": "string"
+                },
+                "key": {
+                  "type": "string"
+                },
+                "value": {
+                  "type": "string"
+                },
+                "byX": {
+                  "type": "number"
+                },
+                "byY": {
+                  "type": "number"
+                },
+                "ms": {
+                  "type": "number"
+                }
+              },
+              "required": ["do"]
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "interactive_try",
+      "label": {
+        "en": "Tried an activity",
+        "fr": "Essai d’une activité",
+        "ar": "تجربة نشاط"
+      },
+      "doing": {
+        "en": "Trying it out",
+        "fr": "Essaie l’activité",
+        "ar": "يجرّب النشاط"
+      },
+      "description": "Use an activity out of sight, the way the learner will, and see what comes of it: its errors, what jumped, what is written on it at the end, what it told, and a picture. Try the ways it can go: a right and a wrong answer, the ends of a slider, an empty field. Check that what it shows is true, best with a case whose result you know from the pages. What you do here changes nothing the learner has saved.",
+      "input": {
+        "type": "object",
+        "properties": {
+          "itemId": {
+            "type": "string",
+            "description": "The one to use, as read_plugin_item and the results of these tools name it"
+          },
+          "draftId": {
+            "type": "string",
+            "description": "Instead of itemId: one that has not run without errors yet, so only you have it"
+          },
+          "steps": {
+            "type": "array",
+            "maxItems": 30,
+            "description": "What to do in it, in order, as the learner would, within 40 seconds in all: {do: click, on} | {do: type, text, on?} | {do: press, key} (Enter, ArrowRight) | {do: drag, on, to? or byX, byY in pixels} | {do: set, on, value} (sliders, lists, dates) | {do: wait, ms}. `on` and `to` are the words on a control, its label, or a CSS selector.",
+            "items": {
+              "type": "object",
+              "properties": {
+                "do": {
+                  "type": "string",
+                  "enum": ["click", "type", "press", "drag", "set", "wait"]
+                },
+                "on": {
+                  "type": "string"
+                },
+                "to": {
+                  "type": "string"
+                },
+                "text": {
+                  "type": "string"
+                },
+                "key": {
+                  "type": "string"
+                },
+                "value": {
+                  "type": "string"
+                },
+                "byX": {
+                  "type": "number"
+                },
+                "byY": {
+                  "type": "number"
+                },
+                "ms": {
+                  "type": "number"
+                }
+              },
+              "required": ["do"]
+            }
+          },
+          "width": {
+            "type": "number",
+            "description": "In pixels, 320 to 1400 (default 720, a tab beside a book)"
+          },
+          "dark": {
+            "type": "boolean",
+            "description": "In the dark theme"
+          },
+          "fresh": {
+            "type": "boolean",
+            "description": "As if opened for the first time, without what it remembers of the learner"
+          }
+        }
+      }
+    },
+    {
+      "name": "interactive_read",
+      "label": {
+        "en": "Looked at an activity",
+        "fr": "Consultation d’une activité",
+        "ar": "الاطّلاع على نشاط"
+      },
+      "description": "Read the code of an activity and what it remembers, to change it, or to see how far the learner got.",
+      "input": {
+        "type": "object",
+        "properties": {
+          "itemId": {
+            "type": "string",
+            "description": "The one to use, as read_plugin_item and the results of these tools name it"
+          },
+          "draftId": {
+            "type": "string",
+            "description": "Instead of itemId: one that has not run without errors yet, so only you have it"
+          },
+          "from": {
+            "type": "number",
+            "description": "For a long one: where the last answer ended"
+          }
+        }
+      },
+      "answerMaxChars": 100000
+    }
+  ]
+}
