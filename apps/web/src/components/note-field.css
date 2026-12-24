@@ -1,0 +1,19 @@
+.note-field {
+  cursor: text;
+  padding: 0.5rem 0.75rem;
+}
+/* What it says just came from elsewhere, such as from the chat beside it. */
+.note-field[data-arrived] {
+  animation: note-arrived 2.4s ease-out;
+}
+@keyframes note-arrived {
+  from,
+  30% {
+    background: var(--color-chosen-wide);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .note-field[data-arrived] {
+    animation: none;
+  }
+}

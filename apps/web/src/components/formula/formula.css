@@ -1,0 +1,262 @@
+/*
+ * A formula while it is edited. The formula stands where it always stands; its source is under it, in
+ * a field of its own, and floats when the formula is part of a sentence.
+ */
+.formula-closed {
+  cursor: pointer;
+  border-radius: 6px;
+  transition: background-color 120ms;
+}
+.fairuz-math-inline > .formula-closed {
+  display: inline-block;
+  max-width: 100%;
+  padding-inline: 1px;
+}
+.formula-block > .formula-closed {
+  display: block;
+  width: 100%;
+  border-radius: 11px;
+  corner-shape: squircle;
+}
+.formula-closed:hover {
+  background: var(--color-tint);
+}
+.formula-closed[data-selected] {
+  background: var(--color-chosen);
+}
+
+.formula-editor[data-display] {
+  display: block;
+}
+.formula-place {
+  border-radius: 6px;
+  background: var(--color-chosen-place);
+}
+.formula-editor:not([data-display]) > .formula-place {
+  display: inline-block;
+  padding-inline: 3px;
+  margin-inline: -2px;
+}
+.formula-editor[data-display] > .formula-place {
+  display: block;
+  border-radius: 11px;
+  corner-shape: squircle;
+}
+
+.formula-drawing {
+  --formula-unknown: var(--color-stone-500);
+  position: relative;
+  display: inline-block;
+  cursor: text;
+  user-select: none;
+  transition: opacity 120ms;
+}
+/* Both layers keep the space around a formula inside of them, so that they lie on each other. */
+.formula-drawing[data-display],
+.formula-drawing[data-display] > span:not(.formula-caret, .formula-covered) {
+  display: flow-root;
+}
+.formula-drawing[data-display] {
+  min-width: max-content;
+}
+.formula-drawing[data-stale] {
+  opacity: 0.45;
+}
+.formula-measured {
+  position: absolute;
+  inset: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+.formula-covered {
+  position: absolute;
+  border-radius: 4px;
+  background: var(--color-chosen);
+}
+.formula-covered[data-range] {
+  background: var(--color-selected);
+}
+.formula-drawing > :not(.formula-caret, .formula-covered, .formula-measured) {
+  position: relative;
+}
+.formula-slot {
+  color: var(--color-chosen-edge);
+}
+.formula-caret {
+  position: absolute;
+  width: 2px;
+  margin-inline-start: -1px;
+  border-radius: 1px;
+  background: var(--color-nuqta);
+  pointer-events: none;
+  animation: formula-caret 1.1s step-end infinite;
+}
+@keyframes formula-caret {
+  55% {
+    opacity: 0;
+  }
+}
+
+/* What floats: the source of a formula in a sentence, and the commands. Under what it belongs to, from
+   its left edge on, but always in the window. */
+.formula-floating {
+  --width: min(30rem, 100vw - 16px);
+  position: fixed;
+  inset: auto;
+  top: anchor(bottom);
+  left: max(8px, min(anchor(left), 100vw - var(--width) - 8px));
+  box-sizing: border-box;
+  width: var(--width);
+  margin: 6px 0;
+  border: 0;
+  padding: 0;
+  overflow: visible;
+  position-try-fallbacks: flip-block;
+}
+.formula-sheet {
+  padding: 8px;
+}
+
+.formula-writing {
+  /* Not the letters, lines and spaces of the text around. */
+  font-family: var(--font-sans);
+  font-size: 13px;
+  line-height: 20px;
+  white-space: normal;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: end;
+  gap: 6px 8px;
+}
+.formula-editor[data-display] > .formula-writing {
+  padding-top: 8px;
+}
+.formula-source {
+  display: block;
+  max-height: min(18rem, 40vh);
+  overflow-y: auto;
+  scrollbar-width: thin;
+  padding: 0;
+}
+.formula-source-text {
+  position: relative;
+  display: block;
+  min-height: 66px;
+}
+.formula-source-colors,
+.formula-source textarea {
+  margin: 0;
+  border: 0;
+  /* The space around the text is the field's own: a click there puts the caret beside it. */
+  padding: 9px 12px;
+  font-family: var(--font-mono);
+  font-size: 15px;
+  font-variant-ligatures: none;
+  line-height: 24px;
+  letter-spacing: normal;
+  tab-size: 2;
+  text-align: left;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.formula-source-colors {
+  display: block;
+  color: var(--color-stone-900);
+  pointer-events: none;
+}
+.formula-source .formula-source-text textarea {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  resize: none;
+  overflow: hidden;
+  outline: none;
+  background: transparent;
+  color: transparent;
+  caret-color: var(--color-nuqta);
+  font-family: var(--font-mono);
+}
+.formula-source textarea::placeholder {
+  color: var(--color-stone-500);
+}
+.formula-source textarea::selection {
+  background: var(--color-selected);
+  color: transparent;
+}
+.formula-source-colors [data-kind='command'] {
+  color: var(--color-chosen-edge);
+}
+.formula-source-colors :is([data-kind='open'], [data-kind='close'], [data-kind='script']) {
+  color: var(--color-stone-500);
+}
+.formula-source-colors :is([data-kind='separator'], [data-kind='comment']) {
+  color: var(--color-stone-500);
+}
+.formula-source-colors [data-paired] {
+  border-radius: 3px;
+  background: var(--color-chosen);
+  color: var(--color-chosen-words);
+}
+.formula-source-colors [data-wrong] {
+  color: var(--color-danger-words);
+  text-decoration: underline wavy 1px;
+  text-underline-offset: 4px;
+}
+.formula-problem {
+  grid-column: 1 / -1;
+  padding-inline: 4px;
+  color: var(--color-danger-words);
+  font-size: 12px;
+}
+
+.formula-commands {
+  --width: 17rem;
+  overflow: hidden;
+}
+.formula-commands-list {
+  display: block;
+  /* Half a row more than fits says that there are others. */
+  max-height: 14.25rem;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  padding: 4px;
+}
+.formula-commands-list .fairuz-row {
+  min-height: 34px;
+  direction: ltr;
+}
+/* The keys choose too: only one row at a time is marked. */
+.formula-commands-list .fairuz-row:hover:not([data-highlighted]) {
+  background: none;
+}
+.formula-sample {
+  display: grid;
+  flex: none;
+  width: 5rem;
+  place-items: center;
+  overflow: hidden;
+  font-size: 13px;
+}
+.formula-command-name {
+  overflow: hidden;
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .formula-caret {
+    animation: none;
+  }
+}
+@media (forced-colors: active) {
+  .formula-caret {
+    background: CanvasText;
+  }
+  .formula-source .formula-source-text textarea {
+    forced-color-adjust: none;
+  }
+}

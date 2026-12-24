@@ -1,0 +1,39 @@
+/* What the tutor changed in a note, while it can be undone: a line beside it, as beside a passage in a
+   printed proof, and a short one across where something was taken out. */
+.tutor-changed,
+.tutor-cut-before,
+.tutor-cut-after {
+  position: relative;
+}
+.tutor-changed::before {
+  content: '';
+  position: absolute;
+  inset-block: 0.125rem;
+  inset-inline-start: -0.75rem;
+  width: 2px;
+  border-radius: 1px;
+  background: var(--color-nuqta);
+}
+.tutor-cut-before::after,
+.tutor-cut-after::after {
+  content: '';
+  position: absolute;
+  inset-inline-start: -1rem;
+  width: 0.5rem;
+  height: 2px;
+  border-radius: 1px;
+  background: var(--color-nuqta);
+}
+.tutor-cut-before::after {
+  inset-block-start: -0.375rem;
+}
+.tutor-cut-after::after {
+  inset-block-end: -0.375rem;
+}
+[data-variant='compact'] .tutor-changed::before {
+  inset-inline-start: -0.5rem;
+}
+[data-variant='compact'] :is(.tutor-cut-before, .tutor-cut-after)::after {
+  inset-inline-start: -0.625rem;
+  width: 0.375rem;
+}
