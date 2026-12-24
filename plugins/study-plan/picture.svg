@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 300">
+  <!-- The page of a plan: what is done, what is for today, and what comes after it. -->
+  <style>
+    .g { fill: #e3eeeb }
+    .p { fill: #fff }
+    .h { fill: #1a4a58 }
+    .i { fill: #7fb0bb }
+    .o { fill: #d3e8e4 }
+    .l { fill: #cddad7 }
+    .n { fill: #a9bdb8 }
+    .w { fill: #1a4a58 }
+    .c { stroke: #0f7d8c }
+    @media (prefers-color-scheme: dark) {
+      .g { fill: #1f2a28 }
+      .p { fill: #2c3937 }
+      .h { fill: #123640 }
+      .i { fill: #5f8f9a }
+      .o { fill: #1f4a4a }
+      .l { fill: #465653 }
+      .n { fill: #6a7d79 }
+      .w { fill: #a5d4d8 }
+      .c { stroke: #6cc6cf }
+    }
+  </style>
+  <rect class="g" width="480" height="300"/>
+  <path class="p" d="M104 84h272v166a18 18 0 0 1-18 18H122a18 18 0 0 1-18-18z"/>
+  <path class="h" d="M122 32h236a18 18 0 0 1 18 18v38H104V50a18 18 0 0 1 18-18z"/>
+  <rect x="126" y="50" width="118" height="12" rx="6" fill="#fff"/>
+  <rect class="i" x="126" y="70" width="70" height="7" rx="3.5"/>
+  <g class="n">
+    <rect x="126" y="107" width="32" height="8" rx="4"/>
+    <rect x="126" y="220" width="32" height="8" rx="4"/>
+    <rect x="126" y="246" width="32" height="8" rx="4"/>
+  </g>
+  <g class="l">
+    <rect x="178" y="107" width="104" height="8" rx="4"/>
+    <rect x="178" y="220" width="128" height="8" rx="4"/>
+    <rect x="178" y="246" width="88" height="8" rx="4"/>
+  </g>
+  <path class="c" d="m334 111 6 7 12-14" fill="none" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect class="o" x="92" y="130" width="296" height="76" rx="16"/>
+  <rect class="w" x="114" y="144" width="36" height="9" rx="4.5"/>
+  <rect class="p" x="174" y="142" width="40" height="52" rx="5"/>
+  <g class="l">
+    <rect x="181" y="150" width="26" height="4" rx="2"/>
+    <rect x="181" y="158" width="20" height="4" rx="2"/>
+    <rect x="181" y="166" width="24" height="4" rx="2"/>
+  </g>
+  <rect class="w" x="232" y="144" width="112" height="11" rx="5.5"/>
+  <rect class="n" x="232" y="162" width="74" height="7" rx="3.5"/>
+  <rect class="w" x="232" y="178" width="48" height="16" rx="8"/>
+</svg>

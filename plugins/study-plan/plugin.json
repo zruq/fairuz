@@ -1,0 +1,717 @@
+{
+  "id": "study-plan",
+  "version": "1.0.0",
+  "api": 1,
+  "name": {
+    "en": "Study plans",
+    "fr": "Programmes",
+    "ar": "خطط الدراسة"
+  },
+  "about": {
+    "en": "What to do each day, up to the exam or at your own pace.",
+    "fr": "Quoi faire chaque jour, jusqu’à l’examen ou à votre rythme.",
+    "ar": "ما تعمل عليه كل يوم، حتى الامتحان أو على مهلك."
+  },
+  "picture": "picture.svg",
+  "author": "Fairuz",
+  "icon": "icon.svg",
+  "items": {
+    "plan": {
+      "name": {
+        "en": "Study plan",
+        "fr": "Programme",
+        "ar": "خطة الدراسة"
+      },
+      "plural": {
+        "en": "Study plans",
+        "fr": "Programmes",
+        "ar": "خطط الدراسة"
+      },
+      "create": {
+        "en": "Make a plan",
+        "fr": "Créer un programme",
+        "ar": "إعداد خطة"
+      },
+      "counted": {
+        "en": {
+          "one": "{count} study plan",
+          "other": "{count} study plans"
+        },
+        "fr": {
+          "one": "{count} programme",
+          "other": "{count} programmes"
+        },
+        "ar": {
+          "zero": "لا خطط دراسة",
+          "one": "خطة دراسة واحدة",
+          "two": "خطتا دراسة",
+          "few": "{count} خطط دراسة",
+          "many": "{count} خطة دراسة",
+          "other": "{count} خطة دراسة"
+        }
+      },
+      "askForNew": {
+        "message": {
+          "en": "Make me a plan.",
+          "fr": "Fais-moi un programme.",
+          "ar": "أعدّ لي خطة."
+        },
+        "aid": "make"
+      },
+      "openers": [
+        {
+          "message": {
+            "en": "I only have ten minutes today",
+            "fr": "Je n’ai que dix minutes aujourd’hui",
+            "ar": "ليس لديّ اليوم سوى عشر دقائق"
+          }
+        }
+      ],
+      "readable": true,
+      "icon": "icon.svg",
+      "next": {
+        "workRecipe": "work/item.md"
+      },
+      "instructions": "When they ask what to do today, or want to go on with their plan, read it with study_plan_read first, and change it only with study_plan_change. Never write a plan out in chat."
+    }
+  },
+  "aids": {
+    "make": {
+      "label": {
+        "en": "Plan",
+        "fr": "Programme",
+        "ar": "خطة"
+      },
+      "message": {
+        "en": "Make me a plan.",
+        "fr": "Fais-moi un programme.",
+        "ar": "أعدّ لي خطة."
+      },
+      "description": "A study plan: what to do each day, based on their files, their time and what they find hard, up to an exam or at their own pace.",
+      "recipe": "aids/make.md",
+      "makes": "plan",
+      "next": {
+        "recipeOnly": true,
+        "takesReplies": {
+          "tool": "study_plan_make",
+          "meanwhile": "aids/meanwhile.md",
+          "quizIsIn": "aids/quiz-is-in.md"
+        },
+        "onFirstPages": true
+      }
+    }
+  },
+  "tools": [
+    {
+      "name": "study_plan_make",
+      "label": {
+        "en": "Made the plan",
+        "fr": "Création du programme",
+        "ar": "أعدّ الخطة"
+      },
+      "doing": {
+        "en": "Making the plan",
+        "fr": "Crée le programme",
+        "ar": "يعدّ الخطة"
+      },
+      "description": "Make the learner’s study plan. Get the recipe study-plan/make first, unless this chat has it: it says what to find out and to ask, when to offer a starting quiz and how to plan. You choose the topics, what to do on each, how long it takes and the order; Fairuz puts it on days and tells you what fits, so never work out dates, and never write a plan out in chat. After it returns, say in two or three sentences what is planned and what you assumed, and be honest about what does not fit; the learner opens the plan from a card.",
+      "input": {
+        "type": "object",
+        "properties": {
+          "itemId": {
+            "type": "string",
+            "description": "Only to make a plan again from scratch: what is done, and what the learner changed in it, stays, so plan only what is left. For changes use study_plan_change, if you have it."
+          },
+          "title": {
+            "type": "string",
+            "description": "The course or book in short, with what the plan covers of it, e.g. “Algebra, chapters 1 to 3”"
+          },
+          "goal": {
+            "type": "string",
+            "description": "What the learner wants to be able to do, one line"
+          },
+          "scope": {
+            "type": "string",
+            "description": "What it covers in a few words, if the title does not say it"
+          },
+          "exam": {
+            "type": "string",
+            "description": "Exam day, YYYY-MM-DD. Leave out when there is none."
+          },
+          "minutesPerDay": {
+            "type": "number",
+            "description": "Study time on a normal day"
+          },
+          "weekdays": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": ["sun", "mon", "tue", "wed", "thu", "fri", "sat"]
+            },
+            "description": "Days they study (default every day)"
+          },
+          "daysOff": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "description": "YYYY-MM-DD"
+            },
+            "description": "Single days they keep free. That is about them and not this plan: it holds in every project of theirs. When you make a plan again, send those that came with it once more: one you leave out is used again"
+          },
+          "topics": {
+            "type": "array",
+            "maxItems": 40,
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "description": "A short id you choose, e.g. \"subgroups\""
+                },
+                "title": {
+                  "type": "string",
+                  "description": "Short name, in the learner’s language"
+                },
+                "outcome": {
+                  "type": "string",
+                  "description": "What they can do once it is learned, one line"
+                },
+                "question": {
+                  "type": "string",
+                  "description": "A real question on it they can answer by the end. Markdown and LaTeX are fine."
+                },
+                "resourceId": {
+                  "type": "string",
+                  "description": "The file; may be left out when there is only one"
+                },
+                "pageFrom": {
+                  "type": "number",
+                  "description": "First page"
+                },
+                "pageTo": {
+                  "type": "number",
+                  "description": "Last page"
+                },
+                "priority": {
+                  "type": "string",
+                  "enum": ["core", "useful", "extra"],
+                  "description": "What goes when time is short: extra first, then useful. Core is what the exam or later topics need."
+                },
+                "state": {
+                  "type": "string",
+                  "enum": ["new", "unchecked", "shaky", "solid"],
+                  "description": "How it stands now, from quizzes, mistakes or what the learner said"
+                },
+                "note": {
+                  "type": "string",
+                  "description": "Where that state comes from, one line"
+                }
+              },
+              "required": ["id", "title"]
+            },
+            "description": "4 to 12 topics per chapter, fewer when it is a whole book: at most 40 in all, each tied to its pages, in the order to learn them (weak ones that others rest on early)"
+          },
+          "parts": {
+            "type": "array",
+            "maxItems": 150,
+            "items": {
+              "type": "object",
+              "properties": {
+                "topicId": {
+                  "type": "string",
+                  "description": "Leave out for work on everything at once, such as the final review"
+                },
+                "kind": {
+                  "type": "string",
+                  "enum": ["read", "quiz", "practice"],
+                  "description": "What it is for: read is meeting the material, quiz is a test of it, practice is using it. The steps say how."
+                },
+                "title": {
+                  "type": "string",
+                  "description": "What to do, e.g. “Say and write numbers up to 99”. No dates, durations or page numbers."
+                },
+                "minutes": {
+                  "type": "number",
+                  "description": "Honest time for this learner, going by what parts like it took them, usually 10 to 45. Split anything longer than one day's time."
+                },
+                "resourceId": {
+                  "type": "string",
+                  "description": "The file; may be left out when there is only one"
+                },
+                "pageFrom": {
+                  "type": "number",
+                  "description": "First page"
+                },
+                "pageTo": {
+                  "type": "number",
+                  "description": "Last page"
+                },
+                "why": {
+                  "type": "string",
+                  "description": "Why it is here for this learner, one short sentence to them, e.g. “In the starting quiz you took the treaty for the cause of the war.”"
+                },
+                "steps": {
+                  "type": "array",
+                  "maxItems": 6,
+                  "description": "How to go about it: 1 to 4 steps, as few as the work needs. Pick what suits this work, never variety for its own sake.",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "kind": {
+                        "type": "string",
+                        "enum": ["read", "note", "board", "talk", "quiz", "search", "away"],
+                        "description": "read opens the pages; note is written work; board is drawn or worked out by hand, also on paper; talk is with you in the chat (a role play, explaining it to you); quiz is made by you when they get there; search is looking something up in their files or on the web; away is off the screen (aloud, from memory, by listening)"
+                      },
+                      "text": {
+                        "type": "string",
+                        "description": "One instruction, clear on its own, in the learner’s language. For reading: what to look for, or a question to read with, e.g. “Does the author still hold what chapter 2 says of promises?”."
+                      },
+                      "resourceId": {
+                        "type": "string",
+                        "description": "The file; may be left out when there is only one"
+                      },
+                      "pageFrom": {
+                        "type": "number",
+                        "description": "First page"
+                      },
+                      "pageTo": {
+                        "type": "number",
+                        "description": "Last page"
+                      },
+                      "start": {
+                        "type": "string",
+                        "description": "note: what it begins with (Markdown), such as the questions to answer, one to a line. search: the search words."
+                      },
+                      "check": {
+                        "type": "boolean",
+                        "description": "You look at the work of this step before they go on"
+                      },
+                      "corrects": {
+                        "type": "boolean",
+                        "description": "Only there to correct the work you checked in the step before it, so of the same kind (note or board): skipped when that was right"
+                      }
+                    },
+                    "required": ["kind", "text"]
+                  }
+                },
+                "daysLater": {
+                  "type": "array",
+                  "items": {
+                    "type": "number"
+                  },
+                  "description": "For a part that comes back to its topic, or without topicId to all before it: days after the last work on that, at least 2. One number for each time, counted from the one before. Fairuz shortens them when the exam is near."
+                },
+                "atEnd": {
+                  "type": "boolean",
+                  "description": "Final review, kept for the last days before the exam: one or two parts over all the plan covers, what is weakest first, with the book closed. Add it when you make a plan for an exam, or set an exam where none is ahead."
+                },
+                "daysBeforeExam": {
+                  "type": "number",
+                  "description": "For a practice exam: at most so many days before the real one"
+                }
+              },
+              "required": ["kind", "title", "minutes"]
+            },
+            "description": "In the order to do them. Give each part of the first two weeks its why and its steps; later ones can wait until they are started."
+          }
+        },
+        "required": ["title", "minutesPerDay", "topics", "parts"]
+      },
+      "answerMaxChars": 100000
+    },
+    {
+      "name": "study_plan_change",
+      "label": {
+        "en": "Changed the plan",
+        "fr": "Modification du programme",
+        "ar": "عدّل الخطة"
+      },
+      "description": "Change a study plan as the learner asked, or agreed to when you suggested it: another exam date, more or less time, a day off, moving or leaving out parts, new work, a shorter or different part, how a topic stands. When they have less time today, make today’s work fit: shorten a part to what matters most (change), put the rest of it right after it on another day (addParts with after and day), and move what does not fit. Send only what changes; Fairuz works the days out again and the learner can undo it. Also mark practice done in the chat (done). Read partIds and topicIds with study_plan_read. Tell the learner in a sentence what moved and what no longer fits.",
+      "input": {
+        "type": "object",
+        "properties": {
+          "itemId": {
+            "type": "string",
+            "description": "The plan. Leave it out when the project has one."
+          },
+          "goal": {
+            "type": "string"
+          },
+          "scope": {
+            "type": "string"
+          },
+          "exam": {
+            "type": ["string", "null"],
+            "description": "YYYY-MM-DD, or null for no exam"
+          },
+          "minutesPerDay": {
+            "type": "number"
+          },
+          "weekdays": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": ["sun", "mon", "tue", "wed", "thu", "fri", "sat"]
+            }
+          },
+          "daysOff": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "description": "YYYY-MM-DD"
+            },
+            "description": "Days to keep free from now on, in every project of theirs: work of other plans moves too. For a day without this plan alone, move its work"
+          },
+          "daysOn": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "description": "YYYY-MM-DD"
+            },
+            "description": "Days off that can be studied after all, in every project"
+          },
+          "moveUp": {
+            "type": "boolean",
+            "description": "Work was done early and left days empty (emptyAsDoneEarly): what comes after moves up"
+          },
+          "move": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "partId": {
+                  "type": "string"
+                },
+                "day": {
+                  "type": "string",
+                  "description": "YYYY-MM-DD"
+                }
+              },
+              "required": ["partId", "day"]
+            },
+            "description": "Only to days the learner names or agrees to. Later steps of the topic move along when they would come too early."
+          },
+          "leaveOut": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "The partIds to leave out"
+          },
+          "putBack": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "The partIds of those left out, to plan again"
+          },
+          "done": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "The partIds the learner has done"
+          },
+          "topicStates": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "topicId": {
+                  "type": "string"
+                },
+                "state": {
+                  "type": "string",
+                  "enum": ["new", "unchecked", "shaky", "solid"]
+                },
+                "note": {
+                  "type": "string",
+                  "description": "Why, one line"
+                },
+                "said": {
+                  "type": "string",
+                  "description": "What they told you of it, one line, such as that they had it before or want to keep all of it: you hear it at each part of the topic"
+                }
+              },
+              "required": ["topicId"]
+            },
+            "description": "How topics stand. Marking one solid leaves out all its remaining work, so do it only when the learner wants that work gone. Not for quiz results: a linked quiz sets its topic by itself once marked, and keeps the later work that checks it stuck"
+          },
+          "linkQuizzes": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "partId": {
+                  "type": "string"
+                },
+                "quizId": {
+                  "type": "string",
+                  "description": "The artifactId of the quiz"
+                }
+              },
+              "required": ["partId", "quizId"]
+            },
+            "description": "Only for a quiz you made in another chat than that of the part. Not for a starting quiz, which is about the whole plan"
+          },
+          "addTopics": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "description": "A short id you choose, e.g. \"subgroups\""
+                },
+                "title": {
+                  "type": "string",
+                  "description": "Short name, in the learner’s language"
+                },
+                "outcome": {
+                  "type": "string",
+                  "description": "What they can do once it is learned, one line"
+                },
+                "question": {
+                  "type": "string",
+                  "description": "A real question on it they can answer by the end. Markdown and LaTeX are fine."
+                },
+                "resourceId": {
+                  "type": "string",
+                  "description": "The file; may be left out when there is only one"
+                },
+                "pageFrom": {
+                  "type": "number",
+                  "description": "First page"
+                },
+                "pageTo": {
+                  "type": "number",
+                  "description": "Last page"
+                },
+                "priority": {
+                  "type": "string",
+                  "enum": ["core", "useful", "extra"],
+                  "description": "What goes when time is short: extra first, then useful. Core is what the exam or later topics need."
+                },
+                "state": {
+                  "type": "string",
+                  "enum": ["new", "unchecked", "shaky", "solid"],
+                  "description": "How it stands now, from quizzes, mistakes or what the learner said"
+                },
+                "note": {
+                  "type": "string",
+                  "description": "Where that state comes from, one line"
+                }
+              },
+              "required": ["id", "title"]
+            }
+          },
+          "addParts": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "topicId": {
+                  "type": "string",
+                  "description": "Leave out for work on everything at once, such as the final review"
+                },
+                "kind": {
+                  "type": "string",
+                  "enum": ["read", "quiz", "practice"],
+                  "description": "What it is for: read is meeting the material, quiz is a test of it, practice is using it. The steps say how."
+                },
+                "title": {
+                  "type": "string",
+                  "description": "What to do, e.g. “Say and write numbers up to 99”. No dates, durations or page numbers."
+                },
+                "minutes": {
+                  "type": "number",
+                  "description": "Honest time for this learner, going by what parts like it took them, usually 10 to 45. Split anything longer than one day's time."
+                },
+                "resourceId": {
+                  "type": "string",
+                  "description": "The file; may be left out when there is only one"
+                },
+                "pageFrom": {
+                  "type": "number",
+                  "description": "First page"
+                },
+                "pageTo": {
+                  "type": "number",
+                  "description": "Last page"
+                },
+                "why": {
+                  "type": "string",
+                  "description": "Why it is here for this learner, one short sentence to them, e.g. “In the starting quiz you took the treaty for the cause of the war.”"
+                },
+                "steps": {
+                  "type": "array",
+                  "maxItems": 6,
+                  "description": "How to go about it: 1 to 4 steps, as few as the work needs. Pick what suits this work, never variety for its own sake.",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "kind": {
+                        "type": "string",
+                        "enum": ["read", "note", "board", "talk", "quiz", "search", "away"],
+                        "description": "read opens the pages; note is written work; board is drawn or worked out by hand, also on paper; talk is with you in the chat (a role play, explaining it to you); quiz is made by you when they get there; search is looking something up in their files or on the web; away is off the screen (aloud, from memory, by listening)"
+                      },
+                      "text": {
+                        "type": "string",
+                        "description": "One instruction, clear on its own, in the learner’s language. For reading: what to look for, or a question to read with, e.g. “Does the author still hold what chapter 2 says of promises?”."
+                      },
+                      "resourceId": {
+                        "type": "string",
+                        "description": "The file; may be left out when there is only one"
+                      },
+                      "pageFrom": {
+                        "type": "number",
+                        "description": "First page"
+                      },
+                      "pageTo": {
+                        "type": "number",
+                        "description": "Last page"
+                      },
+                      "start": {
+                        "type": "string",
+                        "description": "note: what it begins with (Markdown), such as the questions to answer, one to a line. search: the search words."
+                      },
+                      "check": {
+                        "type": "boolean",
+                        "description": "You look at the work of this step before they go on"
+                      },
+                      "corrects": {
+                        "type": "boolean",
+                        "description": "Only there to correct the work you checked in the step before it, so of the same kind (note or board): skipped when that was right"
+                      }
+                    },
+                    "required": ["kind", "text"]
+                  }
+                },
+                "daysLater": {
+                  "type": "array",
+                  "items": {
+                    "type": "number"
+                  },
+                  "description": "For a part that comes back to its topic, or without topicId to all before it: days after the last work on that, at least 2. One number for each time, counted from the one before. Fairuz shortens them when the exam is near."
+                },
+                "atEnd": {
+                  "type": "boolean",
+                  "description": "Final review, kept for the last days before the exam: one or two parts over all the plan covers, what is weakest first, with the book closed. Add it when you make a plan for an exam, or set an exam where none is ahead."
+                },
+                "daysBeforeExam": {
+                  "type": "number",
+                  "description": "For a practice exam: at most so many days before the real one"
+                },
+                "after": {
+                  "type": "string",
+                  "description": "The partId it comes right after (default: after the other work on its topic)"
+                },
+                "day": {
+                  "type": "string",
+                  "description": "Only when it belongs on a certain day, YYYY-MM-DD"
+                }
+              },
+              "required": ["kind", "title", "minutes"]
+            }
+          },
+          "change": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "partId": {
+                  "type": "string"
+                },
+                "title": {
+                  "type": "string"
+                },
+                "minutes": {
+                  "type": "number"
+                },
+                "resourceId": {
+                  "type": "string"
+                },
+                "pageFrom": {
+                  "type": "number"
+                },
+                "pageTo": {
+                  "type": "number"
+                },
+                "why": {
+                  "type": "string"
+                },
+                "daysLater": {
+                  "type": "number"
+                },
+                "steps": {
+                  "type": "array",
+                  "maxItems": 6,
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "kind": {
+                        "type": "string",
+                        "enum": ["read", "note", "board", "talk", "quiz", "search", "away"]
+                      },
+                      "text": {
+                        "type": "string"
+                      },
+                      "resourceId": {
+                        "type": "string"
+                      },
+                      "pageFrom": {
+                        "type": "number"
+                      },
+                      "pageTo": {
+                        "type": "number"
+                      },
+                      "start": {
+                        "type": "string"
+                      },
+                      "check": {
+                        "type": "boolean"
+                      },
+                      "corrects": {
+                        "type": "boolean"
+                      }
+                    },
+                    "required": ["kind", "text"]
+                  },
+                  "description": "All its steps from now on"
+                }
+              },
+              "required": ["partId"]
+            },
+            "description": "Parts to change, or to lay out before they start. Fields as in `addParts`: send only what is different."
+          }
+        }
+      },
+      "answerMaxChars": 100000,
+      "next": {
+        "onlyWithItems": true
+      }
+    },
+    {
+      "name": "study_plan_read",
+      "label": {
+        "en": "Looked at the plan",
+        "fr": "Lecture du programme",
+        "ar": "اطّلع على الخطة"
+      },
+      "description": "Read a study plan as it stands today: its days with partIds, topics with topicIds and how they stand, what is done and what does not fit. Its text elsewhere can be from another day.",
+      "input": {
+        "type": "object",
+        "properties": {
+          "itemId": {
+            "type": "string",
+            "description": "The plan. Leave it out when the project has one."
+          }
+        }
+      },
+      "answerMaxChars": 100000,
+      "next": {
+        "onlyWithItems": true
+      }
+    }
+  ]
+}
