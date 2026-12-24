@@ -1,0 +1,551 @@
+/*
+ * What to know first. Two voices, two faces: the book's contents are in the reading serif,
+ * and what comes before a chapter is the tutor's, in the face of its replies.
+ */
+.know-first {
+  --part-0: #006e96;
+  --part-1: #b5600a;
+  --part-2: #8b3f94;
+  --part-3: #2e8348;
+}
+[data-theme='dark'] .know-first {
+  --part-0: #2a9cbc;
+  --part-1: #cb8a2e;
+  --part-2: #bd6fc0;
+  --part-3: #4aa866;
+}
+/* One set of columns for the whole page: the chapter's number, the words, the page. */
+.know-first-list {
+  display: grid;
+  /* As wide as a tick and the edge from the start, so that the first one moves nothing. */
+  grid-template-columns: minmax(36px, auto) minmax(0, 1fr) auto;
+  column-gap: 16px;
+  /* Where the book takes something for granted, its page is open. */
+  background: var(--color-stone-100);
+}
+.know-first-list > li {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: subgrid;
+  align-items: baseline;
+  padding-inline: 22px;
+}
+.know-first-paper {
+  background: var(--color-white);
+}
+
+/* Under the cover. */
+.know-first-list > .know-first-paper:first-child {
+  padding-block-start: 14px;
+}
+
+.know-first-part {
+  padding-block: 10px;
+  font-family: var(--font-reading);
+  font-variant-numeric: lining-nums;
+}
+:not(.know-first-paper) + .know-first-part {
+  padding-block-start: 13px;
+}
+.know-first-part:is(:last-child, :has(+ :not(.know-first-paper))) {
+  padding-block-end: 15px;
+}
+.know-first-part > span {
+  font-size: 15px;
+  color: var(--color-stone-600);
+}
+.know-first-part > span:last-child {
+  text-align: end;
+}
+.know-first-part-title {
+  display: block;
+  width: 100%;
+  font-size: 17px;
+  line-height: 24px;
+  text-align: start;
+  color: var(--color-stone-950);
+}
+button.know-first-part-title {
+  cursor: pointer;
+}
+button.know-first-part-title:hover {
+  text-decoration: underline;
+  text-decoration-color: color-mix(in oklab, currentColor 35%, transparent);
+  text-underline-offset: 4px;
+}
+/* On a line of its own, so that it stands the same under a short title and a long one. */
+.know-first-start {
+  display: flex;
+  width: fit-content;
+  margin-block: 10px 2px;
+  font-family: var(--font-sans);
+}
+.know-first-remark {
+  font-family: var(--font-sans);
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--color-stone-600);
+}
+.know-first-remark b {
+  font-weight: 600;
+  color: var(--color-stone-800);
+}
+/* One after the other: they are a few words each. */
+.know-first-notes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 4px;
+  margin-top: 3px;
+}
+.know-first-notes > p {
+  width: 100%;
+}
+.know-first-note {
+  display: flex;
+  cursor: pointer;
+  align-items: center;
+  gap: 7px;
+  /* Its stone begins where the words above it do. */
+  margin-inline: -8px 0;
+  border-radius: 9px;
+  corner-shape: squircle;
+  padding: 2px 9px 2px 8px;
+  font-family: var(--font-sans);
+  font-size: 14px;
+  line-height: 22px;
+  text-align: start;
+  color: var(--color-indigo-700);
+}
+.know-first-note > svg {
+  flex-shrink: 0;
+  color: var(--color-nuqta);
+}
+.know-first-note:hover {
+  background: var(--color-tint);
+}
+.know-first-note[aria-current] {
+  background: var(--color-chosen);
+  color: var(--color-chosen-words);
+}
+
+.know-first-subject:not(.know-first-paper) {
+  padding-block: 11px;
+}
+.know-first-paper + .know-first-subject:not(.know-first-paper) {
+  padding-block-start: 17px;
+}
+.know-first-subject:not(.know-first-paper):has(+ .know-first-paper) {
+  padding-block-end: 17px;
+}
+.know-first-subject.know-first-paper {
+  padding-block: 5px;
+}
+.know-first-check {
+  align-self: center;
+  color: var(--color-chosen-edge);
+}
+.know-first-name {
+  display: flex;
+  grid-column: 2 / -1;
+  align-items: baseline;
+  gap: 12px;
+}
+.know-first-name > div {
+  min-width: 0;
+  flex: 1;
+}
+.know-first h3 {
+  font-size: 17px;
+  font-weight: 600;
+  line-height: 24px;
+  color: var(--color-stone-950);
+}
+.know-first .know-first-subject.know-first-paper h3 {
+  font-size: 15px;
+  font-weight: 400;
+  color: var(--color-stone-700);
+}
+.know-first-name h3 > button {
+  display: inline-flex;
+  cursor: pointer;
+  align-items: center;
+  gap: 6px;
+  border-radius: 6px;
+  text-align: start;
+}
+.know-first-name h3 svg {
+  flex-shrink: 0;
+  color: var(--color-tool);
+}
+.know-first-name h3 > button[aria-expanded='true'] svg {
+  rotate: 180deg;
+}
+.know-first-uses {
+  margin-top: 2px;
+  font-size: 14px;
+  line-height: 1.5;
+  text-wrap: pretty;
+  color: var(--color-stone-700);
+}
+.know-first-know {
+  margin-inline-end: -12px;
+}
+/* The tick says it already, and what is known steps back. */
+.fairuz-btn.know-first-know[aria-pressed='true']:not(:hover) {
+  --body: transparent;
+  --words: var(--color-stone-600);
+}
+
+.know-first-ways {
+  display: flex;
+  grid-column: 2 / -1;
+  flex-direction: column;
+  gap: 16px;
+  padding-block: 14px 4px;
+}
+.know-first-readings {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
+  gap: 16px 28px;
+}
+.know-first-shown > .know-first-readings {
+  margin-top: 16px;
+}
+.know-first-readings > li {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--color-stone-600);
+}
+.know-first-readings b {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--color-stone-900);
+}
+.know-first-readings cite {
+  font-family: var(--font-reading);
+  font-size: 16px;
+  font-style: normal;
+  text-wrap: balance;
+  color: var(--color-stone-950);
+}
+.know-first-why {
+  margin-top: 4px;
+  font-size: 14px;
+  text-wrap: pretty;
+  color: var(--color-stone-900);
+}
+.know-first-add,
+.know-first-open {
+  margin-top: 4px;
+}
+.know-first-open {
+  cursor: pointer;
+  font-weight: 500;
+  color: var(--color-indigo-700);
+  text-decoration: underline;
+  text-decoration-color: var(--color-indigo-300);
+  text-underline-offset: 3px;
+}
+.know-first-open:hover {
+  text-decoration-color: var(--color-indigo-600);
+}
+.know-first-go-over {
+  width: fit-content;
+}
+
+.know-first-list > .know-first-shown {
+  display: block;
+  padding-block: 14px;
+}
+.know-first-list > .know-first-paper + .know-first-shown {
+  padding-block-start: 20px;
+}
+.know-first-list > .know-first-shown:has(+ .know-first-paper) {
+  padding-block-end: 22px;
+}
+.know-first-told {
+  margin-top: 4px;
+  font-size: 15px;
+  line-height: 1.6;
+  text-wrap: pretty;
+}
+.know-first-told + .know-first-told {
+  margin-top: 10px;
+}
+.know-first-told b {
+  margin-inline-end: 0.25em;
+  font-weight: 600;
+}
+
+/* Side by side where there is room, else the map under its words. */
+.know-first-world {
+  display: flex;
+  flex-flow: row wrap;
+  gap: 12px 24px;
+}
+.know-first-world > :first-child {
+  flex: 1 1 260px;
+}
+.know-first-map {
+  position: relative;
+  width: 260px;
+  max-width: 100%;
+  overflow: hidden;
+  border-radius: 14px;
+  corner-shape: squircle;
+}
+.know-first-map svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.know-first-map path {
+  fill: var(--color-stone-300);
+}
+.know-first-map > :is(button, span) {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  border-radius: 9px;
+  corner-shape: squircle;
+  padding: 2px 6px;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 16px;
+  white-space: nowrap;
+}
+.know-first-map > button {
+  cursor: pointer;
+}
+.know-first-map i {
+  width: 8px;
+  height: 8px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: var(--color-main);
+}
+/* The point stays where it is, and the name goes to the side of it that is free. */
+.know-first-map [data-side='right'] {
+  translate: -10px -50%;
+}
+.know-first-map [data-side='left'] {
+  flex-direction: row-reverse;
+  translate: calc(-100% + 10px) -50%;
+}
+.know-first-map [data-side='below'] {
+  flex-direction: column;
+  translate: -50% -6px;
+}
+.know-first-map [data-side='above'] {
+  flex-direction: column-reverse;
+  translate: -50% calc(-100% + 6px);
+}
+.know-first-map > button:hover {
+  background: var(--color-tint);
+}
+.know-first-map > button[aria-pressed='true'] {
+  background: var(--color-chosen);
+  color: var(--color-chosen-words);
+}
+
+.know-first-dates {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+  gap: 14px 18px;
+  overflow: clip;
+  padding-top: 6px;
+}
+.know-first-dates li {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding-top: 18px;
+  font-size: 14px;
+  line-height: 1.5;
+}
+.know-first-dates li::before {
+  position: absolute;
+  top: 5px;
+  inset-inline: 0 -18px;
+  height: 2px;
+  background: var(--color-stone-300);
+  content: '';
+}
+.know-first-dates li:last-child::before {
+  inset-inline-end: 0;
+}
+.know-first-dates li::after {
+  position: absolute;
+  top: 1px;
+  inset-inline-start: 0;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--color-main);
+  content: '';
+}
+.know-first-dates b {
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.know-first [data-part='only'] {
+  --part: var(--color-main);
+}
+.know-first [data-part='0'] {
+  --part: var(--part-0);
+}
+.know-first [data-part='1'] {
+  --part: var(--part-1);
+}
+.know-first [data-part='2'] {
+  --part: var(--part-2);
+}
+.know-first [data-part='3'] {
+  --part: var(--part-3);
+}
+.know-first-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  font-size: 13px;
+  color: var(--color-stone-700);
+}
+.know-first-legend li {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.know-first-legend i {
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+  background: var(--part);
+}
+
+.know-first-bars {
+  display: flex;
+  max-width: 34rem;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 14px;
+  font-size: 13px;
+  color: var(--color-stone-700);
+}
+.know-first-bars table {
+  width: 100%;
+  border-collapse: collapse;
+}
+.know-first-bars th {
+  width: 1%;
+  min-width: min-content;
+  padding-block: 4px;
+  padding-inline-end: 12px;
+  max-width: 9rem;
+  font-weight: 400;
+  text-align: start;
+}
+.know-first-bars td > div {
+  display: flex;
+  align-items: center;
+  /* For the number at the end of the longest bar. */
+  padding-inline-end: 72px;
+}
+.know-first-bars td > div > span {
+  height: 14px;
+  flex-shrink: 0;
+  /* Parts of one bar are told apart by the ground between them. */
+  border-inline-end: 2px solid var(--color-stone-100);
+  background: var(--part);
+}
+.know-first-bars td > div > span:last-of-type {
+  border-start-end-radius: 6px;
+  border-end-end-radius: 4px;
+}
+.know-first-bars b {
+  margin-inline-start: 6px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  color: var(--color-stone-900);
+}
+
+.know-first-lines {
+  display: flex;
+  max-width: 34rem;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 14px;
+}
+.know-first-lines svg {
+  width: 100%;
+  height: auto;
+}
+.know-first-lines text {
+  fill: var(--color-stone-600);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+.know-first-lines .know-first-axis {
+  fill: var(--color-stone-700);
+}
+.know-first-grid {
+  fill: none;
+  stroke: var(--color-stone-300);
+}
+.know-first-hair {
+  fill: none;
+  stroke: var(--color-stone-500);
+}
+.know-first-line {
+  fill: none;
+  stroke: var(--part);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 2;
+}
+.know-first-dot {
+  fill: var(--part);
+  stroke: var(--color-stone-100);
+  stroke-width: 2;
+}
+.know-first-lines figcaption {
+  order: -1;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+  color: var(--color-stone-700);
+}
+
+.know-first-remember {
+  border-top: 1px solid var(--color-stone-200);
+  padding: 12px 22px;
+}
+.know-first-nothing {
+  padding: 24px 22px;
+  color: var(--color-stone-600);
+}
+
+/* In the margin where a chapter begins. */
+.know-first-reminder {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.know-first-reminder > p {
+  color: var(--color-stone-600);
+}
+.know-first-reminder h3 {
+  font-weight: 600;
+}
+.know-first-reminder > div > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-top: 6px;
+}

@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 300">
+  <!-- The contents of a book, open before the chapter that needs something. -->
+  <style>
+    .g { fill: #f2ece1 }
+    .p { fill: #fff }
+    .o { fill: #f3dfb8 }
+    .l { fill: #dcd2c0 }
+    .n { fill: #cbbfa9 }
+    .w { fill: #7a5310 }
+    .c { stroke: #7a5310 }
+    @media (prefers-color-scheme: dark) {
+      .g { fill: #2a261e }
+      .p { fill: #3a342a }
+      .o { fill: #5c4519 }
+      .l { fill: #5a5141 }
+      .n { fill: #6d6250 }
+      .w { fill: #ecc778 }
+      .c { stroke: #ecc778 }
+    }
+  </style>
+  <rect class="g" width="480" height="300"/>
+  <rect class="p" x="104" y="32" width="272" height="236" rx="18"/>
+  <rect class="o" x="92" y="112" width="296" height="88" rx="16"/>
+  <g class="n">
+    <rect x="128" y="58" width="14" height="10" rx="5"/>
+    <rect x="336" y="58" width="16" height="10" rx="5"/>
+    <rect x="128" y="86" width="14" height="10" rx="5"/>
+    <rect x="336" y="86" width="16" height="10" rx="5"/>
+    <rect x="128" y="218" width="14" height="10" rx="5"/>
+    <rect x="336" y="218" width="16" height="10" rx="5"/>
+    <rect x="128" y="246" width="14" height="10" rx="5"/>
+    <rect x="336" y="246" width="16" height="10" rx="5"/>
+  </g>
+  <g class="l">
+    <rect x="158" y="58" width="128" height="10" rx="5"/>
+    <rect x="158" y="86" width="92" height="10" rx="5"/>
+    <rect x="158" y="218" width="142" height="10" rx="5"/>
+    <rect x="158" y="246" width="76" height="10" rx="5"/>
+  </g>
+  <g class="w">
+    <rect x="158" y="130" width="112" height="14" rx="7"/>
+    <rect x="158" y="168" width="78" height="14" rx="7"/>
+  </g>
+  <path class="c" d="m122 137 7 7 13-14" fill="none" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle class="c" cx="132" cy="175" r="8" fill="none" stroke-width="4"/>
+</svg>

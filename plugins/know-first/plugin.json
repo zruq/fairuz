@@ -1,0 +1,468 @@
+{
+  "id": "know-first",
+  "version": "1.0.0",
+  "api": 1,
+  "name": {
+    "en": "What to know first",
+    "fr": "À savoir avant de commencer",
+    "ar": "ما يجب معرفته أولًا"
+  },
+  "about": {
+    "en": "What a book takes for granted, by the chapter that needs it.",
+    "fr": "Ce qu’un livre suppose connu, au chapitre qui en a besoin.",
+    "ar": "ما يفترض الكتاب أنك تعرفه، عند الفصل الذي يحتاج إليه."
+  },
+  "picture": "picture.svg",
+  "author": "Fairuz",
+  "icon": "icon.svg",
+  "items": {
+    "list": {
+      "name": {
+        "en": "What to know first",
+        "fr": "À savoir avant de commencer",
+        "ar": "ما يجب معرفته أولًا"
+      },
+      "plural": {
+        "en": "What to know first",
+        "fr": "À savoir avant de commencer",
+        "ar": "ما يجب معرفته أولًا"
+      },
+      "create": {
+        "en": "See what to know first",
+        "fr": "Voir ce qu’il faut savoir avant",
+        "ar": "عرض ما يجب معرفته أولًا"
+      },
+      "counted": {
+        "en": {
+          "one": "{count} list of what to know first",
+          "other": "{count} lists of what to know first"
+        },
+        "fr": {
+          "one": "{count} liste de choses à savoir avant",
+          "other": "{count} listes de choses à savoir avant"
+        },
+        "ar": {
+          "zero": "لا قوائم بما يجب معرفته أولًا",
+          "one": "قائمة واحدة بما يجب معرفته أولًا",
+          "two": "قائمتان بما يجب معرفته أولًا",
+          "few": "{count} قوائم بما يجب معرفته أولًا",
+          "many": "{count} قائمة بما يجب معرفته أولًا",
+          "other": "{count} قائمة بما يجب معرفته أولًا"
+        }
+      },
+      "askForNew": {
+        "message": {
+          "en": "What should I know before I start?",
+          "fr": "Que faut-il savoir avant de commencer ?",
+          "ar": "ماذا ينبغي أن أعرف قبل أن أبدأ؟"
+        },
+        "aid": "make"
+      },
+      "openers": [
+        {
+          "message": {
+            "en": "Is there something shorter I can read?",
+            "fr": "Y a-t-il quelque chose de plus court à lire ?",
+            "ar": "هل هناك ما هو أقصر لأقرأه؟"
+          }
+        },
+        {
+          "message": {
+            "en": "What can I leave out?",
+            "fr": "Que puis-je laisser de côté ?",
+            "ar": "ما الذي يمكنني تركه؟"
+          }
+        },
+        {
+          "message": {
+            "en": "Make me a plan",
+            "fr": "Fais-moi un programme",
+            "ar": "أعدّ لي خطة"
+          }
+        }
+      ],
+      "readable": true,
+      "icon": "icon.svg"
+    }
+  },
+  "aids": {
+    "make": {
+      "label": {
+        "en": "What to know first",
+        "fr": "À savoir avant de commencer",
+        "ar": "ما يجب معرفته أولًا"
+      },
+      "message": {
+        "en": "What should I know before I start?",
+        "fr": "Que faut-il savoir avant de commencer ?",
+        "ar": "ماذا ينبغي أن أعرف قبل أن أبدأ؟"
+      },
+      "description": "What a book, a course or a paper takes for granted, by the chapter that needs it, with what to read for it. Also who wrote it, when, and what it is answering.",
+      "recipe": "aids/make.md",
+      "makes": "list",
+      "next": {
+        "onFirstPages": true,
+        "recipeOnly": true
+      }
+    }
+  },
+  "tools": [
+    {
+      "name": "know_first_save",
+      "label": {
+        "en": "Saved what to know first",
+        "fr": "Enregistré ce qu’il faut savoir avant",
+        "ar": "حفظ ما يجب معرفته أولًا"
+      },
+      "doing": {
+        "en": "Writing what to know first",
+        "fr": "Rédige ce qu’il faut savoir avant",
+        "ar": "يكتب ما يجب معرفته أولًا"
+      },
+      "description": "Save what the learner should know before they read a book, a course or a paper: its parts, each with what it takes for granted and where to learn that. Get the recipe `know-first/make` first (get_recipe), when this chat does not have it. Nothing to save when nothing is needed: say so in your reply. Leave out every field that does not apply, and never fill it with something. The texts are one line of Markdown, with math as $...$. One that is there is written again as a whole: know_first_read gives it as it is.",
+      "input": {
+        "type": "object",
+        "properties": {
+          "itemId": {
+            "type": "string",
+            "description": "To write one again: its id, as the results of these tools and get_project_context name it. All of it is replaced, and what the learner did in it stays."
+          },
+          "title": {
+            "type": "string",
+            "description": "For a new one: “What to know first” in the language of the learner, then the name of the book. One that is there keeps its name, which the learner changes in its menu"
+          },
+          "book": {
+            "type": "object",
+            "properties": {
+              "title": {
+                "type": "string",
+                "description": "Its title, in its own language"
+              },
+              "author": {
+                "type": "string",
+                "description": "Who wrote it"
+              }
+            },
+            "required": ["title"]
+          },
+          "resourceId": {
+            "type": "string",
+            "description": "Its file"
+          },
+          "parts": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 40,
+            "description": "The chapters that matter here, in the order of the book",
+            "items": {
+              "type": "object",
+              "properties": {
+                "title": {
+                  "type": "string",
+                  "description": "By its own name"
+                },
+                "number": {
+                  "type": "string",
+                  "description": "“4”, or “4–8” for some that go together"
+                },
+                "pageNum": {
+                  "type": "integer",
+                  "description": "The PDF page it begins on"
+                },
+                "resourceId": {
+                  "type": "string",
+                  "description": "Only when it is in another file"
+                },
+                "begins": {
+                  "type": "boolean",
+                  "description": "true on the one to begin reading with"
+                },
+                "remark": {
+                  "type": "string",
+                  "description": "A few words, only when they are needed: “Leave it for the end.”, “Rings can wait until here.”"
+                },
+                "needs": {
+                  "type": "array",
+                  "maxItems": 6,
+                  "description": "What the learner has to have before this part, and not earlier. Each is one of two: something to learn, with `uses`, or something a few sentences are enough for, with `told` and never `uses`.",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "name": {
+                        "type": "string",
+                        "maxLength": 100,
+                        "description": "What it is called"
+                      },
+                      "uses": {
+                        "type": "string",
+                        "description": "To learn: which part of it this book uses, in a few words"
+                      },
+                      "known": {
+                        "type": "boolean",
+                        "description": "To learn: true when they said that they have it"
+                      },
+                      "told": {
+                        "type": "string",
+                        "description": "All there is to know of it here, in two or three sentences"
+                      },
+                      "places": {
+                        "type": "array",
+                        "maxItems": 12,
+                        "description": "With `told` or in its place, when a map is quicker to see",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "name": {
+                              "type": "string",
+                              "maxLength": 60
+                            },
+                            "lat": {
+                              "type": "number",
+                              "minimum": -85,
+                              "maximum": 85
+                            },
+                            "lon": {
+                              "type": "number",
+                              "minimum": -180,
+                              "maximum": 180
+                            },
+                            "about": {
+                              "type": "string",
+                              "description": "One sentence"
+                            }
+                          },
+                          "required": ["name", "lat", "lon"]
+                        }
+                      },
+                      "dates": {
+                        "type": "array",
+                        "maxItems": 8,
+                        "description": "With `told` or in its place, when a line of dates is quicker to see",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "when": {
+                              "type": "string",
+                              "maxLength": 40
+                            },
+                            "what": {
+                              "type": "string",
+                              "maxLength": 200,
+                              "description": "One short sentence"
+                            }
+                          },
+                          "required": ["when", "what"]
+                        }
+                      },
+                      "chart": {
+                        "type": "object",
+                        "description": "With `told` or in its place, when a small chart is quicker to see. bars takes unit, parts and rows; lines takes x, y and lines.",
+                        "properties": {
+                          "kind": {
+                            "type": "string",
+                            "enum": ["bars", "lines"]
+                          },
+                          "unit": {
+                            "type": "string",
+                            "description": "What the numbers count"
+                          },
+                          "parts": {
+                            "type": "array",
+                            "maxItems": 4,
+                            "description": "What each bar is made of, one name when it has no parts",
+                            "items": {
+                              "type": "string",
+                              "maxLength": 60
+                            }
+                          },
+                          "rows": {
+                            "type": "array",
+                            "maxItems": 8,
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "label": {
+                                  "type": "string",
+                                  "maxLength": 60
+                                },
+                                "values": {
+                                  "type": "array",
+                                  "maxItems": 4,
+                                  "description": "One for each of `parts`",
+                                  "items": {
+                                    "type": "number"
+                                  }
+                                }
+                              },
+                              "required": ["label", "values"]
+                            }
+                          },
+                          "x": {
+                            "type": "string",
+                            "maxLength": 60,
+                            "description": "The name of the axis"
+                          },
+                          "y": {
+                            "type": "string",
+                            "maxLength": 60,
+                            "description": "The name of the axis"
+                          },
+                          "lines": {
+                            "type": "array",
+                            "maxItems": 4,
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "name": {
+                                  "type": "string",
+                                  "maxLength": 60
+                                },
+                                "points": {
+                                  "type": "array",
+                                  "maxItems": 200,
+                                  "description": "Each is [x, y]",
+                                  "items": {
+                                    "type": "array",
+                                    "items": {
+                                      "type": "number"
+                                    }
+                                  }
+                                }
+                              },
+                              "required": ["name", "points"]
+                            }
+                          }
+                        },
+                        "required": ["kind"]
+                      },
+                      "readings": {
+                        "type": "array",
+                        "maxItems": 3,
+                        "description": "What to read for it",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "title": {
+                              "type": "string",
+                              "description": "Of the book, the notes or the page"
+                            },
+                            "author": {
+                              "type": "string",
+                              "description": "Who wrote it"
+                            },
+                            "part": {
+                              "type": "string",
+                              "description": "“chapters 2 and 3, about 110 pages”"
+                            },
+                            "why": {
+                              "type": "string",
+                              "description": "One sentence true of no other book, or how to read it for this one"
+                            },
+                            "suits": {
+                              "type": "string",
+                              "enum": ["again", "new"],
+                              "description": "again: for who had it once. new: for who never did. Left out when for both."
+                            },
+                            "address": {
+                              "type": "string",
+                              "description": "A free and legal copy on the web, with https:, whose address you are sure of: the text itself, not a page about it"
+                            },
+                            "resourceId": {
+                              "type": "string",
+                              "description": "Its file, when it is in this project already"
+                            }
+                          },
+                          "required": ["title"]
+                        }
+                      }
+                    },
+                    "required": ["name"]
+                  }
+                },
+                "notes": {
+                  "type": "array",
+                  "maxItems": 8,
+                  "description": "Something small that only one passage needs, put in its margin",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "name": {
+                        "type": "string",
+                        "maxLength": 100,
+                        "description": "A few words, shown in the list"
+                      },
+                      "pageNum": {
+                        "type": "integer",
+                        "description": "The PDF page"
+                      },
+                      "firstWords": {
+                        "type": "string",
+                        "maxLength": 300,
+                        "description": "The first 5 to 10 words of the passage, copied as they are on the page"
+                      },
+                      "lastWords": {
+                        "type": "string",
+                        "maxLength": 300,
+                        "description": "Its last 5 to 10 words. Left out when firstWords is all of it."
+                      },
+                      "bbox": {
+                        "type": "object",
+                        "description": "In place of words on a page without text: the part of the page, 0 to 1",
+                        "properties": {
+                          "x": {
+                            "type": "number"
+                          },
+                          "y": {
+                            "type": "number"
+                          },
+                          "width": {
+                            "type": "number"
+                          },
+                          "height": {
+                            "type": "number"
+                          }
+                        },
+                        "required": ["x", "y", "width", "height"]
+                      },
+                      "picture": {
+                        "type": "integer",
+                        "description": "In place of words in a file that is text: the number a picture has on the page"
+                      },
+                      "text": {
+                        "type": "string",
+                        "maxLength": 600,
+                        "description": "One to three sentences"
+                      }
+                    },
+                    "required": ["name", "pageNum", "text"]
+                  }
+                }
+              },
+              "required": ["title"]
+            }
+          }
+        },
+        "required": ["book", "parts"]
+      }
+    },
+    {
+      "name": "know_first_read",
+      "label": {
+        "en": "Read what to know first",
+        "fr": "Lecture de ce qu’il faut savoir avant",
+        "ar": "قراءة ما يجب معرفته أولًا"
+      },
+      "description": "Read a list of what to know first with all that is saved of it, as know_first_save takes it: before you write it again, unless you wrote it in this chat.",
+      "input": {
+        "type": "object",
+        "properties": {
+          "itemId": {
+            "type": "string"
+          }
+        },
+        "required": ["itemId"]
+      },
+      "answerMaxChars": 100000
+    }
+  ]
+}
