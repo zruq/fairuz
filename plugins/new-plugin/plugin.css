@@ -1,0 +1,20 @@
+.new-plugin-list {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  max-width: 40rem;
+  margin-inline: auto;
+  padding: 1.5rem;
+  font-size: var(--fairuz-size);
+  color: var(--fairuz-text);
+}
+.new-plugin-list form,
+.new-plugin-list li {
+  display: flex;
+  gap: 0.75rem;
+  align-items: center;
+  justify-content: space-between;
+}
+.new-plugin-list input {
+  flex: 1;
+}

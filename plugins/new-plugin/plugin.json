@@ -1,0 +1,60 @@
+{
+  "id": "new-plugin",
+  "version": "1.0.0",
+  "api": 1,
+  "name": { "en": "New plugin" },
+  "about": { "en": "Lists of what you want to keep of a text." },
+  "picture": "picture.svg",
+  "icon": "icon.svg",
+  "items": {
+    "list": {
+      "name": { "en": "List", "fr": "Liste", "ar": "قائمة" },
+      "plural": { "en": "Lists", "fr": "Listes", "ar": "قوائم" },
+      "create": { "en": "New list", "fr": "Nouvelle liste", "ar": "قائمة جديدة" },
+      "counted": {
+        "en": { "one": "{count} list", "other": "{count} lists" },
+        "fr": { "one": "{count} liste", "other": "{count} listes" },
+        "ar": {
+          "one": "قائمة واحدة",
+          "two": "قائمتان",
+          "few": "{count} قوائم",
+          "other": "{count} قائمة"
+        }
+      },
+      "icon": "icon.svg"
+    }
+  },
+  "selection": {
+    "add": {
+      "label": { "en": "Add to list", "fr": "Ajouter à la liste", "ar": "أضف إلى القائمة" },
+      "done": { "en": "Added", "fr": "Ajouté", "ar": "أُضيف" },
+      "icon": "icon.svg"
+    }
+  },
+  "tools": [
+    {
+      "name": "new_plugin_add",
+      "label": {
+        "en": "Added to your list",
+        "fr": "Ajouté à votre liste",
+        "ar": "أُضيف إلى قائمتك"
+      },
+      "description": "Add lines to a list of the learner's, when they ask for that. Say which with title. Without one they go to the list changed last, or to a new one when there is none.",
+      "input": {
+        "type": "object",
+        "properties": {
+          "lines": {
+            "type": "array",
+            "description": "One short text for each, in the learner's language",
+            "items": { "type": "string" }
+          },
+          "title": {
+            "type": "string",
+            "description": "Name of a list; made when there is none"
+          }
+        },
+        "required": ["lines"]
+      }
+    }
+  ]
+}

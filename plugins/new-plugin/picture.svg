@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 300">
+  <!-- For Settings. No words in it, and colours for both themes. -->
+  <style>
+    .ground { fill: #ece9f4 }
+    .paper { fill: #fff }
+    .line { fill: #cfc9e2 }
+    .mark { fill: #6f63b8 }
+    @media (prefers-color-scheme: dark) {
+      .ground { fill: #2a2739 }
+      .paper { fill: #3a364d }
+      .line { fill: #5f5a7a }
+      .mark { fill: #aaa1ec }
+    }
+  </style>
+  <rect class="ground" width="480" height="300"/>
+  <rect class="paper" x="120" y="44" width="240" height="212" rx="20"/>
+  <g class="mark">
+    <circle cx="160" cy="96" r="9"/>
+    <circle cx="160" cy="150" r="9"/>
+    <circle cx="160" cy="204" r="9"/>
+  </g>
+  <g class="line">
+    <rect x="186" y="89" width="134" height="14" rx="7"/>
+    <rect x="186" y="143" width="100" height="14" rx="7"/>
+    <rect x="186" y="197" width="118" height="14" rx="7"/>
+  </g>
+</svg>
