@@ -1,0 +1,152 @@
+/*
+ * The frame of every page: the page lies on the window with rounded corners, and the strip on
+ * top of it has the tabs at its start and what can be done there at its end.
+ */
+.frame {
+  display: flex;
+  min-width: 0;
+  min-height: 0;
+  flex-direction: column;
+  overflow: hidden;
+  border: 1px solid var(--color-stone-200);
+  border-bottom: 0;
+  border-start-start-radius: 14px;
+  background: var(--color-stone-50);
+}
+/* The chat beside it has the line between them. */
+.frame:not([data-alone]) {
+  border-inline-end: 0;
+}
+.frame[data-alone] {
+  border-start-end-radius: 14px;
+  margin-inline-end: 8px;
+}
+/* Without a sidebar it is as wide as what is in it: the cards, 22 px beside them, and its lines. */
+.frame[data-contained] {
+  height: 100%;
+  margin-inline: max(8px, (100% - 1158px) / 2);
+}
+
+.frame-strip {
+  container: strip / inline-size;
+  display: flex;
+  height: 40px;
+  flex-shrink: 0;
+  border-bottom: 1px solid var(--color-stone-200);
+  background: var(--color-stone-100);
+}
+.frame-strip > [role='tablist'] {
+  display: flex;
+  min-width: 0;
+  flex: 1;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.frame-tab {
+  position: relative;
+  display: flex;
+  max-width: 14.5rem;
+  flex-shrink: 0;
+  cursor: pointer;
+  align-items: center;
+  gap: 8px;
+  border-inline-end: 1px solid var(--color-stone-200);
+  outline-offset: -3px;
+  padding-inline: 14px;
+  color: var(--color-stone-600);
+  font-size: 13px;
+  user-select: none;
+}
+/* One that can be closed: they give way to each other before the strip has to be scrolled. */
+.frame-tab.is-open {
+  min-width: 8.5rem;
+  flex-shrink: 1;
+  padding-inline: 12px 6px;
+}
+.frame-tab:hover {
+  background: var(--color-tint);
+  color: var(--color-stone-950);
+}
+.frame-tab[aria-selected='true'] {
+  margin-bottom: -1px;
+  background: var(--color-stone-50);
+  color: var(--color-stone-950);
+}
+.frame-tab:not(.is-open)[aria-selected='true'] {
+  font-weight: 500;
+}
+.frame-tab > svg {
+  flex-shrink: 0;
+  color: var(--color-tool);
+}
+/* Quieter: one that is open in passing, and the one in the side that is not in use. */
+.frame-tab-name.is-quiet {
+  color: var(--color-stone-500);
+}
+.frame-tab > .fairuz-btn {
+  width: 22px;
+  height: 22px;
+  opacity: 0;
+}
+.frame-tab:is(:hover, [aria-selected='true']) > .fairuz-btn {
+  opacity: 1;
+}
+
+.frame-end {
+  display: flex;
+  max-width: 45%;
+  flex-shrink: 0;
+}
+/* As high as the strip, like the tabs at its other end, and up to the corner of the frame. */
+.frame-end > .fairuz-btn {
+  --words: var(--color-stone-600);
+  width: auto;
+  min-width: 40px;
+  height: 100%;
+  border-radius: 0;
+  gap: 8px;
+  outline-offset: -3px;
+  padding-inline: 13px;
+  font-weight: 400;
+}
+.frame-end > .fairuz-btn:is(:hover, [data-popup-open]) {
+  --words: var(--color-stone-950);
+}
+.frame-end > .fairuz-btn:is(:disabled, [data-disabled]) {
+  --words: var(--color-off-words);
+}
+/* The page a chat is about. */
+.frame-end > .fairuz-citation-btn {
+  align-self: center;
+  margin-inline: 4px;
+}
+/* A long name gives way, and what stands after it stays in sight. */
+.frame-end > .fairuz-btn:has(bdi) {
+  min-width: 0;
+  flex-shrink: 1;
+}
+/* In the half of a small window the tabs need the room more than a menu that narrows nothing now. */
+@container strip (max-width: 440px) {
+  .frame-end > .fairuz-btn.is-idle {
+    display: none;
+  }
+}
+/* What one comes here to do besides opening something. */
+.frame-end > .is-main {
+  --words: var(--color-stone-950);
+  border-inline-start: 1px solid var(--color-stone-200);
+  margin-inline-start: 6px;
+  padding-inline: 16px;
+  font-weight: 500;
+}
+.frame-end > .is-main svg {
+  color: var(--color-nuqta);
+}
+/* With the room for a scrollbar on both sides. */
+.frame[data-contained] .ov-page {
+  padding-inline: 12px;
+}
+/* Its words end where the cards do. */
+.frame[data-contained] .frame-end > .fairuz-btn:last-child {
+  padding-inline-end: 21px;
+}

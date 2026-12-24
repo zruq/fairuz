@@ -1,0 +1,25 @@
+/*
+ * What the style sheets of plugins go by, named after what each is for. These names keep
+ * working when the look of the app changes, and `plugins/AGENTS.md` lists them all.
+ */
+:root {
+  --fairuz-text: var(--color-stone-900);
+  --fairuz-text-soft: var(--color-stone-600);
+  --fairuz-line: var(--color-stone-200);
+  --fairuz-page: var(--color-stone-100);
+  --fairuz-surface: var(--color-white);
+  --fairuz-tint: var(--color-tint);
+  --fairuz-accent: var(--color-indigo-600);
+  --fairuz-danger: var(--color-red-700);
+
+  --fairuz-size-small: var(--text-xs);
+  --fairuz-size: var(--text-sm);
+  --fairuz-size-large: var(--text-lg);
+  --fairuz-size-title: var(--text-2xl);
+  --fairuz-font: var(--font-sans);
+  --fairuz-font-reading: var(--font-reading);
+
+  /* As `rounded-control` and `rounded-sheet` have them. */
+  --fairuz-radius: 11px;
+  --fairuz-radius-large: 15px;
+}

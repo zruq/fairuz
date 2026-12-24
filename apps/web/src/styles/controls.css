@@ -1,0 +1,813 @@
+/*
+ * Buttons, tabs, menus, fields and what floats.
+ *
+ * A control is one flat shape in one color. What it is and what it is doing is said by that color
+ * alone: ink for the main button, a tint for the others, nothing for the quiet ones. No lines,
+ * shadows or gradients. Turquoise is kept for the tutor, for links, and for what is shown or
+ * chosen. The mark's leaning square stands for the tutor and never for a choice.
+ */
+@theme {
+  /* The main button. Where there are three: at rest, under the pointer, pressed or at work. */
+  --color-main: #114858;
+  --color-main-over: #1a586a;
+  --color-main-down: #0b3643;
+  --color-main-words: #fff;
+  /* The stone in it while it works. */
+  --color-main-nuqta: #3ac2dd;
+
+  /* The other buttons, and what is under the pointer. */
+  --color-tint: rgb(8 74 96 / 0.12);
+  --color-tint-over: rgb(8 74 96 / 0.18);
+  --color-tint-down: rgb(8 74 96 / 0.25);
+  --color-tint-words: #12303a;
+  /* A button without a tint, and the icons of a tool bar. */
+  --color-quiet: #3f4f55;
+  --color-tool: #4c5b61;
+
+  /* The press that deletes; words that lead to it. */
+  --color-danger: #a8322e;
+  --color-danger-over: #b83c37;
+  --color-danger-down: #8a2522;
+  --color-danger-words: #97241f;
+  --color-danger-tint: rgb(168 50 46 / 0.12);
+
+  /* Shown, chosen or switched on: stronger on something small than on a whole row or a place. */
+  --color-chosen: #bce2e6;
+  --color-chosen-over: #add9dd;
+  --color-chosen-wide: #d9f0f2;
+  --color-chosen-place: #eaf7f8;
+  --color-chosen-edge: #1b7f98;
+  --color-chosen-words: #0b3844;
+
+  --color-off: rgb(8 74 96 / 0.05);
+  --color-off-words: #7c898e;
+
+  /* The line of a field, and of an empty box or ring: at least 3 to 1. */
+  --color-edge: #7b8a90;
+
+  /* A right answer. A wrong one has the red of deleting. */
+  --color-correct: #00704e;
+  --color-correct-words: #005c42;
+  --color-correct-tint: rgb(0 112 78 / 0.11);
+
+  /* A word that a search found, wherever it is found. */
+  --color-found: rgb(255 185 161 / 0.65);
+  --color-found-now: rgb(255 158 125 / 0.75);
+
+  /* Selected text, and the passage being picked. */
+  --color-selected: rgb(1 126 153 / 0.25);
+
+  /* Behind the picture of a plugin that paints no ground, in both themes: it has one drawing. */
+  --color-picture: #eaf1f3;
+
+  --color-sheet: #fff;
+  --shadow-sheet:
+    0 0 1px rgb(15 40 48 / 0.35), 0 2px 5px rgb(15 40 48 / 0.08),
+    0 12px 28px -8px rgb(15 40 48 / 0.26);
+  --color-message: #114858;
+  /* The head of a saved item. */
+  --color-cover: #114858;
+  /* Over the page, under a dialog. */
+  --color-scrim: rgb(15 40 48 / 0.4);
+}
+
+[data-theme='dark'] {
+  /* Ink on a dark ground is the paper's side of it: pale, with ink for words. */
+  --color-main: #a5c8d4;
+  --color-main-over: #b4d3dd;
+  --color-main-down: #8fb4c1;
+  --color-main-words: #0f2830;
+  --color-main-nuqta: #016478;
+
+  --color-tint: rgb(176 224 238 / 0.14);
+  --color-tint-over: rgb(176 224 238 / 0.19);
+  --color-tint-down: rgb(176 224 238 / 0.24);
+  --color-tint-words: #e2eaec;
+  --color-quiet: #b3bec1;
+  --color-tool: #a4b0b3;
+
+  --color-danger: #b43f3b;
+  --color-danger-over: #c04a45;
+  --color-danger-down: #8f2f2c;
+  --color-danger-words: #f0a09c;
+  --color-danger-tint: rgb(240 120 114 / 0.16);
+
+  --color-chosen: #075566;
+  --color-chosen-over: #09606f;
+  --color-chosen-wide: #0b3d49;
+  --color-chosen-place: #10333c;
+  --color-chosen-edge: #2f9db8;
+  --color-chosen-words: #c7eef7;
+
+  --color-off: rgb(176 224 238 / 0.06);
+  --color-off-words: #7f8b8e;
+  --color-edge: #748185;
+
+  --color-correct: #7fd9ac;
+  --color-correct-words: #a3e5c4;
+  --color-correct-tint: rgb(127 217 172 / 0.13);
+
+  --color-found: rgb(255 158 125 / 0.35);
+  --color-found-now: rgb(255 158 125 / 0.45);
+
+  --color-selected: rgb(58 194 221 / 0.3);
+
+  --color-sheet: #2b3639;
+  --shadow-sheet: 0 0 1px rgb(0 0 0 / 0.6), 0 12px 28px -6px rgb(0 0 0 / 0.5);
+  --color-message: #1f5668;
+  --color-cover: #0f3d4b;
+  --color-scrim: rgb(5 9 10 / 0.55);
+}
+
+/* The corners of a control, of what floats, and of a dialog: softer than an arc. */
+@utility rounded-control {
+  border-radius: 11px;
+  corner-shape: squircle;
+}
+@utility rounded-sheet {
+  border-radius: 15px;
+  corner-shape: squircle;
+}
+@utility rounded-dialog {
+  border-radius: 18px;
+  corner-shape: squircle;
+}
+
+@layer base {
+  /* Where the keyboard is: the same line on everything. In a list it lies inside the row. */
+  :focus-visible {
+    outline: 2px solid var(--color-nuqta);
+    outline-offset: 2px;
+  }
+}
+
+@layer components {
+  .fairuz-btn {
+    --body: transparent;
+    --words: var(--color-quiet);
+    position: relative;
+    display: inline-flex;
+    height: 28px;
+    flex-shrink: 0;
+    cursor: pointer;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    border-radius: 11px;
+    corner-shape: squircle;
+    padding-inline: 12px;
+    background: var(--body);
+    color: var(--words);
+    font-size: 13px;
+    line-height: 20px;
+    font-weight: 500;
+    white-space: nowrap;
+    user-select: none;
+    transition:
+      background-color 0.15s cubic-bezier(0.4, 0, 0.2, 1),
+      color 0.15s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+  .fairuz-btn svg {
+    flex-shrink: 0;
+  }
+  .fairuz-btn:is([data-variant='primary'], [data-variant='danger']) {
+    padding-inline: 13px;
+  }
+  .fairuz-btn[data-icon] {
+    padding-inline-start: 10px;
+  }
+  .fairuz-btn[data-more] {
+    padding-inline-end: 9px;
+  }
+  .fairuz-btn[data-only-icon] {
+    --words: var(--color-tool);
+    width: 28px;
+    padding-inline: 0;
+  }
+  .fairuz-btn[data-only-icon][data-variant='primary'] {
+    width: 32px;
+  }
+
+  .fairuz-btn[data-variant='primary'] {
+    --body: var(--color-main);
+    --words: var(--color-main-words);
+    --color-nuqta: var(--color-main-nuqta);
+  }
+  .fairuz-btn[data-variant='danger'] {
+    --body: var(--color-danger);
+    --words: #fff;
+  }
+  .fairuz-btn:is([data-variant='secondary'], [data-variant='danger-soft']) {
+    --body: var(--color-tint);
+    --words: var(--color-tint-words);
+  }
+  .fairuz-btn[data-variant='danger-soft'] {
+    --words: var(--color-danger-words);
+  }
+
+  .fairuz-btn[data-variant='primary']:hover {
+    --body: var(--color-main-over);
+  }
+  .fairuz-btn[data-variant='danger']:hover {
+    --body: var(--color-danger-over);
+  }
+  .fairuz-btn:is([data-variant='secondary'], [data-variant='danger-soft']):is(
+      :hover,
+      [data-popup-open]
+    ) {
+    --body: var(--color-tint-over);
+  }
+  .fairuz-btn[data-variant='ghost']:is(:hover, [data-popup-open]) {
+    --body: var(--color-tint);
+    --words: var(--color-tint-words);
+  }
+
+  .fairuz-btn:active {
+    transition-duration: 0.04s;
+  }
+  .fairuz-btn[data-variant='primary']:is(:active, [aria-busy='true']) {
+    --body: var(--color-main-down);
+  }
+  .fairuz-btn[data-variant='danger']:is(:active, [aria-busy='true']) {
+    --body: var(--color-danger-down);
+  }
+  .fairuz-btn:is(
+      [data-variant='secondary'],
+      [data-variant='danger-soft'],
+      [data-variant='ghost']
+    ):is(:active, [aria-busy='true']) {
+    --body: var(--color-tint-down);
+  }
+  .fairuz-btn[data-variant='ghost']:is(:active, [aria-busy='true']) {
+    --words: var(--color-tint-words);
+  }
+
+  .fairuz-btn:is([aria-pressed='true'], [data-on]) {
+    --body: var(--color-chosen);
+    --words: var(--color-chosen-words);
+  }
+  .fairuz-btn:is([aria-pressed='true'], [data-on]):is(:hover, :active) {
+    --body: var(--color-chosen-over);
+    --words: var(--color-chosen-words);
+  }
+
+  /* Still under the pointer, so that its title can say why. */
+  .fairuz-btn:is(:disabled, [data-disabled]):not([aria-busy='true']) {
+    --body: transparent;
+    --words: var(--color-off-words);
+    --color-nuqta: currentColor;
+    cursor: default;
+  }
+  .fairuz-btn:is(:disabled, [data-disabled]):is(
+      :not([data-variant='ghost']),
+      [aria-pressed='true']
+    ):not([aria-busy='true']) {
+    --body: var(--color-off);
+  }
+  .fairuz-btn[aria-busy='true'] {
+    cursor: default;
+    pointer-events: none;
+  }
+
+  /* One button that floats alone, over a page or a picture: its own box, with nothing around it. */
+  .fairuz-btn.is-floating {
+    --body: var(--color-sheet);
+    --words: var(--color-tint-words);
+    box-shadow: var(--shadow-sheet);
+  }
+  .fairuz-btn.is-floating:hover {
+    --body: color-mix(in srgb, var(--color-tint-words) 9%, var(--color-sheet));
+  }
+  .fairuz-btn.is-floating:active {
+    --body: color-mix(in srgb, var(--color-tint-words) 18%, var(--color-sheet));
+  }
+
+  /* The stone of something at work, where there is no room for the mark. */
+  .fairuz-stone {
+    flex-shrink: 0;
+    overflow: visible;
+    margin-inline: -2px -1px;
+    fill: var(--color-nuqta);
+  }
+  .fairuz-stone polygon {
+    transform-origin: 6px -1px;
+    animation: fairuz-stone-swing 1.7s infinite;
+  }
+  @keyframes fairuz-stone-swing {
+    0%,
+    100% {
+      transform: rotate(0deg);
+      animation-timing-function: ease-out;
+    }
+    25% {
+      transform: rotate(32deg);
+      animation-timing-function: ease-in-out;
+    }
+    75% {
+      transform: rotate(-32deg);
+      animation-timing-function: ease-in;
+    }
+  }
+
+  /* Tabs, and a few choices side by side: words, and the one that is shown is switched on. */
+  .fairuz-tab {
+    display: inline-flex;
+    height: 28px;
+    cursor: pointer;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    border-radius: 11px;
+    corner-shape: squircle;
+    padding-inline: 11px;
+    color: var(--color-quiet);
+    font-size: 13px;
+    line-height: 20px;
+    font-weight: 500;
+    white-space: nowrap;
+    transition:
+      background-color 0.15s,
+      color 0.15s;
+  }
+  .fairuz-tab:hover {
+    background: var(--color-tint);
+    color: var(--color-tint-words);
+  }
+  .fairuz-tab:is([aria-selected='true'], [aria-pressed='true'], [data-active], :has(:checked)) {
+    background: var(--color-chosen);
+    color: var(--color-chosen-words);
+  }
+
+  /* What floats over the page: no line around it, and a shadow of ink because it does float. */
+  .fairuz-sheet {
+    border-radius: 15px;
+    corner-shape: squircle;
+    background: var(--color-sheet);
+    box-shadow: var(--shadow-sheet);
+    color: var(--color-stone-900);
+    outline: none;
+  }
+  .fairuz-sheet.is-dialog {
+    border-radius: 18px;
+  }
+  [data-theme='dark'] .fairuz-sheet {
+    --color-chosen: #0a5f72;
+    --color-chosen-over: #0c6a7f;
+  }
+
+  /* A menu: the same room on all its sides, and the corners of its rows go along with its own. */
+  .fairuz-menu {
+    border-radius: 17px;
+    padding: 7px;
+  }
+  .fairuz-menu .fairuz-row {
+    min-height: 33px;
+    gap: 11px;
+    padding: 4px 11px;
+    font-size: 13.5px;
+  }
+  .fairuz-menu .fairuz-row > svg {
+    width: 16px;
+    height: 16px;
+  }
+  .fairuz-menu [role='separator'] {
+    height: 1px;
+    margin: 7px 11px;
+    background: var(--color-tint);
+  }
+  /* What stands at the end of a row: how many there are, or what else to know. */
+  .fairuz-menu .fairuz-row > small {
+    flex-shrink: 0;
+    margin-inline-start: auto;
+    padding-inline-start: 12px;
+    color: var(--color-stone-600);
+    font-size: 12px;
+    font-weight: 400;
+  }
+
+  /* A row of a menu, or of a list that stays. */
+  .fairuz-row {
+    display: flex;
+    width: 100%;
+    min-height: 28px;
+    cursor: pointer;
+    align-items: center;
+    gap: 8px;
+    border-radius: 11px;
+    corner-shape: squircle;
+    padding: 4px 9px;
+    color: var(--color-tint-words);
+    font-size: 13px;
+    line-height: 20px;
+    text-align: start;
+    user-select: none;
+    outline-offset: -2px;
+  }
+  .fairuz-row > svg {
+    flex-shrink: 0;
+    color: var(--color-tool);
+  }
+  .fairuz-row:is(:hover, [data-highlighted], [data-popup-open]) {
+    background: var(--color-tint);
+  }
+  .fairuz-row:active {
+    background: var(--color-tint-down);
+  }
+  .fairuz-row[data-highlighted] {
+    outline: none;
+  }
+  .fairuz-row:is([data-checked], [aria-checked='true']) {
+    background: var(--color-chosen);
+    color: var(--color-chosen-words);
+  }
+  .fairuz-row:is([data-checked], [aria-checked='true']) > svg {
+    color: inherit;
+  }
+  .fairuz-row:is([data-checked], [aria-checked='true']):is(:hover, [data-highlighted]) {
+    background: var(--color-chosen-over);
+  }
+  /* Where a tick at its end says it, it is said once. */
+  .fairuz-row.is-ticked[data-checked] {
+    background: none;
+    color: var(--color-stone-950);
+    font-weight: 500;
+  }
+  .fairuz-row.is-ticked[data-checked]:is(:hover, [data-highlighted]) {
+    background: var(--color-tint);
+  }
+  .fairuz-row.is-ticked[data-checked] > svg {
+    color: var(--color-tool);
+  }
+  .fairuz-row.is-ticked > .fairuz-tick {
+    display: flex;
+    width: 15px;
+    flex-shrink: 0;
+    color: var(--color-chosen-edge);
+  }
+  .fairuz-row[data-danger],
+  .fairuz-row[data-danger] > svg {
+    color: var(--color-danger-words);
+  }
+  .fairuz-row[data-danger]:is(:hover, [data-highlighted]) {
+    background: var(--color-danger-tint);
+  }
+  .fairuz-row:is(:disabled, [data-disabled]) {
+    background: none;
+    color: var(--color-off-words);
+    cursor: default;
+  }
+  .fairuz-row:is(:disabled, [data-disabled]) > svg {
+    color: inherit;
+  }
+  /* The one that is open, in a list that stays. */
+  .fairuz-row[aria-current] {
+    background: var(--color-chosen-wide);
+    color: var(--color-stone-950);
+    font-weight: 500;
+  }
+  .fairuz-row[aria-current]:is(:hover, [data-highlighted]) {
+    background: var(--color-chosen);
+  }
+  .fairuz-row[aria-current] > svg:first-child {
+    color: var(--color-nuqta);
+  }
+
+  /* On ink, in both themes: what is pressed is white on it, and what is chosen is white itself. */
+  .fairuz-message,
+  .fairuz-on-ink {
+    --color-quiet: #fff;
+    --color-tool: #d6e8ed;
+    --color-tint-words: #fff;
+    --color-tint: rgb(255 255 255 / 0.16);
+    --color-tint-over: rgb(255 255 255 / 0.21);
+    --color-tint-down: rgb(255 255 255 / 0.26);
+    --color-off-words: rgb(255 255 255 / 0.6);
+    --color-nuqta: #6fd6ea;
+    color: #fff;
+  }
+  .fairuz-on-ink {
+    --color-main: #fff;
+    --color-main-over: #e3f0f3;
+    --color-main-down: #cfe3e8;
+    --color-main-words: #114858;
+    --color-main-nuqta: #017e99;
+    --color-chosen: #fff;
+    --color-chosen-over: #e3f0f3;
+    --color-chosen-words: #114858;
+    --color-chosen-wide: #d9f0f2;
+    /* For what a text can have in it, such as code, a table or a link. */
+    --color-stone-50: rgb(255 255 255 / 0.08);
+    --color-stone-100: rgb(255 255 255 / 0.1);
+    --color-stone-200: rgb(255 255 255 / 0.18);
+    --color-stone-300: rgb(255 255 255 / 0.32);
+    --color-stone-500: #cfe3e8;
+    --color-stone-600: #b9d6dc;
+    --color-stone-700: #cfe3e8;
+    --color-stone-800: #e3f0f3;
+    --color-stone-900: #fff;
+    --color-stone-950: #fff;
+    --color-indigo-600: #8fd3e3;
+    --color-indigo-700: #a9dfea;
+    --color-indigo-800: #c7eef7;
+    --color-danger-words: #ffb9b0;
+    background: var(--color-cover);
+  }
+  .fairuz-on-ink .katex-error {
+    color: var(--color-danger-words) !important;
+  }
+
+  /* A message that comes and goes by itself. */
+  .fairuz-message {
+    display: flex;
+    max-width: 34rem;
+    align-items: center;
+    gap: 12px;
+    border-radius: 15px;
+    corner-shape: squircle;
+    padding: 4px;
+    padding-inline-start: 14px;
+    background: var(--color-message);
+    box-shadow: var(--shadow-sheet);
+    font-size: 13px;
+    line-height: 20px;
+  }
+  /* The name of a tool, under the pointer. */
+  .fairuz-tip {
+    position: fixed;
+    z-index: 100;
+    pointer-events: none;
+    display: flex;
+    width: max-content;
+    max-width: 18rem;
+    gap: 8px;
+    border-radius: 10px;
+    corner-shape: squircle;
+    padding: 4px 9px;
+    background: var(--color-message);
+    color: #fff;
+    font-size: 12px;
+    line-height: 16px;
+    text-wrap: balance;
+    white-space: pre-line;
+    overflow-wrap: anywhere;
+  }
+  .fairuz-tip kbd {
+    flex-shrink: 0;
+    color: rgb(255 255 255 / 0.72);
+    font-family: inherit;
+  }
+
+  /* On a notice that stays, a button is made of the notice's own ink. */
+  .fairuz-on-amber {
+    --color-quiet: #6b3a12;
+    --color-tint-words: #461901;
+    --color-tint: rgb(120 60 0 / 0.1);
+    --color-tint-over: rgb(120 60 0 / 0.16);
+    --color-tint-down: rgb(120 60 0 / 0.2);
+  }
+  [data-theme='dark'] .fairuz-on-amber {
+    --color-quiet: #e8cf98;
+    --color-tint-words: #fcefd0;
+    --color-tint: rgb(250 210 130 / 0.12);
+    --color-tint-over: rgb(250 210 130 / 0.18);
+    --color-tint-down: rgb(250 210 130 / 0.24);
+  }
+  .fairuz-on-red {
+    --color-quiet: #7d1a17;
+    --color-tint-words: #7d1a17;
+    --color-tint: rgb(150 30 24 / 0.11);
+    --color-tint-over: rgb(150 30 24 / 0.17);
+    --color-tint-down: rgb(150 30 24 / 0.22);
+  }
+  [data-theme='dark'] .fairuz-on-red {
+    --color-quiet: #fbd5d2;
+    --color-tint-words: #fbd5d2;
+    --color-tint: rgb(250 150 140 / 0.15);
+    --color-tint-over: rgb(250 150 140 / 0.21);
+    --color-tint-down: rgb(250 150 140 / 0.27);
+  }
+
+  /* A field has a line around it: it is a place to write in, not a thing to press. */
+  .fairuz-field {
+    min-height: 32px;
+    border: 1px solid var(--color-edge);
+    border-radius: 11px;
+    corner-shape: squircle;
+    padding: 5px 11px;
+    background: var(--color-white);
+    color: var(--color-stone-900);
+    caret-color: var(--color-nuqta);
+    font-size: 13px;
+    line-height: 20px;
+  }
+  .fairuz-field::placeholder {
+    color: var(--color-stone-500);
+  }
+  .fairuz-field:is(:focus, :focus-within, [data-popup-open]) {
+    outline: none;
+    border-color: var(--color-nuqta);
+    box-shadow: inset 0 0 0 1px var(--color-nuqta);
+  }
+  .fairuz-field[aria-invalid='true'] {
+    border-color: var(--color-danger-words);
+    box-shadow: inset 0 0 0 1px var(--color-danger-words);
+  }
+  .fairuz-field:is(:disabled, [data-disabled]) {
+    border-color: transparent;
+    background: var(--color-off);
+    color: var(--color-stone-500);
+  }
+
+  /* How much of something: a line with a stop for each step, up to a knob that is on one of them. */
+  .fairuz-scale {
+    --knob: 16px;
+    display: flex;
+    height: 20px;
+    cursor: pointer;
+    align-items: center;
+    /* The middle of the knob is on its stop, so the line goes on for half a knob at both ends. */
+    padding-inline: calc(var(--knob) / 2);
+    touch-action: none;
+  }
+  .fairuz-scale-line {
+    position: relative;
+    width: 100%;
+    height: 6px;
+  }
+  .fairuz-scale-line::before,
+  .fairuz-scale-line::after {
+    content: '';
+    position: absolute;
+    inset-block: 0;
+    inset-inline-start: calc(var(--from) - var(--knob) / 2);
+    border-radius: 999px;
+  }
+  .fairuz-scale-line::before {
+    inset-inline-end: calc(var(--knob) / -2);
+    background: var(--color-tint);
+  }
+  .fairuz-scale-line::after {
+    width: calc(var(--at) - var(--from) + var(--knob) / 2);
+    background: var(--color-chosen);
+  }
+  .fairuz-scale-line[data-unset]::after {
+    display: none;
+  }
+  /* As large as the knob, to be pointed at; what is seen of it is a dot. */
+  .fairuz-scale-stop,
+  .fairuz-scale-unset {
+    position: absolute;
+    z-index: 1;
+    top: 50%;
+    display: grid;
+    width: var(--knob);
+    height: var(--knob);
+    place-items: center;
+    translate: -50% -50%;
+  }
+  :is(.fairuz-scale-stop, .fairuz-scale-unset):dir(rtl) {
+    translate: 50% -50%;
+  }
+  .fairuz-scale-stop::before {
+    content: '';
+    width: 4px;
+    height: 4px;
+    border-radius: 999px;
+    background: var(--color-edge);
+  }
+  .fairuz-scale-stop[data-usual]::before {
+    width: 8px;
+    height: 8px;
+  }
+  .fairuz-scale-stop[data-passed]::before {
+    background: var(--color-chosen-edge);
+  }
+  /* Beside the line: the place of what is left open. */
+  .fairuz-scale-unset {
+    inset-inline-start: 0;
+  }
+  .fairuz-scale-unset::before {
+    content: '';
+    width: 10px;
+    height: 10px;
+    border: 1.5px solid var(--color-edge);
+    border-radius: 999px;
+  }
+  .fairuz-scale-knob {
+    z-index: 2;
+    width: var(--knob);
+    height: var(--knob);
+    border-radius: 999px;
+    background: var(--color-nuqta);
+    /* Cuts the line: a scale is on a sheet. */
+    box-shadow: 0 0 0 3px var(--color-sheet);
+    transition: inset-inline-start 0.12s ease-out;
+  }
+  .fairuz-scale-knob:has(:focus-visible) {
+    outline: 2px solid var(--color-nuqta);
+    outline-offset: 2px;
+  }
+
+  /* Where files can be dropped: a dashed line, whole and turquoise while a file is over it. */
+  .fairuz-drop {
+    border: 1.5px dashed var(--color-edge);
+    border-radius: 15px;
+    corner-shape: squircle;
+    color: var(--color-tint-words);
+  }
+  .fairuz-drop:is([data-over], [data-drop-target]) {
+    border: 2px solid var(--color-nuqta);
+    background: var(--color-chosen-place);
+    color: var(--color-chosen-words);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fairuz-btn,
+  .fairuz-tab,
+  .fairuz-scale-knob {
+    transition: none;
+  }
+  .fairuz-stone polygon {
+    animation: none;
+  }
+}
+
+/* The high contrast of Windows takes every tint away: there, and only there, shapes get a line. */
+@media (forced-colors: active) {
+  .fairuz-btn:not([data-variant='ghost']),
+  .fairuz-btn[aria-pressed='true'],
+  .fairuz-tab:is([aria-selected='true'], [aria-pressed='true'], [data-active], :has(:checked)),
+  .fairuz-row:is([data-checked], [aria-checked='true'], [aria-current]) {
+    outline: 1px solid ButtonBorder;
+    outline-offset: -1px;
+  }
+  .fairuz-btn:focus-visible,
+  .fairuz-tab:focus-visible,
+  .fairuz-row:is(:focus-visible, [data-highlighted]) {
+    outline: 2px solid Highlight;
+  }
+  .fairuz-field:is(:focus, :focus-within, [data-popup-open]) {
+    outline: 2px solid Highlight;
+  }
+  .fairuz-sheet,
+  .fairuz-message,
+  .fairuz-tip {
+    border: 1px solid CanvasText;
+  }
+  .fairuz-stone {
+    fill: CanvasText;
+  }
+  /* What is open or chosen elsewhere, the frame of the message box, and an exam. */
+  :is(.bg-chosen, .bg-chosen-wide, .ring-edge, .day-deadline) {
+    outline: 1px solid ButtonBorder;
+    outline-offset: -1px;
+  }
+  :root .fairuz-radio::before {
+    background: Highlight;
+  }
+  :root
+    :is(.fairuz-checkbox, [data-type='taskList'] input[type='checkbox']):is(
+      :checked,
+      [data-checked]
+    ) {
+    background: Highlight;
+  }
+  :root :is(.fairuz-checkbox, [data-type='taskList'] input[type='checkbox'])::before {
+    background: HighlightText;
+  }
+  .fairuz-scale-line::before {
+    background: ButtonBorder;
+  }
+  .fairuz-scale-line::after,
+  .fairuz-scale-knob {
+    background: Highlight;
+  }
+  .fairuz-scale-stop::before {
+    background: Canvas;
+  }
+  .fairuz-scale-stop[data-usual]::before {
+    background: ButtonText;
+  }
+  .fairuz-scale-stop[data-passed]::before {
+    background: HighlightText;
+  }
+  .fairuz-scale-knob:has(:focus-visible) {
+    outline-color: Highlight;
+  }
+  :root .fairuz-switch {
+    outline: 1px solid ButtonBorder;
+  }
+  :root .fairuz-switch:focus-visible {
+    outline: 2px solid Highlight;
+  }
+  :root .fairuz-switch > span {
+    background: ButtonBorder;
+  }
+  :root .fairuz-switch[data-checked] {
+    background: Highlight;
+  }
+  :root .fairuz-switch[data-checked] > span {
+    background: HighlightText;
+  }
+}

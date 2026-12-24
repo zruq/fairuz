@@ -1,0 +1,1464 @@
+@import 'tailwindcss';
+@import '@fontsource-variable/onest';
+@import '@fontsource-variable/literata/opsz.css';
+@import '@fontsource-variable/literata/opsz-italic.css';
+@import 'katex/dist/katex.min.css';
+@import './controls.css';
+@import './plugins.css';
+
+/* The plugins that come with the app are built with it. */
+@source '../../../../plugins';
+
+/*
+ * Arabic companions (SIL OFL 1.1), bundled so Arabic never depends on system fonts, and loaded only
+ * when a page shows the script. At the same size Arabic looks smaller than Latin, because most of
+ * its letters are low: the fonts are drawn a tenth larger, and every size in the app stays as it is.
+ */
+@font-face {
+  font-family: 'Noto Sans Arabic Variable';
+  font-weight: 100 900;
+  font-display: swap;
+  size-adjust: 110%;
+  src: url('@fontsource-variable/noto-sans-arabic/files/noto-sans-arabic-arabic-wght-normal.woff2')
+    format('woff2-variations');
+  unicode-range:
+    U+0600-06FF, U+0750-077F, U+0870-088E, U+0890-0891, U+0897-08E1, U+08E3-08FF, U+200C-200E,
+    U+2010-2011, U+204F, U+2E41, U+FB50-FDFF, U+FE70-FE74, U+FE76-FEFC;
+}
+@font-face {
+  font-family: 'Noto Naskh Arabic Variable';
+  font-weight: 400 700;
+  font-display: swap;
+  size-adjust: 110%;
+  src: url('@fontsource-variable/noto-naskh-arabic/files/noto-naskh-arabic-arabic-wght-normal.woff2')
+    format('woff2-variations');
+  unicode-range:
+    U+0600-06FF, U+0750-077F, U+0870-088E, U+0890-0891, U+0897-08E1, U+08E3-08FF, U+200C-200E,
+    U+2010-2011, U+204F, U+2E41, U+FB50-FDFF, U+FE70-FE74, U+FE76-FEFC;
+}
+
+@custom-variant dark (&:where([data-theme='dark'], [data-theme='dark'] *));
+
+/*
+ * Fairuz palette. Components use Tailwind's stone/indigo/amber/red/emerald names; the scales are
+ * redefined here so every screen shares one palette and dark mode works without per-component
+ * dark: variants. The palette is turquoise: neutrals are a grey faintly tinted toward it (one hue,
+ * the lightness of a plain grey scale), and indigo carries the turquoise of the mark's nuqta.
+ */
+@theme {
+  /* Onest has no Arabic glyphs, so Arabic text falls through to Noto Sans Arabic (and, in the
+     reading font, to Noto Naskh Arabic, a book face that pairs with Literata). */
+  --font-sans:
+    'Onest Variable', 'Noto Sans Arabic Variable', ui-sans-serif, system-ui, 'Segoe UI', sans-serif;
+  /* Reading serif for written text: note bodies and the learner's own answers. */
+  --font-reading:
+    'Literata Variable', 'Noto Naskh Arabic Variable', 'Noto Serif', Georgia, 'Times New Roman',
+    serif;
+
+  /* Type scale for a dense desktop UI: 2xs for metadata, sm (13px, down from 14) as the main UI size. */
+  --text-2xs: 0.6875rem;
+  --text-2xs--line-height: 1rem;
+  --text-sm: 0.8125rem;
+  --text-sm--line-height: 1.25rem;
+
+  --color-stone-50: #f5f8f8;
+  --color-stone-100: #ecf0f2;
+  --color-stone-200: #d9e0e2;
+  --color-stone-300: #c0c9cc;
+  --color-stone-400: #8c989d;
+  --color-stone-500: #626e74;
+  --color-stone-600: #576469;
+  --color-stone-700: #3f4a4e;
+  --color-stone-800: #273336;
+  --color-stone-900: #172225;
+  --color-stone-950: #0d1518;
+
+  --color-indigo-50: #eff9fa;
+  --color-indigo-100: #d9f0f2;
+  --color-indigo-200: #add9dd;
+  --color-indigo-300: #6bbbd3;
+  --color-indigo-400: #2e9ab7;
+  --color-indigo-500: #017e99;
+  --color-indigo-600: #03667c;
+  --color-indigo-700: #035366;
+  --color-indigo-800: #094453;
+  --color-indigo-900: #0b3844;
+  --color-indigo-950: #052028;
+
+  /* The stone in the mark and the wordmark. */
+  --color-nuqta: var(--color-indigo-500);
+}
+
+[data-theme='dark'] {
+  color-scheme: dark;
+
+  --color-nuqta: var(--color-indigo-600);
+
+  --color-white: #20282a;
+
+  --color-stone-50: #13181a;
+  --color-stone-100: #1a2123;
+  --color-stone-200: #2b3436;
+  --color-stone-300: #394446;
+  --color-stone-400: #697476;
+  --color-stone-500: #939ea0;
+  --color-stone-600: #9ba5a7;
+  --color-stone-700: #b8c0c2;
+  --color-stone-800: #d1d7d9;
+  --color-stone-900: #e4e8ea;
+  --color-stone-950: #f2f6f6;
+
+  --color-indigo-50: #0a2328;
+  --color-indigo-100: #072f37;
+  --color-indigo-200: #064955;
+  --color-indigo-300: #026576;
+  --color-indigo-400: #048499;
+  --color-indigo-500: #19a2bb;
+  --color-indigo-600: #3ac2dd;
+  --color-indigo-700: #72d5eb;
+  --color-indigo-800: #a2e4f4;
+  --color-indigo-900: #c7eef7;
+  --color-indigo-950: #e3f7fc;
+
+  --color-amber-50: #2a2212;
+  --color-amber-100: #362b14;
+  --color-amber-200: #4d3b17;
+  --color-amber-300: #7a5c1c;
+  --color-amber-700: #f3c969;
+  --color-amber-800: #f6d68a;
+  --color-amber-900: #f9e2ab;
+  --color-amber-950: #fcefd0;
+
+  --color-red-50: #2c1719;
+  --color-red-100: #3a1c1f;
+  --color-red-200: #5a2529;
+  --color-red-300: #8a3439;
+  --color-red-700: #f4a3a3;
+  --color-red-800: #f7baba;
+  --color-red-900: #fad0d0;
+  --color-red-950: #fde6e6;
+
+  --color-emerald-50: #11261d;
+  --color-emerald-100: #153124;
+  --color-emerald-200: #1d4a35;
+  --color-emerald-300: #276b4b;
+  --color-emerald-700: #7fd9ac;
+  --color-emerald-800: #a3e5c4;
+  --color-emerald-900: #c5efda;
+  --color-emerald-950: #e3f8ee;
+}
+
+/* The mark while the tutor works: its nuqta swings under the arc, like a pendulum. */
+@keyframes nuqta-swing {
+  0%,
+  100% {
+    transform: rotate(0deg);
+    animation-timing-function: ease-out;
+  }
+  25% {
+    transform: rotate(42deg);
+    animation-timing-function: ease-in-out;
+  }
+  75% {
+    transform: rotate(-42deg);
+    animation-timing-function: ease-in;
+  }
+}
+
+.fairuz-mark-working .fairuz-nuqta {
+  /* In units of the mark: the middle of the arc's circle. */
+  transform-origin: 12px 13px;
+  animation: nuqta-swing 1.7s infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fairuz-mark-working .fairuz-nuqta {
+    animation: none;
+  }
+}
+
+/* When the first project opens, the mark of the onboarding moves up here and becomes the logo. */
+.fairuz-mark-place {
+  view-transition-name: fairuz-mark;
+}
+.fairuz-wordmark-place {
+  view-transition-name: fairuz-wordmark;
+}
+::view-transition-group(fairuz-mark),
+::view-transition-group(fairuz-wordmark) {
+  animation-duration: 0.65s;
+  animation-timing-function: cubic-bezier(0.6, 0, 0.15, 1);
+}
+
+body {
+  font-family: var(--font-sans);
+  font-feature-settings: 'ss01';
+}
+
+/*
+ * Arabic chrome: Arabic has no letter case, letter-spacing pulls its joined letters apart, and
+ * italic is only a faked slant. Neutralise the Latin-only utilities once here instead of at each
+ * use. Unlayered, so these beat Tailwind's utilities. `:lang()` inherits into content islands, so
+ * explicit `dir="ltr"` islands (code, math, model IDs) are skipped and keep their styling.
+ */
+:lang(ar) .uppercase:not([dir='ltr'], [dir='ltr'] *) {
+  text-transform: none;
+}
+
+:lang(ar) [class*='tracking-']:not([dir='ltr'], [dir='ltr'] *) {
+  letter-spacing: normal;
+}
+
+:lang(ar) .italic:not([dir='ltr'], [dir='ltr'] *) {
+  font-style: normal;
+}
+
+/*
+ * The `<bdi>` around a title on one line, in any script. It starts on the side of the interface, and
+ * a long one loses its end: cut by the line around it, it would lose its beginning.
+ */
+.fairuz-title-line {
+  display: block;
+  overflow: hidden;
+  text-align: -webkit-match-parent;
+  text-align: match-parent;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* PDF pages stay paper-colored in dark mode, just less glaring. */
+[data-theme='dark'] canvas[data-pdf-page] {
+  filter: brightness(0.9);
+}
+
+/*
+ * A passage the tutor is showing on a PDF page, one box per line. The underline tells it
+ * from the learner's own highlights without relying on color. Fixed colors: the page stays
+ * paper-colored in both themes.
+ */
+.fairuz-passage {
+  position: absolute;
+  box-sizing: content-box;
+  margin: -2px -3px;
+  padding: 2px 3px;
+  border-radius: 2px 2px 0 0;
+  background: rgb(1 126 153 / 0.16);
+  box-shadow: 0 2px 0 #017e99;
+  mix-blend-mode: multiply;
+  pointer-events: none;
+  animation: passage-in 0.35s ease-out;
+}
+
+@keyframes passage-in {
+  from {
+    opacity: 0;
+  }
+}
+
+/* Where a link led to: gone again by itself, `SOURCE_SHOWN_MS` later. */
+.fairuz-passage-brief {
+  animation: passage-brief ease-out both;
+}
+
+@keyframes passage-brief {
+  0%,
+  100% {
+    opacity: 0;
+  }
+  8%,
+  80% {
+    opacity: 1;
+  }
+}
+
+/* A strip of paper over words that are to be remembered. Lifted, it turns away to the side. */
+.fairuz-strip {
+  position: absolute;
+  box-sizing: content-box;
+  margin: -2px -3px;
+  padding: 2px 3px;
+  border-radius: 3px;
+  background: #114858;
+  pointer-events: none;
+}
+.fairuz-strip[data-lifted] {
+  transform-origin: 100% 0;
+  animation: strip-lifted 0.55s cubic-bezier(0.5, 0, 0.2, 1) both;
+}
+@keyframes strip-lifted {
+  to {
+    transform: rotate(-24deg) translate(40px, -34px);
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fairuz-passage,
+  .fairuz-passage-brief {
+    animation: none;
+  }
+  .fairuz-strip[data-lifted] {
+    display: none;
+  }
+}
+
+/*
+ * What the tutor marked in a file: the line of a passage it is showing, which stays. Opened,
+ * it has that passage's tint too.
+ */
+.fairuz-tutor-line {
+  position: absolute;
+  box-sizing: content-box;
+  margin: -2px -1px -4px;
+  padding: 2px 1px 4px;
+  background: linear-gradient(#017e99, #017e99) 0 100% / 100% 2px no-repeat;
+  mix-blend-mode: multiply;
+  transition: background-color 0.2s;
+}
+
+.fairuz-tutor-line[data-rtl] {
+  background-position-x: 100%;
+}
+
+.fairuz-tutor-line[data-tone='open'] {
+  background-color: rgb(1 126 153 / 0.16);
+}
+
+.fairuz-tutor-line[data-new] {
+  animation: tutor-line 0.45s ease-out backwards;
+}
+
+@keyframes tutor-line {
+  from {
+    background-size: 0 2px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fairuz-tutor-line {
+    animation: none;
+    transition: none;
+  }
+}
+
+/* What a search found in a chat or note it opened, in the salmon it has on a page. */
+::highlight(search-match) {
+  background-color: var(--color-found);
+}
+
+/* The same for Ctrl+F in a note. The match shown has a line as well, so that colour is not all. */
+::highlight(found) {
+  background-color: var(--color-found);
+}
+::highlight(found-now) {
+  background-color: var(--color-found-now);
+  text-decoration: underline 2px var(--found-line, var(--color-stone-900));
+}
+
+/*
+ * The words of a reply that a message quotes, for a moment, once it was asked where they are, and the
+ * word that an open menu is about when nothing is selected.
+ */
+::highlight(quoted),
+::highlight(pointed-at) {
+  background-color: var(--color-selected);
+}
+
+/* Selected text is the same turquoise everywhere, and never the yellow of a highlight. */
+::selection {
+  background: var(--color-selected);
+}
+
+/*
+ * Slim scrollbars: no arrow buttons, a transparent track, and a rounded thumb that stays faint
+ * until the pointer is over the scrolling area. Colors follow the theme through the stone scale.
+ * (WebKit pseudo-elements rather than `scrollbar-width`/`scrollbar-color`, which in Chromium
+ * would override them and keep the arrow buttons.)
+ */
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+::-webkit-scrollbar-track,
+::-webkit-scrollbar-corner {
+  background: transparent;
+}
+
+::-webkit-scrollbar-button {
+  display: none;
+}
+
+::-webkit-scrollbar-thumb {
+  border: 3px solid transparent;
+  border-radius: 999px;
+  background-clip: padding-box;
+  background-color: color-mix(in srgb, var(--color-stone-400) 35%, transparent);
+}
+
+:hover::-webkit-scrollbar-thumb {
+  background-color: color-mix(in srgb, var(--color-stone-400) 70%, transparent);
+}
+
+::-webkit-scrollbar-thumb:hover,
+::-webkit-scrollbar-thumb:active {
+  border-width: 2px;
+  background-color: var(--color-stone-500);
+}
+
+/* While a pane edge is dragged, keep text from being selected and the cursor steady. */
+[data-resizing='col'],
+[data-resizing='col'] * {
+  cursor: col-resize !important;
+  user-select: none;
+}
+
+/* Base UI portal stacking-context isolation */
+.root {
+  isolation: isolate;
+}
+
+/* Rich Markdown, KaTeX & Bidi/RTL isolation */
+.fairuz-prose {
+  font-size: 0.875rem;
+  line-height: 1.65;
+  overflow-wrap: break-word;
+}
+
+.fairuz-prose p,
+.fairuz-prose li,
+.fairuz-prose blockquote {
+  margin-bottom: 0.5rem;
+}
+
+.fairuz-prose p:last-child,
+.fairuz-prose ul:last-child,
+.fairuz-prose ol:last-child,
+.fairuz-prose pre:last-child {
+  margin-bottom: 0;
+}
+
+/* Each block has a wrapper of its own: only the last one ends the text. */
+.fairuz-prose > :not(:last-child) > :is(p, ul, ol, pre):last-child {
+  margin-bottom: 0.5rem;
+}
+
+.fairuz-prose h1,
+.fairuz-prose h2,
+.fairuz-prose h3,
+.fairuz-prose h4 {
+  font-weight: 600;
+  margin-top: 0.75rem;
+  margin-bottom: 0.375rem;
+  color: var(--color-stone-900);
+}
+
+/* Arabic has marks above and below its letters, and needs more room between the lines. */
+:is(.fairuz-prose, .fairuz-note-editor, .fairuz-field-editor)
+  :is(p, li, blockquote, td, th):dir(rtl) {
+  line-height: 1.95;
+}
+
+.fairuz-prose ul {
+  list-style: disc;
+  padding-inline-start: 1.25rem;
+  margin-bottom: 0.5rem;
+}
+
+.fairuz-prose ol {
+  list-style: decimal;
+  padding-inline-start: 1.25rem;
+  margin-bottom: 0.5rem;
+}
+
+.fairuz-prose blockquote {
+  border-inline-start: 3px solid var(--color-stone-300);
+  padding-inline-start: 0.75rem;
+  color: var(--color-stone-600);
+}
+
+.fairuz-prose code {
+  direction: ltr;
+  unicode-bidi: isolate;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 0.8125rem;
+}
+
+.fairuz-prose :not(pre) > code {
+  background: var(--color-stone-100);
+  border: 1px solid var(--color-stone-200);
+  border-radius: 0.25rem;
+  padding: 0.0625rem 0.25rem;
+}
+
+.fairuz-prose pre {
+  direction: ltr;
+  unicode-bidi: isolate;
+  /* Quiet like the rest of the reply (and follows the dark theme through the stone scale). */
+  background: var(--color-stone-50);
+  border: 1px solid var(--color-stone-200);
+  color: var(--color-stone-800);
+  padding: 0.625rem 0.75rem;
+  border-radius: 0.5rem;
+  overflow-x: auto;
+  margin: 0.5rem 0;
+}
+
+/* A block, so that a wide table scrolls in its own box instead of widening the chat. */
+.fairuz-prose table {
+  display: block;
+  width: max-content;
+  max-width: 100%;
+  overflow-x: auto;
+  margin: 0.5rem 0;
+  border-collapse: collapse;
+  line-height: 1.5;
+}
+
+.fairuz-prose :is(th, td) {
+  min-width: 4rem;
+  max-width: 20rem;
+  padding: 0.375rem 0.75rem;
+  border-bottom: 1px solid var(--color-stone-200);
+  text-align: start;
+  vertical-align: top;
+}
+
+.fairuz-prose :is(th, td):first-child {
+  padding-inline-start: 0;
+}
+
+.fairuz-prose th {
+  border-bottom-color: var(--color-stone-300);
+  color: var(--color-stone-900);
+  font-weight: 600;
+}
+
+.fairuz-prose tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+/* A small one stands in its line. The reset would put each on a line of its own. */
+.fairuz-picture {
+  display: inline-block;
+}
+
+.fairuz-math-inline {
+  display: inline-block;
+  direction: ltr;
+  unicode-bidi: isolate;
+  vertical-align: baseline;
+  max-width: 100%;
+}
+
+/* A sideways-scrolling equation keeps a thin scrollbar that only shows on hover: the edge fade
+   already says there is more. */
+.fairuz-math-display::-webkit-scrollbar {
+  height: 6px;
+}
+.fairuz-math-display::-webkit-scrollbar-thumb {
+  border-width: 1px;
+  background-color: transparent;
+}
+.fairuz-math-display:hover::-webkit-scrollbar-thumb {
+  background-color: color-mix(in srgb, var(--color-stone-400) 60%, transparent);
+}
+
+.fairuz-math-display {
+  direction: ltr;
+  unicode-bidi: isolate;
+  overflow-x: auto;
+  overflow-y: hidden;
+  max-width: 100%;
+  padding: 0.375rem 0.25rem;
+  margin: 0.375rem 0;
+  text-align: center;
+}
+
+/*
+ * Long display math and code scroll sideways; fade whichever edge has more to see. The fade
+ * widths follow the scroll position through a scroll-driven animation, which only runs when
+ * the box actually overflows, so short equations get no fade at all.
+ */
+@property --fairuz-fade-start {
+  syntax: '<length>';
+  inherits: false;
+  initial-value: 0px;
+}
+
+@property --fairuz-fade-end {
+  syntax: '<length>';
+  inherits: false;
+  initial-value: 0px;
+}
+
+@keyframes fairuz-scroll-fade {
+  from {
+    --fairuz-fade-start: 0px;
+    --fairuz-fade-end: 2rem;
+  }
+  8% {
+    --fairuz-fade-start: 2rem;
+  }
+  92% {
+    --fairuz-fade-end: 2rem;
+  }
+  to {
+    --fairuz-fade-start: 2rem;
+    --fairuz-fade-end: 0px;
+  }
+}
+
+.fairuz-math-display,
+.fairuz-prose pre {
+  mask-image: linear-gradient(
+    to right,
+    transparent,
+    #000 var(--fairuz-fade-start),
+    #000 calc(100% - var(--fairuz-fade-end)),
+    transparent
+  );
+  animation: fairuz-scroll-fade linear both;
+  animation-timeline: scroll(self inline);
+}
+
+.fairuz-mermaid-box {
+  direction: ltr;
+  unicode-bidi: isolate;
+  background: var(--color-stone-50);
+  border: 1px solid var(--color-stone-200);
+  border-radius: 0.5rem;
+  padding: 0.625rem;
+  margin: 0.5rem 0;
+  overflow-x: auto;
+}
+
+.fairuz-mermaid-box svg {
+  max-width: 100%;
+  height: auto;
+}
+
+/*
+ * What opens something from the words of a text: a page, an item of the project, an address.
+ * The line is drawn, not `text-decoration`, which would leave out the formulas.
+ */
+.fairuz-link,
+:is(.fairuz-prose, .fairuz-inline, .fairuz-note-editor, .fairuz-field-editor) a {
+  --line: color-mix(in srgb, var(--color-nuqta) 50%, transparent);
+  padding-bottom: 0.06em;
+  background: linear-gradient(var(--line), var(--line)) 0 100% / 100% 1px no-repeat;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+  cursor: pointer;
+}
+
+.fairuz-link:hover,
+:is(.fairuz-prose, .fairuz-inline, .fairuz-note-editor, .fairuz-field-editor) a:hover {
+  --line: var(--color-nuqta);
+  color: var(--color-chosen-words);
+}
+
+.fairuz-link[data-selected] {
+  background-color: var(--color-chosen-wide);
+}
+
+/* The high contrast of Windows takes the drawn line away. */
+@media (forced-colors: active) {
+  .fairuz-link,
+  :is(.fairuz-prose, .fairuz-inline, .fairuz-note-editor, .fairuz-field-editor) a {
+    background: none;
+    text-decoration: underline;
+  }
+}
+
+/* A page where it stands by itself, as in a list or under a title. */
+.fairuz-citation-btn {
+  display: inline-flex;
+  align-items: center;
+  direction: ltr;
+  unicode-bidi: isolate;
+  /* Lower than a line of text, so that two of them never touch. */
+  height: 17px;
+  padding: 0 5px;
+  border-radius: 8px;
+  corner-shape: squircle;
+  background: var(--color-chosen-wide);
+  color: var(--color-chosen-words);
+  font-family: var(--font-sans);
+  font-size: 0.6875rem;
+  font-weight: 500;
+  font-style: normal;
+  line-height: 17px;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color 120ms;
+}
+
+.fairuz-citation-btn:hover {
+  background: var(--color-chosen);
+}
+
+/* What goes along with a message, where its text is shown outside the chat. */
+.fairuz-mention-chip {
+  display: inline-flex;
+  align-items: baseline;
+  max-width: 100%;
+  unicode-bidi: isolate;
+  margin-inline: 0.0625rem;
+  padding: 0 0.3125rem;
+  border-radius: 8px;
+  corner-shape: squircle;
+  background: var(--color-chosen-wide);
+  color: var(--color-chosen-words);
+  font: inherit;
+  font-weight: 500;
+  line-height: inherit;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  vertical-align: bottom;
+}
+/*
+ * Passages in a message (components/chat/tokens/) look as on their page: one pen strip per line, in
+ * the reader's yellow. The colors are fixed: paper stays paper in both themes.
+ */
+.fairuz-cutting-row {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  width: fit-content;
+  max-width: 100%;
+  overflow: hidden;
+  border-radius: 2px;
+  background: #ffeb9e;
+  padding-inline: 3px;
+}
+
+.fairuz-cutting-piece {
+  flex: none;
+  background-repeat: no-repeat;
+  mix-blend-mode: multiply;
+}
+
+.fairuz-cutting-text {
+  padding: 1px 3px;
+  border-radius: 2px;
+  color: #172225;
+  background: #ffeb9e;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+
+[data-theme='dark'] :is(.fairuz-cutting-row, .fairuz-cutting-text, .fairuz-paper) {
+  filter: brightness(0.9);
+}
+
+/* A preview longer than its card fades where there is more, until it is scrolled to the end. */
+@property --preview-fade {
+  syntax: '<length>';
+  inherits: false;
+  initial-value: 0px;
+}
+
+@keyframes preview-fade {
+  from,
+  90% {
+    --preview-fade: 2.5rem;
+  }
+  to {
+    --preview-fade: 0px;
+  }
+}
+
+.fairuz-preview-body {
+  mask-image: linear-gradient(to top, transparent, #000 var(--preview-fade));
+  animation: preview-fade linear both;
+  animation-timeline: scroll(self block);
+}
+
+.fairuz-prose.fairuz-preview-reading {
+  font-family: var(--font-reading);
+  line-height: 1.6;
+}
+
+/*
+ * Desktop window chrome: the header is the title bar. It drags the window, and pads around
+ * the OS window buttons (traffic lights on macOS, minimize/maximize/close elsewhere) using the
+ * Window Controls Overlay env variables. In a browser the variables are unset and padding is 0.
+ */
+.app-titlebar {
+  -webkit-app-region: drag;
+  app-region: drag;
+  /* Physical sides: the OS buttons follow the system language, not the app's, so either side of
+     our layout can end up beside them. The 0.75rem keeps our buttons clear of the close button. */
+  padding-left: calc(env(titlebar-area-x, 0px) + 0.75rem);
+  padding-right: calc(
+    100vw - env(titlebar-area-x, 0px) - env(titlebar-area-width, 100vw) + 0.75rem
+  );
+}
+
+.app-titlebar :is(button, a, input, select, [role='button']) {
+  -webkit-app-region: no-drag;
+  app-region: no-drag;
+}
+
+/* A choice: a round dot in its ring once chosen. Not the stone, which means the tutor. */
+.fairuz-radio {
+  appearance: none;
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 1rem;
+  height: 1rem;
+  border: 1.5px solid var(--color-edge);
+  border-radius: 999px;
+  background: var(--color-white);
+  cursor: pointer;
+}
+
+.fairuz-radio::before {
+  content: '';
+  width: 0.4375rem;
+  height: 0.4375rem;
+  border-radius: 999px;
+  background: var(--color-nuqta);
+  scale: 0;
+  transition: scale 0.15s ease-out;
+}
+
+.fairuz-radio:is(:checked, [data-checked]) {
+  border-color: var(--color-nuqta);
+  cursor: default;
+}
+
+.fairuz-radio:is(:checked, [data-checked])::before {
+  scale: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fairuz-radio::before {
+    transition: none;
+  }
+}
+
+/* A box to tick, in a form or in a checklist: filled once ticked. */
+:is(.fairuz-checkbox, [data-type='taskList'] input[type='checkbox']) {
+  appearance: none;
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 1rem;
+  height: 1rem;
+  margin: 0;
+  border: 1.5px solid var(--color-edge);
+  border-radius: 6px;
+  corner-shape: squircle;
+  background: var(--color-white);
+  cursor: pointer;
+}
+
+:is(.fairuz-checkbox, [data-type='taskList'] input[type='checkbox'])::before {
+  content: '';
+  width: 0.625rem;
+  height: 0.625rem;
+  background: var(--color-white);
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'%3E%3Cpath d='M1.5 5.25 4 7.5 8.5 2.5' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")
+    center / contain no-repeat;
+  scale: 0;
+}
+
+:is(.fairuz-checkbox, [data-type='taskList'] input[type='checkbox']):is(:checked, [data-checked]) {
+  border-color: var(--color-nuqta);
+  background: var(--color-nuqta);
+}
+
+:is(.fairuz-checkbox, [data-type='taskList'] input[type='checkbox']):is(
+    :checked,
+    [data-checked]
+  )::before {
+  scale: 1;
+}
+
+/* On or off: a round dot on its way through a track, which is filled once it is on. */
+.fairuz-switch {
+  display: flex;
+  flex-shrink: 0;
+  width: 2.25rem;
+  height: 1.25rem;
+  padding: 0.125rem;
+  border-radius: 999px;
+  background: var(--color-edge);
+  cursor: pointer;
+  transition: background-color 0.15s;
+}
+
+.fairuz-switch > span {
+  width: 1rem;
+  height: 1rem;
+  border-radius: 999px;
+  background: var(--color-white);
+  transition: translate 0.15s ease-out;
+}
+
+.fairuz-switch[data-checked] {
+  background: var(--color-nuqta);
+}
+
+.fairuz-switch[data-checked] > span {
+  translate: 1rem;
+}
+
+.fairuz-switch[data-checked]:dir(rtl) > span {
+  translate: -1rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fairuz-switch,
+  .fairuz-switch > span {
+    transition: none;
+  }
+}
+
+/* Something the learner just opened, growing to its own height. The clip leaves room for focus
+   rings and the pencil loop, which reach past the edge. */
+@media (prefers-reduced-motion: no-preference) {
+  .fairuz-unfold {
+    interpolate-size: allow-keywords;
+    overflow: clip;
+    overflow-clip-margin: 0.625rem;
+    transition:
+      height 0.22s cubic-bezier(0.25, 0.7, 0.2, 1),
+      opacity 0.18s ease-out;
+  }
+
+  @starting-style {
+    .fairuz-unfold {
+      height: 0;
+      opacity: 0;
+    }
+  }
+}
+
+/* The question is the first thing seen on its card: larger than its choices and all around it. */
+.fairuz-prose.fairuz-prose-question {
+  font-size: 1.0625rem;
+  line-height: 1.65;
+  color: var(--color-stone-950);
+}
+
+/* Text inside a quiz takes the size and color of the line it sits in (choices, notes). */
+.fairuz-prose.fairuz-prose-inherit {
+  font-size: inherit;
+  line-height: inherit;
+  color: inherit;
+}
+
+/*
+ * The tutor's marking ink on a submitted quiz (components/artifacts/quiz/ink.tsx). Strokes are
+ * drawn in once, right after submitting; with reduced motion they simply appear.
+ */
+.fairuz-ink-stroke {
+  stroke: var(--color-indigo-600);
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* The learner's own marks (a loop around a word), in pencil rather than the tutor's ink. */
+.fairuz-ink-stroke.fairuz-ink-pencil {
+  stroke: var(--color-stone-700);
+}
+
+/* Marks that take the color of the text around them (the tick and cross in a checked answer). */
+.fairuz-ink-stroke.fairuz-ink-current {
+  stroke: currentColor;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .fairuz-ink-draw {
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+    animation: fairuz-ink-draw 420ms cubic-bezier(0.55, 0.1, 0.3, 1) forwards;
+    animation-delay: var(--ink-delay, 0ms);
+  }
+}
+
+@keyframes fairuz-ink-draw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+/*
+ * Rich project note editor (Tiptap / ProseMirror).
+ *
+ * A note reads like a page of a book: body text is set in Literata, a screen-reading serif whose
+ * texture sits well next to KaTeX's math, while headings, the title and every control stay in the
+ * app's sans so structure reads at a glance.
+ */
+.fairuz-note-title {
+  font-family: var(--font-sans);
+  font-size: 2rem;
+  font-weight: 650;
+  line-height: 1.2;
+  letter-spacing: -0.022em;
+}
+
+.fairuz-note-editor {
+  font-family: var(--font-reading);
+  font-optical-sizing: auto;
+  font-size: 0.9375rem;
+  line-height: 1.72;
+  color: var(--color-stone-900);
+  overflow-wrap: break-word;
+  caret-color: var(--color-nuqta);
+  min-height: 12rem;
+}
+
+/* Compact rich-text field (RichField) for quiz answers and PDF highlight comments. */
+.fairuz-field-editor {
+  font-family: var(--font-sans);
+  font-size: var(--text-sm);
+  line-height: 1.625;
+  color: var(--color-stone-900);
+  overflow-wrap: break-word;
+  caret-color: var(--color-nuqta);
+  min-height: var(--fairuz-field-min-height, 3.25em);
+}
+
+.fairuz-field-editor.ProseMirror {
+  /* The editor's own `break-spaces` breaks lines after a token more often (see `WithRoom`). */
+  white-space: pre-wrap;
+}
+
+[data-disabled='true'] .fairuz-field-editor {
+  color: var(--color-stone-500);
+}
+
+/*
+ * The learner's own writing (a quiz answer, while written and once sent) is set like a note body:
+ * the reading serif, a step larger than the UI, so it reads as their page rather than a form field
+ * next to the printed question. The placeholder is an instruction, so it stays in the UI face.
+ */
+.fairuz-field-prose,
+.fairuz-answer-text {
+  font-family: var(--font-reading);
+  font-optical-sizing: auto;
+  font-size: 0.9375rem;
+  line-height: 1.7;
+}
+
+.fairuz-field-prose .is-empty::before {
+  font-family: var(--font-sans);
+  font-size: var(--text-sm);
+}
+
+.fairuz-item-in-selection .fairuz-token::after {
+  content: '';
+  position: absolute;
+  inset: -1px;
+  border-radius: inherit;
+  background: var(--color-selected);
+}
+
+/* Controls inside blocks (buttons, fields, captions) use the UI face. */
+:is(.fairuz-note-editor, .fairuz-field-editor) [contenteditable='false'],
+:is(.fairuz-note-editor, .fairuz-field-editor) [contenteditable='false'] input,
+:is(.fairuz-note-editor, .fairuz-field-editor) [contenteditable='false'] textarea:not(.font-mono) {
+  font-family: var(--font-sans);
+}
+
+/* A link is a word of the note. */
+:is(.fairuz-note-editor, .fairuz-field-editor)
+  .react-renderer:has(> [data-node-view-wrapper] > .fairuz-link) {
+  font-family: inherit;
+}
+
+/* `dir="auto"` takes what is empty for left to right. Until something is written, the hint and the
+   caret go with the interface. */
+:is(input, textarea)[dir='auto']:placeholder-shown,
+:is(.fairuz-note-editor, .fairuz-field-editor) .is-empty[dir='auto'] {
+  direction: inherit;
+}
+
+:is(.fairuz-note-editor, .fairuz-field-editor) .is-empty::before {
+  content: attr(data-placeholder);
+  color: var(--color-stone-500);
+  float: inline-start;
+  height: 0;
+  pointer-events: none;
+}
+
+.fairuz-note-editor > * + * {
+  margin-top: 0.85em;
+}
+
+.fairuz-field-editor > * + * {
+  margin-top: 0.45em;
+}
+
+.fairuz-note-editor li > p + *,
+.fairuz-note-editor .fairuz-callout-body > * + * {
+  margin-top: 0.5em;
+}
+
+.fairuz-field-editor li > p + *,
+.fairuz-field-editor .fairuz-callout-body > * + * {
+  margin-top: 0.25em;
+}
+
+.fairuz-note-editor :is(h1, h2, h3) {
+  font-family: var(--font-sans);
+  color: var(--color-stone-950);
+  letter-spacing: -0.012em;
+  text-wrap: balance;
+}
+
+.fairuz-note-editor h1 {
+  font-size: 1.5rem;
+  font-weight: 650;
+  line-height: 1.25;
+}
+
+.fairuz-note-editor h2 {
+  font-size: 1.1875rem;
+  font-weight: 620;
+  line-height: 1.3;
+}
+
+.fairuz-note-editor h3 {
+  font-size: 1rem;
+  font-weight: 620;
+  line-height: 1.4;
+  color: var(--color-stone-800);
+}
+
+.fairuz-note-editor > h1:not(:first-child) {
+  margin-top: 2em;
+}
+
+.fairuz-note-editor > h2:not(:first-child) {
+  margin-top: 1.75em;
+}
+
+.fairuz-note-editor > h3:not(:first-child) {
+  margin-top: 1.5em;
+}
+
+.fairuz-note-editor > :is(h1, h2, h3) + * {
+  margin-top: 0.5em;
+}
+
+.fairuz-field-editor :is(h1, h2, h3, h4, h5, h6) {
+  font-family: var(--font-sans);
+  font-weight: 600;
+  color: var(--color-stone-950);
+  line-height: 1.4;
+}
+
+.fairuz-field-editor h1 {
+  font-size: 1rem;
+}
+
+.fairuz-field-editor h2 {
+  font-size: 0.9375rem;
+}
+
+.fairuz-field-editor :is(h3, h4, h5, h6) {
+  font-size: var(--text-sm);
+}
+
+.fairuz-note-editor strong {
+  font-weight: 650;
+}
+
+.fairuz-field-editor strong {
+  font-weight: 600;
+}
+
+:is(.fairuz-note-editor, .fairuz-field-editor) ul:not([data-type='taskList']) {
+  list-style: disc;
+  padding-inline-start: 1.5rem;
+}
+
+.fairuz-field-editor ul:not([data-type='taskList']) {
+  padding-inline-start: 1.25rem;
+}
+
+:is(.fairuz-note-editor, .fairuz-field-editor)
+  ul:not([data-type='taskList'])
+  ul:not([data-type='taskList']) {
+  list-style: circle;
+}
+
+:is(.fairuz-note-editor, .fairuz-field-editor) ol {
+  list-style: decimal;
+  padding-inline-start: 1.5rem;
+}
+
+.fairuz-field-editor ol {
+  padding-inline-start: 1.25rem;
+}
+
+/* `dir="auto"` finds no words in an item, as its lines have a `dir` of their own, and would take it for
+   left to right: in Arabic its sign would be outside of the text. */
+:is(.fairuz-note-editor, .fairuz-field-editor) li {
+  direction: inherit;
+}
+
+/* A list goes by its first line, or its signs are on the far side of the words. The line of a task is
+   in a `div`. */
+:is(.fairuz-note-editor, .fairuz-field-editor)
+  :is(ul, ol):has(
+    > li:first-child > p:first-child:dir(rtl),
+    > li:first-child > div > p:first-child:dir(rtl)
+  ) {
+  direction: rtl;
+}
+/* Not while that line is empty, or has no words yet (`dir-auto.ts`): both count as left to right. */
+:is(.fairuz-note-editor, .fairuz-field-editor)
+  :is(ul, ol):has(
+    > li:first-child > p:first-child:dir(ltr),
+    > li:first-child > div > p:first-child:dir(ltr)
+  ):not(
+    :has(
+      > li:first-child > p:first-child > .ProseMirror-trailingBreak:only-child,
+      > li:first-child > div > p:first-child > .ProseMirror-trailingBreak:only-child,
+      > li:first-child > p:first-child[style*='direction'],
+      > li:first-child > div > p:first-child[style*='direction']
+    )
+  ) {
+  direction: ltr;
+}
+
+:is(.fairuz-note-editor, .fairuz-field-editor) li + li {
+  margin-top: 0.3em;
+}
+
+.fairuz-field-editor li + li {
+  margin-top: 0.2em;
+}
+
+:is(.fairuz-note-editor, .fairuz-field-editor) li::marker {
+  color: var(--color-stone-400);
+}
+
+:is(.fairuz-note-editor, .fairuz-field-editor) ol > li::marker {
+  font-family: var(--font-sans);
+  font-size: 0.875em;
+  font-variant-numeric: tabular-nums;
+  color: var(--color-stone-500);
+}
+
+:is(.fairuz-note-editor, .fairuz-field-editor) :is(ul, ol) :is(ul, ol) {
+  margin-top: 0.3em;
+}
+
+.fairuz-field-editor :is(ul, ol) :is(ul, ol) {
+  margin-top: 0.2em;
+}
+
+/* Checklists */
+:is(.fairuz-note-editor, .fairuz-field-editor) ul[data-type='taskList'] {
+  list-style: none;
+  padding-inline-start: 0.125rem;
+}
+
+:is(.fairuz-note-editor, .fairuz-field-editor) ul[data-type='taskList'] li {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.625rem;
+}
+
+:is(.fairuz-note-editor, .fairuz-field-editor) ul[data-type='taskList'] li > label {
+  display: flex;
+  height: 1.72em;
+  align-items: center;
+  flex-shrink: 0;
+  user-select: none;
+}
+
+.fairuz-field-editor ul[data-type='taskList'] li > label {
+  height: 1.625em;
+}
+
+:is(.fairuz-note-editor, .fairuz-field-editor) ul[data-type='taskList'] li > div {
+  flex: 1;
+  min-width: 0;
+}
+
+:is(.fairuz-note-editor, .fairuz-field-editor)
+  ul[data-type='taskList']
+  li[data-checked='true']
+  > div {
+  color: var(--color-stone-500);
+  text-decoration: line-through;
+  text-decoration-color: var(--color-stone-400);
+}
+
+:is(.fairuz-note-editor, .fairuz-field-editor) blockquote {
+  border-inline-start: 2px solid var(--color-indigo-300);
+  padding-inline-start: 1rem;
+  color: var(--color-stone-700);
+}
+
+/* Literata has an italic of its own; Onest would only be slanted. */
+:is(.fairuz-note-editor, .fairuz-field-prose) blockquote {
+  font-style: italic;
+}
+
+.fairuz-field-editor blockquote {
+  padding-inline-start: 0.75rem;
+}
+
+:is(.fairuz-note-editor, .fairuz-field-editor) mark {
+  background: color-mix(in srgb, var(--color-amber-200) 70%, transparent);
+  color: inherit;
+  border-radius: 0.2em;
+  padding-inline: 0.1em;
+  box-decoration-break: clone;
+}
+
+/* A click on an address is for writing in it. */
+:is(.fairuz-note-editor, .fairuz-field-editor) a {
+  cursor: text;
+}
+
+:is(.fairuz-note-editor, .fairuz-field-editor) code {
+  direction: ltr;
+  unicode-bidi: isolate;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 0.84em;
+}
+
+:is(.fairuz-note-editor, .fairuz-field-editor) :not(pre) > code {
+  background: var(--color-stone-100);
+  border-radius: 0.3em;
+  padding: 0.12em 0.32em;
+  color: var(--color-stone-800);
+}
+
+:is(.fairuz-note-editor, .fairuz-field-editor) pre {
+  direction: ltr;
+  unicode-bidi: isolate;
+  background: #1b2026;
+  color: #e4e8ea;
+  /* Dark in both themes. */
+  --color-found: rgb(255 158 125 / 0.35);
+  --color-found-now: rgb(255 158 125 / 0.45);
+  --found-line: #e4e8ea;
+  padding: 0.875rem 1rem;
+  border-radius: 0.5rem;
+  overflow-x: auto;
+  line-height: 1.55;
+}
+
+.fairuz-field-editor pre {
+  padding: 0.5rem 0.75rem;
+}
+
+:is(.fairuz-note-editor, .fairuz-field-editor) pre code {
+  font-size: 0.8125rem;
+}
+
+.fairuz-field-editor pre code {
+  font-size: 0.75rem;
+}
+
+:is(.fairuz-note-editor, .fairuz-field-editor) hr {
+  border: none;
+  border-top: 1px solid var(--color-stone-200);
+  margin-block: 2em;
+}
+
+.fairuz-field-editor hr {
+  margin-block: 0.75em;
+}
+
+:is(.fairuz-note-editor, .fairuz-field-editor) hr.ProseMirror-selectednode {
+  border-top-color: var(--color-indigo-400);
+}
+
+/* Tables: quiet rules, a tinted sans header, and a wrapper that scrolls when wide. */
+:is(.fairuz-note-editor, .fairuz-field-editor) .tableWrapper {
+  overflow-x: auto;
+}
+
+:is(.fairuz-note-editor, .fairuz-field-editor) table {
+  border-collapse: collapse;
+  width: 100%;
+  font-size: 0.875rem;
+  line-height: 1.55;
+  table-layout: fixed;
+}
+
+.fairuz-field-editor table {
+  font-size: 0.75rem;
+}
+
+:is(.fairuz-note-editor, .fairuz-field-editor) th,
+:is(.fairuz-note-editor, .fairuz-field-editor) td {
+  position: relative;
+  border: 1px solid var(--color-stone-200);
+  padding: 0.4rem 0.65rem;
+  vertical-align: top;
+  text-align: start;
+}
+
+.fairuz-field-editor th,
+.fairuz-field-editor td {
+  padding: 0.25rem 0.5rem;
+}
+
+:is(.fairuz-note-editor, .fairuz-field-editor) th {
+  background: var(--color-stone-50);
+  font-family: var(--font-sans);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--color-stone-800);
+}
+
+.fairuz-field-editor th {
+  font-size: 0.75rem;
+}
+
+:is(.fairuz-note-editor, .fairuz-field-editor) :is(th, td) > * + * {
+  margin-top: 0.4em;
+}
+
+:is(.fairuz-note-editor, .fairuz-field-editor) .selectedCell::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--color-selected);
+  pointer-events: none;
+}
+
+:is(.fairuz-note-editor, .fairuz-field-editor) .ProseMirror-gapcursor::after {
+  border-top-color: var(--color-stone-900);
+}
+
+:is(.fairuz-note-editor, .fairuz-field-editor) .katex {
+  font-size: 1.08em;
+}
+
+.fairuz-field-editor .katex {
+  font-size: 1.02em;
+}
+
+.fairuz-field-editor.fairuz-field-prose .katex {
+  font-size: 1.06em;
+}
+
+.fairuz-callout-body p:last-child {
+  margin-bottom: 0;
+}
+
+/* The page under a picture in a note is a step larger, as the text is. */
+:is(.fairuz-note-editor, .fairuz-field-editor) .fairuz-citation-btn {
+  font-size: 0.75rem;
+}
+
+:is(.fairuz-note-editor, .fairuz-field-editor) .fairuz-note-diagram {
+  background: var(--color-white);
+}
