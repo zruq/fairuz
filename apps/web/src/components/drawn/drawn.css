@@ -1,0 +1,121 @@
+/* What the tutor draws on a page. The paper stays paper-coloured in both themes, and only
+   on dark text it is lighter. --ink: its turquoise; --paper: what is under it, as an edge. */
+.drawn {
+  --ink: #017e99;
+  --words: #016478;
+  --paper: #fff;
+  --on-ink: #fff;
+  overflow: visible;
+  transition: opacity 0.15s;
+}
+.drawn > g[data-dark] {
+  --ink: #3ac2dd;
+  --words: #8fe0f0;
+  --paper: #172225;
+  --on-ink: #0d1518;
+}
+.drawn[data-fading] {
+  opacity: 0.2;
+}
+.drawn path {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 2.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+/* So that a line is seen on a photo too. */
+.drawn .drawn-edge {
+  stroke: var(--paper);
+  stroke-width: 6;
+  stroke-opacity: 0.55;
+}
+.drawn .drawn-stone path {
+  fill: var(--ink);
+  stroke: var(--paper);
+  stroke-width: 3.5;
+  paint-order: stroke;
+}
+.drawn text {
+  fill: var(--words);
+  stroke: var(--paper);
+  stroke-width: 4.5;
+  stroke-linejoin: round;
+  paint-order: stroke;
+  font: 650 15px / 1 var(--font-sans);
+}
+.drawn-number circle {
+  fill: var(--ink);
+  stroke: var(--paper);
+  stroke-width: 2.5;
+}
+.drawn .drawn-number text {
+  fill: var(--on-ink);
+  stroke: none;
+  font-size: 13px;
+}
+.drawn-number[data-small] circle {
+  stroke-width: 1.5;
+}
+.drawn .drawn-number[data-small] text {
+  font-size: 10px;
+}
+.drawn > g {
+  transition: opacity 0.15s;
+}
+.drawn > g[data-faint] {
+  opacity: 0.22;
+}
+.drawn[data-plays] path {
+  stroke-dasharray: 1;
+  animation: drawn-line var(--takes) ease-out var(--after) both;
+}
+.drawn[data-plays] .drawn-stone path {
+  stroke-dasharray: none;
+  animation: none;
+}
+.drawn[data-plays] .drawn-words {
+  animation: drawn-in 0.2s var(--after) both;
+}
+@keyframes drawn-line {
+  from {
+    stroke-dashoffset: 1;
+  }
+}
+@keyframes drawn-in {
+  from {
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .drawn[data-plays] path,
+  .drawn[data-plays] .drawn-words {
+    animation: none;
+  }
+}
+
+/* A number of a drawing in a reply, as it stands on the page. The letter itself stays there, so that
+   it is copied and quoted as ①. */
+.fairuz-prose .drawn-in-reply {
+  display: inline-flex;
+  width: 1.35em;
+  height: 1.35em;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: var(--color-indigo-600);
+  color: transparent;
+  font-size: 0.86em;
+  line-height: 1;
+  vertical-align: 0.04em;
+  cursor: pointer;
+}
+.fairuz-prose .drawn-in-reply::before {
+  position: absolute;
+  color: #fff;
+  content: attr(data-drawn-number);
+  font-weight: 650;
+}
+:root[data-theme='dark'] .fairuz-prose .drawn-in-reply::before {
+  color: #0d1518;
+}
