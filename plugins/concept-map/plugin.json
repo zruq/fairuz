@@ -1,0 +1,540 @@
+{
+  "id": "concept-map",
+  "version": "1.0.0",
+  "api": 1,
+  "name": {
+    "en": "Maps",
+    "fr": "Cartes",
+    "ar": "الخرائط"
+  },
+  "about": {
+    "en": "What a text is made of and how it hangs together, drawn, with a way into its pages.",
+    "fr": "De quoi un texte est fait et comment tout se tient, dessiné, avec un accès à ses pages.",
+    "ar": "ما يتكوّن منه النص وكيف يترابط، مرسومًا، ومنه إلى صفحاته."
+  },
+  "picture": "picture.svg",
+  "author": "Fairuz",
+  "icon": "icon.svg",
+  "items": {
+    "map": {
+      "name": {
+        "en": "Map",
+        "fr": "Carte",
+        "ar": "خريطة"
+      },
+      "plural": {
+        "en": "Maps",
+        "fr": "Cartes",
+        "ar": "خرائط"
+      },
+      "create": {
+        "en": "Make a map",
+        "fr": "Créer une carte",
+        "ar": "إعداد خريطة"
+      },
+      "counted": {
+        "en": {
+          "one": "{count} map",
+          "other": "{count} maps"
+        },
+        "fr": {
+          "one": "{count} carte",
+          "other": "{count} cartes"
+        },
+        "ar": {
+          "zero": "لا خرائط",
+          "one": "خريطة واحدة",
+          "two": "خريطتان",
+          "few": "{count} خرائط",
+          "many": "{count} خريطة",
+          "other": "{count} خريطة"
+        }
+      },
+      "openers": [
+        {
+          "message": {
+            "en": "Where should I start?",
+            "fr": "Par où commencer ?",
+            "ar": "من أين أبدأ؟"
+          }
+        },
+        {
+          "message": {
+            "en": "Walk me through this map",
+            "fr": "Guide-moi à travers cette carte",
+            "ar": "اشرح لي هذه الخريطة خطوة بخطوة"
+          },
+          "aid": "walk"
+        },
+        {
+          "message": {
+            "en": "Quiz me on this map",
+            "fr": "Interroge-moi sur cette carte",
+            "ar": "اختبرني في هذه الخريطة"
+          },
+          "aid": "practice-drill"
+        }
+      ],
+      "askForNew": {
+        "message": {
+          "en": "Make me a map.",
+          "fr": "Fais-moi une carte.",
+          "ar": "أعدّ لي خريطة."
+        },
+        "aid": "make"
+      },
+      "readable": true,
+      "instructions": "Keep them up to date by yourself with concept_map_update, without asking. Do it when this chat brings out an idea or a connection that belongs on one of them and is not there, or shows that something on it is wrong, from what you read for your reply anyway: never read pages only for a map. Leave out what is only mentioned, and, in a story, all that comes after the page they are on.",
+      "icon": "icon.svg"
+    }
+  },
+  "aids": {
+    "make": {
+      "label": {
+        "en": "Map",
+        "fr": "Carte",
+        "ar": "خريطة"
+      },
+      "message": {
+        "en": "Make me a map.",
+        "fr": "Fais-moi une carte.",
+        "ar": "أعدّ لي خريطة."
+      },
+      "description": "A map: the main ideas of a chapter or a book, or the people of a story, drawn with how each connects to the others. Also for “a mind map” or “who is who”.",
+      "recipe": "aids/make.md",
+      "makes": "map"
+    },
+    "walk": {
+      "label": {
+        "en": "Walk through a map",
+        "fr": "Parcourir une carte",
+        "ar": "شرح خريطة خطوة بخطوة"
+      },
+      "message": {
+        "en": "Walk me through a map, step by step.",
+        "fr": "Guide-moi à travers une carte, pas à pas.",
+        "ar": "اشرح لي خريطة خطوة بخطوة."
+      },
+      "description": "Goes through a map they have, one idea a reply: it starts nearly empty and is built up while you explain. For “walk me through this map” or “explain the map step by step”.",
+      "recipe": "aids/walk.md",
+      "makes": "chat"
+    }
+  },
+  "tools": [
+    {
+      "name": "concept_map_make",
+      "label": {
+        "en": "Made the map",
+        "fr": "Carte créée",
+        "ar": "إعداد الخريطة"
+      },
+      "doing": {
+        "en": "Drawing the map",
+        "fr": "Dessine la carte",
+        "ar": "يرسم الخريطة"
+      },
+      "description": "Make a map of a text of the learner’s: its ideas, people or events, and how they connect. Get the recipe `concept-map/make` first (get_recipe), when this chat does not have it. Send the ideas and their links together. Fairuz draws it in the order of the book and shows on it which pages they have open and what they did on an idea, so say nothing of either. The answer says what is not connected, and which passages are not where you said: put those right with concept_map_update.\n\nTo the learner it is a map: carte in French, خريطة in Arabic.",
+      "input": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string",
+            "description": "What it is of, in the learner’s language: “Eigenvalues in Axler”, “Who is who in Palace Walk”"
+          },
+          "ideas": {
+            "type": "array",
+            "description": "The ideas, people or events, 8 to 16 for a chapter",
+            "items": {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "type": "string",
+                  "description": "What the text calls it, in one to four words, math as $...$"
+                },
+                "gist": {
+                  "type": "string",
+                  "description": "What it is, in one plain sentence in the learner’s language"
+                },
+                "sources": {
+                  "type": "array",
+                  "description": "The first is where it comes in. Mostly one, and three at most",
+                  "items": {
+                    "type": "object",
+                    "description": "Where the text has it. The learner is shown that passage",
+                    "properties": {
+                      "resourceId": {
+                        "type": "string",
+                        "description": "The resourceId of the file"
+                      },
+                      "page": {
+                        "type": "integer",
+                        "description": "The pageNum in that file, not the number printed there"
+                      },
+                      "passage": {
+                        "type": "string",
+                        "description": "Its first 5 to 10 words … and its last 5 to 10, copied as they are on that page; all of it when it is short"
+                      },
+                      "area": {
+                        "type": "object",
+                        "description": "On a page without readable text, in place of `passage`: that part of the page, 0 to 1 from its top left corner",
+                        "properties": {
+                          "x": {
+                            "type": "number"
+                          },
+                          "y": {
+                            "type": "number"
+                          },
+                          "width": {
+                            "type": "number"
+                          },
+                          "height": {
+                            "type": "number"
+                          }
+                        },
+                        "required": ["x", "y", "width", "height"]
+                      },
+                      "picture": {
+                        "type": "integer",
+                        "description": "In a file that is text, in place of `passage`: the number that a picture has on the page"
+                      }
+                    },
+                    "required": ["page"]
+                  }
+                },
+                "topic": {
+                  "type": "string",
+                  "description": "Only when their quizzes call it something else: that name"
+                }
+              },
+              "required": ["name", "gist"]
+            }
+          },
+          "links": {
+            "type": "array",
+            "description": "Each reads as a sentence: `from`, `says`, `to`. One between two ideas",
+            "items": {
+              "type": "object",
+              "properties": {
+                "from": {
+                  "type": "string",
+                  "description": "The name of an idea of the map"
+                },
+                "to": {
+                  "type": "string",
+                  "description": "The name of another"
+                },
+                "says": {
+                  "type": "string",
+                  "description": "How they connect, in one to six words in the learner’s language: “belongs to a nonzero”. Never “is related to”"
+                },
+                "ask": {
+                  "type": "string",
+                  "description": "The question it raises, as the learner would put it to you"
+                },
+                "source": {
+                  "type": "object",
+                  "description": "Where the text makes this connection",
+                  "properties": {
+                    "resourceId": {
+                      "type": "string",
+                      "description": "The resourceId of the file"
+                    },
+                    "page": {
+                      "type": "integer",
+                      "description": "The pageNum in that file, not the number printed there"
+                    },
+                    "passage": {
+                      "type": "string",
+                      "description": "Its first 5 to 10 words … and its last 5 to 10, copied as they are on that page; all of it when it is short"
+                    },
+                    "area": {
+                      "type": "object",
+                      "description": "On a page without readable text, in place of `passage`: that part of the page, 0 to 1 from its top left corner",
+                      "properties": {
+                        "x": {
+                          "type": "number"
+                        },
+                        "y": {
+                          "type": "number"
+                        },
+                        "width": {
+                          "type": "number"
+                        },
+                        "height": {
+                          "type": "number"
+                        }
+                      },
+                      "required": ["x", "y", "width", "height"]
+                    },
+                    "picture": {
+                      "type": "integer",
+                      "description": "In a file that is text, in place of `passage`: the number that a picture has on the page"
+                    }
+                  },
+                  "required": ["page"]
+                }
+              },
+              "required": ["from", "to", "says"]
+            }
+          },
+          "upTo": {
+            "type": "integer",
+            "description": "Only for a story: the page (pageNum) they have read up to. Nothing from after it can be on the map, and everything on it needs its page"
+          },
+          "upToFile": {
+            "type": "string",
+            "description": "The resourceId of the file that `upTo` counts in, when the map is of several"
+          }
+        },
+        "required": ["title", "ideas", "links"]
+      }
+    },
+    {
+      "name": "concept_map_update",
+      "label": {
+        "en": "Updated the map",
+        "fr": "Carte mise à jour",
+        "ar": "تحديث الخريطة"
+      },
+      "doing": {
+        "en": "Updating the map",
+        "fr": "Met la carte à jour",
+        "ar": "يحدّث الخريطة"
+      },
+      "description": "Change a map of the learner’s: add ideas and links, put right what is wrong, take something out. The rest stays as it is. Read it first with read_plugin_item, when this chat does not have it.\n\nDo it when they ask, and also by yourself, without asking, when you see that it helps: the chat went on to the next section or to somebody who came into the story, you explained how two of its ideas connect and that is not on it, or something on it misled them. Use what you read for your reply, and never read pages only for a map. One change for a reply is enough. Not for what was only mentioned: a map is worth something because it leaves things out. A new idea needs a link to one that is there. They see under your reply that it changed, and can take it back there, so say no more than a few words about it.",
+      "input": {
+        "type": "object",
+        "properties": {
+          "itemId": {
+            "type": "string",
+            "description": "The map, as the results of these tools and read_plugin_item name it"
+          },
+          "ideas": {
+            "type": "array",
+            "description": "New ideas, and changed ones. What you do not send of one that is there stays",
+            "items": {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "type": "string",
+                  "description": "What the text calls it, in one to four words, math as $...$"
+                },
+                "was": {
+                  "type": "string",
+                  "description": "The name it has on the map now, when its name changes"
+                },
+                "gist": {
+                  "type": "string",
+                  "description": "What it is, in one plain sentence in the learner’s language. Needed for a new one"
+                },
+                "sources": {
+                  "type": "array",
+                  "description": "The first is where it comes in. Mostly one, and three at most",
+                  "items": {
+                    "type": "object",
+                    "description": "Where the text has it. The learner is shown that passage",
+                    "properties": {
+                      "resourceId": {
+                        "type": "string",
+                        "description": "The resourceId of the file"
+                      },
+                      "page": {
+                        "type": "integer",
+                        "description": "The pageNum in that file, not the number printed there"
+                      },
+                      "passage": {
+                        "type": "string",
+                        "description": "Its first 5 to 10 words … and its last 5 to 10, copied as they are on that page; all of it when it is short"
+                      },
+                      "area": {
+                        "type": "object",
+                        "description": "On a page without readable text, in place of `passage`: that part of the page, 0 to 1 from its top left corner",
+                        "properties": {
+                          "x": {
+                            "type": "number"
+                          },
+                          "y": {
+                            "type": "number"
+                          },
+                          "width": {
+                            "type": "number"
+                          },
+                          "height": {
+                            "type": "number"
+                          }
+                        },
+                        "required": ["x", "y", "width", "height"]
+                      },
+                      "picture": {
+                        "type": "integer",
+                        "description": "In a file that is text, in place of `passage`: the number that a picture has on the page"
+                      }
+                    },
+                    "required": ["page"]
+                  }
+                },
+                "topic": {
+                  "type": "string",
+                  "description": "Only when their quizzes call it something else: that name"
+                }
+              },
+              "required": ["name"]
+            }
+          },
+          "links": {
+            "type": "array",
+            "description": "New links, and changed ones. Each reads as a sentence: `from`, `says`, `to`. One between two ideas",
+            "items": {
+              "type": "object",
+              "properties": {
+                "from": {
+                  "type": "string",
+                  "description": "The name of an idea of the map"
+                },
+                "to": {
+                  "type": "string",
+                  "description": "The name of another"
+                },
+                "says": {
+                  "type": "string",
+                  "description": "How they connect, in one to six words in the learner’s language: “belongs to a nonzero”. Never “is related to”"
+                },
+                "ask": {
+                  "type": "string",
+                  "description": "The question it raises, as the learner would put it to you"
+                },
+                "source": {
+                  "type": "object",
+                  "description": "Where the text makes this connection",
+                  "properties": {
+                    "resourceId": {
+                      "type": "string",
+                      "description": "The resourceId of the file"
+                    },
+                    "page": {
+                      "type": "integer",
+                      "description": "The pageNum in that file, not the number printed there"
+                    },
+                    "passage": {
+                      "type": "string",
+                      "description": "Its first 5 to 10 words … and its last 5 to 10, copied as they are on that page; all of it when it is short"
+                    },
+                    "area": {
+                      "type": "object",
+                      "description": "On a page without readable text, in place of `passage`: that part of the page, 0 to 1 from its top left corner",
+                      "properties": {
+                        "x": {
+                          "type": "number"
+                        },
+                        "y": {
+                          "type": "number"
+                        },
+                        "width": {
+                          "type": "number"
+                        },
+                        "height": {
+                          "type": "number"
+                        }
+                      },
+                      "required": ["x", "y", "width", "height"]
+                    },
+                    "picture": {
+                      "type": "integer",
+                      "description": "In a file that is text, in place of `passage`: the number that a picture has on the page"
+                    }
+                  },
+                  "required": ["page"]
+                }
+              },
+              "required": ["from", "to"]
+            }
+          },
+          "removeIdeas": {
+            "type": "array",
+            "description": "Names of ideas. Their links go with them",
+            "items": {
+              "type": "string"
+            }
+          },
+          "removeLinks": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "from": {
+                  "type": "string"
+                },
+                "to": {
+                  "type": "string"
+                }
+              },
+              "required": ["from", "to"]
+            }
+          },
+          "upTo": {
+            "type": "integer",
+            "description": "For a story, when they have read on: the page (pageNum) they have read up to now"
+          },
+          "upToFile": {
+            "type": "string",
+            "description": "The resourceId of the file that `upTo` counts in, when the map is of several"
+          }
+        },
+        "required": ["itemId"]
+      }
+    },
+    {
+      "name": "concept_map_show",
+      "label": {
+        "en": "Showed it on the map",
+        "fr": "Montré sur la carte",
+        "ar": "العرض على الخريطة"
+      },
+      "description": "Decide what the learner sees of a map of theirs: go through it with them, one idea after the other, or show only the part that a question is about. The map itself stays as it is and every idea keeps its place, so nothing is lost, and they can bring back all of it themselves.\n\nTo go through a map, get the recipe `concept-map/walk` first (get_recipe), when this chat does not have it. To show a part, such as one chapter or what they got wrong, send its ideas in `only`. Do it when they ask, and otherwise leave the map as they have it. Read it first with read_plugin_item, when this chat does not have it.\n\nCall it before you write the reply that goes with it. The answer says what is on screen now and what is still hidden: never speak of something hidden as if they saw it. Links show by themselves once both of their ideas do. With nothing but `itemId`, the words of a link that you covered show. When they left in the middle, `add` goes on from there.",
+      "input": {
+        "type": "object",
+        "properties": {
+          "itemId": {
+            "type": "string",
+            "description": "The map, as the results of these tools and read_plugin_item name it"
+          },
+          "only": {
+            "type": "array",
+            "description": "Names of ideas: these are shown and all others hidden. One of them begins going through the map, several show a part of it",
+            "items": {
+              "type": "string"
+            }
+          },
+          "add": {
+            "type": "array",
+            "description": "Names of ideas that come in beside those on screen: the next step. They stand out until the one after it. One that is there already stands out again",
+            "items": {
+              "type": "string"
+            }
+          },
+          "cover": {
+            "type": "array",
+            "description": "Links whose line is shown without its words, for the learner to say how the two connect. Until your next call",
+            "items": {
+              "type": "object",
+              "properties": {
+                "from": {
+                  "type": "string"
+                },
+                "to": {
+                  "type": "string"
+                }
+              },
+              "required": ["from", "to"]
+            }
+          },
+          "all": {
+            "type": "boolean",
+            "description": "true brings back the whole map"
+          }
+        },
+        "required": ["itemId"]
+      }
+    }
+  ]
+}

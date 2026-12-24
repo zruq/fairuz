@@ -1,0 +1,521 @@
+/*
+ * A map, drawn on the paper of a saved item. The names are words of the book, in its face; what a
+ * link says is the tutor's, small, in the face of the app, and breaks its line.
+ */
+.concept-map {
+  --concept-map-line: #b9c3c7;
+  --concept-map-pad: 24px;
+  position: absolute;
+  inset: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-gutter: stable;
+  outline: none;
+}
+[data-theme='dark'] .concept-map {
+  --concept-map-line: #4b585b;
+}
+.concept-map[data-narrow] {
+  --concept-map-pad: 18px;
+}
+.concept-map-paper {
+  position: relative;
+  min-height: 100%;
+}
+.concept-map-nothing {
+  padding: 2.5rem 1.5rem;
+  text-align: center;
+  color: var(--color-stone-600);
+}
+
+/* Lines ----------------------------------------------------------------------------------------- */
+.concept-map-lines {
+  position: absolute;
+  top: 0;
+  left: 0;
+  overflow: visible;
+  pointer-events: none;
+}
+.concept-map-line {
+  transition: opacity 0.15s;
+}
+.concept-map-line path {
+  fill: none;
+  stroke: var(--concept-map-line);
+  stroke-width: 1.25;
+  stroke-linecap: round;
+  transition: stroke 0.15s;
+}
+.concept-map-line .concept-map-arrow {
+  fill: var(--concept-map-line);
+  stroke-width: 0.75;
+  stroke-linejoin: round;
+}
+.concept-map-line:is([data-lit], [data-step]) path {
+  stroke: var(--color-stone-600);
+}
+.concept-map-line:is([data-lit], [data-step]) .concept-map-arrow {
+  fill: var(--color-stone-600);
+}
+[data-looking] .concept-map-line:not([data-lit]) {
+  opacity: 0.4;
+}
+
+/* An idea, or a person -------------------------------------------------------------------------- */
+.concept-map-idea {
+  position: absolute;
+  display: flex;
+  cursor: pointer;
+  align-items: center;
+  justify-content: center;
+  border-radius: 12px;
+  corner-shape: squircle;
+  /* As much beside it as the layout has for it, so that it breaks where it was measured. */
+  padding-inline: 14px;
+  background: var(--color-stone-100);
+  color: var(--color-stone-950);
+  text-align: center;
+  transition:
+    background-color 0.15s,
+    color 0.15s,
+    opacity 0.15s;
+}
+[data-theme='dark'] .concept-map-idea {
+  background: var(--color-stone-200);
+}
+.concept-map-idea:hover:not([aria-expanded='true']) {
+  background: var(--color-tint-over);
+}
+.concept-map-idea-name {
+  font-family: var(--font-reading);
+  font-optical-sizing: auto;
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 1.3;
+  min-width: 0;
+  letter-spacing: -0.003em;
+  text-wrap: balance;
+  overflow-wrap: break-word;
+}
+.concept-map-idea-name:dir(rtl) {
+  line-height: 1.55;
+}
+.concept-map-idea-name .katex {
+  font-size: 1.04em;
+}
+/* In its corner, so that the name keeps its place when a mistake comes or goes. */
+.concept-map-flag {
+  position: absolute;
+  inset-block-start: 4px;
+  inset-inline-end: 4px;
+  color: var(--color-stone-600);
+}
+/* Its pages were never open. */
+.concept-map-idea[data-unopened] {
+  background: none;
+  box-shadow: inset 0 0 0 1px var(--color-stone-300);
+  color: var(--color-stone-700);
+}
+.concept-map-idea[data-unopened]:hover:not([aria-expanded='true']) {
+  background: var(--color-off);
+}
+/* On the page that is open in the book, or what the tutor speaks of while it goes through the map. */
+.concept-map-idea[data-here] {
+  background: var(--color-chosen-wide);
+  color: var(--color-chosen-words);
+}
+.concept-map-idea[aria-expanded='true'] {
+  background: var(--color-chosen);
+  box-shadow: none;
+  color: var(--color-chosen-words);
+}
+[data-looking] .concept-map-idea:not([data-near]) {
+  opacity: 0.55;
+}
+
+/* What a link says. Its ground is the paper, so the line stops under it. */
+.concept-map-says {
+  position: absolute;
+  display: flex;
+  cursor: pointer;
+  align-items: center;
+  justify-content: center;
+  border-radius: 6px;
+  padding-inline: 6px;
+  background: var(--color-white);
+  color: var(--color-stone-600);
+  text-align: center;
+  transition:
+    color 0.15s,
+    opacity 0.15s;
+}
+.concept-map-says-words {
+  font-size: 12px;
+  line-height: 1.35;
+  text-wrap: balance;
+}
+.concept-map-says-words:dir(rtl) {
+  line-height: 1.6;
+}
+/* Without its words, in their place, so that nothing moves when they come. A short one is still seen. */
+.concept-map-says[data-covered] .concept-map-says-words {
+  min-width: 36px;
+  border-radius: 5px;
+  background: var(--color-stone-200);
+  forced-color-adjust: none;
+}
+.concept-map-says[data-covered]:hover .concept-map-says-words {
+  background: var(--color-chosen);
+}
+.concept-map-says[data-covered] .concept-map-says-words,
+.concept-map-says[data-covered] .concept-map-says-words * {
+  border-color: transparent;
+  /* A formula that can’t be read has its colour on the element itself. */
+  color: transparent !important;
+}
+/* So that it reads as a question, and not as something that failed to load. */
+.concept-map-says[data-covered]::after {
+  content: '?';
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--color-stone-700);
+}
+.concept-map-says[data-covered]:dir(rtl)::after {
+  content: '؟';
+}
+.concept-map-says:is(:hover, [data-lit]) {
+  color: var(--color-stone-950);
+}
+.concept-map-says[aria-expanded='true'] {
+  background: var(--color-chosen);
+  color: var(--color-chosen-words);
+}
+[data-looking] .concept-map-says:not([data-lit]) {
+  opacity: 0.45;
+}
+.concept-map-paper .concept-map-says[data-quiet] {
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* What the tutor has just put on it, and the way of the rest to their new places. */
+[data-moving] .concept-map-idea,
+[data-moving] .concept-map-says {
+  transition:
+    left 0.4s,
+    top 0.4s,
+    background-color 0.6s,
+    color 0.6s;
+}
+[data-moving] .concept-map-line {
+  animation: concept-map-in 0.5s ease-out 0.2s backwards;
+}
+[data-moving] .concept-map-idea[data-new]:not([aria-expanded='true']) {
+  background: var(--color-chosen-wide);
+  color: var(--color-chosen-words);
+}
+.concept-map-idea[data-new],
+.concept-map-says[data-new] {
+  animation: concept-map-in 0.4s ease-out 0.3s backwards;
+}
+@keyframes concept-map-in {
+  from {
+    opacity: 0;
+  }
+}
+
+/* What the learner moves -------------------------------------------------------------------------- */
+[data-settling] .concept-map-idea,
+[data-settling] .concept-map-says {
+  transition:
+    left 0.3s ease-out,
+    top 0.3s ease-out,
+    background-color 0.15s,
+    color 0.15s,
+    opacity 0.15s;
+}
+[data-settling] .concept-map-line path {
+  transition:
+    d 0.3s ease-out,
+    stroke 0.15s;
+}
+.concept-map-paper[data-holding] {
+  cursor: grabbing;
+  user-select: none;
+}
+/* Over whatever it is held above, so also stronger than what one looks like that is pointed at. */
+.concept-map-paper .concept-map-idea[data-held]:is(:hover, *) {
+  z-index: 6;
+  cursor: grabbing;
+  background: var(--color-chosen);
+  box-shadow: 0 6px 18px rgb(0 0 0 / 0.16);
+  color: var(--color-chosen-words);
+  opacity: 1;
+  transition: none;
+}
+.concept-map-tie {
+  fill: none;
+  stroke: var(--color-stone-600);
+  stroke-width: 1.25;
+  stroke-linecap: round;
+}
+/* In sight wherever the map is scrolled to, and in the way of nothing that is laid out. */
+.concept-map-corner {
+  position: sticky;
+  bottom: 0;
+  z-index: 4;
+  height: 0;
+}
+.concept-map-corner > div {
+  position: absolute;
+  inset-block-end: 12px;
+  inset-inline-end: 12px;
+  padding: 3px;
+}
+/* As far as its part of the book goes. */
+.concept-map-reach {
+  position: absolute;
+  border-radius: 14px;
+  background: var(--color-tint);
+  opacity: 0.45;
+  pointer-events: none;
+}
+.concept-map-place {
+  position: absolute;
+  border: 1.5px dashed var(--color-nuqta);
+  border-radius: 12px;
+  corner-shape: squircle;
+  pointer-events: none;
+}
+
+/* The parts of the book, beside their rows ------------------------------------------------------- */
+.concept-map-parts {
+  position: absolute;
+  inset-inline-start: var(--concept-map-pad);
+  display: flex;
+  width: 114px;
+  flex-direction: column;
+  gap: 10px;
+}
+.concept-map-part {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 1px;
+}
+.concept-map-part-name {
+  text-align: start;
+  font-family: var(--font-reading);
+  font-optical-sizing: auto;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 17px;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+  color: var(--color-stone-800);
+}
+.concept-map-part-name:dir(rtl) {
+  line-height: 21px;
+}
+button.concept-map-part-name {
+  cursor: pointer;
+}
+button.concept-map-part-name:hover {
+  color: var(--color-chosen-words);
+}
+.concept-map-part-note {
+  font-size: 11px;
+  line-height: 16px;
+  font-variant-numeric: tabular-nums;
+  color: var(--color-stone-500);
+}
+.concept-map-part[data-unopened] .concept-map-part-name {
+  color: var(--color-stone-500);
+}
+.concept-map-part[data-here] .concept-map-part-note {
+  font-weight: 600;
+  color: var(--color-nuqta);
+}
+/* Above its rows there is a line for each, and what connects them passes under it. */
+.concept-map[data-narrow] .concept-map-parts {
+  z-index: 1;
+  width: calc(100% - 2 * var(--concept-map-pad));
+}
+.concept-map[data-narrow] .concept-map-part {
+  max-width: 100%;
+  flex-direction: row;
+  align-items: baseline;
+  gap: 10px;
+}
+.concept-map[data-narrow] .concept-map-part > :not(.fairuz-citation-btn) {
+  margin-inline: -3px;
+  border-radius: 4px;
+  padding-inline: 3px;
+  background: var(--color-white);
+}
+.concept-map[data-narrow] .concept-map-part > .concept-map-part-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.concept-map[data-narrow] .concept-map-part > .concept-map-part-note {
+  flex-shrink: 0;
+}
+
+/* Out of sight, as wide as each may get. */
+.concept-map-measure {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 0;
+  height: 0;
+  overflow: hidden;
+  visibility: hidden;
+}
+.concept-map-measure > * {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: max-content;
+}
+.concept-map-measure > [data-idea] {
+  max-width: 168px;
+}
+.concept-map-measure > [data-link] {
+  max-width: 138px;
+}
+.concept-map-measure > [data-part] {
+  width: 114px;
+}
+.concept-map-measure[data-narrow] > [data-idea] {
+  max-width: 128px;
+}
+.concept-map-measure[data-narrow] > [data-link] {
+  max-width: 120px;
+}
+.concept-map-measure :is(.concept-map-idea-name, .concept-map-says-words) {
+  display: block;
+  text-align: center;
+}
+
+/* What was picked, beside it ---------------------------------------------------------------------- */
+.concept-map-card {
+  position: absolute;
+  z-index: 5;
+  display: flex;
+  max-width: calc(100% - 24px);
+  flex-direction: column;
+  gap: 10px;
+  padding: 14px 16px;
+  outline: none;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--color-stone-900);
+}
+.concept-map-card-text {
+  font-size: 14px;
+  line-height: 1.55;
+  text-wrap: pretty;
+  color: var(--color-stone-950);
+}
+.concept-map-card-text:dir(rtl) {
+  line-height: 1.75;
+}
+.concept-map-card-sentence {
+  color: var(--color-stone-800);
+}
+.concept-map-card-sentence strong {
+  font-family: var(--font-reading);
+  font-weight: 560;
+  color: var(--color-stone-950);
+}
+.concept-map-card-pages {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+.concept-map-card-did {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  color: var(--color-stone-700);
+}
+.concept-map-card-link {
+  display: flex;
+  max-width: 100%;
+  cursor: pointer;
+  align-items: baseline;
+  gap: 7px;
+  text-align: start;
+  color: var(--color-stone-900);
+}
+.concept-map-card-link > svg {
+  flex-shrink: 0;
+  translate: 0 2px;
+  color: var(--color-stone-600);
+}
+.concept-map-card-link > span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.concept-map-card-do {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 2px;
+}
+.concept-map-card-ask {
+  display: flex;
+  cursor: pointer;
+  align-items: baseline;
+  gap: 8px;
+  border-radius: 11px;
+  corner-shape: squircle;
+  padding: 7px 12px 7px 10px;
+  background: var(--color-tint);
+  color: var(--color-tint-words);
+  text-align: start;
+  font-weight: 500;
+  line-height: 1.45;
+  transition: background-color 0.15s;
+}
+.concept-map-card-ask:hover {
+  background: var(--color-tint-over);
+}
+.concept-map-card-ask > svg {
+  flex-shrink: 0;
+  translate: 0 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .concept-map-paper .concept-map-idea,
+  .concept-map-paper .concept-map-says,
+  .concept-map-line,
+  .concept-map-line path {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+@media (forced-colors: active) {
+  .concept-map-idea,
+  .concept-map-card {
+    border: 1px solid CanvasText;
+  }
+  .concept-map-idea[aria-expanded='true'] {
+    outline: 2px solid Highlight;
+  }
+}
+
+/* In the tools of the tab: how much of it is in sight. */
+.concept-map-count {
+  margin-inline-end: 8px;
+  white-space: nowrap;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  color: var(--color-stone-600);
+}

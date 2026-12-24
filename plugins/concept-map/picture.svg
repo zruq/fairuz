@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 300">
+  <!-- What a text is made of, and how that hangs together. -->
+  <style>
+    .g { fill: #e6eef1 }
+    .p { fill: #fff }
+    .l { fill: #c6d5da }
+    .w { fill: #1f6072 }
+    .c { fill: #bce2e6 }
+    .d { fill: #0b3844 }
+    .t { stroke: #7fa3ae }
+    @media (prefers-color-scheme: dark) {
+      .g { fill: #1e292d }
+      .p { fill: #2d3b40 }
+      .l { fill: #52666d }
+      .w { fill: #8ec6d4 }
+      .c { fill: #1b5b69 }
+      .d { fill: #c7eef7 }
+      .t { stroke: #6a8791 }
+    }
+  </style>
+  <rect class="g" width="480" height="300"/>
+  <g class="t" fill="none" stroke-width="4" stroke-linecap="round">
+    <path d="M196 73H278M126 104C126 134 218 118 218 146M354 104C354 134 262 118 262 146M206 184C206 214 134 200 134 222M274 184C274 214 346 200 346 222"/>
+  </g>
+  <rect class="p" x="60" y="44" width="132" height="58" rx="16"/>
+  <rect class="p" x="288" y="44" width="132" height="58" rx="16"/>
+  <rect class="c" x="164" y="122" width="152" height="62" rx="16"/>
+  <rect class="p" x="68" y="206" width="132" height="58" rx="16"/>
+  <rect class="p" x="280" y="206" width="132" height="58" rx="16"/>
+  <rect class="d" x="190" y="146" width="100" height="14" rx="7"/>
+  <g class="w">
+    <rect x="86" y="66" width="80" height="14" rx="7"/>
+    <rect x="322" y="66" width="64" height="14" rx="7"/>
+  </g>
+  <g class="l">
+    <rect x="102" y="228" width="64" height="14" rx="7"/>
+    <rect x="306" y="228" width="80" height="14" rx="7"/>
+  </g>
+</svg>
