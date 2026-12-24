@@ -1,0 +1,241 @@
+{
+  "id": "glossary",
+  "version": "1.0.0",
+  "api": 1,
+  "name": {
+    "en": "Glossary",
+    "fr": "Glossaire",
+    "ar": "مسرد المصطلحات"
+  },
+  "about": {
+    "en": "What the words of a text mean in it, each with the passage it comes from.",
+    "fr": "Ce que les mots d’un texte y veulent dire, chacun avec le passage d’où il vient.",
+    "ar": "ما تعنيه كلمات النص فيه، ومع كل كلمة المقطع الذي جاءت منه."
+  },
+  "picture": "picture.svg",
+  "author": "Fairuz",
+  "icon": "book.svg",
+  "items": {
+    "glossary": {
+      "name": {
+        "en": "Glossary",
+        "fr": "Glossaire",
+        "ar": "مسرد"
+      },
+      "plural": {
+        "en": "Glossaries",
+        "fr": "Glossaires",
+        "ar": "مسارد"
+      },
+      "create": {
+        "en": "Make a glossary",
+        "fr": "Créer un glossaire",
+        "ar": "إعداد مسرد"
+      },
+      "counted": {
+        "en": {
+          "one": "{count} glossary",
+          "other": "{count} glossaries"
+        },
+        "fr": {
+          "one": "{count} glossaire",
+          "other": "{count} glossaires"
+        },
+        "ar": {
+          "zero": "لا مسارد",
+          "one": "مسرد واحد",
+          "two": "مسردان",
+          "few": "{count} مسارد",
+          "many": "{count} مسردًا",
+          "other": "{count} مسرد"
+        }
+      },
+      "askForNew": {
+        "message": {
+          "en": "Make me a glossary.",
+          "fr": "Fais-moi un glossaire.",
+          "ar": "أعدّ لي مسردًا للمصطلحات."
+        },
+        "aid": "make"
+      },
+      "readable": true,
+      "icon": "book.svg"
+    }
+  },
+  "aids": {
+    "make": {
+      "label": {
+        "en": "Glossary",
+        "fr": "Glossaire",
+        "ar": "مسرد المصطلحات"
+      },
+      "message": {
+        "en": "Make me a glossary.",
+        "fr": "Fais-moi un glossaire.",
+        "ar": "أعدّ لي مسردًا للمصطلحات."
+      },
+      "description": "A glossary: the key terms of a text and how it uses them, each with the passage it comes from. Also for “list the definitions” or “the vocabulary of this chapter”.",
+      "recipe": "aids/make.md",
+      "makes": "glossary"
+    }
+  },
+  "tools": [
+    {
+      "name": "glossary_save",
+      "label": {
+        "en": "Saved the glossary",
+        "fr": "Glossaire enregistré",
+        "ar": "حفظ المسرد"
+      },
+      "doing": {
+        "en": "Writing the glossary",
+        "fr": "Rédige le glossaire",
+        "ar": "يكتب المسرد"
+      },
+      "description": "Make a glossary of the learner’s files, or change one: add terms, change them or take them out, and leave the others as they are. Get the recipe `glossary/make` first (get_recipe), when this chat does not have it. For a new one pass `title`, and for one that is there its `itemId`; save a long one in parts, the first with `title` and the rest with the `itemId` you get.\n\nA term that is there already is replaced as a whole when it is sent with a `meaning`, so send all of it then: glossary_read gives it as it is. Sent without `meaning`, it keeps all that you do not send, for example to put only its `source` right. A list that you do send, such as `example`, takes the place of the one there, and an empty one takes them out. In `meaning`, `example` and `notThis`, link the other terms you use as [[vector]], or [[vector|vectors]] when they read otherwise there. Fairuz puts the terms in the book’s order, and tells you which passages are not where you said: put those right.\n\nTo the learner it is a glossary: glossaire in French, مسرد in Arabic.",
+      "input": {
+        "type": "object",
+        "properties": {
+          "itemId": {
+            "type": "string",
+            "description": "The glossary to change, as the results of these tools and read_plugin_item name it"
+          },
+          "title": {
+            "type": "string",
+            "description": "For a new one: what it is of, in the learner’s language, such as the title of the chapter"
+          },
+          "terms": {
+            "type": "array",
+            "description": "New terms, and changed ones",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "description": "Of a term that is there, when its name changes"
+                },
+                "term": {
+                  "type": "string",
+                  "description": "The word as the book writes it, math as $...$"
+                },
+                "plain": {
+                  "type": "string",
+                  "description": "Only for a term that is a formula: how it is typed, like F^n"
+                },
+                "also": {
+                  "type": "array",
+                  "description": "Its other names, and what it is called in the learner’s language when the book is in another",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "meaning": {
+                  "type": "string",
+                  "description": "What it means in this text, in one or two sentences"
+                },
+                "example": {
+                  "type": "array",
+                  "description": "Short ones, when they help: one is mostly enough, and another only if it shows something that the first does not",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "notThis": {
+                  "type": "array",
+                  "description": "One sentence each on where readers go wrong with it: what it is easily taken for, or a limit they overlook. Most terms have none",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "source": {
+                  "type": "object",
+                  "description": "Where the text gives it this meaning. The learner is shown that passage, and nowhere else is a page named",
+                  "properties": {
+                    "resourceId": {
+                      "type": "string",
+                      "description": "The resourceId of the file"
+                    },
+                    "page": {
+                      "type": "integer",
+                      "description": "The pageNum in that file, not the number printed there"
+                    },
+                    "passage": {
+                      "type": "string",
+                      "description": "Its first 5 to 10 words … and its last 5 to 10, copied as they are on that page; all of it when it is short"
+                    },
+                    "area": {
+                      "type": "object",
+                      "description": "On a page without readable text, in place of `passage`: that part of the page, 0 to 1 from its top left corner",
+                      "properties": {
+                        "x": {
+                          "type": "number"
+                        },
+                        "y": {
+                          "type": "number"
+                        },
+                        "width": {
+                          "type": "number"
+                        },
+                        "height": {
+                          "type": "number"
+                        }
+                      },
+                      "required": ["x", "y", "width", "height"]
+                    },
+                    "picture": {
+                      "type": "integer",
+                      "description": "In a file that is text, in place of `passage`: the number that a picture has on the page"
+                    }
+                  },
+                  "required": ["page"]
+                },
+                "section": {
+                  "type": "string",
+                  "description": "The chapter or section that is in, by its own number and name"
+                }
+              },
+              "required": ["term"]
+            }
+          },
+          "remove": {
+            "type": "array",
+            "description": "Ids or names of terms",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "glossary_read",
+      "label": {
+        "en": "Read the glossary",
+        "fr": "Lecture du glossaire",
+        "ar": "قراءة المسرد"
+      },
+      "description": "Read the terms of a glossary with all that is saved of them, as glossary_save takes them: before you change some of them, and to know all that is in a long one. read_plugin_item gives only the beginning of those.",
+      "input": {
+        "type": "object",
+        "properties": {
+          "itemId": {
+            "type": "string"
+          },
+          "terms": {
+            "type": "array",
+            "description": "Ids or names of the ones to read. Without them, all",
+            "items": {
+              "type": "string"
+            }
+          },
+          "from": {
+            "type": "integer",
+            "description": "Where to go on in a long one, as the answer before says"
+          }
+        },
+        "required": ["itemId"]
+      },
+      "answerMaxChars": 100000
+    }
+  ]
+}

@@ -1,0 +1,338 @@
+/*
+ * The glossary. Two voices, two faces: the term is a word of the book, so it is set in the reading
+ * serif; what it means is the tutor's, and has the face of its replies.
+ */
+.glossary-find {
+  flex: 1 1 10rem;
+  margin-inline-end: 4px;
+  font-size: 14px;
+  cursor: text;
+}
+.glossary-find input {
+  min-width: 0;
+  flex: 1;
+  background: none;
+  outline: none;
+  caret-color: var(--color-nuqta);
+}
+.glossary-find input::placeholder {
+  color: #b9d6dc;
+}
+.glossary-find button {
+  cursor: pointer;
+  color: var(--color-tool);
+}
+
+.glossary-section {
+  white-space: pre-wrap;
+}
+.glossary-group {
+  position: relative;
+}
+/* A letter stands in the margin of its first word, and takes no line of its own. */
+.glossary-letter {
+  position: absolute;
+  z-index: 1;
+  inset-inline-start: 0;
+  top: 0.9375rem;
+  width: 22px;
+  text-align: center;
+  font-size: 11px;
+  line-height: 1.55rem;
+  font-weight: 600;
+  color: var(--color-stone-500);
+}
+
+.glossary-entry {
+  position: relative;
+  /* Under the tools there is the head of the section as well. */
+  scroll-margin-top: 48px;
+  display: grid;
+  grid-template-columns: 12rem minmax(0, 1fr) auto;
+  column-gap: 1.25rem;
+  align-items: baseline;
+  padding: 0.9375rem 22px;
+  transition: background-color 0.6s;
+}
+/* What was gone to lights up. */
+.glossary-entry[data-lit] {
+  background: var(--color-chosen-wide);
+  transition-duration: 0.12s;
+}
+.glossary-term {
+  font-family: var(--font-reading);
+  font-optical-sizing: auto;
+  font-size: 1.1875rem;
+  font-weight: 560;
+  line-height: 1.3;
+  letter-spacing: -0.006em;
+  color: var(--color-stone-950);
+}
+.glossary-term:dir(rtl) {
+  line-height: 1.5;
+}
+.glossary-head {
+  min-width: 0;
+}
+.glossary-name {
+  display: block;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+}
+.glossary-also {
+  overflow-wrap: anywhere;
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: 0.625rem;
+  margin-top: 0.125rem;
+  font-size: 0.8125rem;
+  color: var(--color-stone-600);
+}
+.glossary-entry .katex {
+  font-size: 1.08em;
+}
+
+.glossary-meaning {
+  min-width: 0;
+  max-width: 34rem;
+  overflow-wrap: break-word;
+  font-size: 0.875rem;
+  line-height: 1.65;
+  color: var(--color-stone-900);
+  text-wrap: pretty;
+}
+/* What is wider than its column, such as a matrix, scrolls in it. Each text by itself, since it can
+   run the other way than the page. The room around it is for lines around links. */
+.glossary-meaning :is(p, dd) {
+  min-width: 0;
+  overflow-x: auto;
+  overflow-y: hidden;
+  margin: -3px;
+  padding: 3px;
+}
+.glossary-meaning :is(p, dd):dir(rtl) {
+  line-height: 1.95;
+}
+.glossary-meaning dl > div {
+  display: grid;
+  grid-template-columns: minmax(4.75rem, max-content) minmax(0, 1fr);
+  gap: 0.25rem 0.5rem;
+  align-items: baseline;
+  margin-top: 0.375rem;
+}
+.glossary-meaning dt {
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--color-stone-950);
+}
+.glossary-meaning [data-warning] dt {
+  color: var(--color-indigo-700);
+}
+/* One under the other, however many there are. */
+.glossary-meaning dd {
+  grid-column: 2;
+  color: var(--color-stone-700);
+}
+
+/* Covered line by line, in its place: what it says is not there for anyone, also not to select. */
+.glossary-meaning[data-hidden] {
+  --strip: var(--color-stone-100);
+  user-select: none;
+}
+.glossary-entry[data-even] .glossary-meaning[data-hidden] {
+  --strip: var(--color-stone-200);
+}
+.glossary-entry:hover .glossary-meaning[data-hidden] {
+  --strip: var(--color-chosen-wide);
+}
+.glossary-meaning[data-hidden] .glossary-said {
+  background: var(--strip);
+  forced-color-adjust: none;
+}
+.glossary-meaning[data-hidden] .glossary-said,
+.glossary-meaning[data-hidden] .glossary-said * {
+  border-color: transparent;
+  box-shadow: none;
+  /* A formula that can’t be read has its colour on the element itself. */
+  color: transparent !important;
+  text-decoration-color: transparent;
+}
+.glossary-meaning[data-hidden] .glossary-said svg {
+  visibility: hidden;
+}
+.glossary-meaning[data-hidden] .fairuz-citation-btn {
+  background: none;
+}
+.glossary-said,
+.glossary-said * {
+  transition:
+    color 0.16s,
+    background-color 0.16s;
+}
+
+.glossary-link {
+  cursor: pointer;
+  text-decoration: underline;
+  text-decoration-color: var(--color-indigo-300);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+}
+/* A line under words does not go under a formula. */
+.glossary-link:has(.fairuz-math-inline) {
+  text-decoration: none;
+  box-shadow: 0 1px 0 var(--color-indigo-300);
+}
+.glossary-link:has(.fairuz-math-inline):is(:hover, [data-popup-open]) {
+  box-shadow: 0 1px 0 var(--color-nuqta);
+}
+.glossary-link:is(:hover, [data-popup-open]) {
+  text-decoration-color: var(--color-nuqta);
+  color: var(--color-indigo-700);
+}
+
+/* With room for a page, so that the texts of all rows begin and end alike, with one or without. */
+.glossary-end {
+  display: flex;
+  min-width: 6rem;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 0.125rem;
+}
+.glossary-act {
+  margin-block: -4px;
+}
+@media (hover: hover) {
+  .glossary-act {
+    opacity: 0;
+    transition: opacity 0.12s;
+  }
+  .glossary-entry:is(:hover, :focus-within) .glossary-act {
+    opacity: 1;
+  }
+}
+
+/* Where the learner is in the book: what follows comes later. */
+.glossary-here {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 3px 22px;
+  background: var(--color-chosen-wide);
+  font-size: 0.6875rem;
+  line-height: 1rem;
+  font-weight: 600;
+  color: var(--color-chosen-words);
+}
+.glossary-here::after {
+  content: '';
+  flex: 1;
+  height: 2px;
+  border-radius: 1px;
+  background: var(--color-nuqta);
+}
+
+/* Meanings hidden: a press anywhere on a row shows its own. */
+.glossary-show {
+  cursor: pointer;
+  text-align: start;
+}
+.glossary-show::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+}
+.glossary-entry :is(.glossary-end, .glossary-link) {
+  position: relative;
+  z-index: 1;
+}
+.glossary-peek {
+  width: 20rem;
+  max-width: var(--available-width);
+  padding: 0.75rem 0.875rem;
+  font-size: 0.8125rem;
+  line-height: 1.6;
+}
+.glossary-peek p {
+  overflow-x: auto;
+  overflow-y: hidden;
+}
+.glossary-peek .glossary-term {
+  font-size: 1.0625rem;
+}
+
+/* Nothing fits, or nothing is in it. */
+.glossary-none {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 0.75rem;
+  padding: 2.5rem 22px;
+  font-size: 0.875rem;
+  color: var(--color-stone-600);
+}
+
+/* A term being changed. */
+.glossary-form-names {
+  display: grid;
+  gap: 0 0.75rem;
+}
+@media (min-width: 40rem) {
+  .glossary-form-names {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+.glossary-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.375rem;
+  margin-bottom: 1rem;
+}
+.glossary-field > span {
+  font-size: 0.75rem;
+  font-weight: 500;
+  color: var(--color-stone-700);
+}
+.glossary-field > button {
+  align-self: flex-start;
+  margin-inline-start: -0.625rem;
+}
+
+/* With room for the tools on one line, the section stays under them. */
+@container (min-width: 44rem) {
+  .glossary-section {
+    position: sticky;
+    z-index: 9;
+    top: calc(var(--item-tools, 55px) - 1px);
+  }
+}
+/* Beside the book, or in a narrow window: the meaning goes under its word. */
+@container (max-width: 40rem) {
+  .glossary-entry {
+    grid-template-columns: minmax(0, 1fr) auto;
+    row-gap: 0.25rem;
+  }
+  .glossary-meaning {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+  .glossary-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    column-gap: 0.625rem;
+  }
+  .glossary-find {
+    flex-basis: 100%;
+    margin: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .glossary-entry,
+  .glossary-act,
+  .glossary-said,
+  .glossary-said * {
+    transition: none;
+  }
+}

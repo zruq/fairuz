@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 300">
+  <!-- A word, and the passage of the book it comes from. -->
+  <style>
+    .g { fill: #e9efe9 }
+    .p { fill: #fff }
+    .l { fill: #d3ddd4 }
+    .w { fill: #2f6a4c }
+    .m { fill: #bfe3cd }
+    .t { stroke: #2f6a4c }
+    @media (prefers-color-scheme: dark) {
+      .g { fill: #212b25 }
+      .p { fill: #2f3b34 }
+      .l { fill: #48574e }
+      .w { fill: #8fd3ae }
+      .m { fill: #2f6a4c }
+      .t { stroke: #8fd3ae }
+    }
+  </style>
+  <rect class="g" width="480" height="300"/>
+  <rect class="p" x="52" y="40" width="172" height="220" rx="14"/>
+  <g class="l">
+    <rect x="76" y="68" width="124" height="10" rx="5"/>
+    <rect x="76" y="90" width="124" height="10" rx="5"/>
+    <rect x="76" y="112" width="96" height="10" rx="5"/>
+    <rect x="76" y="200" width="124" height="10" rx="5"/>
+    <rect x="76" y="222" width="78" height="10" rx="5"/>
+  </g>
+  <rect class="m" x="68" y="134" width="140" height="54" rx="9"/>
+  <g class="w">
+    <rect x="76" y="145" width="124" height="10" rx="5"/>
+    <rect x="76" y="167" width="88" height="10" rx="5"/>
+  </g>
+  <path class="t" d="M216 161C244 161 240 118 266 118" fill="none" stroke-width="5" stroke-linecap="round" stroke-dasharray=".5 11"/>
+  <rect class="p" x="276" y="74" width="158" height="152" rx="16"/>
+  <rect class="w" x="298" y="98" width="82" height="20" rx="10"/>
+  <g class="l">
+    <rect x="298" y="138" width="114" height="10" rx="5"/>
+    <rect x="298" y="160" width="114" height="10" rx="5"/>
+    <rect x="298" y="182" width="66" height="10" rx="5"/>
+  </g>
+</svg>
