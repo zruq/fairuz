@@ -1,0 +1,157 @@
+# Builds the installers (`pnpm package`).
+appId: app.fairuz.Fairuz
+productName: Fairuz
+copyright: Copyright © 2026 zruq
+# For the packaged app only. `name` ends up in the Windows install folder and the updater's cache
+# folder. `productName` names the data folder, so in package.json it would move the `pnpm dev` data.
+extraMetadata: { name: fairuz, productName: Fairuz }
+# No version in it: the website links to these names in the newest release (`FILES` in
+# `apps/site/src/site.ts`), so they stay the same from one release to the next.
+artifactName: Fairuz-${os}-${arch}.${ext}
+directories: { output: release, buildResources: resources }
+# No native modules, so there is nothing to rebuild for Electron.
+npmRebuild: false
+electronLanguages: [en-US, fr, ar]
+
+# `app.asar` holds only the desktop shell. The server, renderer and Skills are plain files beside
+# it: the Python sandbox may read only its own folder, which does not work inside an asar.
+files: [dist/**, resources/icon.png, package.json, '!**/node_modules/**']
+extraResources:
+  - { from: ../server/dist, to: server/dist }
+  # The server bundle holds all its JavaScript. These are loaded from disk by path.
+  - from: ../server/node_modules/pyodide
+    to: server/node_modules/pyodide
+    filter:
+      - package.json
+      - pyodide.mjs
+      - pyodide.asm.mjs
+      - pyodide.asm.wasm
+      - pyodide-lock.json
+      - python_stdlib.zip
+  - from: ../server/node_modules/@embedpdf/pdfium
+    to: server/node_modules/@embedpdf/pdfium
+    filter: [package.json, dist/pdfium.wasm]
+  - from: ../server/node_modules/@fontsource/stix-two-math
+    to: server/node_modules/@fontsource/stix-two-math
+    filter: [package.json, files/stix-two-math-latin-400-normal.woff2]
+  # What reads the text off pages that are pictures, and its models for Latin and
+  # Arabic script.
+  - from: ../server/node_modules/tesseract.js-core
+    to: server/node_modules/tesseract.js-core
+    filter: [package.json, LICENSE, tesseract-core-simd-lstm.js, tesseract-core-simd-lstm.wasm]
+  - from: ../server/node_modules/@tesseract.js-data/ara
+    to: server/node_modules/@tesseract.js-data/ara
+    filter: [package.json, 4.0.0_best_int/ara.traineddata.gz]
+  - from: ../server/node_modules/@tesseract.js-data/fra
+    to: server/node_modules/@tesseract.js-data/fra
+    filter: [package.json, 4.0.0_best_int/fra.traineddata.gz]
+  # What interactive pages can load, read from disk by `interactive/pages.ts`.
+  - from: ../server/node_modules/d3
+    to: server/node_modules/d3
+    filter: [package.json, dist/d3.mjs, dist/d3.min.js]
+  - from: ../server/node_modules/katex
+    to: server/node_modules/katex
+    filter:
+      - package.json
+      - dist/katex.js
+      - dist/katex.min.js
+      - dist/katex.min.css
+      - dist/contrib/auto-render.min.js
+      - dist/fonts/*.woff2
+  # Activities are set in these, and so is a chapter that was drawn in, which
+  # has to be laid out for the tutor as the window does. `texts/text-fonts.ts` names the files.
+  - from: ../server/node_modules/@fontsource-variable/onest
+    to: server/node_modules/@fontsource-variable/onest
+    filter: [package.json, index.css, files/*-wght-normal.woff2]
+  - from: ../server/node_modules/@fontsource-variable/literata
+    to: server/node_modules/@fontsource-variable/literata
+    filter: [package.json, opsz.css, opsz-italic.css, files/*-opsz-*.woff2]
+  - from: ../server/node_modules/@fontsource-variable/noto-sans-arabic
+    to: server/node_modules/@fontsource-variable/noto-sans-arabic
+    filter: [package.json, files/noto-sans-arabic-arabic-wght-normal.woff2]
+  - from: ../server/node_modules/@fontsource-variable/noto-naskh-arabic
+    to: server/node_modules/@fontsource-variable/noto-naskh-arabic
+    filter: [package.json, files/noto-naskh-arabic-arabic-wght-normal.woff2]
+  # Excalidraw uses Liberation only for exports made on a server, and this version of the font is
+  # under the GPL rather than the OFL.
+  - { from: ../web/dist, to: web, filter: ['**/*', '!excalidraw/fonts/Liberation/**'] }
+  - { from: ../../skills, to: skills, filter: ['**/*.md', '!README.md'] }
+  # The API of plugins, and what ours have to say to the tutor: the recipes of their study aids and of
+  # what is worked on in their items.
+  - { from: ../../plugins, to: plugins, filter: [fairuz.d.ts, '*/{aids,work}/*.md'] }
+  - { from: ../../LICENSE, to: LICENSE.txt }
+  - { from: build/THIRD_PARTY_NOTICES.txt, to: THIRD_PARTY_NOTICES.txt }
+
+electronFuses:
+  # The server and the Python sandbox are this same binary running as Node.
+  runAsNode: true
+  # Off would also ignore NODE_EXTRA_CA_CERTS, which some school and work networks need. While
+  # `runAsNode` is on, turning it off protects nothing.
+  enableNodeOptionsEnvironmentVariable: true
+  enableNodeCliInspectArguments: false
+  onlyLoadAppFromAsar: true
+  # Pages come from `fairuz://`, never `file://`.
+  grantFileProtocolExtraPrivileges: false
+
+# The release workflow uploads the files itself (`--publish never`). This entry makes the builder
+# write `latest*.yml`, and into the app where to look for it (`src/updates.ts`).
+publish: { provider: github, owner: zruq, repo: fairuz }
+# Otherwise a version like 0.2.0-beta.1 writes `beta*.yml`, which the workflow does not upload.
+detectUpdateChannel: false
+
+# A static runtime, so the AppImage does not need FUSE 2. Beta as of 2026-12-22.
+toolsets: { appimage: 1.0.3 }
+linux:
+  target: [AppImage, deb]
+  synopsis: Open-source app for reading and learning with an AI tutor beside you
+  description: Read beside an AI tutor, with quizzes, maps, notes and plans.
+  icon: resources/icon.png
+  category: Education
+  executableName: fairuz
+  syncDesktopName: true
+  # The way out when an added plugin blanks the page (`src/without-plugins.ts`). The deb puts
+  # `fairuz` in the path, and what installs an AppImage puts its own path here.
+  # No `mimeTypes`, nor `fileAssociations` for any system: both can take the double click on a
+  # PDF away from another reader. See `resources/open-with.desktop` for how it gets under Open With.
+  desktop:
+    entry: { Actions: WithoutPlugins; }
+    desktopActions:
+      WithoutPlugins:
+        Name: Start Without Added Plugins
+        Name[fr]: Démarrer sans les extensions ajoutées
+        Name[ar]: التشغيل دون الإضافات التي أضفتها
+        Exec: fairuz --no-plugins
+deb:
+  # Fairuz does not start without these, and the builder's own list lacks them. `depends` would
+  # replace that list. `t64` comes first: on Ubuntu 24.04 other packages claim to be the old name.
+  fpm:
+    - '--depends=libasound2t64 | libasound2'
+    - '--depends=libgbm1'
+    - resources/open-with.desktop=/usr/share/applications/zz.app.fairuz.Fairuz.open-with.desktop
+win:
+  target: nsis
+  icon: resources/icon.png
+# Puts Fairuz under Open With.
+nsis: { include: resources/installer.nsh }
+mac:
+  target: [dmg, zip]
+  # The same drawing with the margin macOS icons have; both come from design/brand/icon.svg.
+  icon: resources/icon-mac.png
+  category: public.app-category.education
+  # Under Open With, and never by itself the app for these: that is what `Alternate` says. Left out,
+  # the rank is `Default`, like that of Preview and Books.
+  extendInfo:
+    CFBundleDocumentTypes:
+      - CFBundleTypeName: PDF document
+        CFBundleTypeRole: Viewer
+        LSHandlerRank: Alternate
+        LSItemContentTypes: [com.adobe.pdf]
+      - CFBundleTypeName: EPUB publication
+        CFBundleTypeRole: Viewer
+        LSHandlerRank: Alternate
+        LSItemContentTypes: [org.idpf.epub-container]
+  # Ad-hoc signature: there is no paid Apple account, and Apple Silicon does not run unsigned code.
+  # The hardened runtime needs a real certificate, or Electron cannot load its own framework.
+  identity: '-'
+  hardenedRuntime: false
+  notarize: false

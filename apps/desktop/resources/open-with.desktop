@@ -1,0 +1,15 @@
+[Desktop Entry]
+# Puts Fairuz under Open With for PDFs and EPUBs, without a second icon among the apps.
+# Not in the entry of the app itself: where nobody has chosen an app for a type of file, GNOME and
+# others open it with the first one by the name of its entry, and `app.fairuz.Fairuz` is before most.
+# This one is installed as `zz.…`, so that it comes last. KDE goes by InitialPreference.
+# The name stays: whoever makes Fairuz the app for their PDFs has it in their settings.
+Type=Application
+Name=Fairuz
+Exec=/opt/Fairuz/fairuz %U
+Icon=fairuz
+Terminal=false
+NoDisplay=true
+InitialPreference=0
+StartupWMClass=app.fairuz.Fairuz
+MimeType=application/pdf;application/epub+zip;
