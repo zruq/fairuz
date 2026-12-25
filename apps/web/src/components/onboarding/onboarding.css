@@ -1,0 +1,600 @@
+.onboarding {
+  --move: 0.65s cubic-bezier(0.6, 0, 0.15, 1);
+  container: onboarding / size;
+  position: relative;
+  height: 100%;
+  overflow: hidden;
+  border-top: 1px solid var(--color-stone-200);
+  background: var(--color-white);
+}
+.onboarding h1 {
+  font-size: 1.875rem;
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: -0.025em;
+  text-wrap: balance;
+  color: var(--color-stone-950);
+}
+/* Joined letters come apart otherwise. */
+.onboarding h1:lang(ar) {
+  letter-spacing: normal;
+}
+
+/* The mark is placed by its centre, so that every step only names a point and a size. It is in the
+   middle, and steps aside for what is said. */
+.onboarding-ring {
+  --size: clamp(10rem, 42cqh, 26rem);
+  --cx: 50cqw;
+  --cy: 35cqh;
+  view-transition-name: fairuz-mark;
+  position: absolute;
+  z-index: 1;
+  top: calc(var(--cy) - var(--size) / 2);
+  inset-inline-start: calc(var(--cx) - var(--size) / 2);
+  width: var(--size);
+  height: var(--size);
+  cursor: pointer;
+  border-radius: 50%;
+  outline-offset: 6px;
+  color: var(--color-stone-950);
+  transition:
+    top var(--move),
+    inset-inline-start var(--move),
+    width var(--move),
+    height var(--move);
+}
+.onboarding-ring:disabled {
+  cursor: default;
+}
+.onboarding[data-quiet] .onboarding-ring {
+  --cy: 40cqh;
+}
+.onboarding[data-aside] .onboarding-ring {
+  --size: min(30cqw, 54cqh);
+  --cx: 27cqw;
+  --cy: 45cqh;
+}
+.onboarding-ring > * {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+/* What is studied: the first pages of the last files, fanned out. */
+.onboarding-held {
+  display: grid;
+  place-items: center;
+  /* Under the arc: the middle of the pages is at 11.6,16.6 of the mark's 24 units. */
+  translate: -1.7% 19.2%;
+  transition:
+    opacity 0.3s,
+    scale 0.3s;
+}
+/* Put away while the mark reacts, which takes the place of the arc and the nuqta. */
+.onboarding-ring[data-reacting] .onboarding-held {
+  opacity: 0;
+  scale: 0.85;
+}
+.onboarding-ring > .reacting-mark:not([data-playing]),
+.onboarding-ring:has(> [data-playing]) > :not([data-playing]) {
+  visibility: hidden;
+}
+.onboarding-page {
+  grid-area: 1 / 1;
+  overflow: hidden;
+  background: #fdfdfc;
+  box-shadow:
+    0 0 0 1px rgb(12 22 19 / 0.13),
+    0 1px 2px rgb(12 22 19 / 0.12),
+    0 8px 18px -8px rgb(12 22 19 / 0.28);
+  rotate: calc(var(--i) * 7deg);
+  translate: calc(var(--i) * 34%) calc(var(--i) * 10%);
+  transition:
+    rotate 0.3s,
+    translate 0.3s;
+  animation: onboarding-land 0.45s cubic-bezier(0.3, 1.3, 0.5, 1);
+}
+.onboarding-page img {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.onboarding-page:has(svg) {
+  display: grid;
+  place-items: center;
+}
+.onboarding-page svg {
+  width: auto;
+  height: 34%;
+  stroke-width: 1;
+  /* Paper is white in both themes. */
+  color: #8b969a;
+}
+[data-theme='dark'] .onboarding-page {
+  filter: brightness(0.88);
+}
+@keyframes onboarding-land {
+  from {
+    scale: 0.2;
+    rotate: 32deg;
+  }
+}
+
+/* The arc */
+.onboarding-arc {
+  transform-origin: 12px 13px;
+  transition: transform 0.4s cubic-bezier(0.2, 0.8, 0.3, 1);
+}
+.onboarding-ring[data-mode='looking'] .onboarding-arc {
+  transform: rotate(var(--tilt, 0deg));
+}
+/* Makes room for the file, and for the larger nuqta. */
+.onboarding-ring[data-mode='looking'][data-dragging] .onboarding-arc {
+  transform: translateY(-1.2px) rotate(var(--tilt, 0deg));
+}
+
+/* The nuqta. At rest its middle is at 11.8,17.08. */
+.onboarding-look {
+  transform: translate(var(--x, 0), var(--y, 0));
+  transition: transform 0.32s cubic-bezier(0.2, 0.8, 0.3, 1);
+}
+.onboarding-size {
+  transform-origin: 11.8px 17.08px;
+  transition: scale 0.4s cubic-bezier(0.3, 1.4, 0.5, 1);
+}
+.onboarding-ring .fairuz-nuqta {
+  fill: var(--color-nuqta);
+  /* Keeps it apart from the pages it overlaps. */
+  stroke: var(--color-white);
+  stroke-width: 1.1;
+  paint-order: stroke;
+}
+/* It blinks now and then. */
+.onboarding-ring:is([data-mode='looking'], [data-mode='waiting']) .fairuz-nuqta {
+  transform-origin: 11.8px 17.08px;
+  animation: onboarding-blink 5.2s infinite;
+}
+@keyframes onboarding-blink {
+  0%,
+  94%,
+  100% {
+    scale: 1;
+  }
+  97% {
+    scale: 1 0.08;
+  }
+}
+.onboarding-ring[data-mode='looking']:hover .onboarding-size {
+  scale: 1.12;
+}
+.onboarding-ring[data-mode='looking'][data-dragging] .onboarding-size {
+  scale: 1.25;
+}
+[dir='rtl'] .onboarding-ring {
+  --along: -1;
+}
+/* Beside the pages, if there are any, on the side of the talk. Their middle is at -0.2 from it. */
+.onboarding-ring:is([data-mode='waiting'], [data-mode='busy']):has(.onboarding-page)
+  .onboarding-look {
+  transform: translate(calc(6.8px * var(--along, 1) - 0.2px), 1.8px);
+}
+.onboarding-ring:is([data-mode='waiting'], [data-mode='busy']):has(.onboarding-page)
+  .onboarding-size {
+  scale: 0.5;
+}
+.onboarding-ring[data-mode='reading'] .onboarding-size {
+  scale: 0.3;
+}
+/* It is on paper now, which is white in both themes. */
+.onboarding-ring[data-mode='reading'] .fairuz-nuqta {
+  stroke: #fff;
+}
+.onboarding-ring[data-mode='reading'] .onboarding-look {
+  animation: onboarding-read 5s ease-in-out infinite;
+}
+/* Along a line, back, down to the next. The middle of the page is at -0.2,-0.48 from the nuqta. */
+@keyframes onboarding-read {
+  0%,
+  100% {
+    transform: translate(calc(-2.5px * var(--along, 1) - 0.2px), -3.88px);
+  }
+  20% {
+    transform: translate(calc(2.5px * var(--along, 1) - 0.2px), -3.88px);
+  }
+  28% {
+    transform: translate(calc(-2.5px * var(--along, 1) - 0.2px), -1.68px);
+  }
+  48% {
+    transform: translate(calc(2.5px * var(--along, 1) - 0.2px), -1.68px);
+  }
+  56% {
+    transform: translate(calc(-2.5px * var(--along, 1) - 0.2px), 0.52px);
+  }
+  76% {
+    transform: translate(calc(2.5px * var(--along, 1) - 0.2px), 0.52px);
+  }
+  84% {
+    transform: translate(calc(-2.5px * var(--along, 1) - 0.2px), 2.72px);
+  }
+  92% {
+    transform: translate(-0.2px, 2.72px);
+  }
+}
+
+/* The first step */
+.onboarding-first {
+  position: absolute;
+  inset-inline: 1.5rem;
+  top: calc(35cqh + clamp(10rem, 42cqh, 26rem) / 2 + 2rem);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.375rem;
+  text-align: center;
+}
+
+/* The questions */
+.onboarding-caption {
+  position: absolute;
+  /* Over the mark, whose pages reach further down than can be seen. */
+  z-index: 2;
+  top: calc(45cqh + min(30cqw, 54cqh) / 2 + 1.25rem);
+  inset-inline-start: calc(27cqw - 10rem);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 20rem;
+  text-align: center;
+  transition:
+    top var(--move),
+    inset-inline-start var(--move);
+  animation: onboarding-in 0.3s 0.4s both;
+}
+.onboarding[data-quiet] .onboarding-caption {
+  top: calc(40cqh + clamp(10rem, 42cqh, 26rem) / 2 + 1.5rem);
+  inset-inline-start: calc(50cqw - 10rem);
+}
+.onboarding-caption > :is(.reading-status, .onboarding-problem:not(:empty)) {
+  margin-bottom: 0.75rem;
+}
+.onboarding-tools {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.125rem;
+}
+.reading-status {
+  max-width: 100%;
+  font-size: 0.9375rem;
+  line-height: 1.5rem;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+  color: var(--color-stone-700);
+}
+.reading-status > span {
+  display: block;
+  animation: onboarding-in 0.35s both;
+}
+/* What takes a while. */
+.onboarding-wait {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.25rem;
+  width: 100%;
+  min-height: 2rem;
+  margin-top: 0.25rem;
+  font-size: 0.75rem;
+  color: var(--color-stone-600);
+}
+.onboarding-panel {
+  position: absolute;
+  /* The ways out are under it. */
+  inset-block: 0 4rem;
+  inset-inline: 51cqw 1.5rem;
+  display: flex;
+  flex-direction: column;
+  max-width: 33rem;
+  overflow-y: auto;
+  /* Room for the chosen tutor's line, which is wider than the text. */
+  padding: 2rem 1rem 1rem;
+  outline: none;
+  animation: onboarding-in 0.3s 0.3s both;
+}
+/* Centred, but never out of reach at the top when it is taller than the window. */
+.onboarding-panel::before,
+.onboarding-panel::after {
+  content: '';
+  margin: auto;
+}
+.onboarding-panel .onboarding-problem:not(:empty) {
+  margin-bottom: 1rem;
+}
+@keyframes onboarding-in {
+  from {
+    opacity: 0;
+  }
+}
+/* The ways out, always in the same place. */
+.onboarding-exits {
+  position: absolute;
+  inset-block-end: 1.25rem;
+  inset-inline-end: 1.5rem;
+  z-index: 2;
+  display: flex;
+  gap: 0.375rem;
+}
+
+/* The tutor setting the project up. The conversation and the bubble to write in are one block,
+   centred beside the mark until it fills the height. From then on it scrolls and the bubble stays. */
+.onboarding-panel.onboarding-talk {
+  justify-content: center;
+  max-width: 35rem;
+  overflow: visible;
+  padding: 1.5rem 0 0;
+  font-size: 0.9375rem;
+  line-height: 1.5rem;
+  color: var(--color-stone-800);
+}
+.onboarding-talk::before,
+.onboarding-talk::after {
+  content: none;
+}
+.onboarding-talk > * {
+  flex-shrink: 0;
+}
+.onboarding-talk > .setup-scroll {
+  flex-shrink: 1;
+  min-height: 0;
+  overflow-y: auto;
+  scrollbar-gutter: stable;
+}
+.setup-scroll {
+  --cut: 0rem;
+  --more: 0rem;
+  mask-image: linear-gradient(
+    to bottom,
+    transparent,
+    #000 var(--cut),
+    #000 calc(100% - var(--more)),
+    transparent
+  );
+}
+.setup-scroll[data-cut] {
+  --cut: 2.25rem;
+}
+.setup-scroll[data-more] {
+  --more: 2.25rem;
+}
+.setup-talk {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  /* For the ring around what has the focus. */
+  padding-block: 0.25rem;
+  padding-inline-end: 0.25rem;
+}
+.setup-talk .fairuz-prose {
+  font-size: inherit;
+  line-height: inherit;
+  color: inherit;
+}
+.setup-turn {
+  /* Where the dots of its steps stand (`MessageSteps`). */
+  --chat-margin: 1.375rem;
+  position: relative;
+  padding-inline-start: 1.875rem;
+  text-wrap: pretty;
+}
+.setup-turn > * + :not(:first-child, :nth-child(2)) {
+  margin-top: 0.5rem;
+}
+.setup-turn > span:first-child {
+  height: 1.5rem;
+}
+.setup-turn > span:first-child svg {
+  width: 19px;
+  height: 19px;
+}
+.setup-turn > .setup-label {
+  margin-top: 0.75rem;
+}
+.setup-turn[data-new],
+.setup-choices {
+  animation: onboarding-in 0.35s both;
+}
+/* In line with the question above and the bubble to write in below. */
+.setup-choices {
+  padding-inline-start: 1.875rem;
+  animation-delay: 0.12s;
+}
+.setup-question {
+  font-size: 1.125rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: var(--color-stone-950);
+}
+.setup-question:lang(ar) {
+  letter-spacing: normal;
+}
+/* The question for a day is one like the others. */
+.setup-choices:focus {
+  outline: none;
+}
+.setup-choices .day-question {
+  --turn: 1.875rem;
+}
+.setup-choices .day-asked {
+  font-size: 1.125rem;
+  letter-spacing: -0.01em;
+}
+.setup-choices .day-asked:lang(ar) {
+  letter-spacing: normal;
+}
+.day-asked > span:first-child {
+  height: 1.5rem;
+}
+.setup-choices .day-asked svg {
+  width: 19px;
+  height: 19px;
+}
+.setup-choices .day-picker {
+  --day: 2.5rem;
+}
+.setup-choices .start-question {
+  margin-block: 0.25rem 0.375rem;
+  font-size: 1.125rem;
+  letter-spacing: -0.01em;
+}
+.setup-choices .start-question:lang(ar) {
+  letter-spacing: normal;
+}
+/* On the right in every language, in line with what is said there. */
+.setup-talk > .chat-said {
+  align-self: end;
+  margin-block-end: 0.5rem;
+}
+[dir='rtl'] .setup-talk > .chat-said {
+  align-self: start;
+  margin-inline-start: 1.875rem;
+}
+
+/* The learner's own words, as far from the answers above as those are from each other: 0.47em, of
+   which the conversation has a part below it. */
+.own-words {
+  display: flex;
+  flex-direction: column;
+  align-items: start;
+  gap: 0.47em;
+  padding-block-start: calc(0.47em - 0.25rem);
+  padding-inline: 1.875rem 0.875rem;
+  animation: onboarding-in 0.35s 0.12s both;
+}
+/* Right under what the tutor said. */
+.own-words:has(> [data-main]) {
+  padding-block-start: 0.5rem;
+}
+.own-words > .chat-replies {
+  width: 100%;
+}
+/* The size and the corners of `.chat-bubble`, which it becomes. */
+.own-bubble {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  max-width: 85%;
+  border-radius: 1.2em;
+  background: var(--color-white);
+  box-shadow: inset 0 0 0 1px var(--color-edge);
+  color: var(--color-stone-900);
+  cursor: text;
+  transition: box-shadow 0.15s;
+}
+.own-bubble[data-main] {
+  width: 85%;
+}
+.own-bubble:focus-within {
+  box-shadow: inset 0 0 0 2px var(--color-nuqta);
+}
+.own-bubble > :is(.own-least, textarea) {
+  grid-area: 1 / 1;
+  padding-inline: 1em;
+}
+.own-least {
+  visibility: hidden;
+  height: 0;
+  overflow: hidden;
+}
+.own-bubble textarea {
+  width: auto;
+  min-width: 100%;
+  max-width: 100%;
+  max-height: 9.5rem;
+  resize: none;
+  field-sizing: content;
+  background: transparent;
+  padding-block: 0.53em;
+  line-height: inherit;
+  outline: none;
+}
+.own-bubble[data-main] textarea {
+  min-height: calc(2lh + 1.06em);
+}
+.own-bubble textarea::placeholder {
+  color: var(--color-stone-600);
+}
+/* In a box, clear of its corner, which is rounder than the button's. */
+.own-bubble button {
+  align-self: end;
+  margin: 8px;
+  margin-inline-start: -5px;
+  animation: own-send 0.2s cubic-bezier(0.3, 1.4, 0.5, 1);
+}
+/* In a pill, the same space all around. */
+.own-bubble:not([data-tall]) button {
+  width: 28px;
+  margin: 6px;
+  margin-inline-start: -5px;
+  border-radius: 50%;
+  corner-shape: round;
+}
+@keyframes own-send {
+  from {
+    scale: 0.5;
+    opacity: 0;
+  }
+}
+::view-transition-group(fairuz-said) {
+  animation-duration: 0.32s;
+  animation-timing-function: cubic-bezier(0.3, 0.9, 0.3, 1);
+}
+
+/* A narrow window: the mark goes above the question. */
+@container onboarding (max-width: 48rem) {
+  .onboarding[data-aside] .onboarding-ring {
+    --size: 6rem;
+    --cx: 50cqw;
+    --cy: 4rem;
+  }
+  .onboarding-caption {
+    top: 7.25rem;
+    inset-inline-start: calc(50cqw - 10rem);
+  }
+  .onboarding:has(.onboarding-wait) .onboarding-panel {
+    inset-block-start: 14rem;
+  }
+  .onboarding-panel {
+    inset-block: 11.75rem 4rem;
+    inset-inline: max(0.5rem, calc(50cqw - 16.5rem));
+    /* For what is above the letters in Arabic. */
+    padding-top: 0.5rem;
+  }
+  .onboarding-panel.onboarding-talk {
+    inset-block-start: 9.75rem;
+    inset-inline: max(1rem, calc(50cqw - 17.5rem));
+    padding-top: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .onboarding * {
+    transition: none !important;
+  }
+  .onboarding-ring[data-mode] .fairuz-nuqta,
+  .onboarding-ring[data-mode='reading'] .onboarding-look,
+  .onboarding-page,
+  .onboarding-panel,
+  .onboarding-caption,
+  .onboarding-wait,
+  .setup-turn[data-new],
+  .setup-choices,
+  .reading-status > span,
+  .own-words,
+  .own-bubble button {
+    animation: none;
+  }
+  .onboarding-ring[data-mode='reading'] .onboarding-look {
+    transform: translate(calc(-2.5px * var(--along, 1) - 0.2px), -3.88px);
+  }
+}

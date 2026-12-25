@@ -1,0 +1,276 @@
+/* Settings: the cards of a project (`overview.css`), with settings in them. */
+
+/* ——— One setting on a line ——— */
+
+.set-rows > :not(:empty) ~ :not(:empty) {
+  border-top: 1px solid var(--color-stone-200);
+}
+.set-row {
+  display: flex;
+  min-height: 52px;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 24px;
+  padding-block: 9px;
+}
+.set-rows > :last-child .set-row,
+.set-rows > .set-row:last-child {
+  padding-bottom: 0;
+}
+
+/* A window of this app: its strip and the cards under it. */
+.set-themes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  padding-block: 4px 2px;
+}
+.set-themes label {
+  position: relative;
+  display: flex;
+  cursor: pointer;
+  flex-direction: column;
+  align-items: center;
+  gap: 7px;
+  color: var(--color-quiet);
+  font-size: 12.5px;
+  line-height: 18px;
+}
+.set-themes input {
+  position: absolute;
+  opacity: 0;
+}
+.set-themes label:has(:checked) {
+  color: var(--color-stone-950);
+  font-weight: 500;
+}
+.set-window {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  width: 118px;
+  height: 74px;
+  border-radius: 11px;
+  corner-shape: squircle;
+  box-shadow: 0 0 0 1px var(--color-stone-300);
+}
+.set-themes label:hover .set-window {
+  box-shadow: 0 0 0 1px var(--color-stone-400);
+}
+.set-themes :checked + .set-window {
+  box-shadow:
+    0 0 0 2px var(--color-white),
+    0 0 0 4px var(--color-nuqta);
+}
+.set-themes :focus-visible + .set-window {
+  outline: 2px solid var(--color-nuqta);
+  outline-offset: 6px;
+}
+.set-window > span {
+  --ground: #e4eaec;
+  --card: #fff;
+  --ink: #b5d9de;
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template: 9px 1fr / 2fr 1fr;
+  gap: 5px;
+  padding: 10px 10px 0;
+  background: var(--ground);
+}
+.set-window > [data-look='dark'] {
+  --ground: #161c1e;
+  --card: #2b3436;
+  --ink: #0a6072;
+}
+/* Half of each, for the one that goes by the system. */
+.set-window > span + span {
+  clip-path: inset(0 0 0 50%);
+}
+[dir='rtl'] .set-window > span + span {
+  clip-path: inset(0 50% 0 0);
+}
+.set-window i {
+  border-radius: 4px 4px 0 0;
+  background: var(--card);
+}
+.set-window i:first-child {
+  grid-column: 1 / -1;
+  border-radius: 4px;
+}
+.set-window i:last-child {
+  position: absolute;
+  inset-block-start: 12px;
+  inset-inline-start: 12px;
+  width: 16px;
+  height: 5px;
+  border-radius: 2.5px;
+  background: var(--ink);
+}
+
+.set-app {
+  align-self: start;
+}
+.set-links {
+  border-top: 1px solid var(--color-stone-200);
+  margin-top: 12px;
+  padding-top: 8px;
+}
+.set-rows:empty + .set-links {
+  border-top: 0;
+  margin-top: 0;
+  padding-top: 0;
+}
+
+/* ——— AI ——— */
+
+.set-ai {
+  border-radius: 13px;
+  corner-shape: squircle;
+  margin-inline: -10px;
+  padding: 12px 10px;
+  transition: background-color 0.15s;
+}
+.set-ai + .set-ai {
+  margin-top: 2px;
+}
+.set-ai:has(.fairuz-radio):hover {
+  background: var(--color-tint);
+}
+.set-ai[data-chosen],
+.set-ai[data-chosen]:hover {
+  background: var(--color-chosen-place);
+}
+.set-about {
+  align-self: start;
+}
+.ov-card.set-about > header {
+  margin-bottom: 0;
+}
+.set-about > header + p {
+  margin-bottom: 10px;
+  color: var(--color-stone-600);
+  font-size: 12px;
+  line-height: 18px;
+}
+.set-lines {
+  margin-top: 8px;
+}
+.set-lines > li > button {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  color: var(--color-stone-700);
+  font-size: 13px;
+  line-height: 20px;
+  padding-block: 5px;
+}
+.set-lines svg {
+  flex-shrink: 0;
+  margin-top: 4px;
+  color: var(--color-tool);
+}
+.set-lines > li > button:hover {
+  color: var(--color-stone-950);
+}
+
+/* ——— Plugins ——— */
+
+.ov-card.set-plugin {
+  position: relative;
+  overflow: hidden;
+  padding: 0;
+}
+.set-plugin > div:last-child {
+  padding: 11px 20px 16px;
+}
+.set-plugin h2 {
+  line-height: 20px;
+}
+.set-plugin:hover h2 {
+  text-decoration: underline;
+  text-decoration-color: var(--color-stone-400);
+  text-underline-offset: 3px;
+}
+.set-plugin-about {
+  color: var(--color-stone-600);
+  font-size: 12.5px;
+  line-height: 18px;
+  text-wrap: pretty;
+}
+.ov-card.set-plugin-add {
+  align-items: flex-start;
+  align-self: start;
+  padding: 18px 20px 20px;
+}
+
+/* As high as its picture is, so that nothing of that is cut off. */
+.ov-card.set-plugin-page {
+  min-height: 0;
+  align-self: start;
+}
+.set-plugin-page .ov-go-on-page {
+  aspect-ratio: 1.6;
+  cursor: default;
+}
+.set-plugin-page .fairuz-btn.set-shelf-link {
+  align-self: flex-start;
+  margin-block: -5px 6px;
+  margin-inline-start: -10px;
+}
+.set-plugin-foot {
+  display: flex;
+  width: 100%;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 10px;
+  color: var(--color-stone-950);
+  font-size: 13px;
+  font-weight: 500;
+}
+.ov-go-on-foot > .set-plugin-foot .fairuz-btn {
+  margin-top: 0;
+}
+.set-where {
+  align-self: start;
+}
+.set-where dl > div {
+  padding-block: 7px;
+}
+.set-where dt {
+  color: var(--color-stone-600);
+  font-size: 12px;
+  line-height: 18px;
+}
+.set-where dd {
+  color: var(--color-stone-950);
+  font-size: 13.5px;
+  line-height: 20px;
+  text-wrap: pretty;
+}
+.set-where dd + dd {
+  margin-top: 3px;
+}
+
+/* ——— Shortcuts ——— */
+
+.set-keys > div {
+  display: flex;
+  min-height: 34px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.set-keys dt {
+  color: var(--color-stone-950);
+  font-size: 13px;
+  line-height: 18px;
+  text-wrap: balance;
+}
+
+@container ov (max-width: 900px) {
+  .ov-cards > :is(.set-app, .set-about, .set-where, .set-ais, .set-plugin-page) {
+    grid-column: 1 / -1;
+  }
+}
