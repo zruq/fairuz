@@ -1,0 +1,418 @@
+/*
+ * Saved items: one column, one head, and the rows of a list on white and grey in turn. What
+ * is about the item is on the ink; what is in it, on the paper that the ink lies on.
+ */
+/* What is scrolled to, also with the keyboard, stops under the tools. */
+.item-stage {
+  /* Words only for screen readers are placed in here, and don't make the window longer. */
+  position: relative;
+  /* The page stays where it is when a list gets short enough for the window. */
+  scrollbar-gutter: stable;
+  scroll-padding-top: calc(var(--item-tools, 0px) + 12px);
+}
+.item-page {
+  container-type: inline-size;
+  /* What stays at the top is over its own rows only, and never over a dialog. */
+  isolation: isolate;
+  width: 100%;
+  max-width: 50.5rem;
+  /* In the middle, on whole pixels of any screen: what stays at the top is drawn on its own. */
+  margin-inline-start: max(0px, round(down, (100% - 50.5rem) / 2, 4px));
+  padding: 1.25rem 1.25rem 5rem;
+}
+
+.item-cover {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  border-radius: 18px 18px 0 0;
+  corner-shape: squircle;
+  padding-block: 24px 22px;
+  padding-inline: 22px 14px;
+  outline-offset: 3px;
+}
+.item-cover[data-alone] {
+  border-radius: 18px;
+}
+.item-cover:has(+ .item-tools) {
+  padding-bottom: 12px;
+}
+.item-cover-words {
+  min-width: 0;
+  flex: 1;
+}
+.item-cover h1 {
+  font-family: var(--font-reading);
+  font-optical-sizing: auto;
+  font-size: 26px;
+  font-weight: 450;
+  line-height: 1.25;
+  letter-spacing: -0.005em;
+  overflow-wrap: break-word;
+  text-wrap: balance;
+}
+.item-cover h1:dir(rtl) {
+  line-height: 1.5;
+}
+.item-cover-about {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 18px;
+  margin-top: 6px;
+  font-size: 13px;
+  line-height: 1.55;
+  text-wrap: pretty;
+  color: #b9d6dc;
+}
+/* A text takes the whole line, however short. */
+.item-cover-about > :is(p, div) {
+  width: 100%;
+  max-width: 34rem;
+}
+.item-cover-about > button,
+.item-cover-about > .contents > button {
+  display: inline-flex;
+  border-radius: 6px;
+  cursor: pointer;
+  align-items: center;
+  gap: 6px;
+  text-align: start;
+}
+.item-cover-about button > svg {
+  flex-shrink: 0;
+}
+.item-cover-about button:hover {
+  color: #fff;
+}
+
+/* A score. */
+.item-cover .fairuz-ink-stroke {
+  stroke: #6bbbd3;
+}
+.item-cover .fairuz-ink-stroke,
+.item-cover :has(> .fairuz-ink-stroke) + p {
+  color: #fff;
+}
+
+.item-tools {
+  position: sticky;
+  z-index: 10;
+  top: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 6px;
+  /* Over the edge of the cover, where a seam would show. */
+  margin-top: -1px;
+  padding-block: 7px 14px;
+  padding-inline: 14px 12px;
+}
+/* With none in it, as a plugin can leave it, this is only the end of the cover. */
+.item-tools:has(> .contents:only-child:empty) {
+  padding-block-start: 0;
+}
+.item-tools[data-alone] {
+  border-radius: 0 0 18px 18px;
+  corner-shape: squircle;
+}
+.item-tools-end {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 4px;
+  margin-inline-start: auto;
+}
+/* What the item is made for, on the line of the tools. Only said there: it is changed in its menu. */
+.item-facts {
+  display: flex;
+  min-width: 0;
+  flex: 1 1 auto;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 18px;
+  padding-inline-start: 8px;
+  font-size: 13px;
+  color: #b9d6dc;
+}
+.item-facts > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.item-facts svg {
+  flex-shrink: 0;
+}
+/* What narrows the page down or finds a place in it. */
+.item-field {
+  display: flex;
+  min-width: 0;
+  height: 34px;
+  align-items: center;
+  gap: 8px;
+  border-radius: 11px;
+  corner-shape: squircle;
+  padding-inline: 11px;
+  background: rgb(255 255 255 / 0.13);
+}
+.item-field:hover {
+  background: rgb(255 255 255 / 0.17);
+}
+.item-field:is(:focus-within, [data-popup-open]) {
+  outline: none;
+  background: rgb(255 255 255 / 0.17);
+  box-shadow: inset 0 0 0 1.5px var(--color-nuqta);
+}
+.item-tools-note {
+  padding-inline: 4px;
+  font-size: 12px;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+  color: #b9d6dc;
+}
+
+/* Its questions, each a number to go to. */
+.item-map {
+  display: flex;
+  min-width: 0;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 3px;
+  padding-inline-start: 8px;
+}
+.item-map > span {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+}
+.item-map button {
+  --ground: rgb(255 255 255 / 0.1);
+  --words: #cfe3e8;
+  --dash: rgb(255 255 255 / 0.3);
+  display: grid;
+  min-width: 25px;
+  height: 25px;
+  cursor: pointer;
+  place-items: center;
+  border-radius: 9px;
+  corner-shape: squircle;
+  padding-inline: 4px;
+  background: var(--ground);
+  font-size: 12px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--words);
+}
+.item-map button:hover {
+  box-shadow: inset 0 0 0 1.5px rgb(255 255 255 / 0.65);
+}
+.item-map [data-tone='full'] {
+  --ground: #fff;
+  --words: #114858;
+  --dash: #fff;
+}
+.item-map [data-tone='good'] {
+  --ground: #9be3c1;
+  --words: #0b3a2a;
+  --dash: #9be3c1;
+}
+.item-map [data-tone='half'] {
+  --ground: rgb(155 227 193 / 0.28);
+  --words: #d3f5e5;
+  --dash: rgb(155 227 193 / 0.55);
+}
+.item-map [data-tone='bad'] {
+  --words: #ffb9b0;
+  --dash: #f0968b;
+}
+.item-map [data-tone='wanted'] {
+  --ground: rgb(243 201 105 / 0.24);
+  --words: #f9dc98;
+  --dash: #f3c969;
+}
+.item-map[data-dashes] {
+  flex: 1 1 12rem;
+}
+.item-map[data-dashes] > span {
+  min-width: 0;
+  max-width: 28px;
+  flex: 1 1 8px;
+}
+.item-map[data-dashes] button {
+  min-width: 7px;
+  max-width: 28px;
+  height: 18px;
+  flex: 1;
+  border-radius: 4px;
+  padding: 0;
+  background: none;
+}
+.item-map[data-dashes] button:hover {
+  box-shadow: none;
+  opacity: 0.75;
+}
+.item-map[data-dashes] button > span {
+  width: 100%;
+  height: 6px;
+  overflow: hidden;
+  border-radius: 3px;
+  background: var(--dash);
+  color: transparent;
+}
+
+/* One that has the tab to itself and scrolls inside, as an activity does. */
+.item-fills {
+  display: flex;
+  min-height: 0;
+  max-width: 60rem;
+  margin-inline-start: max(0px, round(down, (100% - 60rem) / 2, 4px));
+  flex: 1;
+  flex-direction: column;
+  padding-bottom: 1.25rem;
+}
+.item-cover-end {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 4px;
+}
+.item-paper {
+  position: relative;
+  min-height: 0;
+  flex: 1;
+  overflow: clip;
+  border-radius: 0 0 18px 18px;
+  corner-shape: squircle;
+  background: var(--color-white);
+}
+
+/* Where they would squeeze the title, the buttons have a line of their own. */
+@container (max-width: 32rem) {
+  .item-cover:has(> .item-cover-end) {
+    flex-wrap: wrap;
+  }
+  .item-cover-end {
+    order: 2;
+    width: 100%;
+    flex-wrap: wrap;
+  }
+}
+
+/* The paper. A cover or a band stands on it, so only its last corners are round. */
+.item-sheet {
+  /* Whatever is raised in it stays under the tools. */
+  isolation: isolate;
+  overflow: clip;
+  border-radius: 0 0 18px 18px;
+  corner-shape: squircle;
+  background: var(--color-white);
+}
+.item-card {
+  border-radius: 18px;
+  corner-shape: squircle;
+  background: var(--color-white);
+}
+/* The head of a part. */
+.item-band {
+  padding: 8px 22px;
+  background: var(--color-stone-200);
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 20px;
+  color: var(--color-stone-900);
+}
+/* Said once, before the rows. */
+.item-line {
+  padding: 10px 22px;
+}
+.item-rows > :nth-child(even),
+.item-row[data-even] {
+  background: var(--color-stone-100);
+}
+
+/* Beside a book, or in a narrow window: the title has the score next to it, and the rest its line. */
+@container (max-width: 36rem) {
+  .item-cover {
+    flex-wrap: wrap;
+    gap: 6px 10px;
+    padding-block-start: 20px;
+    padding-inline: 18px 10px;
+  }
+  .item-cover-words {
+    display: contents;
+  }
+  .item-cover h1 {
+    min-width: 0;
+    flex: 1;
+    font-size: 23px;
+  }
+  .item-cover-about {
+    order: 1;
+    width: 100%;
+    margin: 0;
+    padding-inline-end: 8px;
+  }
+  .item-tools {
+    padding-inline: 12px 10px;
+  }
+  .item-map,
+  .item-facts {
+    padding-inline-start: 6px;
+  }
+}
+@container (max-width: 26rem) {
+  /* No room for a title beside a score. */
+  .item-cover > :has(> svg > .fairuz-ink-stroke) {
+    order: 2;
+  }
+}
+
+/* The high contrast of Windows takes the grounds away, and with them how each part stands. */
+@media (forced-colors: active) {
+  .item-field,
+  .item-map button {
+    outline: 1px solid ButtonBorder;
+    outline-offset: -1px;
+  }
+  .item-field:is(:focus-within, [data-popup-open]) {
+    outline: 2px solid Highlight;
+  }
+  .item-field svg {
+    color: ButtonText;
+  }
+  .item-map button,
+  .item-map button > span {
+    forced-color-adjust: none;
+  }
+  .item-map button {
+    --ground: ButtonFace;
+    --words: ButtonText;
+    --dash: GrayText;
+  }
+  .item-map [data-tone='full'] {
+    --ground: ButtonText;
+    --words: ButtonFace;
+    --dash: CanvasText;
+  }
+  .item-map [data-tone='good'] {
+    --ground: Highlight;
+    --words: HighlightText;
+    --dash: Highlight;
+  }
+  .item-map [data-tone='half'] {
+    --dash: linear-gradient(90deg, Highlight 50%, GrayText 50%);
+    outline: 3px solid Highlight;
+    outline-offset: -3px;
+  }
+  .item-map :is([data-tone='bad'], [data-tone='wanted']) {
+    --dash: repeating-linear-gradient(90deg, CanvasText 0 2px, transparent 2px 4px);
+    outline-style: dashed;
+  }
+  .item-map[data-dashes] button {
+    outline: none;
+  }
+  :is(.item-card, .item-sheet, .item-cover) {
+    border: 1px solid CanvasText;
+  }
+}

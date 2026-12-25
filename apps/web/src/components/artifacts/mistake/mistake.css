@@ -1,0 +1,269 @@
+/* A mistake: rows on white and grey, each with something to do. */
+.mistake-row {
+  padding: 18px 22px 20px;
+}
+.mistake-row h2 {
+  margin-bottom: 8px;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 20px;
+  color: var(--color-stone-600);
+}
+.mistake-quote {
+  font-family: var(--font-reading);
+  font-optical-sizing: auto;
+  font-size: 17px;
+  line-height: 1.6;
+  overflow-wrap: break-word;
+  text-wrap: pretty;
+}
+.mistake-quote:dir(rtl) {
+  line-height: 1.8;
+}
+.mistake-quote[data-wrong] {
+  color: var(--color-stone-500);
+  text-decoration: line-through 1px;
+}
+
+.mistake-answer {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+}
+.mistake-row [tabindex='-1'] {
+  outline: none;
+}
+
+.mistake-said {
+  display: grid;
+  grid-template-columns: 16px minmax(0, 1fr);
+  gap: 10px;
+  margin-top: 14px;
+  font-size: 14px;
+  line-height: 22px;
+}
+.mistake-said svg {
+  margin-top: 3px;
+}
+.mistake-said p {
+  overflow-wrap: break-word;
+  text-wrap: pretty;
+}
+.mistake-points {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+.mistake-point-said {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+}
+.mistake-point-said + .mistake-point-said:has(> .mistake-quote) {
+  margin-top: 5px;
+}
+.mistake-point-said > .mistake-quote {
+  min-width: 0;
+}
+.mistake-point-said > i,
+.mistake-ask > i {
+  flex-shrink: 0;
+  font-size: 12px;
+  font-style: normal;
+  color: var(--color-stone-600);
+}
+/* As wide as its words, so that what covers them is too. */
+.mistake-point-right {
+  position: relative;
+  width: fit-content;
+  margin-top: 2px;
+  font-size: 14px;
+  line-height: 24px;
+  overflow-wrap: break-word;
+  text-wrap: pretty;
+}
+.mistake-points > [data-cleared] :is(.mistake-quote, .mistake-point-right) {
+  color: var(--color-stone-500);
+}
+
+/* Covered line by line in its place, so that nothing moves. Nothing of it can be read or selected. */
+.mistake-point-right[data-covered] {
+  user-select: none;
+}
+.mistake-point-right[data-covered] .mistake-words {
+  background: linear-gradient(var(--color-stone-200), var(--color-stone-200)) 0 50% / 100% 17px
+    no-repeat;
+  forced-color-adjust: none;
+}
+.mistake-point-right[data-covered] :is(.mistake-words, .mistake-words *) {
+  border-color: transparent;
+  color: transparent;
+}
+/* All that is covered can be pressed. */
+.mistake-point-right > button {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  min-width: max-content;
+  cursor: pointer;
+  place-items: center;
+  border-radius: 6px;
+}
+.mistake-point-right > button > span {
+  border-radius: 7px;
+  corner-shape: squircle;
+  padding: 0 11px;
+  background: var(--color-white);
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 24px;
+}
+.mistake-point-right > button:hover > span {
+  color: var(--color-tint-words);
+}
+
+.mistake-to-do {
+  margin-inline: -10px;
+}
+.mistake-to-do > li {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.mistake-to-do > li > button:first-child {
+  display: flex;
+  min-width: 0;
+  flex: 1;
+  cursor: pointer;
+  align-items: baseline;
+  gap: 10px;
+  border-radius: 10px;
+  corner-shape: squircle;
+  padding: 7px 10px;
+  font-size: 14px;
+  line-height: 21px;
+  text-align: start;
+}
+.mistake-to-do > li > button:first-child:hover:not(:disabled) {
+  background: var(--color-tint);
+  color: var(--color-tint-words);
+}
+.mistake-to-do > li > button:first-child:disabled {
+  cursor: default;
+}
+.mistake-to-do > li > button:first-child > svg {
+  position: relative;
+  top: 2px;
+  flex-shrink: 0;
+  color: var(--color-nuqta);
+}
+.mistake-to-do > li > button > span {
+  min-width: 0;
+  flex: 1;
+  /* Beside its icon, also when it is in a language of the other direction. */
+  text-align: -webkit-match-parent;
+}
+.mistake-to-do i {
+  flex-shrink: 0;
+  max-width: 45%;
+  overflow: hidden;
+  font-size: 12px;
+  font-style: normal;
+  font-variant-numeric: tabular-nums;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--color-stone-600);
+}
+
+.mistake-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding-block: 10px;
+  padding-inline: 14px 10px;
+}
+.mistake-field textarea {
+  width: 100%;
+  min-height: 1.7em;
+  max-height: 50vh;
+  resize: none;
+  border: 0;
+  background: none;
+  field-sizing: content;
+  font-family: var(--font-reading);
+  font-size: 17px;
+  line-height: 1.6;
+  color: var(--color-stone-900);
+  outline: none;
+}
+.mistake-field textarea::placeholder {
+  font-family: var(--font-sans);
+  font-size: 14px;
+  color: var(--color-stone-500);
+}
+.mistake-field button {
+  align-self: flex-end;
+}
+
+.mistake-kept {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+}
+.mistake-kept .mistake-quote {
+  min-width: 0;
+  white-space: pre-line;
+}
+.mistake-kept button {
+  flex-shrink: 0;
+  margin-inline-end: -10px;
+}
+.mistake-ask {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 12px;
+  font-size: 15px;
+  line-height: 24px;
+}
+.mistake-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+  margin-top: 12px;
+}
+.mistake-foot:empty {
+  display: none;
+}
+.mistake-foot > :last-child:not(:first-child),
+.mistake-foot > [data-variant='ghost'] {
+  margin-inline: auto -10px;
+}
+.mistake-aside {
+  margin-top: 10px;
+  padding-inline-start: 26px;
+  font-size: 13px;
+  line-height: 20px;
+  color: var(--color-stone-600);
+}
+.mistake-problem {
+  margin-top: 10px;
+  font-size: 13px;
+  line-height: 20px;
+  color: var(--color-danger-words);
+}
+
+@container (max-width: 36rem) {
+  .mistake-row {
+    padding-inline: 18px;
+  }
+}
+@media (forced-colors: active) {
+  .mistake-point-right[data-covered] .mistake-words {
+    background: CanvasText;
+  }
+}
