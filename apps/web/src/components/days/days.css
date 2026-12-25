@@ -1,0 +1,26 @@
+/*
+ * A project's colour is only ever a small mark beside its name. One lightness and strength for every
+ * hue, so no project is louder than another and a new one only needs a hue.
+ */
+.day-ink {
+  --mark: oklch(0.57 0.125 var(--hue));
+}
+[data-theme='dark'] .day-ink {
+  --mark: oklch(0.74 0.11 var(--hue));
+}
+/* On a deadline such as an exam, which is dark in light mode and light in dark mode. */
+.day-deadline {
+  --mark: oklch(0.78 0.11 var(--hue));
+}
+[data-theme='dark'] .day-deadline {
+  --mark: oklch(0.52 0.125 var(--hue));
+}
+
+/* Titles in another script than the interface still start where the interface starts a line. */
+.day-name {
+  text-align: -webkit-match-parent;
+  text-align: match-parent;
+  /* Room for Arabic letters below the line, which cutting off a long title would cut too. */
+  margin-block: -3px;
+  padding-block: 3px;
+}

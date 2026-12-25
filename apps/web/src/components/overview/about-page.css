@@ -1,0 +1,46 @@
+/* What the learner tells the tutor about a project: a card for each text, one to ask for help. */
+.about-texts {
+  display: grid;
+  gap: 14px;
+}
+.about-texts > .ov-card > header {
+  margin-bottom: 0;
+}
+.about-hint {
+  margin-bottom: 10px;
+}
+.about-texts .note-field {
+  padding: 10px 14px;
+}
+@container ov (min-width: 880px) {
+  .about-texts {
+    grid-template-columns: 1fr 1fr;
+  }
+  /* The fields begin at the same height, however long the words over them are. */
+  .about-texts > .ov-card {
+    display: grid;
+    grid-row: span 3;
+    grid-template-rows: auto auto 1fr;
+    grid-template-rows: subgrid;
+    row-gap: 0;
+  }
+}
+.ov-card.about-talk {
+  flex-flow: row wrap;
+  align-items: center;
+  gap: 10px 20px;
+  padding-block: 14px;
+}
+.about-talk > div {
+  min-width: 15rem;
+  flex: 1;
+}
+.about-talk h2 {
+  line-height: 20px;
+}
+:is(.about-hint, .about-talk p) {
+  color: var(--color-stone-600);
+  font-size: 12.5px;
+  line-height: 18px;
+  text-wrap: pretty;
+}

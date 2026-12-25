@@ -1,0 +1,219 @@
+/* The sidebar of a project, on the grey of the window: its name, its pages, and what is in use. */
+.side {
+  display: flex;
+  min-width: 0;
+  min-height: 0;
+  flex-direction: column;
+  padding-inline: 8px;
+}
+.side-top {
+  display: flex;
+  height: 40px;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: space-between;
+  gap: 2px;
+}
+.side-lists {
+  min-height: 0;
+  flex: 1;
+  overflow-y: auto;
+  scrollbar-width: none;
+  margin-inline: -8px;
+  padding: 8px 8px 24px;
+  /* What goes on below goes out softly, and does not run into what stays there. */
+  mask-image: linear-gradient(#000 calc(100% - 22px), transparent);
+}
+.side-lists > * + * {
+  margin-top: 14px;
+}
+.side-foot {
+  flex-shrink: 0;
+  padding-block: 8px;
+}
+
+.side-head {
+  display: flex;
+  width: 100%;
+  height: 28px;
+  align-items: center;
+  gap: 7px;
+  border-radius: 9px;
+  corner-shape: squircle;
+  padding-inline: 10px 8px;
+  color: var(--color-stone-600);
+  font-size: 12px;
+  font-weight: 600;
+  outline-offset: -2px;
+}
+.side-head > span {
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+}
+.side-head > svg {
+  margin-inline-start: auto;
+  opacity: 0;
+}
+button.side-head {
+  cursor: pointer;
+}
+button.side-head:hover {
+  color: var(--color-stone-950);
+}
+.side-head:is(:hover, :focus-visible) > svg {
+  opacity: 1;
+}
+.side-head[aria-current] {
+  background: var(--color-chosen-wide);
+  color: var(--color-stone-950);
+}
+
+.side-row {
+  position: relative;
+  display: flex;
+  height: 30px;
+  align-items: center;
+  border-radius: 10px;
+  corner-shape: squircle;
+  color: var(--color-stone-800);
+}
+.side-row + .side-row {
+  margin-top: 1px;
+}
+.side-row:is(:hover, :has([data-popup-open]), [data-popup-open]) {
+  background: var(--color-tint);
+}
+.side-row[data-on] {
+  background: var(--color-chosen-wide);
+  color: var(--color-stone-950);
+}
+.side-row > button:first-child {
+  display: flex;
+  min-width: 0;
+  height: 100%;
+  flex: 1;
+  cursor: pointer;
+  align-items: center;
+  gap: 10px;
+  border-radius: inherit;
+  corner-shape: squircle;
+  padding-inline: 10px;
+  font-size: 13.5px;
+  outline-offset: -2px;
+  text-align: start;
+}
+.side-row > button:disabled {
+  color: var(--color-stone-600);
+  cursor: default;
+}
+.side-row[data-on] > button:first-child {
+  font-weight: 500;
+}
+.side-row > button > svg,
+.side-row > .side-naming > svg {
+  flex-shrink: 0;
+  color: var(--color-tool);
+}
+.side-row[data-on] > button > svg {
+  color: var(--color-nuqta);
+}
+.side-row > button > span {
+  min-width: 0;
+  flex: 1;
+}
+.side-row > button > small {
+  display: flex;
+  max-width: 50%;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 6px;
+  color: var(--color-stone-600);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  font-weight: 400;
+}
+.side-naming {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  gap: 4px;
+  padding-inline-start: 10px;
+}
+.side-naming > input {
+  height: 28px;
+  min-height: 0;
+  min-width: 0;
+  flex: 1;
+  padding: 0 6px;
+  font-size: 13.5px;
+}
+/* The menu of a row takes the place of what stands at its end. */
+.side-row > .fairuz-btn {
+  position: absolute;
+  inset-inline-end: 3px;
+  width: 25px;
+  height: 25px;
+  opacity: 0;
+}
+.side-row:is(:hover, :has(:focus-visible), :has([data-popup-open])) > .fairuz-btn {
+  opacity: 1;
+}
+.side-row:has(> .fairuz-btn):is(:hover, :has(:focus-visible), :has([data-popup-open]))
+  > button:first-child {
+  padding-inline-end: 32px;
+}
+.side-row:has(> .fairuz-btn):is(:hover, :has(:focus-visible), :has([data-popup-open]))
+  > button
+  > small {
+  display: none;
+}
+
+/* ——— The project, whose name opens its menu ——— */
+
+.side-project {
+  display: flex;
+  min-width: 0;
+  height: 32px;
+  cursor: pointer;
+  align-items: center;
+  gap: 6px;
+  border-radius: 11px;
+  corner-shape: squircle;
+  padding-inline: 10px 8px;
+  color: var(--color-stone-950);
+  font-size: 13.5px;
+  font-weight: 600;
+  text-align: start;
+}
+.side-project:is(:hover, [data-popup-open]) {
+  background: var(--color-tint);
+}
+.side-project > svg {
+  flex-shrink: 0;
+  color: var(--color-stone-500);
+}
+/* While the sidebar is hidden. */
+.side-project.is-in-header {
+  height: 28px;
+  padding-inline: 8px;
+  color: var(--color-stone-700);
+  font-weight: 500;
+}
+/* The cover of each project in its menu. */
+.side-cover {
+  display: grid;
+  width: 16px;
+  height: 22px;
+  flex-shrink: 0;
+  place-items: center;
+  color: var(--color-tool);
+}
+.side-cover > img {
+  max-width: 16px;
+  max-height: 22px;
+  border-radius: 2px;
+  box-shadow: 0 0 0 0.5px rgb(15 40 48 / 0.25);
+}
+[data-theme='dark'] .side-cover > img {
+  filter: brightness(0.88);
+}

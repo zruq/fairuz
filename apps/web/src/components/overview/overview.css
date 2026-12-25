@@ -1,0 +1,1184 @@
+/* The pages of a project: white cards on the ground of the frame. All words are on a card. */
+
+.ov {
+  min-height: 0;
+  flex: 1;
+  overflow-y: auto;
+  scrollbar-gutter: stable both-edges;
+}
+/* The frame stays as it is from tab to tab, so the cards take the room there is. */
+.ov-page {
+  display: flex;
+  max-width: 1640px;
+  flex-direction: column;
+  gap: 14px;
+  margin-inline: auto;
+  padding: 18px 20px 72px;
+  container: ov / inline-size;
+}
+
+.ov-card {
+  border-radius: 18px;
+  corner-shape: squircle;
+  background: var(--color-white);
+  box-shadow:
+    0 0 0 1px rgb(15 40 48 / 0.045),
+    0 1px 2px rgb(15 40 48 / 0.05);
+}
+[data-theme='dark'] .ov-card {
+  box-shadow: 0 0 0 1px rgb(255 255 255 / 0.04);
+}
+
+.ov-count {
+  color: var(--color-stone-500);
+  font-size: 12px;
+  font-weight: 400;
+}
+
+/* ——— Words ——— */
+
+/* What is said about a thing, one fact beside the other. The name of a file gives way first. */
+.ov-meta {
+  display: flex;
+  min-width: 0;
+  gap: 10px;
+  color: var(--color-stone-600);
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 18px;
+}
+.ov-meta > bdi {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ov-meta > :not(bdi) {
+  flex-shrink: 0;
+}
+.ov-passage {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  color: var(--color-stone-950);
+  font-family: var(--font-reading);
+  font-size: 14.5px;
+  line-height: 1.5;
+}
+.ov-passage[data-whole] {
+  display: block;
+}
+/* A formula in a passage has no place for its own line there. */
+.ov-passage .katex-display {
+  display: inline;
+  margin: 0;
+}
+.ov-area {
+  display: block;
+}
+.ov-area img {
+  max-width: 100%;
+  max-height: 96px;
+  border-radius: 3px;
+  background: #fff;
+  box-shadow: 0 0 0 0.5px rgb(15 40 48 / 0.2);
+}
+[data-theme='dark'] .ov-area img {
+  filter: brightness(0.9);
+}
+.ov-snippet {
+  display: block;
+  overflow: hidden;
+  color: var(--color-stone-600);
+  font-size: 12.5px;
+  line-height: 18px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+/* Titles in another script than the interface start where the interface starts a line. */
+.ov
+  :is(
+    .ov-question,
+    .ov-snippet,
+    .ov-tile-title,
+    .ov-shelf-title,
+    .ov-line > bdi,
+    .ov-row-head > bdi,
+    .ov-file-name > bdi
+  ) {
+  text-align: -webkit-match-parent;
+  text-align: match-parent;
+}
+/* “Yesterday”, and not “yesterday”, where it stands by itself. */
+.ov-period {
+  display: block;
+}
+.ov-period::first-letter {
+  text-transform: uppercase;
+}
+
+/* ——— Cards ——— */
+
+.ov-cards {
+  display: grid;
+  grid-auto-flow: dense;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+}
+.ov-cards > .is-wide {
+  grid-column: span 2;
+}
+.ov-cards > :is(.is-full, .is-alone) {
+  grid-column: 1 / -1;
+}
+.ov-stack {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 14px;
+}
+.ov-card {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  padding: 14px 20px 18px;
+}
+.ov-card > header {
+  display: flex;
+  min-height: 28px;
+  align-items: center;
+  gap: 7px;
+  margin-bottom: 8px;
+}
+.ov-card h2 {
+  color: var(--color-stone-950);
+  font-size: 14px;
+  font-weight: 600;
+}
+.ov-card > header > div {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  margin-inline: auto -10px;
+}
+
+/* Rows reach a little past the words when pointed at, so that these stay in line with the title. */
+.ov-row,
+.ov-line {
+  display: block;
+  width: calc(100% + 20px);
+  cursor: pointer;
+  border-radius: 11px;
+  corner-shape: squircle;
+  margin-inline: -10px;
+  padding: 7px 10px;
+  text-align: start;
+  outline-offset: -2px;
+}
+:is(.ov-row, .ov-line):hover {
+  background: var(--color-tint);
+}
+.ov-row > .ov-passage + .ov-meta,
+.ov-row > .ov-area + .ov-meta {
+  margin-top: 4px;
+}
+.ov-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.ov-row-head {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  color: var(--color-stone-950);
+  font-size: 13.5px;
+  font-weight: 500;
+  line-height: 20px;
+}
+.ov-row-head > bdi {
+  min-width: 0;
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ov-row-head > .ov-meta {
+  flex-shrink: 0;
+}
+.ov-row.has-icon {
+  display: grid;
+  grid-template-columns: 32px minmax(0, 1fr);
+  align-items: center;
+  gap: 12px;
+}
+.ov-icon {
+  display: grid;
+  width: 32px;
+  height: 32px;
+  align-self: start;
+  place-items: center;
+  border-radius: 10px;
+  corner-shape: squircle;
+  margin-top: 2px;
+  background: var(--color-chosen-place);
+  color: var(--color-chosen-words);
+}
+.ov-line {
+  display: flex;
+  align-items: baseline;
+  gap: 14px;
+  padding-block: 5px;
+  color: var(--color-stone-950);
+  font-size: 13px;
+  line-height: 20px;
+}
+.ov-line > bdi {
+  min-width: 0;
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ov-line > span:not(.ov-passage, .ov-area) {
+  flex-shrink: 0;
+  color: var(--color-stone-600);
+  font-size: 12px;
+}
+.ov-line > .ov-number {
+  min-width: 24px;
+  text-align: end;
+}
+.ov-line > svg {
+  flex-shrink: 0;
+  align-self: center;
+  margin-inline-end: -4px;
+  color: var(--color-tool);
+}
+.ov-line[aria-current] {
+  background: var(--color-chosen-wide);
+  color: var(--color-chosen-words);
+  font-weight: 500;
+}
+.fairuz-btn.ov-card-action {
+  align-self: flex-start;
+  margin-top: auto;
+}
+.ov-lines {
+  margin-bottom: 14px;
+}
+
+.ov-bar {
+  display: block;
+  height: 4px;
+  overflow: hidden;
+  border-radius: 2px;
+  background: var(--color-tint);
+}
+.ov-bar i {
+  display: block;
+  height: 100%;
+  border-radius: 2px;
+  background: var(--color-chosen-edge);
+}
+
+/* ——— Where they stopped ——— */
+
+.ov-go-on {
+  position: relative;
+  display: grid;
+  overflow: hidden;
+  min-height: 348px;
+  grid-template-columns: minmax(0, 1fr) 60%;
+  padding: 0;
+}
+.ov-go-on-words {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  padding: 26px 24px 24px 26px;
+}
+.ov-go-on-file {
+  color: var(--color-stone-600);
+  font-size: 13px;
+  line-height: 1.4;
+  text-wrap: balance;
+}
+.ov-go-on h2 {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 5;
+  margin-block: 3px 8px;
+  padding-block: 2px;
+  font-family: var(--font-reading);
+  font-size: 27px;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  line-height: 1.18;
+  overflow-wrap: break-word;
+  text-wrap: balance;
+}
+:is(.ov-go-on-file, .ov-go-on h2) > bdi {
+  display: block;
+  text-align: -webkit-match-parent;
+  text-align: match-parent;
+}
+/* Joined letters come apart with less room between them, and are taller. */
+.ov-go-on h2:lang(ar) {
+  letter-spacing: 0;
+  line-height: 1.4;
+}
+.ov-ahead {
+  color: var(--color-stone-700);
+  font-size: 13px;
+  line-height: 1.5;
+  text-wrap: pretty;
+}
+.ov-go-on ul {
+  margin-top: 10px;
+}
+.ov-go-on-foot {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  margin-top: auto;
+  padding-top: 18px;
+}
+.ov-go-on-foot .ov-bar {
+  width: 100%;
+  max-width: 150px;
+  margin-top: 5px;
+}
+.ov-go-on-foot .fairuz-btn {
+  margin-top: 16px;
+}
+.ov-go-on-page {
+  position: relative;
+  min-width: 0;
+  cursor: pointer;
+  border-inline-start: 1px solid var(--color-stone-200);
+}
+.ov-go-on-page > .ov-look {
+  position: absolute;
+  inset: 0;
+}
+
+/* A page near enough to read. Above and below it goes on, and goes out softly there. */
+.ov-look {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  width: 100%;
+  height: 100%;
+  background: #fff;
+}
+[data-theme='dark'] .ov-look:not(.is-missing) {
+  filter: brightness(0.88);
+}
+.ov-look-page {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: block;
+  opacity: 0;
+}
+.ov-look-page[data-shown] {
+  opacity: 1;
+  transition: opacity 0.12s;
+}
+.ov-look-page > img {
+  display: block;
+  width: 100%;
+  max-width: none;
+}
+.ov-look[data-wide] {
+  display: grid;
+  align-items: center;
+  background: var(--color-stone-100);
+}
+.ov-look[data-wide] > .ov-look-page {
+  position: relative;
+}
+.ov-look.is-missing {
+  display: grid;
+  place-items: center;
+  background: var(--color-stone-50);
+  color: var(--color-stone-400);
+}
+.ov-look[data-cut-above]::before,
+.ov-look[data-cut-below]::after {
+  position: absolute;
+  z-index: 1;
+  inset: 0 0 auto;
+  height: min(14%, 44px);
+  background: linear-gradient(#fff 12%, transparent);
+  content: '';
+}
+.ov-look[data-cut-below]::after {
+  inset: auto 0 0;
+  background: linear-gradient(transparent, #fff 88%);
+}
+
+/* ——— Today, and what was begun ——— */
+
+.ov-today > header {
+  margin-bottom: 3px;
+}
+.ov-today > ul + h2 {
+  border-top: 1px solid var(--color-stone-200);
+  margin-top: 10px;
+  padding-block: 14px 6px;
+}
+.ov-today li {
+  display: grid;
+  grid-template-columns: 18px minmax(0, 1fr) auto;
+  align-items: start;
+  gap: 11px;
+  padding-block: 5px;
+}
+.ov-today .fairuz-checkbox {
+  margin-top: 2px;
+}
+.ov-begun {
+  display: grid;
+  height: 20px;
+  place-items: center;
+  color: var(--color-tool);
+}
+.ov-begun.is-tutor {
+  color: var(--color-nuqta);
+}
+.ov-today li > button:not(.fairuz-btn) {
+  min-width: 0;
+  cursor: pointer;
+  color: var(--color-stone-950);
+  font-size: 13.5px;
+  font-weight: 500;
+  line-height: 20px;
+  text-align: start;
+}
+.ov-today li > button:not(.fairuz-btn):hover > :first-child,
+.ov-file-name:hover > bdi,
+.ov-session h3 > button:hover {
+  text-decoration: underline;
+  text-decoration-color: var(--color-stone-400);
+  text-underline-offset: 3px;
+}
+.ov-today li[data-done] > button {
+  color: var(--color-stone-500);
+}
+.ov-today small {
+  display: flex;
+  gap: 10px;
+  color: var(--color-stone-600);
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 17px;
+}
+
+.ov-contents {
+  max-height: 348px;
+}
+.ov-contents .ov-line {
+  padding-block: 4px;
+}
+.ov-contents ul {
+  overflow-y: auto;
+  min-height: 0;
+  margin-inline: -10px;
+  padding-inline: 10px;
+}
+
+.ov-no-files {
+  align-items: center;
+  gap: 6px;
+  padding-block: 56px;
+  text-align: center;
+}
+.ov-no-files > h2 {
+  font-family: var(--font-reading);
+  font-size: 24px;
+  font-weight: 500;
+}
+.ov-no-files > p {
+  color: var(--color-stone-700);
+  font-size: 13.5px;
+}
+.ov-no-files > div {
+  display: flex;
+  gap: 8px;
+  margin-top: 16px;
+}
+/* A page of one kind without any. */
+.ov-nothing {
+  align-items: center;
+  gap: 4px;
+  padding-block: 56px;
+  text-align: center;
+}
+.ov-nothing > svg {
+  margin-bottom: 8px;
+  color: var(--color-stone-400);
+}
+.ov-nothing > h2 {
+  font-size: 15px;
+  font-weight: 600;
+}
+.ov-nothing > p {
+  color: var(--color-stone-700);
+  font-size: 13.5px;
+}
+.ov-nothing > dl {
+  display: grid;
+  width: min(100%, 34rem);
+  gap: 12px;
+  border-top: 1px solid var(--color-stone-200);
+  margin-top: 24px;
+  padding-top: 20px;
+  text-align: start;
+}
+.ov-nothing dt {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  color: var(--color-stone-950);
+  font-size: 13.5px;
+  font-weight: 500;
+}
+.ov-nothing dt > svg {
+  color: var(--color-tool);
+}
+.ov-nothing dd {
+  padding-inline-start: 24px;
+  color: var(--color-stone-600);
+  font-size: 13px;
+  text-wrap: pretty;
+}
+
+/* ——— Files ——— */
+
+.ov-shelf {
+  display: grid;
+  gap: 22px;
+}
+.ov-shelf > li,
+.ov-shelf button {
+  display: flex;
+  width: 100%;
+  min-width: 0;
+  flex-direction: column;
+  align-items: flex-start;
+  text-align: start;
+}
+.ov-shelf button {
+  cursor: pointer;
+  outline-offset: 5px;
+}
+.ov-shelf-cover {
+  display: flex;
+  height: 126px;
+  align-items: flex-end;
+  margin-bottom: 10px;
+}
+.ov-cover {
+  display: block;
+  max-width: 100%;
+  max-height: 100%;
+  border-radius: 2px 3px 3px 2px;
+  background: #fff;
+  box-shadow:
+    0 0 0 0.5px rgb(15 40 48 / 0.28),
+    0 3px 8px -2px rgb(15 40 48 / 0.28);
+}
+[data-theme='dark'] .ov-cover:not(.is-missing) {
+  filter: brightness(0.88);
+}
+.ov-cover.is-missing {
+  display: grid;
+  height: 100%;
+  aspect-ratio: 0.71;
+  place-items: center;
+  background: var(--color-stone-100);
+  box-shadow: none;
+  color: var(--color-stone-500);
+}
+.ov-shelf .ov-cover {
+  transition: translate 0.15s cubic-bezier(0.2, 0.8, 0.3, 1);
+}
+.ov-shelf button:hover .ov-cover {
+  translate: 0 -3px;
+}
+.ov-shelf-title {
+  display: -webkit-box;
+  overflow: hidden;
+  width: 100%;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  color: var(--color-stone-950);
+  font-size: 12.5px;
+  font-weight: 500;
+  line-height: 17px;
+  overflow-wrap: break-word;
+}
+.ov-shelf .ov-meta {
+  align-items: center;
+  gap: 6px;
+  margin-top: 1px;
+  font-size: 11.5px;
+}
+
+.ov-files {
+  padding-block: 6px;
+}
+.ov-files > ul > li + li {
+  border-top: 1px solid var(--color-stone-200);
+}
+.ov-file-line {
+  display: grid;
+  min-height: 78px;
+  grid-template-columns: minmax(0, 1fr) 150px 170px 104px 28px;
+  align-items: center;
+  gap: 24px;
+}
+.ov-file-name {
+  display: grid;
+  cursor: pointer;
+  grid-template-columns: 58px minmax(0, 1fr);
+  align-items: center;
+  gap: 16px;
+  text-align: start;
+}
+.ov-file-name > span {
+  display: flex;
+  height: 60px;
+  align-items: center;
+  justify-content: center;
+}
+.ov-file-name > bdi {
+  display: block;
+  overflow: hidden;
+  color: var(--color-stone-950);
+  font-size: 14px;
+  font-weight: 500;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ov-file-at {
+  color: var(--color-stone-700);
+  font-size: 12px;
+}
+.ov-file-at .ov-bar {
+  margin-top: 6px;
+}
+.ov-file-contents {
+  padding: 2px 10px 18px 84px;
+}
+.ov-file-contents:dir(rtl) {
+  padding: 2px 84px 18px 10px;
+}
+.ov-file-contents > ul {
+  columns: 2;
+  column-gap: 44px;
+}
+.ov-file-contents li {
+  break-inside: avoid;
+}
+
+/* ——— By day ——— */
+
+.ov-day {
+  padding-bottom: 8px;
+}
+.ov-card.ov-day > header {
+  align-items: baseline;
+  margin-bottom: 2px;
+}
+.ov-session {
+  display: grid;
+  grid-template-columns: 216px minmax(0, 1fr) 82px;
+  gap: 24px;
+  padding-block: 16px;
+}
+.ov-session + .ov-session {
+  border-top: 1px solid var(--color-stone-200);
+}
+.ov-session-look {
+  overflow: hidden;
+  height: 135px;
+  cursor: pointer;
+  border-radius: 11px;
+  corner-shape: squircle;
+  background: var(--color-stone-100);
+  box-shadow: 0 0 0 1px rgb(15 40 48 / 0.13);
+  text-align: start;
+}
+[data-theme='dark'] .ov-session-look {
+  box-shadow: 0 0 0 1px rgb(255 255 255 / 0.09);
+}
+.ov-session-look > img {
+  width: 100%;
+  height: 100%;
+  background: #fff;
+  object-fit: contain;
+}
+[data-theme='dark'] .ov-session-look > img {
+  filter: brightness(0.88);
+}
+.ov-session-look > .ov-tile-ground {
+  height: 100%;
+  border-radius: 0;
+  margin: 0;
+}
+.ov-session h3 {
+  display: flex;
+}
+.ov-session h3 > button {
+  min-width: 0;
+  overflow: hidden;
+  cursor: pointer;
+  color: var(--color-stone-950);
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 22px;
+  text-align: start;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ov-session-left {
+  margin-top: 8px;
+}
+.ov-session-left[data-both] {
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+  gap: 36px;
+}
+.ov-session-left:not([data-both]) > ul {
+  max-width: 34rem;
+}
+.ov-line.is-passage > :first-child {
+  min-width: 0;
+  flex: 1;
+}
+.ov-session-when {
+  justify-content: flex-end;
+  padding-top: 2px;
+}
+
+/* ——— Notes and study aids, as they look ——— */
+
+.ov-tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 24px 16px;
+}
+.ov-tiles[data-few] {
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+}
+/* One alone does not get the width of the card. */
+.ov-tiles[data-few] > .ov-tile:only-child {
+  max-width: 260px;
+}
+.ov-all-tiles {
+  padding-top: 20px;
+}
+.ov-tile {
+  display: flex;
+  min-width: 0;
+  cursor: pointer;
+  flex-direction: column;
+  text-align: start;
+  outline-offset: 4px;
+}
+.ov-tile-ground {
+  display: grid;
+  overflow: hidden;
+  height: 172px;
+  justify-items: center;
+  border-radius: 13px;
+  corner-shape: squircle;
+  margin-bottom: 9px;
+  padding-top: 18px;
+  background: var(--color-stone-100);
+  transition: background-color 0.15s;
+}
+.ov-tiles[data-few] .ov-tile-ground {
+  height: 134px;
+  padding-top: 15px;
+}
+.ov-tile:hover .ov-tile-ground {
+  background: var(--color-chosen-wide);
+}
+.ov-tile-title {
+  overflow: hidden;
+  color: var(--color-stone-950);
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 19px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* A sheet of paper that goes on below the edge. */
+.ov-sheet {
+  display: flex;
+  width: min(178px, 78%);
+  min-height: 220px;
+  flex-direction: column;
+  overflow: hidden;
+  border-radius: 4px 4px 0 0;
+  background: var(--color-white);
+  box-shadow:
+    0 0 0 0.5px rgb(15 40 48 / 0.2),
+    0 3px 10px -3px rgb(15 40 48 / 0.2);
+}
+[data-theme='dark'] .ov-sheet {
+  box-shadow: 0 0 0 0.5px rgb(255 255 255 / 0.12);
+}
+.ov-sheet.is-picture {
+  display: grid;
+  width: calc(100% - 28px);
+  height: calc(100% - 16px);
+  min-height: 0;
+  place-items: center;
+  border-radius: 4px;
+  background: #fff;
+}
+.ov-sheet.is-picture img {
+  max-width: 100%;
+  max-height: 100%;
+  min-height: 0;
+  object-fit: contain;
+}
+[data-theme='dark'] .ov-sheet.is-picture {
+  filter: brightness(0.88);
+}
+.ov-sheet.is-note {
+  gap: 5px;
+  padding: 14px 15px;
+  color: var(--color-stone-700);
+  font-size: 8.5px;
+  line-height: 1.45;
+}
+.ov-sheet.is-note > b {
+  color: var(--color-stone-950);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.25;
+}
+.ov-sheet-cover {
+  display: flex;
+  min-height: 62px;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: 7px;
+  padding: 11px 13px;
+  background: var(--color-chosen);
+  color: var(--color-chosen-words);
+}
+.ov-sheet-cover > b {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  font-family: var(--font-reading);
+  font-size: 12.5px;
+  font-weight: 500;
+  line-height: 1.3;
+}
+.ov-sheet-cover .ov-marks {
+  flex-wrap: wrap;
+  margin-top: 0;
+}
+.ov-sheet-icon {
+  display: grid;
+  height: 68px;
+  place-items: center;
+  color: var(--color-tool);
+}
+
+/* How each question of a quiz stands. */
+.ov-marks {
+  display: flex;
+  gap: 2px;
+  margin-top: 5px;
+}
+.ov-marks i {
+  min-width: 3px;
+  max-width: 14px;
+  height: 4px;
+  flex: 1;
+  border-radius: 1.5px;
+  background: var(--color-chosen-edge);
+}
+.ov-marks i[data-mark='partly'] {
+  background: #e3b341;
+}
+.ov-marks i[data-mark='missed'] {
+  background: #ee9c83;
+}
+.ov-marks i[data-mark='answered'] {
+  background: var(--color-stone-400);
+}
+.ov-marks i:is([data-mark='open'], [data-fill='none']) {
+  background: var(--color-stone-200);
+}
+.ov-marks i[data-fill='some'] {
+  background: color-mix(in srgb, var(--color-chosen-edge) 45%, var(--color-white));
+}
+[data-theme='dark'] .ov-marks i[data-fill='none'] {
+  background: var(--color-stone-300);
+}
+.ov-marks[data-many] i {
+  max-width: none;
+}
+
+/* ——— Chats, passages and mistakes in full ——— */
+
+.ov-chats .ov-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 15rem;
+  gap: 40px;
+  padding-block: 9px;
+}
+.ov-chats .ov-row > .ov-meta {
+  justify-content: space-between;
+  padding-top: 1px;
+}
+
+.ov-book {
+  padding: 20px 24px 14px;
+}
+.ov-book > header {
+  gap: 16px;
+  margin-bottom: 14px;
+}
+.ov-book > header > .ov-cover {
+  max-width: 58px;
+  max-height: 60px;
+}
+.ov-book > header > .ov-cover.is-missing {
+  width: 42px;
+  height: 60px;
+}
+.ov-book > header > h2 {
+  min-width: 0;
+  font-size: 16px;
+}
+.ov-book-part {
+  display: grid;
+  grid-template-columns: 180px minmax(0, 1fr);
+  gap: 28px;
+  border-top: 1px solid var(--color-stone-200);
+  padding-block: 12px;
+}
+/* A file without chapters. */
+.ov-book-part[data-whole] {
+  grid-template-columns: minmax(0, 1fr);
+}
+.ov-book-part[data-whole] > h3 {
+  display: none;
+}
+.ov-book-part h3 {
+  padding-top: 9px;
+  color: var(--color-stone-950);
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 20px;
+  overflow-wrap: break-word;
+}
+.ov-book-part li {
+  display: grid;
+  grid-template-columns: minmax(0, 36rem) minmax(0, 1fr);
+  gap: 28px;
+}
+.ov-book-part .ov-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: start;
+  gap: 18px;
+}
+.ov-book-part .ov-passage {
+  font-size: 15px;
+}
+.ov-book-part .ov-area img {
+  max-height: 220px;
+}
+.ov-book-part .ov-row > .ov-meta {
+  min-width: 28px;
+  justify-content: flex-end;
+  margin-top: 0;
+  padding-top: 3px;
+}
+.ov-margin {
+  padding-top: 9px;
+  color: var(--color-indigo-700);
+  font-size: 13px;
+  line-height: 1.5;
+  overflow-wrap: break-word;
+}
+
+.ov-card.ov-mistakes > header {
+  justify-content: space-between;
+  margin-bottom: 8px;
+  color: var(--color-stone-700);
+  font-size: 13px;
+}
+.ov-mistakes li + li {
+  border-top: 1px solid var(--color-stone-200);
+}
+.ov-mistakes .ov-row {
+  padding-block: 13px;
+}
+.ov-mistakes .ov-row-head {
+  font-size: 14px;
+  font-weight: 600;
+}
+.ov-said,
+.ov-right {
+  display: block;
+  max-width: 44rem;
+  color: var(--color-stone-950);
+  font-size: 13.5px;
+  line-height: 1.55;
+}
+.ov-said {
+  color: var(--color-stone-600);
+  text-decoration: line-through;
+  text-decoration-color: var(--color-danger);
+}
+
+/* ——— Less room ——— */
+
+@container ov (max-width: 1040px) {
+  .ov-go-on {
+    grid-template-columns: minmax(0, 1fr) 56%;
+  }
+  .ov-go-on-words {
+    padding: 22px 20px;
+  }
+  .ov-go-on h2 {
+    font-size: 24px;
+  }
+}
+@container ov (max-width: 900px) {
+  .ov-cards {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .ov-cards > :is(.ov-go-on, .ov-today, .ov-contents) {
+    grid-column: 1 / -1;
+  }
+  /* Alone in its row: what is planned and what was begun side by side. */
+  .ov-today:has(> ul + h2) {
+    display: grid;
+    grid-template: auto 1fr / repeat(2, minmax(0, 1fr));
+    grid-auto-flow: column;
+    column-gap: 40px;
+  }
+  .ov-today > ul + h2 {
+    display: flex;
+    min-height: 28px;
+    align-items: center;
+    border-top: 0;
+    margin-top: 0;
+    padding-block: 0;
+  }
+  .ov-session {
+    grid-template-columns: 184px minmax(0, 1fr);
+    gap: 20px;
+  }
+  .ov-session-look {
+    height: 115px;
+  }
+  .ov-session-when {
+    display: none;
+  }
+  .ov-session-left[data-both] {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 4px;
+  }
+  .ov-file-line {
+    grid-template-columns: minmax(0, 1fr) 130px 100px 28px;
+  }
+  .ov-file-line > :nth-child(3) {
+    display: none;
+  }
+  .ov-book-part {
+    grid-template-columns: 130px minmax(0, 1fr);
+  }
+  .ov-book-part li {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+  }
+  .ov-margin {
+    padding-top: 0;
+    padding-bottom: 9px;
+  }
+}
+
+/* Beside another tab, or in a small window with the chat: one thing under the other. */
+@container ov (max-width: 620px) {
+  .ov-cards {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .ov-cards > :is(section, div, aside, .is-wide) {
+    grid-column: 1;
+  }
+  .ov-go-on {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .ov-go-on-words {
+    padding: 20px;
+  }
+  .ov-go-on h2 {
+    font-size: 22px;
+  }
+  .ov-go-on-page {
+    height: 210px;
+    border-inline-start: 0;
+    border-top: 1px solid var(--color-stone-200);
+  }
+  .ov-today:has(> ul + h2) {
+    display: flex;
+  }
+  .ov-today > ul + h2 {
+    margin-top: 12px;
+  }
+  .ov-session {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
+  }
+  .ov-session-look {
+    max-width: 216px;
+  }
+  .ov-file-line {
+    grid-template-columns: minmax(0, 1fr) 104px 28px;
+    gap: 14px;
+  }
+  .ov-file-line > :nth-child(4) {
+    display: none;
+  }
+  .ov-chats .ov-row {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2px;
+  }
+  .ov-book {
+    padding-inline: 20px;
+  }
+  .ov-book-part {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2px;
+  }
+  .ov-card.ov-mistakes > header {
+    flex-wrap: wrap;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ov-shelf .ov-cover,
+  .ov-look-page[data-shown],
+  .ov-tile-ground {
+    transition: none;
+  }
+}

@@ -1,0 +1,310 @@
+// @vitest-environment jsdom
+import type { Artifact, Crop, Mistake, ProjectOverview, Resource, Thread } from '@fairuz/contracts';
+import { I18nProvider } from '@lingui/react';
+import { QueryClientProvider } from '@tanstack/react-query';
+import {
+  createMemoryHistory,
+  createRootRoute,
+  createRoute,
+  createRouter,
+  RouterProvider,
+  useSearch,
+} from '@tanstack/react-router';
+import { act } from 'react';
+import { createRoot } from 'react-dom/client';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vite-plus/test';
+import { i18n } from '../../i18n/i18n.ts';
+import { TAB_PATHS, WorkbenchSearchSchema } from '../../lib/workbench-search.ts';
+import { createAppQueryClient } from '../../state/query-client.ts';
+import { queryKeys } from '../../state/query-keys.ts';
+import { workbenchStore } from '../../state/workbench-store.ts';
+import { useWorkbenchTabs } from '../../state/workbench-tabs.ts';
+import { WorkbenchDialogsProvider } from '../workbench-dialogs-context.tsx';
+import { OnlyFile } from './only-file.tsx';
+import { ProjectPage } from './project-page.tsx';
+import { projectPage } from './project-pages.ts';
+
+/** The pages of a project itself, each in a tab of its own. */
+
+let close = () => {};
+beforeEach(() => {
+  vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', true);
+  vi.stubGlobal(
+    'ResizeObserver',
+    class {
+      observe() {}
+      disconnect() {}
+    },
+  );
+  useWorkbenchTabs.setState({ byProject: {} });
+  workbenchStore.setState({ newChatRequest: null });
+});
+afterEach(() => {
+  close();
+  document.body.replaceChildren();
+  vi.unstubAllGlobals();
+});
+
+const file = (id: string, title: string, more: Partial<Resource> = {}) =>
+  ({
+    id,
+    title,
+    kind: 'pdf',
+    toc: [],
+    pageCount: 100,
+    lastPage: null,
+    lastViewedAt: null,
+    ...more,
+  }) as Resource;
+const HEART = file('heart', 'The Living Heart', {
+  lastPage: 63,
+  lastViewedAt: '2026-12-26T09:00:00.000Z',
+  toc: [
+    { title: 'Loops', pageNum: 58, level: 1 },
+    { title: 'Valves', pageNum: 80, level: 1 },
+  ],
+});
+const SLIDES = file('slides', 'Lecture 4');
+const highlight = (id: string, resourceId: string, pageNum: number, words: string) =>
+  ({
+    id,
+    resourceId,
+    pageNum,
+    extractedText: words,
+    captureKind: 'text_highlight',
+    written: null,
+    spot: { in: 'page', bbox: { x: 0, y: 0.1, width: 1, height: 0.1 }, boxes: [] },
+    createdAt: '2026-12-26T09:00:00.000Z',
+  }) as unknown as Crop;
+const CHAT = {
+  id: 'c1',
+  title: 'Why it turns',
+  scope: 'anchor',
+  resourceId: 'heart',
+  pageNum: 63,
+  messageCount: 2,
+  updatedAt: '2026-12-26T09:10:00.000Z',
+} as Thread;
+const QUIZ = {
+  id: 'quiz',
+  primitive: 'assessment',
+  title: 'The cardiac cycle',
+  createdAt: '2026-12-25T09:00:00.000Z',
+  payload: { items: [{ id: 'q', citation: { resourceId: 'heart', pageNum: 71 } }] },
+} as unknown as Artifact;
+
+const mistakePage = (id: string, title: string) =>
+  ({
+    id,
+    primitive: 'mistake',
+    title,
+    createdAt: '2026-12-25T09:00:00.000Z',
+    payload: { points: [], toDo: [] },
+  }) as unknown as Artifact;
+
+interface Contents {
+  files: Resource[];
+  chats?: Thread[];
+  crops?: Crop[];
+  artifacts?: Artifact[];
+  mistakes?: Mistake[];
+  overview?: Partial<ProjectOverview>;
+}
+
+/** The page that the address names, with the menu that the tabs have at their end. */
+function PageInTab() {
+  const { section } = useSearch({ from: '__root__' });
+  const page = projectPage({ id: section ?? 'overview' });
+  return (
+    <>
+      <OnlyFile projectId="p" page={page} />
+      <ProjectPage page={page} />
+    </>
+  );
+}
+
+async function show(
+  { files, chats = [], crops = [], artifacts = [], mistakes = [], overview = {} }: Contents,
+  address = '/overview?projectId=p',
+) {
+  const queryClient = createAppQueryClient();
+  const has = (key: readonly unknown[], data: unknown) => queryClient.setQueryData(key, data);
+  has(queryKeys.resources('p'), files);
+  has(queryKeys.threads('p'), chats);
+  has(queryKeys.artifacts('p'), artifacts);
+  has(queryKeys.pluginItems('p'), []);
+  has(queryKeys.notePages('p'), []);
+  has(queryKeys.mistakes('p'), mistakes);
+  has(queryKeys.crops('p', undefined), crops);
+  has(queryKeys.overview('p'), { chats: [], quizzes: [], reading: [], ...overview });
+  const root = createRootRoute({ validateSearch: WorkbenchSearchSchema });
+  const routeTree = root.addChildren(
+    Object.values(TAB_PATHS).map((path) =>
+      createRoute({
+        getParentRoute: () => root,
+        path,
+        component: () => (path === TAB_PATHS.page ? <PageInTab /> : null),
+      }),
+    ),
+  );
+  const history = createMemoryHistory({ initialEntries: [address] });
+  const router = createRouter({ routeTree, history });
+  const container = document.body.appendChild(document.createElement('div'));
+  const page = createRoot(container);
+  close = () => act(() => page.unmount());
+  const settled = () => act(async () => new Promise<void>((done) => setTimeout(done, 20)));
+  act(() =>
+    page.render(
+      <I18nProvider i18n={i18n}>
+        <QueryClientProvider client={queryClient}>
+          <WorkbenchDialogsProvider value={{ openAddFiles: () => {} }}>
+            <RouterProvider router={router as never} />
+          </WorkbenchDialogsProvider>
+        </QueryClientProvider>
+      </I18nProvider>,
+    ),
+  );
+  await settled();
+  /** Without the marks around names that keep their direction apart. */
+  const text = (element: Element) =>
+    (element.textContent ?? '').replace(/[\u2066-\u2069]/g, '').trim();
+  const buttons = () => [...document.querySelectorAll('button')];
+  return {
+    cards: () => [...document.querySelectorAll('.ov-card h2')].map(text),
+    words: () => text(document.querySelector('.ov')!),
+    location: () => router.state.location,
+    click: async (words: string) => {
+      const button = buttons().find((one) => text(one).startsWith(words));
+      if (!button) throw new Error(`No button “${words}”`);
+      act(() => button.click());
+      await settled();
+    },
+    /** One of the choices in the menu behind a button. */
+    choose: async (button: string, choice: string) => {
+      const trigger = buttons().find((one) => text(one).startsWith(button))!;
+      act(() => trigger.click());
+      await settled();
+      const items = [...document.querySelectorAll<HTMLElement>('[role="menuitemradio"]')];
+      act(() => items.find((one) => text(one) === choice)!.click());
+      await settled();
+    },
+    back: async () => {
+      history.back();
+      await settled();
+    },
+  };
+}
+
+const FULL: Contents = {
+  files: [SLIDES, HEART],
+  chats: [CHAT],
+  crops: [
+    highlight('h1', 'heart', 63, 'Stroke volume is a difference'),
+    highlight('h2', 'slides', 2, 'Sympathetic drive'),
+  ],
+  artifacts: [QUIZ],
+  overview: { chats: [{ threadId: 'c1', lastWords: 'Because it fills first', question: null }] },
+};
+
+const at = (section: string) => `/overview?projectId=p&section=${section}`;
+
+describe('the overview of a project', () => {
+  it('has a card for what there is, and none for what there is not', async () => {
+    const page = await show(FULL);
+    expect(page.cards()).toEqual([
+      'Loops',
+      'Contents',
+      'Files',
+      'Highlights',
+      'Chats',
+      'Study aids',
+    ]);
+  });
+
+  it('goes on in the file they were in last, on its page', async () => {
+    const page = await show(FULL);
+    expect(page.words()).toContain('Page 63 of 100');
+    expect(page.words()).toContain('16 pages left in this part. Then comes “Valves”.');
+    await page.click('Go on reading');
+    expect(page.location()).toMatchObject({
+      pathname: TAB_PATHS.pdf,
+      search: { resourceId: 'heart', page: 63 },
+    });
+  });
+
+  it('says what waits, and that before the contents', async () => {
+    const question = 'Which corner moves first?';
+    const page = await show({
+      ...FULL,
+      overview: { chats: [{ threadId: 'c1', lastWords: '', question }] },
+    });
+    expect(page.cards()).toContain('Not finished yet');
+    expect(page.cards()).not.toContain('Contents');
+    await page.click('Answer Fairuz');
+    expect(page.location()).toMatchObject({ pathname: TAB_PATHS.chat, search: { chatTab: 'c1' } });
+  });
+
+  it('asks for something to read when there is nothing', async () => {
+    const page = await show({ files: [] });
+    expect(page.cards()).toEqual(['Nothing to read yet']);
+  });
+});
+
+describe('a page with all of one kind', () => {
+  it('opens from a card, about the same file', async () => {
+    const more = [...Array(12)].map((_, i) => highlight(`more${i}`, 'slides', i + 3, `Word ${i}`));
+    const page = await show({ ...FULL, crops: [...FULL.crops!, ...more] });
+    await page.choose('From all files', 'Lecture 4');
+    expect(page.words()).toContain('Not opened yet');
+    await page.click('Show all');
+    expect(page.location().search).toMatchObject({ section: 'highlights', onlyFile: 'slides' });
+    expect(page.words()).toContain('Sympathetic drive');
+    expect(page.words()).not.toContain('Stroke volume');
+    await page.choose('Lecture 4', 'From all files');
+    expect(page.words()).toContain('Stroke volume');
+  });
+
+  it('is about that file still on the way back to it', async () => {
+    const page = await show(FULL, `${at('highlights')}&onlyFile=slides`);
+    await page.click('Sympathetic drive');
+    expect(page.location().pathname).toBe(TAB_PATHS.pdf);
+    await page.back();
+    expect(page.location().search).toMatchObject({ section: 'highlights', onlyFile: 'slides' });
+    expect(page.words()).toContain('Sympathetic drive');
+  });
+
+  it('keeps the page of a quiz question to itself', async () => {
+    const aids = await show(FULL, at('aids'));
+    expect(aids.words()).toContain('The cardiac cycle');
+    expect(aids.words()).not.toContain('71');
+    close();
+    const days = await show(FULL, at('days'));
+    expect(days.words()).toContain('The cardiac cycle');
+    expect(days.words()).not.toContain('71');
+  });
+
+  it('says how things come there while it has none', async () => {
+    for (const section of ['chats', 'highlights', 'notes', 'aids', 'mistakes', 'days']) {
+      const page = await show({ files: [HEART] }, at(section));
+      expect(page.cards()).toEqual(['Nothing here yet']);
+      close();
+      document.body.replaceChildren();
+    }
+  });
+
+  it('has the mistakes that are over apart, below the others', async () => {
+    const page = await show(
+      {
+        files: [HEART],
+        artifacts: [mistakePage('m1', 'Preload'), mistakePage('m2', 'Order of the valves')],
+        mistakes: [
+          { artifactId: 'm1', resolved: false } as Mistake,
+          { artifactId: 'm2', resolved: true } as Mistake,
+        ],
+      },
+      at('mistakes'),
+    );
+    expect(page.cards()).toEqual(['Put away']);
+    expect(page.words()).toMatch(/Preload.*Put away1Order of the valves/);
+  });
+});
