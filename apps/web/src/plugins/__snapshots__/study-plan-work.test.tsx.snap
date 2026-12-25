@@ -1,0 +1,256 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`does an item once more, on a new page > once more 1`] = `
+{
+  "bar": [
+    "See how 70 is built",
+    "Step 1 of 4. Show all steps",
+    "Next",
+    "Hide the steps",
+  ],
+  "isChatBeside": true,
+  "page": 1,
+  "screen": "[book]",
+  "tutor": [
+    "by itself: They do this part once more, from its first step and on a new page",
+  ],
+}
+`;
+
+exports[`does an item once more, on a new page > ticked off elsewhere 1`] = `
+{
+  "bar": null,
+  "isChatBeside": true,
+  "screen": "[note]",
+  "tutor": [],
+}
+`;
+
+exports[`goes through all of an item, from the first click to the next one 1`] = `
+{
+  "1. Open: Write numbers up to 99": {
+    "bar": [
+      "See how 70 is built",
+      "Step 1 of 5. Show all steps",
+      "Next",
+      "Hide the steps",
+    ],
+    "isChatBeside": true,
+    "page": 1,
+    "screen": "[book]",
+    "tutor": [
+      "by itself: They have just started this part",
+    ],
+  },
+  "10. Hide the steps": {
+    "bar": null,
+    "isChatBeside": true,
+    "screen": "[board]",
+    "tutor": [],
+  },
+  "11. Done": {
+    "bar": [
+      "Next: ⁨Read on⁩ · 10 min",
+      "Start",
+      "Hide the steps",
+    ],
+    "isChatBeside": true,
+    "screen": "[board]",
+    "tutor": [
+      "as they ticked it off",
+    ],
+  },
+  "12. Start": {
+    "bar": [
+      "Read on",
+      "Done",
+      "Hide the steps",
+    ],
+    "isChatBeside": false,
+    "page": 2,
+    "screen": "[book]",
+    "tutor": [
+      "by itself: They have just started this part",
+    ],
+  },
+  "13. Done": {
+    "bar": null,
+    "isChatBeside": false,
+    "page": 2,
+    "screen": "[book]",
+    "tutor": [
+      "as they ticked it off",
+    ],
+  },
+  "2. Next": {
+    "bar": [
+      "Write them in words",
+      "Step 2 of 5. Show all steps",
+      "Back",
+      "Check my answer",
+      "Hide the steps",
+    ],
+    "isChatBeside": true,
+    "screen": "[note]",
+    "tutor": [],
+  },
+  "3. Check my answer": {
+    "bar": [
+      "Write them in words",
+      "Step 2 of 5. Show all steps",
+      "Back",
+      "Next",
+      "Hide the steps",
+    ],
+    "isChatBeside": true,
+    "screen": "[note]",
+    "tutor": [
+      "to “Check my answer”",
+    ],
+  },
+  "4. Next": {
+    "bar": [
+      "Correct it with the book open",
+      "Step 3 of 5. Show all steps",
+      "Back",
+      "Next",
+      "Hide the steps",
+    ],
+    "isChatBeside": true,
+    "screen": "[note] book",
+    "tutor": [],
+  },
+  "5. Back": {
+    "bar": [
+      "Write them in words",
+      "Step 2 of 5. Show all steps",
+      "Back",
+      "Check my answer",
+      "Hide the steps",
+    ],
+    "isChatBeside": true,
+    "screen": "[note]",
+    "tutor": [],
+  },
+  "6. Check my answer": {
+    "bar": [
+      "Write them in words",
+      "Step 2 of 5. Show all steps",
+      "Back",
+      "Next",
+      "Hide the steps",
+    ],
+    "isChatBeside": true,
+    "screen": "[note]",
+    "tutor": [
+      "to “Check my answer”",
+    ],
+  },
+  "7. Next": {
+    "bar": [
+      "Correct it with the book open",
+      "Step 3 of 5. Show all steps",
+      "Back",
+      "Next",
+      "Hide the steps",
+    ],
+    "isChatBeside": true,
+    "screen": "[note] book",
+    "tutor": [],
+  },
+  "8. Next": {
+    "bar": [
+      "Say your phone number to the tutor",
+      "Step 4 of 5. Show all steps",
+      "Back",
+      "Next",
+      "Hide the steps",
+    ],
+    "isChatBeside": true,
+    "screen": "[note]",
+    "tutor": [
+      "by itself: They have come to the step they are at now",
+    ],
+  },
+  "9. Next": {
+    "bar": [
+      "Draw 70",
+      "Step 5 of 5. Show all steps",
+      "Back",
+      "Done",
+      "Hide the steps",
+    ],
+    "isChatBeside": true,
+    "screen": "[board]",
+    "tutor": [],
+  },
+  "before anything": {
+    "bar": null,
+    "isChatBeside": false,
+    "screen": "[plan]",
+    "tutor": [],
+  },
+}
+`;
+
+exports[`holds on to the item while they look at another chat, and lets go of it > another chat 1`] = `
+{
+  "bar": [
+    "See how 70 is built",
+    "Step 1 of 4. Show all steps",
+    "Next",
+    "Put aside for now",
+  ],
+  "isChatBeside": false,
+  "page": 1,
+  "screen": "[book]",
+  "tutor": [],
+}
+`;
+
+exports[`holds on to the item while they look at another chat, and lets go of it > they go on from there 1`] = `
+{
+  "bar": [
+    "Write them in words",
+    "Step 2 of 4. Show all steps",
+    "Back",
+    "Check my answer",
+    "Hide the steps",
+  ],
+  "isChatBeside": true,
+  "screen": "[note]",
+  "tutor": [],
+}
+`;
+
+exports[`shows what the tutor lays out, and the quiz it makes, once they are there > laid out 1`] = `
+{
+  "bar": [
+    "Write them",
+    "Step 1 of 2. Show all steps",
+    "Next",
+    "Hide the steps",
+  ],
+  "isChatBeside": true,
+  "screen": "[note]",
+  "tutor": [
+    "by itself: They have just started this part",
+  ],
+}
+`;
+
+exports[`shows what the tutor lays out, and the quiz it makes, once they are there > made 1`] = `
+{
+  "bar": [
+    "Take the quiz",
+    "Step 2 of 2. Show all steps",
+    "Back",
+    "Hide the steps",
+  ],
+  "isChatBeside": true,
+  "screen": "[quiz]",
+  "tutor": [
+    "by itself: They have come to the step they are at now",
+  ],
+}
+`;

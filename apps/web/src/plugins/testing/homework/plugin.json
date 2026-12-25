@@ -1,0 +1,61 @@
+{
+  "id": "homework",
+  "version": "1.0.0",
+  "api": 1,
+  "name": { "en": "Homework", "fr": "Devoirs", "ar": "الواجبات" },
+  "about": {
+    "en": "What there is to hand in, and by when.",
+    "fr": "Ce qu’il faut rendre, et pour quand.",
+    "ar": "ما يجب تسليمه، ومتى."
+  },
+  "icon": "icon.svg",
+  "items": {
+    "list": {
+      "name": { "en": "Homework", "fr": "Devoirs", "ar": "واجبات" },
+      "plural": { "en": "Homework", "fr": "Devoirs", "ar": "الواجبات" },
+      "create": { "en": "New list", "fr": "Nouvelle liste", "ar": "قائمة جديدة" },
+      "counted": {
+        "en": { "one": "{count} list", "other": "{count} lists" },
+        "fr": { "one": "{count} liste", "other": "{count} listes" },
+        "ar": {
+          "one": "قائمة واحدة",
+          "two": "قائمتان",
+          "few": "{count} قوائم",
+          "other": "{count} قائمة"
+        }
+      },
+      "icon": "icon.svg"
+    }
+  },
+  "tools": [
+    {
+      "name": "homework_write",
+      "label": { "en": "Wrote down homework", "fr": "Devoirs notés", "ar": "دوّن الواجبات" },
+      "description": "Writes a list of homework, or writes the one of that title again: send all of it.",
+      "input": {
+        "type": "object",
+        "properties": {
+          "title": { "type": "string" },
+          "tasks": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "title": { "type": "string" },
+                "minutes": { "type": "number" },
+                "due": { "type": "string", "description": "YYYY-MM-DD" }
+              },
+              "required": ["title", "minutes"]
+            }
+          },
+          "freeDays": {
+            "type": "array",
+            "items": { "type": "string" },
+            "description": "Days they can’t, YYYY-MM-DD"
+          }
+        },
+        "required": ["title", "tasks", "freeDays"]
+      }
+    }
+  ]
+}

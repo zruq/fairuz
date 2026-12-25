@@ -1,0 +1,83 @@
+/* A sheet of what is worked on: the page, note or quiz itself, small. */
+.work-place {
+  position: absolute;
+  transition:
+    inset-inline-start 0.32s cubic-bezier(0.2, 0.8, 0.3, 1),
+    top 0.32s cubic-bezier(0.2, 0.8, 0.3, 1);
+}
+.work-sheet {
+  position: relative;
+  overflow: hidden;
+  border-radius: 3px;
+  background: var(--color-white);
+}
+.work-sheet::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border: 1px solid var(--color-stone-300);
+  border-radius: inherit;
+}
+/* Paper keeps its own colour and edge in both themes, like in the reader. */
+.work-sheet[data-paper] {
+  background: #fff;
+}
+.work-sheet[data-paper]::after {
+  border-color: rgb(12 22 25 / 0.2);
+}
+[data-theme='dark'] .work-sheet[data-paper] {
+  filter: brightness(0.9);
+}
+/* A chat is no paper: it is the ink of the covers, and needs no line around it. */
+.work-sheet.fairuz-on-ink {
+  background: var(--color-cover);
+  corner-shape: squircle;
+}
+.work-sheet.fairuz-on-ink::after {
+  border-color: transparent;
+}
+/* A long one goes on under the message box. */
+.work-said {
+  mask-image: linear-gradient(to top, transparent, #000 1.75rem);
+}
+/* Drawn at the size it is read at, then made small. */
+.work-sheet-in {
+  position: absolute;
+  top: 0;
+  left: 0;
+  transform-origin: 0 0;
+}
+.work-dots {
+  /* The paper itself as well, for the picture on it to blend with. */
+  background: radial-gradient(circle, var(--color-stone-300) 0.75px, transparent 1px) 0 0 / 14px
+    14px var(--color-white);
+}
+/* A picture of the board has its own white: the dots show through, and it goes dark as the board. */
+.work-drawing {
+  mix-blend-mode: multiply;
+}
+[data-theme='dark'] .work-drawing {
+  mix-blend-mode: lighten;
+  filter: invert(93%) hue-rotate(180deg);
+}
+
+/* The sheet on top moves to where the work is done. Only it moves: the rest is there at once. */
+:root[data-sheet] {
+  view-transition-name: none;
+}
+:root[data-sheet='leaves'] .work-front[data-moves],
+:root[data-sheet='arrives'] .work-stage:not(:has(.work-front)) {
+  view-transition-name: work-sheet;
+}
+:root[data-sheet]::view-transition {
+  pointer-events: none;
+}
+::view-transition-group(work-sheet) {
+  animation-duration: 0.4s;
+  animation-timing-function: cubic-bezier(0.6, 0, 0.15, 1);
+}
+@media (prefers-reduced-motion: reduce) {
+  .work-place {
+    transition: none;
+  }
+}

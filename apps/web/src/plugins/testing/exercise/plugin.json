@@ -1,0 +1,83 @@
+{
+  "id": "exercise",
+  "version": "1.0.0",
+  "api": 1,
+  "name": { "en": "Exercises", "fr": "Exercices", "ar": "التمارين" },
+  "about": {
+    "en": "Exercises of a book, worked on line by line.",
+    "fr": "Les exercices d’un livre, travaillés ligne par ligne.",
+    "ar": "تمارين الكتاب، تُحلّ سطرًا سطرًا."
+  },
+  "icon": "icon.svg",
+  "items": {
+    "sheet": {
+      "name": { "en": "Exercises", "fr": "Exercices", "ar": "تمارين" },
+      "plural": { "en": "Exercises", "fr": "Exercices", "ar": "التمارين" },
+      "create": { "en": "New sheet", "fr": "Nouvelle feuille", "ar": "ورقة جديدة" },
+      "counted": {
+        "en": { "one": "{count} sheet", "other": "{count} sheets" },
+        "fr": { "one": "{count} feuille", "other": "{count} feuilles" },
+        "ar": {
+          "one": "ورقة واحدة",
+          "two": "ورقتان",
+          "few": "{count} أوراق",
+          "other": "{count} ورقة"
+        }
+      },
+      "icon": "icon.svg",
+      "next": { "workRecipe": "work/exercise.md" }
+    }
+  },
+  "selection": {
+    "work-on": {
+      "label": { "en": "Work on it", "fr": "Travailler dessus", "ar": "اعمل عليه" },
+      "done": { "en": "Added", "fr": "Ajouté", "ar": "أُضيف" },
+      "icon": "icon.svg"
+    }
+  },
+  "tools": [
+    {
+      "name": "exercise_steps",
+      "label": {
+        "en": "Laid out the exercise",
+        "fr": "A préparé l’exercice",
+        "ar": "رتّب خطوات التمرين"
+      },
+      "description": "Lay out the steps of the exercise that this chat is about, all of them, in their order. Send them again to change one: steps that read as before stay as they are.",
+      "input": {
+        "type": "object",
+        "properties": {
+          "steps": {
+            "type": "array",
+            "maxItems": 6,
+            "items": {
+              "type": "object",
+              "properties": {
+                "do": {
+                  "type": "string",
+                  "enum": ["read", "try", "write", "correct", "talk", "test"],
+                  "description": "read: the page of the exercise. try: something you make for them to try out, given by its itemId. write: their solution, line by line in a note, which you look at. correct: put right what you marked, skipped when all of it was right. talk: with you in the chat. test: a quiz of yours, at the end, which ends the exercise when all of it is right"
+                },
+                "text": {
+                  "type": "string",
+                  "description": "One instruction, in their language, that gives nothing of the solution away"
+                },
+                "start": {
+                  "type": "string",
+                  "description": "For write: what the note begins with"
+                },
+                "itemId": {
+                  "type": "string",
+                  "description": "For try: the itemId of what you made. Leave it out until it is there"
+                }
+              },
+              "required": ["do", "text"]
+            }
+          }
+        },
+        "required": ["steps"]
+      },
+      "next": { "onlyAtWork": true }
+    }
+  ]
+}

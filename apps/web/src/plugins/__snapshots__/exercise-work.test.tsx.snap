@@ -1,0 +1,111 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`goes through an exercise, from the first click to the last 1`] = `
+{
+  "1. Start": {
+    "bar": [
+      "Read the exercise",
+      "Step 1 of 5. Show all steps",
+      "Next",
+      "Hide the steps",
+    ],
+    "isChatBeside": true,
+    "screen": "[book]",
+    "tutor": [
+      "[They have just started this part]",
+    ],
+  },
+  "2. Next": {
+    "bar": [
+      "Try it out",
+      "Step 2 of 5. Show all steps",
+      "Back",
+      "Next",
+      "Hide the steps",
+    ],
+    "isChatBeside": true,
+    "screen": "[activity]",
+    "tutor": [],
+  },
+  "3. Done with it": {
+    "bar": [
+      "Try it out",
+      "Step 2 of 5. Show all steps",
+      "Back",
+      "Next",
+      "Hide the steps",
+    ],
+    "isChatBeside": true,
+    "screen": "[activity]",
+    "tutor": [
+      "[Fairuz tells you that they are done with what this step is done in]",
+    ],
+  },
+  "4. Next": {
+    "bar": [
+      "Write your solution, one step to a line",
+      "Step 3 of 5. Show all steps",
+      "Back",
+      "Check my answer",
+      "Hide the steps",
+    ],
+    "isChatBeside": true,
+    "screen": "[note] book",
+    "tutor": [],
+  },
+  "5. Check my answer": {
+    "bar": [
+      "Write your solution, one step to a line",
+      "Step 3 of 5. Show all steps",
+      "Back",
+      "Next",
+      "Hide the steps",
+    ],
+    "isChatBeside": true,
+    "screen": "[note] book",
+    "tutor": [
+      "to “Check my answer”",
+    ],
+  },
+  "6. Next": {
+    "bar": [
+      "Put right what was marked",
+      "Step 4 of 5. Show all steps",
+      "Back",
+      "Next",
+      "Hide the steps",
+    ],
+    "isChatBeside": true,
+    "screen": "[note] book",
+    "tutor": [],
+  },
+  "7. Next": {
+    "bar": [
+      "Say what it rests on",
+      "Step 5 of 5. Show all steps",
+      "Back",
+      "Done",
+      "Hide the steps",
+    ],
+    "isChatBeside": true,
+    "screen": "[note] book",
+    "tutor": [
+      "[They have come to the step they are at now]",
+    ],
+  },
+  "8. Done": {
+    "bar": null,
+    "isChatBeside": true,
+    "screen": "[note] book",
+    "tutor": [
+      "[Fairuz tells you that they have just ticked this part off]",
+    ],
+  },
+  "before anything": {
+    "bar": null,
+    "isChatBeside": false,
+    "screen": "[sheet]",
+    "tutor": [],
+  },
+}
+`;
