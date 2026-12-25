@@ -1,0 +1,38 @@
+// @vitest-environment jsdom
+import { type StartupState, serverMessage } from '@fairuz/contracts';
+import { I18nProvider } from '@lingui/react';
+import { act } from 'react';
+import { createRoot } from 'react-dom/client';
+import { afterEach, expect, it, vi } from 'vite-plus/test';
+import { i18n } from '../i18n/i18n.ts';
+import { BootGate } from './boot-screen.tsx';
+
+afterEach(() => vi.unstubAllGlobals());
+
+it('is seen at once when the server is not ready, also after a restart', async () => {
+  vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', true);
+  const uncover = vi.fn();
+  const asked = Promise.withResolvers<StartupState>();
+  vi.stubGlobal('fairuz', {
+    getStartupState: () => asked.promise,
+    onStartupState: () => () => undefined,
+    look: { uncover },
+  });
+  const host = document.body.appendChild(document.createElement('div'));
+  const root = createRoot(host);
+  await act(async () =>
+    root.render(
+      <I18nProvider i18n={i18n}>
+        <BootGate>The app</BootGate>
+      </I18nProvider>,
+    ),
+  );
+  // Nobody knows yet, and it would be a flash.
+  expect(uncover).not.toHaveBeenCalled();
+  await act(async () =>
+    asked.resolve({ phase: 'failed', error: serverMessage('startup_stopped', {}, 'No.') }),
+  );
+  expect(host.querySelector('[role="alert"]')).not.toBeNull();
+  expect(uncover).toHaveBeenCalled();
+  act(() => root.unmount());
+});

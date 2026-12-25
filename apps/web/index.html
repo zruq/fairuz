@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <!--
+      Where what loads by itself may come from, so that nothing a text, a diagram or a file names can
+      ask anybody on the web for anything. Our server has another port each time, so it is told by the
+      paths of its pictures. Scripts have a rule of their own, which only the built app can keep:
+      SCRIPT_POLICY in the shell. `fetch` is left open, for plugins. See docs/security.md.
+    -->
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="
+        img-src 'self' data: blob: fairuz-plugin: http://127.0.0.1:*/crops/ http://127.0.0.1:*/drawings/ http://127.0.0.1:*/tutor-drawings/ http://127.0.0.1:*/resources/ http://127.0.0.1:*/reading/;
+        media-src 'self' data: blob: fairuz-plugin:;
+        font-src 'self' data: blob: fairuz-plugin: http://127.0.0.1:*/reading/;
+        style-src 'self' 'unsafe-inline' data: blob: fairuz-plugin: http://127.0.0.1:*/reading/;
+      "
+    />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+    <title>Fairuz</title>
+  </head>
+  <body class="bg-stone-50 text-stone-900 antialiased">
+    <div id="root" class="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
