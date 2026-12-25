@@ -1,0 +1,92 @@
+// @vitest-environment jsdom
+import { type MessageStep, type ThreadMessage } from '@fairuz/contracts';
+import { I18nProvider } from '@lingui/react';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { act } from 'react';
+import { createRoot } from 'react-dom/client';
+import { afterEach, beforeEach, expect, it, vi } from 'vite-plus/test';
+import { i18n } from '../../i18n/i18n.ts';
+import { queryKeys } from '../../state/query-keys.ts';
+import { ReplySteps } from './message-steps.tsx';
+import { itemsIn } from './use-quizzes-taken.ts';
+
+const calculation = (claim: string): MessageStep => ({
+  toolName: 'run_python_sandbox',
+  isError: false,
+  output: { claim, code: 'print(3)', stdout: '3', stderr: '', passed: true, durationMs: 1 },
+});
+
+let close = () => {};
+beforeEach(() => vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', true));
+afterEach(() => {
+  close();
+  vi.unstubAllGlobals();
+});
+
+/** A reply with two calculations. Its chat's quiz was handed in at `handedIn`, or not yet. */
+function shown(quizIds: string[] | null, handedIn: string | null = null, isOwn = true) {
+  const cache = new QueryClient({ defaultOptions: { queries: { staleTime: Infinity } } });
+  cache.setQueryData(queryKeys.quizRun('p', 'quiz'), {
+    run: { submittedAt: handedIn, itemIds: null, status: handedIn ? 'submitted' : 'in_progress' },
+    history: [],
+  });
+  const host = document.body.appendChild(document.createElement('div'));
+  const root = createRoot(host);
+  close = () => {
+    act(() => root.unmount());
+    host.remove();
+  };
+  act(() =>
+    root.render(
+      <I18nProvider i18n={i18n}>
+        <QueryClientProvider client={cache}>
+          <ReplySteps
+            projectId="p"
+            ownQuizIds={isOwn ? quizIds : []}
+            quizIds={quizIds}
+            savedAt="2026-12-24T10:00"
+            steps={[calculation('The answer is 3'), calculation('It is not 4')]}
+          />
+        </QueryClientProvider>
+      </I18nProvider>,
+    ),
+  );
+  return host;
+}
+
+it('opens a calculation to show what was worked out', () => {
+  const host = shown([]);
+  const [first, second] = host.querySelectorAll('button');
+  expect([first?.textContent, second?.disabled]).toEqual(['Ran a calculation', false]);
+  expect(host.textContent).not.toContain('The answer is 3');
+  act(() => first!.click());
+  expect(host.textContent).toContain('The answer is 3print(3)3');
+});
+
+it('keeps calculations closed until the quiz of the reply was taken: they hold its answers', () => {
+  const isOpen = (...of: Parameters<typeof shown>) => {
+    const buttons = [...shown(...of).querySelectorAll('button')];
+    close();
+    return buttons.map((button) => !button.disabled);
+  };
+  expect(isOpen(['quiz'])).toEqual([false]);
+  // Not known yet which of its items are quizzes.
+  expect(isOpen(null)).toEqual([false]);
+  expect(isOpen(['quiz'], '2026-12-24T09:00')).toEqual([false]);
+  expect(isOpen(['quiz'], '2026-12-24T11:00')).toEqual([true, true]);
+  // A reply about a question of a quiz that another chat made.
+  expect(isOpen(['quiz'], null, false)).toEqual([false]);
+  expect(isOpen(['quiz'], '2026-12-24T09:00', false)).toEqual([true, true]);
+});
+
+it('knows what a chat is about from what it made, what was asked about, and mentions', () => {
+  const message = (more: Partial<ThreadMessage>) =>
+    ({ content: '', artifactIds: [], quizRef: null, ...more }) as ThreadMessage;
+  expect(
+    itemsIn([
+      message({ artifactIds: ['made'] }),
+      message({ quizRef: { artifactId: 'asked', runId: 'r', itemId: 'q' } }),
+      message({ content: 'See [Quiz](fairuz-ref:artifact/named) and [Groups](fairuz-ref:note/n)' }),
+    ]),
+  ).toEqual(['made', 'asked', 'named']);
+});

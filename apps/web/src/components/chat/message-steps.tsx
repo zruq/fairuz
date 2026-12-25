@@ -1,0 +1,197 @@
+import { useLingui } from '@lingui/react/macro';
+import type { PythonSandboxResult, StepTarget, WebPage } from '@fairuz/contracts';
+import { type ComponentProps, useState } from 'react';
+import { siteOf } from '../../lib/tool-labels.ts';
+import { ChevronDownIcon } from '../ui/icons.tsx';
+import { type ItemTitle, type LiveStep, type StepRow, toRows } from './step-rows.ts';
+import { isCalculation } from './tries.ts';
+import { MathLabel } from './tokens/math-label.tsx';
+import { Stone } from '../ui/stone.tsx';
+import { useShowsWork } from './use-quizzes-taken.ts';
+
+/**
+ * What the tutor did while answering, in plain words. Calculations open to show the work, and web
+ * searches the pages they found.
+ * Sits in a `TUTOR_REPLY`: the first step is beside the tutor's mark, and each later one has a small
+ * nuqta under it in the same margin.
+ */
+export function MessageSteps({
+  steps,
+  live = false,
+  itemTitle,
+  namesFiles,
+  showsWork,
+  onOpenTarget,
+}: {
+  steps: readonly LiveStep[];
+  live?: boolean;
+  /** What an item is called on screen; undefined when it is gone. */
+  itemTitle?: ItemTitle;
+  /** Says which file each step was about, where nothing opens it. */
+  namesFiles?: boolean;
+  /** Calculations can be opened: no quiz they belong to is still to be taken. */
+  showsWork?: boolean;
+  /** Opens what a step worked on ("Drew on your whiteboard" opens that board). */
+  onOpenTarget?: (target: StepTarget) => void;
+}) {
+  const { t } = useLingui();
+  const rows = toRows(steps, itemTitle, { namesFiles, showsWork });
+  if (rows.length === 0) return null;
+  return (
+    <ul aria-label={t`What Fairuz did`}>
+      {rows.map((row, i) => (
+        <StepItem
+          key={row.key}
+          row={row}
+          first={i === 0}
+          pending={live && i === rows.length - 1}
+          onOpenTarget={onOpenTarget}
+        />
+      ))}
+    </ul>
+  );
+}
+
+/** The steps of a saved reply. Calculations stay closed while they could answer a quiz. */
+export function ReplySteps({
+  projectId,
+  ownQuizIds,
+  quizIds,
+  savedAt,
+  ...props
+}: Omit<ComponentProps<typeof MessageSteps>, 'live' | 'showsWork'> & {
+  projectId: string;
+  /** Those the reply saved. Null while it is not known which items are quizzes. */
+  ownQuizIds: readonly string[] | null;
+  /** Those its chat is about, and the one on screen. */
+  quizIds: readonly string[] | null;
+  savedAt: string;
+}) {
+  const hasWork = props.steps.some(isCalculation);
+  const showsWork = useShowsWork(projectId, {
+    ownQuizIds: hasWork ? ownQuizIds : [],
+    quizIds: hasWork ? quizIds : [],
+    savedAt,
+  });
+  return <MessageSteps {...props} showsWork={showsWork} />;
+}
+
+function StepItem({
+  row,
+  first,
+  pending,
+  onOpenTarget,
+}: {
+  row: StepRow;
+  /** Beside the tutor's mark, which stands in for the step's own dot. */
+  first: boolean;
+  pending: boolean;
+  onOpenTarget?: (target: StepTarget) => void;
+}) {
+  const { t } = useLingui();
+  const [open, setOpen] = useState(false);
+  const expandable = Boolean(row.calculation ?? row.webPages);
+  const target = !expandable && onOpenTarget ? row.target : null;
+  const interactive = expandable || target !== null;
+  return (
+    <li className="relative text-xs">
+      {first ? null : <StepDot failed={row.tone === 'failed'} pending={pending} />}
+      <button
+        type="button"
+        disabled={!interactive}
+        onClick={() => {
+          if (target) onOpenTarget?.(target);
+          else setOpen((v) => !v);
+        }}
+        aria-expanded={expandable ? open : undefined}
+        title={target ? t`Open it` : undefined}
+        className={`group/step flex items-start gap-1.5 rounded-control py-0.5 pe-1.5 text-start text-stone-500 ${interactive ? 'cursor-pointer hover:text-stone-900' : 'cursor-default'}`}
+      >
+        <span
+          dir="auto"
+          className={
+            target
+              ? 'underline decoration-stone-300 decoration-dotted underline-offset-2 group-hover/step:decoration-stone-500'
+              : undefined
+          }
+        >
+          {row.label}
+        </span>
+        {expandable ? (
+          <ChevronDownIcon
+            size={12}
+            className={`mt-0.5 shrink-0 transition-transform ${open ? 'rotate-180' : ''}`}
+          />
+        ) : null}
+      </button>
+      {open && row.calculation ? <Calculation calculation={row.calculation} /> : null}
+      {open && row.webPages ? <WebPageList pages={row.webPages} /> : null}
+    </li>
+  );
+}
+
+/** A step's place in the reply's margin: the nuqta of the mark above it, at the same lean. */
+function StepDot({ failed, pending }: { failed: boolean; pending: boolean }) {
+  return (
+    <span
+      aria-hidden
+      className="chat-reply-line absolute -start-(--chat-margin) top-0 flex h-5 w-4 items-center justify-center"
+    >
+      {pending ? (
+        <Stone />
+      ) : (
+        <span
+          className={`size-1.25 rotate-32 ${failed ? 'border border-stone-400' : 'bg-stone-400'}`}
+        />
+      )}
+    </span>
+  );
+}
+
+/** The pages a web search found. They open in the learner's browser, never inside the app. */
+function WebPageList({ pages }: { pages: readonly WebPage[] }) {
+  return (
+    <ul className="mt-1 mb-1.5 space-y-1 rounded-xl border border-stone-200 bg-white p-3">
+      {pages.map((page) => (
+        <li key={page.url} className="flex items-baseline gap-2">
+          <a
+            href={page.url}
+            target="_blank"
+            rel="noopener noreferrer"
+            title={page.url}
+            dir="auto"
+            className="min-w-0 truncate text-stone-800 underline decoration-stone-300 underline-offset-2 hover:decoration-stone-500"
+          >
+            {page.title}
+          </a>
+          <span dir="ltr" className="shrink-0 text-stone-500">
+            {siteOf(page.url)}
+          </span>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+/** What was worked out, the code for it and what came out. */
+function Calculation({ calculation }: { calculation: PythonSandboxResult }) {
+  const { claim, code, stdout, stderr } = calculation;
+  const output = [stdout.trim(), stderr.trim()].filter(Boolean).join('\n');
+  return (
+    <div className="mt-1 mb-1.5 rounded-xl border border-stone-200 bg-white p-3">
+      <p className="text-sm text-stone-800" dir="auto">
+        <MathLabel text={claim} />
+      </p>
+      <div className="mt-2 space-y-1.5" dir="ltr">
+        <pre className="overflow-x-auto rounded-lg bg-stone-50 p-2.5 font-mono text-2xs text-stone-700">
+          {code}
+        </pre>
+        {output ? (
+          <pre className="overflow-x-auto rounded-lg bg-stone-50 p-2.5 font-mono text-2xs text-stone-500">
+            {output}
+          </pre>
+        ) : null}
+      </div>
+    </div>
+  );
+}

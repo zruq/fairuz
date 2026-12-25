@@ -1,0 +1,125 @@
+/* What the learner said, or can say. Sizes follow the text around it. */
+.chat-bubble {
+  max-width: 85%;
+  border-radius: 1.2em;
+  padding: 0.53em 1em;
+  text-align: start;
+  color: var(--color-stone-900);
+}
+/* Arabic letters go a little further below their line than Latin ones. Moved up by this much, the
+   words are as far from the top and the bottom as Latin ones are. */
+.chat-said:dir(rtl) {
+  padding-block: 0.48em 0.58em;
+}
+.chat-reply > :dir(rtl) {
+  translate: 0 -0.05em;
+}
+.chat-said {
+  background: var(--color-stone-100);
+  white-space: pre-wrap;
+  overflow-wrap: break-word;
+}
+/* Nobody has said them yet, so they start where reading starts, in line with what is above them. On
+   the learner's side, short ones would each start somewhere else. */
+.chat-replies {
+  display: flex;
+  flex-direction: column;
+  align-items: start;
+  gap: 0.47em;
+}
+.chat-reply {
+  display: flex;
+  gap: 0.7em;
+  cursor: pointer;
+  background: var(--color-tint);
+  color: var(--color-tint-words);
+  transition: background-color 0.15s;
+}
+.chat-reply:hover {
+  background: var(--color-tint-over);
+}
+.chat-reply:active {
+  background: var(--color-tint-down);
+}
+.chat-reply[aria-checked='true'] {
+  background: var(--color-chosen);
+  color: var(--color-chosen-words);
+}
+.chat-reply[aria-checked='true']:hover {
+  background: var(--color-chosen-over);
+}
+.chat-reply[data-main] {
+  background: var(--color-main);
+  color: var(--color-main-words);
+}
+.chat-reply[data-main]:hover {
+  background: var(--color-main-over);
+}
+.chat-reply[data-main]:active {
+  background: var(--color-main-down);
+}
+.chat-reply:disabled {
+  cursor: default;
+  background: var(--color-off);
+  color: var(--color-off-words);
+}
+.chat-reply strong {
+  display: block;
+  font-weight: 500;
+}
+/* What comes of it */
+.chat-reply small {
+  display: block;
+  margin-top: 0.1em;
+  font-size: 0.867em;
+  line-height: 1.45;
+  opacity: 0.8;
+}
+/* On the first line, whatever its height. */
+.chat-replies > .chat-reply > .chat-tick {
+  margin-top: calc((1lh - 1rem) / 2);
+}
+/* Over what the learner can do next. */
+.start-question {
+  margin-bottom: 0.25rem;
+  font-weight: 600;
+  color: var(--color-stone-950);
+}
+/* An answer with a day, and the question for it. It fills the tutor's margin too: that is where the
+   sign of its second question goes. */
+.day-question {
+  --turn: 1.375rem;
+  display: flex;
+  flex-direction: column;
+  align-items: start;
+  gap: 0.75rem;
+  margin-inline-start: calc(-1 * var(--turn));
+  padding-inline-start: var(--turn);
+}
+.day-question > .chat-replies {
+  align-self: stretch;
+}
+.day-question > .chat-said {
+  cursor: pointer;
+  align-self: end;
+}
+[dir='rtl'] .day-question > .chat-said {
+  align-self: start;
+}
+.day-question > .chat-said:enabled:hover {
+  background: var(--color-stone-200);
+}
+.day-asked {
+  position: relative;
+  align-self: stretch;
+  margin-block-start: 0.25rem;
+  margin-inline-start: calc(-1 * var(--turn));
+  padding-inline-start: var(--turn);
+  font-weight: 600;
+  color: var(--color-stone-950);
+}
+/* As large as the words around it. Its numbers stand in line with them, not its edge. */
+:is(.day-question, .chat-replies) > .day-picker {
+  font-size: inherit;
+  margin-inline-start: -0.5rem;
+}

@@ -1,0 +1,66 @@
+import {
+  type AssessmentRunResult,
+  extractMentionRefs,
+  type ThreadMessage,
+} from '@fairuz/contracts';
+import { useQuizRunsData } from '../../state/use-workbench-data.ts';
+
+/** The items a chat made, was asked about or was told of. Some of them can be quizzes. */
+export const itemsIn = (messages: readonly ThreadMessage[]): string[] =>
+  messages.flatMap(({ artifactIds, quizRef, content }) => [
+    ...artifactIds,
+    ...(quizRef ? [quizRef.artifactId] : []),
+    ...extractMentionRefs(content).flatMap(({ kind, id }) => (kind === 'artifact' ? [id] : [])),
+  ]);
+
+/** Whether a quiz was handed in as a whole after `savedAt`. */
+function isTakenSince(quiz: AssessmentRunResult | null, savedAt: string): boolean {
+  const isAfter = (submittedAt?: string | null) => (submittedAt ?? '') > savedAt;
+  return Boolean(
+    (quiz?.run?.itemIds === null && isAfter(quiz.run.submittedAt)) ||
+    quiz?.history.some((past) => !past.isRetry && isAfter(past.submittedAt)),
+  );
+}
+
+/**
+ * Whether the quizzes a reply saved were taken after it, so that the topics it merged for them can
+ * be shown: a topic gives answers away. False while it is not known.
+ */
+export function useQuizzesTaken(
+  projectId: string,
+  {
+    quizIds,
+    savedAt,
+  }: {
+    /** Null while it is not known which of its items are quizzes. */
+    quizIds: readonly string[] | null;
+    savedAt: string;
+  },
+): boolean {
+  const quizzes = useQuizRunsData(projectId, quizIds ?? []);
+  return quizIds !== null && quizzes.every((quiz) => isTakenSince(quiz, savedAt));
+}
+
+/**
+ * Whether a reply's calculations can be opened. They can hold the answers of its own quizzes,
+ * and of any other its chat is about: those have to be handed in, with no new sitting under way.
+ */
+export function useShowsWork(
+  projectId: string,
+  {
+    ownQuizIds,
+    quizIds,
+    savedAt,
+  }: {
+    /** Null while it is not known which items are quizzes. */
+    ownQuizIds: readonly string[] | null;
+    quizIds: readonly string[] | null;
+    savedAt: string;
+  },
+): boolean {
+  const areOwnTaken = useQuizzesTaken(projectId, { quizIds: ownQuizIds, savedAt });
+  const quizzes = useQuizRunsData(projectId, quizIds ?? []);
+  return (
+    areOwnTaken && quizIds !== null && quizzes.every((quiz) => quiz?.run?.status === 'submitted')
+  );
+}

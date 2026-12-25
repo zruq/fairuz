@@ -1,0 +1,548 @@
+/*
+ * A chat, beside what is read (`chat-side`) or with a page of its own (`chat-full`). What is
+ * in it is the same; the page of its own has larger text, more air, and its message box over the
+ * text.
+ */
+
+.chat-body {
+  position: relative;
+  display: flex;
+  min-height: 0;
+  flex: 1;
+  flex-direction: column;
+  /* What was sent last fills the page below it, whatever its height. */
+  container-type: size;
+}
+.chat-scroll {
+  min-height: 0;
+  flex: 1;
+  overflow-y: auto;
+  /* `useChatPlace` keeps the place, by a line of its own choosing. */
+  overflow-anchor: none;
+}
+.chat-exchange {
+  display: flow-root;
+}
+.chat-message {
+  display: flow-root;
+}
+/* What the learner says is on the right in every language, with what can be done with it. Where
+   replies begin on the right as well, it is in line with their text and not with the sign. */
+.chat-asked.is-said {
+  width: fit-content;
+  max-width: 85%;
+  margin-right: var(--own-inset, 0);
+  margin-left: auto;
+  background: var(--color-stone-100);
+}
+.chat-own-tools {
+  display: flex;
+  justify-content: right;
+  margin-right: calc(var(--own-inset, 0px) - 0.375rem);
+}
+.chat-side .chat-column:dir(rtl) {
+  --own-inset: 1.375rem;
+}
+.chat-asked {
+  color: var(--color-stone-900);
+}
+/* What the tutor was told without the learner saying it (`ResultLine`, `NewsLines`): in the column of
+   the replies and as quiet as their steps, with the icon of the item where a reply has its sign. */
+.chat-news {
+  --chat-margin: 1.375rem;
+  position: relative;
+  padding-block: 0.25rem;
+  padding-inline-start: var(--chat-margin);
+  font-size: var(--text-xs);
+  line-height: 1.25rem;
+  color: var(--color-stone-500);
+  /* A name can be that of a file. */
+  overflow-wrap: anywhere;
+}
+.chat-news + .chat-news {
+  padding-top: 0;
+  margin-top: -0.25rem;
+}
+.chat-news-icon {
+  position: absolute;
+  inset-inline-start: 1px;
+  /* On the middle of the first line. */
+  margin-top: 0.1875rem;
+}
+.chat-news-name {
+  border-radius: 3px;
+  color: var(--color-stone-700);
+  text-decoration: underline dotted var(--color-stone-300);
+  text-underline-offset: 2px;
+}
+.chat-news-name[role='link'] {
+  cursor: pointer;
+}
+.chat-news-name:is(:hover, [data-popup-open]) {
+  color: var(--color-stone-900);
+  text-decoration-color: var(--color-stone-500);
+}
+/* Written and not sent yet (`QueuedMessages`): in line with what was said, in outline. */
+.chat-asked.is-said.is-waiting {
+  min-width: 0;
+  margin-inline: 0;
+  background: var(--color-white);
+  box-shadow: inset 0 0 0 1px var(--color-stone-300);
+  color: var(--color-stone-700);
+}
+.chat-queue {
+  --reach: 0.25rem;
+  /* How far the column of the replies stands out beside it. */
+  --hang: 0rem;
+  display: flex;
+  max-height: 35vh;
+  flex-direction: column;
+  gap: 0.375rem;
+  overflow-y: auto;
+  /* Room for the line around what has the keyboard. */
+  margin: calc(-1 * var(--reach)) calc(-1 * var(--reach)) 0.25rem;
+  padding: var(--reach);
+  padding-right: calc(var(--reach) + var(--queue-inset, 0rem));
+  font-size: var(--text-sm);
+  line-height: 1.25rem;
+}
+/* On the right in every language, and what is last is at the edge. */
+.chat-queue-row {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.25rem;
+}
+/* Where it will be in the chat. */
+.chat-queue .chat-queue-row > .chat-news {
+  min-width: 0;
+  flex: 1;
+  margin-inline-start: calc(-1 * var(--hang));
+}
+.chat-queue:dir(rtl) .chat-queue-row > .chat-news {
+  margin-right: calc(-1 * (var(--hang) + var(--queue-inset, 0rem)));
+}
+.chat-queue-row:dir(rtl) {
+  flex-direction: row-reverse;
+}
+.chat-side .chat-queue:dir(rtl) {
+  --queue-inset: 1.375rem;
+}
+@container (max-width: 20rem) {
+  /* Still read aloud. */
+  .chat-queue-when {
+    position: absolute;
+    width: 1px;
+    clip-path: inset(50%);
+  }
+}
+/* Where the text ends, to tell whether there is more below. */
+.chat-exchange > .chat-text-end {
+  margin: 0 !important;
+}
+.chat-foot {
+  display: flex;
+  flex-shrink: 0;
+  flex-direction: column;
+}
+.chat-foot > :is(.looking-mark, .openers, .chat-ai) {
+  flex-shrink: 0;
+}
+/* The question who answers, before anyone does. */
+.chat-ai > h2 {
+  margin-block: 0.75rem;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  color: var(--color-stone-950);
+}
+
+/* A reply: its margin holds the tutor's sign, and the dots and icons of what it did. */
+.tutor-reply {
+  --chat-margin: 1.375rem;
+  padding-inline: var(--chat-margin) 0.25rem;
+}
+/* What it made, as wide as the reply with its margin, so that the icon is inside what lights up. */
+.reply-row {
+  --reach: calc(var(--chat-margin) + 0.375rem);
+  position: relative;
+  display: block;
+  width: calc(100% + var(--reach) + 0.5rem);
+  margin-inline: calc(-1 * var(--reach)) -0.5rem;
+  padding: 0.375rem 0.5rem 0.375rem var(--reach);
+  border-radius: 0.5rem;
+}
+.reply-row:dir(rtl) {
+  padding: 0.375rem var(--reach) 0.375rem 0.5rem;
+}
+
+/* Beside what is read ------------------------------------------------------------------------- */
+
+.chat-side .chat-scroll {
+  padding: 0.75rem;
+}
+.chat-side {
+  /* Over a message that was gone to, and under the text. */
+  --chat-edges: 2.25rem;
+}
+/* Replies keep a readable line length when the pane is dragged wide. */
+.chat-side .chat-column {
+  width: 100%;
+  max-width: 38rem;
+  margin-inline: auto;
+}
+.chat-side :is(.chat-column, .chat-exchange) > * + * {
+  margin-top: 0.75rem;
+}
+.chat-side .chat-asked.is-said {
+  padding: 0.625rem 0.75rem;
+  border-radius: 0.75rem;
+}
+.chat-side .chat-foot > :is(.looking-mark, .openers, .chat-ai) {
+  width: min(100% - 1.5rem, 38rem);
+  margin-inline: auto;
+}
+.chat-side .looking-mark {
+  margin-top: 0.75rem;
+  padding-inline-start: 0.5625rem;
+}
+.chat-side .chat-ai {
+  margin-block-end: 1rem;
+}
+.chat-side .openers {
+  margin-block: 0.75rem 0.5rem;
+  font-size: var(--text-sm);
+}
+.chat-side .chat-foot {
+  position: relative;
+}
+
+/* To the end of the text, when there is more below. */
+.chat-jump.fairuz-btn {
+  position: absolute;
+  z-index: 10;
+  bottom: calc(100% + 0.25rem);
+  left: 50%;
+  border-radius: 999px;
+  translate: -50%;
+}
+
+/* With a page of its own ----------------------------------------------------------------------- */
+
+.chat-full {
+  --column: 42em;
+  --chat-edges: 1.5rem;
+}
+.chat-full .chat-body {
+  font-size: 0.9375rem;
+  line-height: 1.7;
+}
+.chat-full .chat-scroll {
+  /* In the middle over the message box, with or without a scrollbar. */
+  scrollbar-gutter: stable both-edges;
+}
+.chat-full .chat-column {
+  width: min(100% - 5.5rem, var(--column));
+  margin-inline: auto;
+  padding-top: 1.5rem;
+}
+.chat-full :is(.chat-column, .chat-exchange) > * + * {
+  margin-top: 1.25em;
+}
+.chat-full .chat-asked.is-said {
+  max-width: 80%;
+  padding: 0.53em 1em;
+  border-radius: 1.2em;
+}
+.chat-full .chat-asked .fairuz-prose {
+  line-height: 1.55;
+}
+/* The sign hangs beside the column, so that replies start where the message box does. */
+.chat-full .tutor-reply {
+  --chat-margin: 2rem;
+  margin-inline-start: calc(-1 * var(--chat-margin));
+  padding-inline-end: 0;
+  font-size: inherit;
+  line-height: inherit;
+}
+.chat-full .chat-queue {
+  --hang: 0.75rem;
+  margin-inline-start: calc(-1 * (var(--reach) + var(--hang)));
+  padding-inline-start: calc(var(--reach) + var(--hang));
+}
+.chat-full .chat-queue:dir(rtl) {
+  padding-inline-start: calc(var(--reach) + var(--hang) + var(--queue-inset, 0rem));
+}
+.chat-full .chat-news {
+  --chat-margin: 2rem;
+  margin-inline-start: calc(-1 * var(--chat-margin));
+  font-size: 0.8125rem;
+  line-height: 1.375rem;
+}
+.chat-full .chat-news-icon {
+  margin-top: 0.25rem;
+}
+.chat-full .tutor-reply > :where(*) {
+  font-size: 0.9375rem;
+}
+.chat-full .tutor-reply > ul {
+  margin-bottom: 0.125rem;
+}
+.chat-full .tutor-reply > ul > li {
+  font-size: 0.8125rem;
+  line-height: 1.5rem;
+}
+.chat-full .chat-reply-line {
+  height: 1.59375rem;
+}
+.chat-full .tutor-reply > ul .chat-reply-line {
+  height: 1.75rem;
+}
+.chat-full .fairuz-prose {
+  font-size: 0.9375rem;
+  line-height: 1.7;
+}
+.chat-full .fairuz-prose :is(p, ul, ol, blockquote),
+.chat-full .fairuz-prose > :not(:last-child) > :is(p, ul, ol, pre):last-child {
+  margin-bottom: 0.8em;
+}
+.chat-full .fairuz-prose > :last-child > :last-child {
+  margin-bottom: 0;
+}
+.chat-full .fairuz-prose li {
+  margin-bottom: 0.45em;
+}
+.chat-full .fairuz-prose .fairuz-math-display {
+  margin-block: 0.25em 1.1em;
+}
+.chat-full .fairuz-prose .katex-display {
+  margin: 0;
+}
+.chat-full .chat-replies {
+  font-size: 0.9375rem;
+}
+
+/* The message box lies over the text, which fades before it. */
+.chat-full .chat-foot {
+  position: absolute;
+  isolation: isolate;
+  bottom: 0;
+  inset-inline: 0;
+  width: min(100% - 3rem, var(--column) + 2.5rem);
+  margin-inline: auto;
+  padding-block: 2.25rem 1rem;
+  pointer-events: none;
+}
+.chat-full .chat-foot > * {
+  pointer-events: auto;
+}
+.chat-full .chat-body:not([data-new]) .chat-foot::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: 0 -0.75rem;
+  background: linear-gradient(to top, var(--color-white) 55%, transparent);
+  pointer-events: none;
+}
+/* Nothing shows between the messages that wait. */
+.chat-full .chat-body:not([data-new]) .chat-foot:has(.chat-queue)::before {
+  background: linear-gradient(to top, var(--color-white) calc(100% - 2.25rem), transparent);
+}
+.chat-full .chat-queue {
+  --queue-inset: 1.25rem;
+  font-size: 0.9375rem;
+  line-height: 1.55;
+}
+.chat-full .chat-foot > :not(.chat-box, .chat-jump, .looking-mark, .openers, .chat-origin) {
+  max-width: none;
+  padding-inline: 0;
+}
+.chat-full [data-message-box] {
+  max-width: none;
+  padding: 0;
+}
+.chat-sheet {
+  border-radius: 20px;
+}
+/* Its buttons stand nearer to the edge than its words, which are in line with the text above. */
+.chat-sheet [role='toolbar'] {
+  margin-inline: -0.75rem;
+}
+.chat-full .chat-asked .fairuz-field-editor,
+.chat-sheet .fairuz-field-editor {
+  font-size: 0.9375rem;
+  line-height: 1.6;
+}
+.chat-sheet .fairuz-field-editor .is-empty::before {
+  font-size: inherit;
+}
+.chat-full .chat-jump.fairuz-btn {
+  bottom: calc(100% - 1.625rem);
+}
+/* Next to the message box where there is room, so that it covers nothing. */
+@container (min-width: 50rem) {
+  .chat-full .chat-body:not([data-new]) .chat-foot::before {
+    inset-inline: -2.5rem;
+  }
+  .chat-full .chat-jump.fairuz-btn {
+    inset-inline: auto -2.625rem;
+    bottom: 1.5rem;
+    translate: none;
+  }
+}
+
+/* With little room the sign goes in the column, as beside what is read. */
+@container (max-width: 32rem) {
+  .chat-full .chat-column {
+    width: calc(100% - 1.5rem);
+  }
+  .chat-full :is(.tutor-reply, .chat-news) {
+    --chat-margin: 1.375rem;
+    margin-inline-start: 0;
+  }
+  .chat-full .chat-column:dir(rtl) {
+    --own-inset: 1.375rem;
+  }
+  .chat-full .chat-foot {
+    width: calc(100% - 1rem);
+  }
+  /* With the room that the scrollbar takes from the text. */
+  .chat-full .chat-queue {
+    --hang: 0rem;
+    --queue-inset: calc(0.25rem + 10px);
+  }
+  .chat-full .chat-queue:dir(rtl) {
+    --queue-inset: calc(1.625rem + 10px);
+  }
+}
+
+/* Nothing said yet: in the middle of the page. */
+.chat-full .chat-body[data-new] .chat-foot {
+  top: 47%;
+  bottom: auto;
+  padding-block: 0;
+  translate: 0 -46%;
+}
+.chat-full [data-new] .chat-foot > :is(.looking-mark, .chat-origin) {
+  order: -1;
+  margin-bottom: 1.75rem;
+}
+.chat-full [data-new] .looking-mark {
+  margin-inline: auto;
+}
+.chat-full [data-new] .chat-origin {
+  margin-bottom: 0.75rem;
+}
+.chat-full [data-new] .openers {
+  order: 1;
+  margin-top: 1.25rem;
+  padding-inline-start: 0.375rem;
+}
+
+/* A line for each question in the margin (`ScrollMarks`). */
+.chat-marks {
+  --row: min(62cqh / var(--count), 16px);
+  position: absolute;
+  z-index: 10;
+  top: 50%;
+  inset-inline-start: 0.75rem;
+  display: none;
+  translate: 0 -50%;
+  font-size: var(--text-sm);
+  line-height: 1.25rem;
+}
+/* Only where the margin has room for them. */
+@container (min-width: 50rem) {
+  .chat-marks {
+    display: block;
+  }
+}
+.chat-marks button {
+  display: flex;
+  width: 2.75rem;
+  height: var(--row);
+  align-items: center;
+  cursor: pointer;
+  color: var(--color-stone-400);
+}
+.chat-marks button:focus-visible {
+  border-radius: 4px;
+  outline-offset: 0;
+}
+.chat-mark-line {
+  width: 14px;
+  height: min(2px, var(--row));
+  border-radius: 1px;
+  background: currentColor;
+  transition:
+    width 0.14s ease-out,
+    background-color 0.14s;
+}
+.chat-marks button[data-made] {
+  color: var(--color-indigo-500);
+}
+.chat-marks button:is([aria-current], [data-near='0']) {
+  color: var(--color-stone-900);
+}
+.chat-marks button[aria-current] .chat-mark-line {
+  width: 22px;
+}
+.chat-marks button[data-near='2'] .chat-mark-line {
+  width: 18px;
+}
+.chat-marks button[data-near='1'] .chat-mark-line {
+  width: 23px;
+}
+.chat-marks button[data-near='0'] .chat-mark-line {
+  width: 30px;
+}
+.chat-mark-card {
+  position: absolute;
+  top: calc((var(--over) + 0.5) * var(--row));
+  inset-inline-start: calc(100% + 0.25rem);
+  width: 19rem;
+  padding: 0.75rem 0.875rem;
+  translate: 0 -50%;
+  pointer-events: none;
+  transition: top 0.12s ease-out;
+  animation: chat-card-in 0.12s ease-out;
+}
+@keyframes chat-card-in {
+  from {
+    opacity: 0;
+  }
+}
+
+/* What opens beside a chat comes in from its side. */
+.tab-side {
+  transition:
+    opacity 0.2s ease-out,
+    translate 0.28s cubic-bezier(0.25, 0.8, 0.25, 1);
+}
+@starting-style {
+  .tab-side {
+    opacity: 0;
+    translate: 3rem;
+  }
+  .tab-side[data-side='start']:dir(ltr),
+  .tab-side[data-side='end']:dir(rtl) {
+    translate: -3rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tab-side,
+  .chat-mark-card,
+  .chat-mark-line {
+    transition: none;
+    animation: none;
+  }
+}
+@media (forced-colors: active) {
+  .chat-asked.is-waiting {
+    outline: 1px solid CanvasText;
+    outline-offset: -1px;
+  }
+  .chat-mark-line {
+    background: CanvasText;
+  }
+}

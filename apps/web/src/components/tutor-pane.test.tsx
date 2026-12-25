@@ -1,0 +1,322 @@
+// @vitest-environment jsdom
+import {
+  ASK_LEARNER_TOOL,
+  type LearnerQuestion,
+  type MessageStep,
+  type Project,
+  type ProviderDescriptor,
+  type PluginItem,
+  PROPOSE_SETUP_TOOL,
+  type Resource,
+  type SetupProposal,
+  type Thread,
+  type ThreadDetailResult,
+  type ThreadMessage,
+} from '@fairuz/contracts';
+import { beforeEach, expect, it, vi } from 'vite-plus/test';
+import type { FairuzRpcClient } from '../lib/rpc-client.ts';
+import { deckItem, layNothingOut, setUpWindow, settle, show } from '../plugins/testing/window.tsx';
+import { setQuestionDraft } from '../state/question-drafts.ts';
+import { newChatKey, workbenchStore } from '../state/workbench-store.ts';
+import { TutorPane } from './tutor-pane.tsx';
+import { WorkbenchDialogsProvider } from './workbench-dialogs-context.tsx';
+
+/** What was opened in a tab. */
+const opened = vi.hoisted(() => [] as unknown[]);
+vi.mock('@tanstack/react-router', () => ({
+  useNavigate: () => () => Promise.resolve(),
+  useRouter: () => ({}),
+  useSearch: ({ select }: { select: (search: object) => unknown }) => select({ projectId: 'p' }),
+}));
+vi.mock('../state/use-workbench-tabs.ts', async (original) => ({
+  ...(await original<object>()),
+  useTabActions: () => ({ open: (...tab: unknown[]) => opened.push(tab) }),
+}));
+
+setUpWindow();
+beforeEach(() => {
+  layNothingOut();
+  Element.prototype.scrollTo = () => {};
+  vi.stubGlobal('matchMedia', () => ({
+    matches: true,
+    addEventListener() {},
+    removeEventListener() {},
+  }));
+  opened.length = 0;
+  workbenchStore.setState({
+    streamingTurns: {},
+    sendingChats: {},
+    threadErrors: {},
+    composerTexts: {},
+  });
+});
+
+const START = {
+  message: 'Read chapter 2 with me',
+  leadsTo: '',
+  resourceId: 'r1',
+  page: 40,
+  skillId: 'read-together',
+};
+const PROPOSAL: SetupProposal = {
+  name: 'Roads',
+  purpose: 'An essay',
+  tutorNote: '',
+  fileTitles: [],
+  starts: [START],
+};
+
+const reply = (toolName: string, input: unknown): ThreadMessage => ({
+  id: 'm1',
+  threadId: 't',
+  role: 'assistant',
+  content: 'Here.',
+  captureIds: [],
+  pictures: {},
+  drawingIds: [],
+  artifactIds: [],
+  steps: [{ toolName, input, isError: false } as MessageStep],
+  quizRef: null,
+  answerRef: null,
+  workRef: null,
+  reports: [],
+  skillId: null,
+  citedResourceId: null,
+  turnId: 'turn',
+  stopReason: 'end_turn',
+  createdAt: '2026-12-25T00:00:00.000Z',
+});
+
+/** The chat beside an open project with one file: a new one, or one with a reply in it. */
+async function chat({
+  project = {},
+  message,
+  more = [],
+  isSignedIn = true,
+  items = [],
+}: {
+  project?: Partial<Project>;
+  message?: ThreadMessage;
+  /** What comes after it. */
+  more?: ThreadMessage[];
+  isSignedIn?: boolean;
+  items?: PluginItem[];
+} = {}) {
+  const sent: Parameters<FairuzRpcClient['sendMessage']>[0][] = [];
+  const asked: Parameters<FairuzRpcClient['startProjectSetup']>[0][] = [];
+  const thread = { id: 't', projectId: 'p', title: 'Setup', parentThreadId: null } as Thread;
+  const none = async () => [];
+  const provider = {
+    id: 'claude_code',
+    displayName: 'Claude',
+    capabilities: {},
+    setup: { canInstall: true, canSignIn: true, installCommand: '' },
+    health: {
+      providerId: 'claude_code',
+      available: true,
+      authStatus: isSignedIn ? 'ready' : 'unauthenticated',
+      version: null,
+      warnings: [],
+    },
+  } as unknown as ProviderDescriptor;
+  const t = await show(
+    items,
+    <WorkbenchDialogsProvider value={{} as never}>
+      <TutorPane threadId={message && 't'} />
+    </WorkbenchDialogsProvider>,
+    {},
+    {
+      listProviders: async () => ({ providers: [provider] }),
+      listProjects: async () => [
+        {
+          id: 'p',
+          name: 'Roads',
+          purpose: '',
+          starts: [],
+          setupReplyId: null,
+          ...project,
+        } as never,
+      ],
+      listResources: async () => [
+        { id: 'r1', title: 'Via Appia', kind: 'pdf', pageCount: 12 } as Resource,
+      ],
+      listThreads: async () => (message ? [thread] : []),
+      listArtifacts: none,
+      listNotePages: none,
+      listCrops: none,
+      getThread: async () =>
+        ({
+          thread,
+          messages: message ? [message, ...more] : [],
+          captures: [],
+          queuedCaptureIds: [],
+        }) as ThreadDetailResult,
+      createThread: async () => thread,
+      startProjectSetup: async (input) => {
+        asked.push(input);
+        return { thread, userMessage: reply('', null), turnId: 'turn' };
+      },
+      acceptProjectSetup: async () => ({ id: 'p' }) as Project,
+      sendMessage: (input) => {
+        sent.push(input);
+        return new Promise(() => {});
+      },
+    },
+  );
+  await settle();
+  const box = () => t.host.querySelector<HTMLElement>('.chat-box')!;
+  return { ...t, sent, asked, box };
+}
+
+it('asks which AI to use where nobody can answer, in the place of the message box', async () => {
+  const t = await chat({ isSignedIn: false });
+  expect(t.host.textContent).toContain('Which AI do you already use?');
+  expect(t.box().hidden).toBe(true);
+  // What is already written stays in sight.
+  await settle(() => workbenchStore.getState().setComposerDraft('Why?', newChatKey('p')));
+  await settle();
+  expect(t.box().hidden).toBe(false);
+});
+
+it('offers to set a project up that nobody has set up', async () => {
+  const ai = { providerId: 'claude_code', model: 'haiku', effort: null } as const;
+  workbenchStore.getState().setComposerAi(newChatKey('p'), ai);
+  const t = await chat();
+  expect(t.box().hidden).toBe(false);
+  const offer = () =>
+    [...t.host.querySelectorAll('button')].find((b) => b.textContent?.includes('Set this project'));
+  await settle(() => offer()!.click());
+  // With what was picked in this new chat, which it is now.
+  expect(t.asked).toMatchObject([{ projectId: 'p', ...ai }]);
+  expect(workbenchStore.getState().composerAis).toEqual({});
+
+  const other = await chat({ project: { purpose: 'An essay' } });
+  expect(other.host.textContent).not.toContain('Set this project up with me');
+});
+
+it('opens the file a suggestion begins in, on a page it has', async () => {
+  const t = await chat({ project: { purpose: 'An essay', starts: [START] } });
+  await t.press(START.message);
+  expect(opened).toEqual([
+    [
+      { kind: 'pdf', id: 'r1' },
+      { keep: true, page: 12 },
+    ],
+  ]);
+  expect(t.sent).toMatchObject([{ content: START.message, skillId: START.skillId }]);
+});
+
+it('opens it too for what is picked under a setup', async () => {
+  const t = await chat({ message: reply(PROPOSE_SETUP_TOOL, PROPOSAL) });
+  await t.press(START.message);
+  await settle();
+  expect(opened).toEqual([
+    [
+      { kind: 'pdf', id: 'r1' },
+      { keep: true, page: 12 },
+    ],
+  ]);
+  expect(t.sent).toMatchObject([{ content: START.message, skillId: START.skillId }]);
+});
+
+it('sends a day that is marked with the words in the message box', async () => {
+  const question: Partial<LearnerQuestion> = { question: 'When?', kind: 'date' };
+  // Picked before, and not sent.
+  setQuestionDraft('t', 'm1', [['2099-01-14']]);
+  const t = await chat({ message: reply(ASK_LEARNER_TOOL, { questions: [question] }) });
+  await settle(() => workbenchStore.getState().setComposerDraft('only the oral', 't'));
+  await settle();
+  await t.press('Send');
+  expect(t.sent).toMatchObject([{ answerRef: { answers: [['2099-01-14', 'only the oral']] } }]);
+});
+
+it('says that something was finished, and not as the learner', async () => {
+  const message: ThreadMessage = {
+    ...reply('', null),
+    role: 'user',
+    content: '',
+    steps: [],
+    quizRef: { artifactId: 'gone', runId: 'run' },
+  };
+  const t = await chat({ message });
+  // The quiz is gone, and with it the name. Nor has the tutor looked at it: no reply came.
+  expect(t.host.querySelector('.chat-news')!.textContent?.trim()).toBe('Finished');
+  expect(t.host.querySelector('.chat-asked')).toBeNull();
+  expect(t.host.querySelector('[aria-label="You"]')).toBeNull();
+  // It can be asked for again when no reply came.
+  expect(t.host.textContent).toContain('No reply yet.');
+});
+
+it('sends what happened in an item along with what is clicked, not only with what is written', async () => {
+  const event = {
+    id: 'r',
+    pluginId: 'interactive',
+    itemId: 'pi_1',
+    about: 'happened',
+    text: 'Guessed 14.',
+  } as const;
+  const t = await chat({ message: reply(PROPOSE_SETUP_TOOL, PROPOSAL) });
+  await settle(() => workbenchStore.getState().setComposerReports(newChatKey('p'), [event]));
+  await t.press(START.message);
+  await settle();
+  expect(t.sent).toMatchObject([{ content: START.message, reports: [event] }]);
+  // At once, so that nothing written meanwhile brings it as well.
+  expect(workbenchStore.getState().composerReports).toEqual({});
+});
+
+it('says above a message what the tutor was told with it, and leaves the words alone', async () => {
+  const news = { pluginId: 'flashcards', itemId: deckItem().id } as const;
+  const message: ThreadMessage = {
+    ...reply('', null),
+    role: 'user',
+    content: 'What does compact mean?',
+    steps: [],
+    reports: [
+      { ...news, id: 'a', about: 'happened', text: '2 cards, 1 wrong' },
+      { ...news, id: 'b', about: 'excerpt', text: 'ser' },
+    ],
+  };
+  const t = await chat({ message, items: [deckItem()] });
+  expect(t.host.querySelector('.chat-news')!.textContent).toBe(
+    `Fairuz saw what you did in ${deckItem().title}`,
+  );
+  // The name leads to the item.
+  await settle(() => t.host.querySelector<HTMLElement>('.chat-news [role="link"]')!.click());
+  expect(opened).toEqual([[{ kind: 'plugin_item', id: deckItem().id }, expect.anything()]]);
+  // What they sent to the chat themselves is in the message.
+  const said = t.host.querySelector('.chat-asked')!;
+  expect(said.textContent).toContain('What does compact mean?');
+  expect(said.querySelectorAll('.fairuz-token')).toHaveLength(1);
+  expect(said.querySelector('.chat-news')).toBeNull();
+});
+
+it('says that the tutor looked at a result once there is a reply, and names what is gone', async () => {
+  const asked: ThreadMessage = {
+    ...reply('', null),
+    id: 'm0',
+    role: 'user',
+    content: '',
+    steps: [],
+    workRef: { source: { kind: 'plugin_item', id: 'gone' }, partId: 'one' },
+  };
+  const t = await chat({ message: asked, more: [reply('', null)] });
+  const line = t.host.querySelector('.chat-news')!.textContent?.trim();
+  expect(line).toBe('Fairuz saw that you finished it');
+});
+
+it('names the plugin for what happened beside a passage, where there is no item to open', async () => {
+  const message: ThreadMessage = {
+    ...reply('', null),
+    role: 'user',
+    content: 'Why?',
+    steps: [],
+    reports: [
+      { id: 'a', pluginId: 'flashcards', itemId: null, about: 'happened', text: '12 cards' },
+    ],
+  };
+  const t = await chat({ message });
+  const line = t.host.querySelector('.chat-news')!;
+  expect(line.textContent).toMatch(/^Fairuz saw what you did in /);
+  expect(line.textContent).not.toContain('12 cards');
+  expect(line.querySelector('[role="link"]')).toBeNull();
+});

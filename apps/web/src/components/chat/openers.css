@@ -1,0 +1,76 @@
+/* A chat with nothing in it yet: the mark, whose stone looks at something, and what can be
+   said with one click. */
+
+.looking-mark {
+  --stone: 0;
+  --lean: 0deg;
+  display: block;
+  width: fit-content;
+}
+.looking-mark polygon {
+  translate: var(--stone);
+  transition: translate 0.35s cubic-bezier(0.2, 0.8, 0.3, 1);
+}
+.looking-mark path {
+  rotate: var(--lean);
+  transform-origin: 12px 13px;
+  transition: rotate 0.45s cubic-bezier(0.2, 0.8, 0.3, 1);
+}
+/* The left foot of the arc is thin and the right one thick, so the stone has less room there. */
+.looking-mark[data-look='start']:dir(ltr),
+.looking-mark[data-look='end']:dir(rtl) {
+  --stone: -2.5px -0.5px;
+  --lean: -4deg;
+}
+.looking-mark[data-look='end']:dir(ltr),
+.looking-mark[data-look='start']:dir(rtl) {
+  --stone: 1.9px -0.2px;
+  --lean: 4deg;
+}
+/* At what is being written, below it. */
+.chat-foot:has([data-message-box]:focus-within) .looking-mark[data-look] {
+  --stone: 0.4px 2.2px;
+  --lean: 0deg;
+}
+
+.openers {
+  animation: openers-in 0.18s ease-out;
+  transition:
+    opacity 0.15s,
+    height 0.25s cubic-bezier(0.2, 0.8, 0.3, 1),
+    margin 0.25s cubic-bezier(0.2, 0.8, 0.3, 1);
+}
+/* Beside what is read they are between the mark and the message box. Their room goes with them, so
+   that the mark comes down to what is being written. It never passes over them: they are back only
+   once it has left. */
+.chat-side .openers {
+  interpolate-size: allow-keywords;
+  min-height: 0;
+  justify-content: end;
+  transition-delay: 0.16s, 0s, 0s;
+}
+/* They are there instead of writing, so they step aside for it, and for the menu over them. Where
+   their room goes too, it goes once they have faded. */
+.openers[inert],
+.chat-foot:has([data-message-box] [aria-haspopup='listbox'][aria-expanded='true']) .openers {
+  opacity: 0;
+  transition-delay: 0s, 0.1s, 0.1s;
+}
+.chat-side .openers[inert] {
+  height: 0;
+  margin-block-start: 0;
+}
+@keyframes openers-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .looking-mark polygon,
+  .looking-mark path,
+  .openers {
+    transition: none;
+    animation: none;
+  }
+}
