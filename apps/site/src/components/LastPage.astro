@@ -1,0 +1,58 @@
+---
+import { sizesOf } from '../layout.ts';
+import { linked } from '../paths.ts';
+import { PAINTINGS } from '../pictures/index.ts';
+import { ASLEEP, drawingAt } from '../scripts/sleep.ts';
+import { textIn } from '../text/index.ts';
+import '../styles/foot.css';
+import Languages from './Languages.astro';
+import Links from './Links.astro';
+import Picture from './Picture.astro';
+import Sound from './Sound.astro';
+
+/** The foot of the first page: one more reader, asleep, and the logo asleep on his books. */
+const { last } = textIn(Astro.currentLocale).home;
+const { arc, nuqta, down } = drawingAt(ASLEEP);
+---
+
+<footer class="last" data-scene="last">
+  <div class="last-picture">
+    <Picture
+      src={PAINTINGS.student.src}
+      sizes={sizesOf('100vw', 'min(56vw, 940px)')}
+      alt={last.painting}
+    />
+    {/* On the top book. Without script it is asleep and stays so. */}
+    <button
+      class="mark sleeper"
+      type="button"
+      aria-label={last.asleep}
+      data-wakes={last.wakes}
+      data-hums={last.hums}
+      data-tone="light"
+      disabled
+    >
+      <svg
+        class="mark-drawing reacting-mark"
+        fill="currentColor"
+        viewBox="0 0 24 24"
+        aria-hidden="true"
+      >
+        <g transform={`translate(0 ${down})`}>
+          <path fill="currentColor" d={arc}></path>
+          <path class="mark-stone" d={nuqta}></path>
+        </g>
+      </svg>
+    </button>
+  </div>
+  <div class="last-words">
+    <h2>{last.title}</h2>
+    <Links />
+    <div class="last-switches">
+      <Languages />
+      <Sound place="foot" />
+    </div>
+  </div>
+  <p class="maker" set:html={last.maker} />
+  <p class="label on-painting" set:html={linked(last.label, Astro.currentLocale)} />
+</footer>

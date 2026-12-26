@@ -1,0 +1,22 @@
+---
+import { REPO } from '../site.ts';
+import { textIn } from '../text/index.ts';
+import Glyph from './Glyph.astro';
+import Languages from './Languages.astro';
+import Sound from './Sound.astro';
+
+/**
+ * On the first painting, in line with the logo: what nobody should have to look for in the foot.
+ * How many stars there are is not said, because this site asks no other for anything.
+ */
+const { shared } = textIn(Astro.currentLocale);
+---
+
+<div class="top">
+  <a href={REPO} target="_blank" aria-label={shared.starAt} title={shared.starAt}>
+    <Glyph name="github" />
+    <span>{shared.star}</span>
+  </a>
+  <Languages />
+  <Sound place="start" />
+</div>

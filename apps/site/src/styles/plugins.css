@@ -1,0 +1,173 @@
+/* The page about plugins: what they are for, how one gets one, and those that are there. */
+.plugins {
+  --tall: max(100svh, 640px);
+  /* How large the headline is, by its longest line in that language. */
+  --headline: 1;
+  --foot: clamp(24px, 2.6vw, 44px);
+}
+.plugins:lang(fr) {
+  --headline: 0.86;
+}
+.plugins:lang(ar) {
+  --headline: 0.86;
+}
+.plugins :is(h1, h2) {
+  margin-inline-start: -0.04em;
+}
+.plugins:lang(ar) :is(h1, h2) {
+  margin-inline-start: 0;
+}
+.plugins :is(h3, strong) {
+  font-family: var(--font-display);
+  font-weight: 800;
+}
+.plugins p > strong {
+  font-size: 1.08em;
+  /* Its lines are higher, and would push the others apart. */
+  line-height: 0;
+}
+
+/* 1. The clock, as high as the screen. The painting is 1700 by 2424, and its feet stand on the edge
+   of the room. */
+.teach {
+  --wide: min(50vw, var(--tall) * 0.7013);
+
+  height: var(--tall);
+  padding-inline-end: var(--wide);
+  overflow: hidden;
+}
+.teach-words {
+  display: flex;
+  height: 100%;
+  flex-direction: column;
+  padding: clamp(18px, 3vh, 32px) 40px 6.5rem var(--pad);
+  padding-inline: var(--pad) 40px;
+}
+.teach .words {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  justify-content: center;
+}
+.teach h1 {
+  font-size: calc(min(9.4vw, var(--tall) * 0.168) * var(--headline));
+  text-wrap: initial;
+}
+.teach .lead {
+  max-width: 24em;
+  margin-top: 1.2em;
+  font-size: clamp(1.25rem, 1.5vw, 1.75rem);
+  line-height: calc(1.38 * var(--leading));
+}
+.ways {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1rem 1.8rem;
+}
+.teach .ways {
+  max-width: none;
+  margin-top: 1.9rem;
+}
+.teach .wall-space {
+  position: absolute;
+  bottom: 0;
+  inset-inline-end: 0;
+  width: var(--wide);
+}
+/* The paper goes on where the painting is not as high as the room. */
+.teach .painting::before {
+  content: '';
+  position: absolute;
+  inset-block: 0;
+  inset-inline-end: 0;
+  width: var(--wide);
+  background: #cbb08a;
+}
+/* It stands under the words, where the painting has no room for it. */
+.teach .label {
+  position: absolute;
+  bottom: clamp(18px, 3vh, 32px);
+  inset-inline-start: var(--pad);
+  max-width: min(36em, 100% - var(--wide) - var(--pad) - 40px);
+  font-size: 0.9375rem;
+  text-wrap: pretty;
+}
+
+/* 2. What one would like, and how to get it */
+.make {
+  --wall: #cbbfe3;
+  --ink: #2a1a3a;
+
+  padding-bottom: clamp(64px, 6.4vw, 120px);
+}
+.steps {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 2rem clamp(32px, 4.4vw, 88px);
+  padding: clamp(24px, 3vw, 56px) var(--pad) 0;
+  list-style: none;
+}
+.steps h3 {
+  font-size: clamp(1.5rem, 2vw, 2.25rem);
+  line-height: calc(1.1 * var(--leading));
+}
+.steps h3 span {
+  margin-inline-end: 0.3em;
+  opacity: 0.6;
+}
+.steps p {
+  margin-top: 0.5rem;
+}
+.know {
+  max-width: 48em;
+  margin-top: clamp(36px, 3.4vw, 64px);
+  padding-inline: var(--pad);
+  font-size: 1.0625rem;
+}
+
+/* The foot is a part of the last room. */
+.plugins > .foot {
+  --wall: #bce2e6;
+  --ink: #0b3844;
+
+  margin-top: 0;
+  padding: 20px var(--pad) var(--foot);
+  background: var(--wall);
+  color: var(--ink);
+}
+
+@media (max-width: 979px), (max-aspect-ratio: 23/20) {
+  .teach {
+    height: auto;
+    padding: 0;
+  }
+  .teach-words {
+    padding: 18px var(--pad) 28px;
+  }
+  .teach .words {
+    padding-top: 36px;
+  }
+  .teach h1 {
+    font-size: calc(min(16.5vw, 8.5rem) * var(--headline));
+  }
+  .teach .button {
+    font-size: min(1.5rem, 5.7vw);
+  }
+  .teach .wall-space {
+    position: relative;
+    width: 100%;
+  }
+  .teach .painting::before {
+    display: none;
+  }
+  .teach .label {
+    position: static;
+    max-width: none;
+    margin: 0;
+    padding: 1rem var(--pad) 1.5rem;
+  }
+  .steps {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

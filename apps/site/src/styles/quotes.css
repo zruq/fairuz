@@ -1,0 +1,180 @@
+/* The wall of quotes, in the window of the app. It is what a plugin draws, so it does not look like
+   the rest of the app. */
+.quotes {
+  display: flex;
+  height: 100%;
+  flex-direction: column;
+  padding: 20px;
+  overflow: hidden;
+  background: #fffdf8;
+  color: #2a1a3a;
+}
+.quotes-head {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  padding: 0 4px 16px;
+  color: #6b5f72;
+}
+.app-window .quotes-head > p {
+  color: #2a1a3a;
+  font-family: var(--font-display);
+  font-size: 1.875rem;
+  font-weight: 800;
+  line-height: 1.1;
+  letter-spacing: calc(-0.01em * var(--tracking));
+}
+.quotes-all {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin-inline-start: auto;
+  color: #2a1a3a;
+  font-weight: 500;
+}
+/* As high as the window, or higher, and then it is cut off there. */
+.quotes ul {
+  display: grid;
+  min-height: 0;
+  flex: 1;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  align-content: stretch;
+  gap: 12px;
+}
+.quotes li {
+  --card: #fff;
+  --on-card: #2a1a3a;
+
+  display: flex;
+  flex-direction: column;
+  grid-column: span 2;
+  padding: 20px 20px 14px;
+  border-radius: 20px;
+  corner-shape: squircle;
+  background: var(--card);
+  color: var(--on-card);
+}
+.quotes li > p {
+  font-family: var(--font-text);
+  font-size: 1.25rem;
+  line-height: 1.34;
+  text-wrap: pretty;
+}
+.quote-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 28px;
+  margin-top: auto;
+  padding-top: 12px;
+  font-weight: 500;
+}
+.quote-foot > .app-icon {
+  opacity: 0.62;
+}
+/* What they thought of it. */
+.quote-note {
+  width: fit-content;
+  margin-top: 12px;
+  padding-inline-start: 10px;
+  border-inline-start: 2px solid currentColor;
+}
+
+/* The one that was just kept */
+.quotes [data-quote='pigs'] {
+  --card: #f6cf56;
+
+  position: relative;
+  grid-column: span 4;
+  padding: 26px 28px 18px;
+}
+.quotes [data-quote='pigs'] > p {
+  font-size: 2rem;
+  line-height: 1.22;
+  letter-spacing: -0.008em;
+}
+.quote-copy {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 13px 7px;
+  border-radius: 11px;
+  corner-shape: squircle;
+  background: #2a1a3a;
+  color: #fff;
+}
+.quotes [data-quote='village'] {
+  --card: #22315f;
+  --on-card: #f6ead2;
+}
+.quotes [data-quote='wits'] {
+  --card: #f3bfa9;
+}
+.quotes [data-quote='love'] {
+  --card: #d3dfae;
+}
+.quotes [data-quote='arms'] {
+  --card: #bce2e6;
+}
+.quotes [data-quote='star'] {
+  --card: #2c4a37;
+  --on-card: #f6e9b4;
+
+  grid-column: span 3;
+}
+.quotes [data-quote='horse'] {
+  --card: #dccff0;
+
+  grid-column: span 3;
+}
+[data-scene='wishes'][data-quotes] [data-quote='pigs'] {
+  animation: quote-kept 0.55s cubic-bezier(0.2, 0.9, 0.3, 1.1) backwards;
+}
+@keyframes quote-kept {
+  from {
+    opacity: 0;
+    translate: 0 70px;
+    scale: 0.86;
+  }
+}
+
+/* The container is the window. */
+@container (min-width: 1000px) {
+  .quotes li > p {
+    font-size: 1.4375rem;
+  }
+  .quotes [data-quote='pigs'] > p {
+    font-size: 2.5rem;
+  }
+}
+@container (max-width: 860px) {
+  .quotes [data-quote] {
+    grid-column: span 3;
+  }
+  .quotes [data-quote='pigs'] {
+    grid-column: 1 / -1;
+  }
+  .quotes [data-quote='pigs'] > p {
+    font-size: 1.75rem;
+  }
+  .quotes li > p {
+    font-size: 1.125rem;
+  }
+}
+@container (max-width: 480px) {
+  .quotes {
+    padding: 14px 12px;
+  }
+  .quotes-all {
+    display: none;
+  }
+  .quotes [data-quote] {
+    grid-column: 1 / -1;
+  }
+  .quotes [data-quote='pigs'] {
+    padding: 20px 20px 14px;
+  }
+  .quotes [data-quote='pigs'] > p {
+    font-size: 1.4375rem;
+  }
+}

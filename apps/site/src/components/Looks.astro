@@ -1,0 +1,209 @@
+---
+import { getImage } from 'astro:assets';
+import { MARK_CUTS } from '@fairuz/brand';
+import { EARTH_ORBIT, FROM, pathOf, TO } from '../book/jupiter.ts';
+import { sizesOf } from '../layout.ts';
+import figure from '../pictures/young-127.jpg';
+import paper from '../pictures/young-317.jpg';
+import { textIn } from '../text/index.ts';
+import AppBox from './AppBox.astro';
+import AppIcon from './AppIcon.astro';
+import AppTabs from './AppTabs.astro';
+import AppTools from './AppTools.astro';
+import AppWindow from './AppWindow.astro';
+import ItemCover from './ItemCover.astro';
+import Picture from './Picture.astro';
+import Scene from './Scene.astro';
+import '../styles/explain.css';
+import '../styles/looks.css';
+
+/**
+ * A page of a book with a box drawn around its figure, what is asked about that, and what Fairuz
+ * makes to answer it, which opens in a tab after the book: somebody can stand on the Sun instead of
+ * the Earth. `scripts/looks.ts` plays that and moves the planets. Without it, everything stands as
+ * it ends.
+ */
+const { app, home } = textIn(Astro.currentLocale);
+const { looks } = home;
+const { arc, nuqta } = MARK_CUTS.text;
+const BOOK = 'Manual of Astronomy';
+/** Around the figure on its page, in shares of that. `young-127` is what is in it. */
+const FIGURE = 'left:44.6%;top:26%;width:40.8%;height:36.7%';
+const small = await getImage({ src: figure, width: 72, format: 'webp' });
+/** This one is as large as the box for a moment, and then goes into the message. */
+const cut = await getImage({ src: figure, width: 480, format: 'webp' });
+---
+
+<Scene name="looks">
+  <AppWindow title={looks.project}>
+    <div class="app-panes" role="group" aria-label={looks.app}>
+      <div class="app-book">
+        <AppTabs icon="slider" title={looks.tries.title}>
+          <span class="app-tab looks-behind">
+            <AppIcon name="file" size={13} />
+            <span lang="en">{BOOK}</span>
+            <AppIcon name="close" size={11} />
+          </span>
+        </AppTabs>
+        <div class="looks-stage">
+          <AppTools fit={app.fit}>
+            <span class="app-number">317</span>
+            <span class="app-of">{looks.place}</span>
+          </AppTools>
+          <div class="app-reader" data-part="reader">
+            <div
+              class="app-page"
+              style={`--ground:#fffef9;aspect-ratio:${paper.width}/${paper.height}`}
+            >
+              <Picture
+                src={paper}
+                sizes={sizesOf('min(620px, 92vw)', '38vw')}
+                alt={looks.appFigure}
+              />
+              <div class="looks-figure" data-part="figure" style={FIGURE}>
+                <div class="looks-box" data-part="drawn">
+                  <i></i>
+                  <i></i>
+                  <i></i>
+                  <i></i>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="looks-try" data-part="made">
+            <div class="item-stage" role="group" aria-label={looks.tries.title}>
+              <div class="item-page">
+                <ItemCover title={looks.tries.title} />
+                <div class="item-sheet looks-page">
+                  {/* The words of both places lie on each other, so that nothing moves when they change. */}
+                  <div class="looks-says" role="status">
+                    <p data-from="1" set:html={looks.tries.fromEarth} />
+                    <p data-from="0" hidden set:html={looks.tries.fromSun} />
+                  </div>
+                  <svg class="looks-sky" data-part="sky" viewBox="-7.2 -6.9 14.4 13.8" role="img">
+                    <title>{looks.tries.sky}</title>
+                    <path
+                      class="looks-orbit"
+                      data-part="sun-orbit"
+                      d={EARTH_ORBIT}
+                      transform="scale(-1)"
+                    ></path>
+                    <path
+                      class="looks-orbit"
+                      data-part="earth-orbit"
+                      d={EARTH_ORBIT}
+                      transform="scale(0)"
+                    ></path>
+                    <path class="looks-path" data-part="path" d={pathOf(1, TO)}></path>
+                    <g class="looks-bodies" aria-hidden="true">
+                      <line data-part="sight"></line>
+                      <circle data-part="sun" r="0.3"></circle>
+                      <circle data-part="earth" r="0.19"></circle>
+                      <circle data-part="jupiter" r="0.27"></circle>
+                      <text data-part="sun-name">{looks.tries.sun}</text>
+                      <text data-part="earth-name">{looks.tries.earth}</text>
+                      <text data-part="jupiter-name">{looks.tries.jupiter}</text>
+                    </g>
+                  </svg>
+                  <p class="looks-scale">{looks.tries.scale}</p>
+                  <div class="looks-does">
+                    <div class="looks-stand" role="group" aria-label={looks.tries.stand}>
+                      <span aria-hidden="true">{looks.tries.stand}</span>
+                      <button type="button" data-stand="1" aria-pressed="true">
+                        {looks.tries.onEarth}
+                      </button>
+                      <button type="button" data-stand="0" aria-pressed="false">
+                        {looks.tries.onSun}
+                      </button>
+                    </div>
+                    {/* As every player has it, also where one reads from right to left. */}
+                    <div class="looks-time" dir="ltr">
+                      <button
+                        type="button"
+                        class="looks-play"
+                        data-part="play"
+                        aria-label={app.play}
+                      >
+                        <AppIcon name="play" />
+                        <AppIcon name="pause" />
+                      </button>
+                      <input
+                        type="range"
+                        data-part="year"
+                        min={FROM}
+                        max={TO}
+                        step="0.01"
+                        value={TO}
+                        aria-label={looks.tries.year}
+                      />
+                      <span class="looks-year" data-part="shown" aria-hidden="true">
+                        {TO}
+                      </span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="app-chat" data-part="chat">
+        <div class="app-chat-head">
+          <span class="when-new">{app.newChat}</span>
+          <span class="when-sent">{looks.chat}</span>
+          <AppIcon name="down" size={11} />
+          <span class="app-chat-tools" aria-hidden="true">
+            <AppIcon name="compose" size={15} />
+            <AppIcon name="more" size={15} />
+          </span>
+        </div>
+        <div class="app-scroll">
+          <p class="app-said" data-part="said">
+            <span class="looks-crop">
+              <img
+                src={small.src}
+                alt={looks.appCrop}
+                width={small.attributes['width']}
+                height={small.attributes['height']}
+                loading="lazy"
+              />
+            </span>
+            {looks.asks}
+          </p>
+          <div class="app-reply">
+            <svg class="app-tutor" data-part="tutor" viewBox="0 0 24 24" aria-hidden="true">
+              <path fill="currentColor" d={arc}></path>
+              <polygon class="app-stone" points={nuqta}></polygon>
+            </svg>
+            <p class="app-step">
+              <span class="app-doing" aria-hidden="true">
+                {app.making}
+              </span>
+              <span class="app-done">{app.made}</span>
+            </p>
+            <div class="looks-reply" data-part="reply" set:html={looks.says} />
+            <button type="button" class="app-offer" data-part="open">
+              <AppIcon name="slider" size={16} />
+              <b>{looks.tries.title}</b>
+              <span>
+                <span data-part="opens">{app.open}</span>
+                <span>{app.activity}</span>
+              </span>
+            </button>
+          </div>
+        </div>
+        <AppBox message={looks.asks}>
+          <span class="looks-crop" data-part="chip">
+            <img
+              src={cut.src}
+              alt={looks.appCrop}
+              width={cut.attributes['width']}
+              height={cut.attributes['height']}
+            />
+          </span>
+        </AppBox>
+      </div>
+    </div>
+  </AppWindow>
+</Scene>

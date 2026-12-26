@@ -1,0 +1,40 @@
+---
+import type { ComponentProps } from 'astro/types';
+import type { Painting } from '../pictures/index.ts';
+import Mark from './Mark.astro';
+import Picture from './Picture.astro';
+
+/** A painting, mostly with the logo in it, and beside it what hangs beside a picture in a museum. */
+interface Props {
+  painting: Painting;
+  sizes: string;
+  alt: string;
+  label: string;
+  /**
+   * The label is on the painting and not under it, where it would stand among things of the app. Only
+   * for one that is dark at the bottom, with nothing there that somebody has to see.
+   */
+  isSigned?: boolean;
+  /** Without one, the painting hangs there alone. */
+  mark?: ComponentProps<typeof Mark>;
+  /** What the logo says when it is their turn: once a scene in the same room has `data-yours`. */
+  says?: string;
+  isFirst?: boolean;
+}
+
+const { painting, sizes, alt, label, isSigned = false, mark, says, isFirst } = Astro.props;
+const { src, phone, ground } = painting;
+---
+
+<figure class:list={['painting', { signed: isSigned }]}>
+  <div class="wall-space" style={`--ground:${ground}`}>
+    <Picture {src} {phone} {sizes} {alt} {isFirst} />
+    {mark && <Mark {...mark} />}
+    {mark && says && (
+      <span class="mark mark-says" style={`--x:${mark.x}%;--y:${mark.y}%;--u:${mark.unit}%`}>
+        <span class="bubble">{says}</span>
+      </span>
+    )}
+  </div>
+  <figcaption class:list={['label', { 'on-painting': isSigned }]} set:html={label} />
+</figure>

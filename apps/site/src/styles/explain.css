@@ -1,0 +1,404 @@
+/* The app with a book open and a chat beside it. The names that begin with `data-` are set by
+   `scripts/explain.ts`. Without it, everything stands as it ends. Nothing in it can be used, so
+   nothing answers to a pointer either. */
+
+.app-panes {
+  display: grid;
+  grid-template: minmax(0, 1fr) / minmax(0, 3fr) minmax(0, 2fr);
+  min-height: 0;
+  flex: 1;
+  cursor: default;
+}
+.app-book,
+.app-chat {
+  position: relative;
+  display: flex;
+  min-width: 0;
+  min-height: 0;
+  flex-direction: column;
+}
+.scene-play:not([data-followed]) :is(.app-number, .app-of) b + b,
+.scene-play[data-followed] :is(.app-number, .app-of) b:first-child {
+  display: none;
+}
+/* The pages ------------------------------------------------------------------------------------- */
+
+.app-reader {
+  position: relative;
+  min-height: 0;
+  flex: 1;
+  padding: 8px;
+  overflow: hidden;
+  background: var(--app-200);
+  scrollbar-width: none;
+}
+.app-reader .app-page {
+  pointer-events: none;
+}
+.app-reader .app-page + .app-page {
+  margin-top: 10px;
+}
+.app-strip,
+.app-source {
+  position: absolute;
+  border-radius: 2px;
+  mix-blend-mode: multiply;
+}
+/* A little more than the words. It is tinted while the question is written, and then only the sign
+   in the margin stays. */
+.app-strip {
+  background: rgb(1 126 153 / 0.25);
+  box-shadow: 0 0 0 2px rgb(1 126 153 / 0.25);
+}
+.scene-play:not([data-picked]) .app-strip {
+  opacity: 0;
+}
+.scene-play[data-plays] .app-strip {
+  transition:
+    width 0.14s ease-out,
+    opacity 0.35s;
+}
+.app-source {
+  background: rgb(1 126 153 / 0.16);
+  box-shadow: 0 2px 0 var(--app-stone);
+}
+.scene-play:not([data-followed]) .app-source {
+  opacity: 0;
+}
+/* Where a link led to is gone again by itself, as in the app (`SOURCE_SHOWN_MS`). */
+.scene-play[data-plays][data-followed] .app-source {
+  animation: app-source 4s 0.4s ease-out both;
+}
+@keyframes app-source {
+  0%,
+  100% {
+    opacity: 0;
+  }
+  8%,
+  80% {
+    opacity: 1;
+  }
+}
+.app-sign {
+  position: absolute;
+  right: 1.4%;
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  margin-top: 1px;
+  border-radius: 8px;
+  color: #03667c;
+}
+.scene-play[data-plays] .app-sign {
+  transition: 0.3s cubic-bezier(0.3, 1.4, 0.5, 1);
+  transition-property: opacity, scale;
+}
+.scene-play[data-acts]:not([data-sent]) .app-sign {
+  opacity: 0;
+  scale: 0.4;
+}
+
+.app-bar {
+  position: absolute;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  margin-top: 8px;
+  padding: 4px;
+  border-radius: 15px;
+  corner-shape: squircle;
+  background: #fff;
+  box-shadow:
+    0 0 1px rgb(15 40 48 / 0.35),
+    0 2px 5px rgb(15 40 48 / 0.08),
+    0 12px 28px -8px rgb(15 40 48 / 0.26);
+  color: #3f4f55;
+  font-weight: 500;
+  white-space: nowrap;
+}
+.app-bar > span {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 28px;
+  padding-inline: 10px;
+  border-radius: 11px;
+  corner-shape: squircle;
+}
+.scene-play[data-pressed] .app-bar [data-part='ask'] {
+  background: var(--app-tint-down);
+}
+.app-bar > i {
+  width: 1px;
+  height: 16px;
+  margin-inline: 2px;
+  background: var(--app-tint-over);
+}
+.scene-play:not([data-offered]) .app-bar {
+  opacity: 0;
+  translate: 0 -4px;
+}
+.scene-play[data-plays] .app-bar {
+  transition: 0.18s ease-out;
+  transition-property: opacity, translate;
+}
+
+/* The chat. What moves in it may come from the page, so it is not cut off while it plays. ------- */
+
+.app-chat {
+  z-index: 1;
+  border-block-start: 1px solid var(--app-200);
+  border-inline-start: 1px solid var(--app-200);
+  /* While something moves in it, the round corner of the window does not always cut it. */
+  border-end-end-radius: 14px;
+  background: #fff;
+  font-size: 0.875rem;
+}
+.app-chat-head {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 5px;
+  height: 40px;
+  padding-inline: 12px;
+  border-bottom: 1px solid var(--app-200);
+  font-weight: 600;
+  white-space: nowrap;
+}
+.app-chat-head > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.app-chat-head .app-icon {
+  color: var(--app-500);
+}
+.app-chat-head > .app-chat-tools {
+  display: flex;
+  flex: none;
+  gap: 10px;
+  margin-inline-start: auto;
+}
+.app-scroll {
+  position: relative;
+  min-height: 0;
+  flex: 1;
+  padding: 12px;
+  scrollbar-width: none;
+}
+.app-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 20px;
+  margin-inline-end: 4px;
+  padding-inline: 4px;
+  border-radius: 3px;
+  background: #ffeb9e;
+  color: #172225;
+  font-size: 0.75rem;
+  line-height: 20px;
+  vertical-align: bottom;
+}
+.app-chip [lang] {
+  overflow: hidden;
+  max-width: 96px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.app-chip span:not([lang]) {
+  color: #6a5a1c;
+  font-size: 0.6875rem;
+  white-space: nowrap;
+}
+.app-thinks {
+  position: absolute;
+  color: var(--app-500);
+  font-size: 0.75rem;
+  visibility: hidden;
+  opacity: 0;
+}
+.scene-play[data-clicking] .app-link {
+  --line: var(--app-stone);
+
+  color: var(--app-chosen-words);
+}
+.app-foot {
+  position: relative;
+  flex: none;
+  padding: 4px 12px 12px;
+}
+.app-box {
+  position: relative;
+  height: 86px;
+  border-radius: 15px;
+  corner-shape: squircle;
+  background: #fff;
+  box-shadow: 0 0 0 1px var(--app-edge);
+}
+.app-empty,
+.app-writes {
+  position: absolute;
+  inset: 10px 12px auto;
+}
+.app-empty {
+  color: var(--app-500);
+}
+.scene-play:not([data-writing]) .app-writes,
+.scene-play[data-writing] .app-empty {
+  visibility: hidden;
+}
+.app-window .app-caret {
+  display: inline-block;
+  width: 1.5px;
+  height: 1.15em;
+  margin-inline-start: 1px;
+  background: var(--app-stone);
+  vertical-align: -0.2em;
+  animation: app-caret 1s steps(1) infinite;
+}
+@keyframes app-caret {
+  50% {
+    opacity: 0;
+  }
+}
+.app-add {
+  position: absolute;
+  bottom: 9px;
+  inset-inline-start: 12px;
+  color: var(--app-500);
+}
+.app-send {
+  position: absolute;
+  bottom: 6px;
+  inset-inline-end: 6px;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 28px;
+  border-radius: 11px;
+  corner-shape: squircle;
+  background: rgb(8 74 96 / 0.05);
+  color: #7c898e;
+}
+.scene-play[data-ready] .app-send {
+  background: var(--app-main);
+  color: #fff;
+}
+
+/* What changes with the message ----------------------------------------------------------------- */
+
+.when-new,
+.scene-play[data-acts]:not([data-sent]) .when-sent {
+  display: none;
+}
+.scene-play[data-acts]:not([data-sent]) .when-new {
+  display: inline;
+}
+.scene-play[data-plays] :is(.app-said, .app-tutor) {
+  transition:
+    translate 0.45s cubic-bezier(0.2, 0.8, 0.25, 1),
+    scale 0.45s cubic-bezier(0.2, 0.8, 0.25, 1),
+    opacity 0.2s;
+}
+/* Not seen yet. A screen reader has the whole chat at once, because nothing tells it to scroll. */
+.scene-play[data-acts]:not([data-sent]) .app-said {
+  opacity: 0;
+  translate: var(--from-x, 0) var(--from-y, 0);
+}
+/* It waits over the message box, as large as in a new chat, and goes up to where it answers. */
+.scene-play[data-acts]:not([data-sent]) .app-tutor {
+  translate: var(--from-x, 0) var(--from-y, 0);
+  scale: 1.8;
+}
+.app-tutor .app-stone {
+  transform-origin: 12px 13px;
+}
+.scene-play[data-thinking] .app-tutor .app-stone {
+  animation: mark-swing 1.7s infinite;
+}
+.scene-play[data-thinking] .app-thinks {
+  visibility: visible;
+  opacity: 1;
+  transition: opacity 0.2s 0.25s;
+}
+.scene-play[data-acts] .word:not([data-said]) {
+  opacity: 0;
+}
+.scene-play[data-plays] .word {
+  transition: opacity 0.2s;
+}
+/* The words go from the page into the message. */
+.scene-play[data-plays]:not([data-writing]) [data-part='chip'] {
+  opacity: 0;
+  translate: var(--from-x) var(--from-y);
+  scale: 1.5;
+}
+.scene-play[data-plays][data-writing] [data-part='chip'] {
+  transition:
+    translate 0.5s cubic-bezier(0.3, 0.7, 0.2, 1),
+    scale 0.5s cubic-bezier(0.3, 0.7, 0.2, 1),
+    opacity 0.12s;
+}
+.scene-play[data-measures] * {
+  transition: none !important;
+  translate: none !important;
+  scale: none !important;
+}
+/* Nothing moves them there but whoever reads them. */
+.scene-play:not([data-plays]) :is(.app-reader, .app-scroll) {
+  overflow-y: auto;
+  scrollbar-width: thin;
+}
+
+/* Nothing stands under this window, so it can be higher where a screen is low. */
+[data-scene='explain'] {
+  --around: 48px;
+}
+@media (max-height: 640px) {
+  .app-box {
+    height: 42px;
+  }
+  .app-add {
+    display: none;
+  }
+}
+/* The chat needs so much, whatever the page has left. */
+@container (max-width: 700px) {
+  .app-panes {
+    grid-template-columns: minmax(0, 1fr) 260px;
+  }
+}
+/* Too narrow for two: the page, and the chat under it. */
+@container (max-width: 579px) {
+  .app-head:has(+ .app-panes),
+  .app-panes .app-tabs {
+    display: none;
+  }
+  .app-panes {
+    grid-template: minmax(0, 1fr) auto / minmax(0, 1fr);
+  }
+  .app-chat-head,
+  .app-add {
+    display: none;
+  }
+  .app-box {
+    height: 42px;
+  }
+  /* Beside the button. */
+  .app-box .app-empty {
+    inset-inline-end: 46px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .app-chat {
+    border-end-start-radius: 14px;
+    border-inline-start: 0;
+  }
+  /* As high as the reply; the page has the rest. */
+  .app-scroll {
+    flex: none;
+  }
+}

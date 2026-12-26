@@ -1,0 +1,65 @@
+---
+import { PLUGINS } from '../plugins.ts';
+import { localeOf, textIn } from '../text/index.ts';
+import '../styles/cards.css';
+
+/** The plugins in the settings of the app, scrolled to the end, where a new one stands. */
+const { settings } = textIn(Astro.currentLocale).plugins.wishes;
+const locale = localeOf(Astro.currentLocale);
+/** In the order of the app. */
+const { calendar, whiteboards, interactive, glossary, ...rest } = PLUGINS;
+const shelf = [calendar, whiteboards, interactive, glossary, ...Object.values(rest)];
+const { tabs } = settings;
+---
+
+<div class="app-strip">
+  <span>{tabs.general}</span>
+  <span>{tabs.ai}</span>
+  <span data-current>{tabs.plugins}</span>
+  <span>{tabs.shortcuts}</span>
+</div>
+<div class="shelf">
+  {shelf.map(({ name, about, picture }) => (
+    <div class="app-card">
+      <img src={picture} alt={name[locale]} width="480" height="300" loading="lazy" />
+      <div>
+        <p class="app-card-name">
+          {name[locale]}
+          <i class="app-switch" data-on>
+            <i></i>
+          </i>
+        </p>
+        <p>{about[locale]}</p>
+      </div>
+    </div>
+  ))}
+  <div class="app-card">
+    <svg viewBox="0 0 480 300" aria-hidden="true">
+      <path fill="#e2ecef" d="M0 0h480v300H0z"></path>
+      <rect class="shelf-blank" x="112" y="46" width="256" height="208" rx="18"></rect>
+      <path class="app-stone" d="M251.6 200.2 290.4 138.2 228.4 99.4 189.6 161.4z"></path>
+    </svg>
+    <div>
+      <p class="app-card-name">
+        {settings.own}
+        <span class="shelf-new">{settings.isNew}</span>
+        <i class="app-switch">
+          <i></i>
+        </i>
+      </p>
+      <p data-part="does" data-does={settings.does} dir="auto">
+        {settings.does}
+      </p>
+    </div>
+  </div>
+  <div class="app-card shelf-add">
+    <div>
+      <p class="app-card-name">{settings.add}</p>
+      <p>{settings.from}</p>
+      <span class="app-push">{settings.file}</span>
+      <span class="app-push" data-quiet>
+        {settings.folder}
+      </span>
+    </div>
+  </div>
+</div>

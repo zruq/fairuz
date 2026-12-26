@@ -1,0 +1,273 @@
+/* A chapter that is read together. A passage that Fairuz marked is drawn as in the app: a line under
+   the words and a stone in the margin, and tinted while its note is open. */
+
+.along-play {
+  --window: clamp(540px, 41vw, 820px);
+}
+.along-app {
+  position: relative;
+  display: flex;
+  min-height: 0;
+  flex: 1;
+  flex-direction: column;
+  cursor: default;
+}
+
+/* What to look out for, and the way on ---------------------------------------------------------- */
+
+.along-bar {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 4px;
+  min-height: 48px;
+  padding-block: 6px;
+  padding-inline: 12px 10px;
+  border-block: 1px solid var(--app-200);
+  background: #fff;
+}
+.along-bar .app-mark {
+  width: 22px;
+  height: 22px;
+  margin-inline-end: 6px;
+  color: var(--app-700);
+}
+.along-look {
+  min-width: 0;
+  flex: 1;
+  font-size: 0.875rem;
+  font-weight: 500;
+  line-height: 1.45;
+}
+.along-look p {
+  animation: along-in 0.22s ease-out;
+}
+.along-pages-of {
+  color: var(--app-600);
+  font-weight: 400;
+  white-space: nowrap;
+}
+@keyframes along-in {
+  from {
+    opacity: 0;
+    translate: 0 4px;
+  }
+}
+.along-dots {
+  display: flex;
+  flex: none;
+  gap: 6px;
+  margin-inline: 8px 6px;
+}
+.along-dots i {
+  width: 7px;
+  height: 7px;
+  rotate: 32deg;
+  border-radius: 1px;
+  background: #9aa7ac;
+  transition:
+    background-color 0.2s,
+    scale 0.2s;
+}
+.along-dots [data-at='here'] {
+  scale: 1.35;
+  background: var(--app-stone);
+}
+.along-dots [data-at='ahead'] {
+  background: transparent;
+  box-shadow: inset 0 0 0 1.25px #9aa7ac;
+}
+.along-bar button {
+  flex: none;
+  height: 30px;
+  padding-inline: 12px;
+  border-radius: 11px;
+  corner-shape: squircle;
+  color: var(--app-chosen-words);
+  font-weight: 500;
+}
+.along-bar .along-back {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  padding: 0;
+}
+.along-bar .along-next {
+  background: var(--app-tint);
+}
+.along-back:hover {
+  background: var(--app-tint);
+}
+.along-bar .along-next:hover {
+  background: var(--app-tint-over);
+}
+.along-bar button:active {
+  background: var(--app-tint-down);
+}
+@media (scripting: none) {
+  .along-next {
+    display: none;
+  }
+}
+
+/* The pages ------------------------------------------------------------------------------------- */
+
+.along-reader {
+  container-type: size;
+  min-height: 0;
+  flex: 1;
+  padding-inline: 8px;
+  overflow: hidden;
+  /* Nothing in it can be scrolled to, by a browser either. */
+  overflow: clip;
+  border-radius: 0 0 14px 14px;
+  background: var(--app-200);
+}
+/* They are turned until the passage is in sight, with room for its note under it. */
+.along-pages {
+  /* 1600 by 2479. */
+  --high: 154.94cqw;
+  --room: 124px;
+
+  display: grid;
+  gap: 10px;
+  padding-top: 8px;
+  translate: 0
+    calc(
+      var(--at) * (var(--high) + 10px) * -1 -
+        max(0px, var(--end) * var(--high) + var(--room) - 100cqh)
+    );
+  transition: translate 0.7s cubic-bezier(0.4, 0, 0.15, 1);
+}
+.along-mark {
+  position: absolute;
+  left: 0;
+  width: 100%;
+}
+/* For a finger, where the print is small. */
+.along-mark::after {
+  position: absolute;
+  inset: -8px 0;
+  content: '';
+}
+.along-mark i {
+  --thick: clamp(1px, 0.32cqw, 2px);
+
+  position: absolute;
+  margin-inline: -1px;
+  background: linear-gradient(var(--app-stone), var(--app-stone)) 0 100% / 100% var(--thick)
+    no-repeat;
+  mix-blend-mode: multiply;
+  transition: background-color 0.2s;
+}
+.along-mark:hover i,
+.along-play[data-over] .along-mark i {
+  background-color: rgb(1 126 153 / 0.09);
+}
+.along-play[data-pressed] .along-mark i,
+.along-mark[aria-expanded='true'] i {
+  background-color: rgb(1 126 153 / 0.16);
+}
+.along-stone {
+  position: absolute;
+  top: 0;
+  left: max(2px, calc(var(--margin) - 21px));
+  display: grid;
+  align-items: center;
+  color: var(--app-stone);
+}
+/* Fairuz marks it as somebody comes to the page. */
+.app-page:not([inert]) > .along-mark[data-new] i {
+  animation: along-line 0.45s calc(0.6s + var(--line) * 0.25s) ease-out backwards;
+}
+.along-play[data-shows] .along-mark[data-new] i {
+  animation-delay: calc(0.15s + var(--line) * 0.25s);
+}
+/* Until somebody is there, and the cursor sets out. */
+.along-play[data-shows]:not([data-marked]) .along-mark :is(i, .along-stone) {
+  opacity: 0;
+}
+.along-play:not([data-shows]) .app-page:not([inert]) > .along-mark[data-new] .along-stone {
+  animation: along-hop 0.9s 1.7s 2 cubic-bezier(0.3, 0, 0.3, 1);
+}
+@keyframes along-line {
+  from {
+    background-size: 0 var(--thick);
+  }
+}
+@keyframes along-hop {
+  30% {
+    translate: 0 -5px;
+    rotate: 90deg;
+  }
+  60%,
+  100% {
+    translate: 0 0;
+    rotate: 90deg;
+  }
+}
+.along-note {
+  --wide: min(24rem, 100% - 16px);
+
+  position: absolute;
+  z-index: 2;
+  left: min(var(--margin), 100% - var(--wide) - 8px);
+  width: var(--wide);
+  margin-top: 8px;
+  padding: 11px 16px 12px;
+  border-radius: 15px;
+  corner-shape: squircle;
+  background: #fff;
+  box-shadow:
+    0 0 1px rgb(15 40 48 / 0.35),
+    0 2px 5px rgb(15 40 48 / 0.08),
+    0 12px 28px -8px rgb(15 40 48 / 0.26);
+  font-size: 0.875rem;
+  line-height: 1.6;
+  text-wrap: pretty;
+  animation: along-in 0.18s ease-out;
+}
+
+.along-app .pointer path {
+  transform-origin: 4px 2.5px;
+  transition: scale 0.12s;
+}
+.along-play[data-pressed] .pointer path {
+  scale: 0.8;
+}
+
+/* Its place is kept from the start, so that nothing moves when it comes. */
+.along-play .turn {
+  opacity: 0;
+  transition: opacity 0.4s;
+}
+.along-play[data-yours] .turn {
+  opacity: 1;
+}
+
+@container (max-width: 480px) {
+  .app-head:has(+ .along-app),
+  .along-app .app-tabs {
+    display: none;
+  }
+  .along-bar {
+    border-top: 0;
+  }
+}
+/* A note has a line more there. */
+@container (max-width: 340px) {
+  .along-pages {
+    --room: 148px;
+  }
+}
+@media (max-width: 640px) {
+  .along-play {
+    --window: 460px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .along-play * {
+    transition: none !important;
+    animation: none !important;
+  }
+}

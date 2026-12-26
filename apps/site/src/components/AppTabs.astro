@@ -1,0 +1,24 @@
+---
+import type { ComponentProps } from 'astro/types';
+import AppIcon from './AppIcon.astro';
+
+/** The tab that is open in a window of the app, after others it is given. Only drawn, like its head. */
+interface Props {
+  icon: ComponentProps<typeof AppIcon>['name'];
+  title: string;
+  lang?: string;
+}
+const { icon, title, lang } = Astro.props;
+---
+
+<div class="app-tabs" aria-hidden="true">
+  <slot />
+  <span class="app-tab">
+    <AppIcon name={icon} size={13} />
+    <span lang={lang} dir="auto">
+      {title}
+    </span>
+    <AppIcon name="close" size={11} />
+  </span>
+  <AppIcon name="plus" />
+</div>

@@ -1,0 +1,79 @@
+---
+import { pathTo } from '../paths.ts';
+import { localeOf, type PageName, textIn, TEXTS } from '../text/index.ts';
+
+/**
+ * This page in every language there is, and at the end the way to add one: whoever does not find
+ * theirs is the one who could. A menu from the start, so that it stays the same with many.
+ */
+interface Props {
+  page?: PageName;
+}
+const { page = 'home' } = Astro.props;
+const { name, shared } = textIn(Astro.currentLocale);
+const languages = Object.entries(TEXTS).sort(([, a], [, b]) => a.name.localeCompare(b.name, 'en'));
+const locale = localeOf(Astro.currentLocale);
+/** More than fit in one column. */
+const MANY = 8;
+---
+
+<details class="languages" data-many={languages.length > MANY}>
+  <summary>
+    <svg viewBox="0 0 20 20" aria-hidden="true">
+      <circle cx="10" cy="10" r="7.6"></circle>
+      <ellipse cx="10" cy="10" rx="3.3" ry="7.6"></ellipse>
+      <path d="M2.4 10h15.2"></path>
+    </svg>
+    <span class="read-out">{shared.language}</span>
+    <span class="own-name">{name}</span>
+    <svg class="points" viewBox="0 0 20 20" aria-hidden="true">
+      <path d="m5.5 12 4.5-4.5 4.5 4.5"></path>
+    </svg>
+  </summary>
+  <div class="languages-panel menu-panel">
+    <ul>
+      {languages.map(([to, { name: own, dir }]) => (
+        <li>
+          <a
+            href={pathTo(page, to)}
+            hreflang={to}
+            lang={to}
+            dir={dir}
+            aria-current={to === locale || undefined}
+          >
+            {own}
+            {to === locale && (
+              <svg viewBox="0 0 20 20" aria-hidden="true">
+                <path d="m4.5 10.5 3.75 3.75L15.5 6"></path>
+              </svg>
+            )}
+          </a>
+        </li>
+      ))}
+    </ul>
+    <a class="languages-add" href={`${pathTo('take-part', locale)}#translate`}>
+      {shared.addLanguage}
+    </a>
+  </div>
+</details>
+
+<script>
+  // How it closes is in `menus.ts`.
+  for (const menu of document.querySelectorAll<HTMLElement>('.languages')) {
+    const choose = ({ target }: Event) => {
+      const link = (target as Element).closest('a');
+      if (!link?.hreflang) return;
+      // From then on `/` opens in it, see `OwnLanguage.astro`.
+      try {
+        localStorage.setItem('language', link.hreflang);
+      } catch {
+        // Then only this page is in it.
+      }
+    };
+    menu.addEventListener('click', choose);
+    // The middle button, for a new tab.
+    menu.addEventListener('auxclick', (e) => {
+      if (e.button === 1) choose(e);
+    });
+  }
+</script>

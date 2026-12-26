@@ -1,0 +1,43 @@
+---
+import Pointer from './Pointer.astro';
+
+/**
+ * A window that plays while somebody scrolls through it. `scripts/` has the file for each. Without
+ * script, as long as it is not there, and with reduced motion, it stands as it ends.
+ */
+interface Props {
+  name: 'explain' | 'looks' | 'plans' | 'quiz' | 'wishes';
+  /** Said under the window when it is theirs to use, if that comes. */
+  turn?: string;
+}
+const { name, turn } = Astro.props;
+---
+
+<div class="scene-play" data-scene={name}>
+  {/*
+    Before anything is drawn, because it takes room to scroll through. For somebody who comes back
+    with the browser to where they were, it is over and as short as then. After a reload it plays
+    again. The script goes out as it is, so what is to say about it stands here.
+  */}
+  <script is:inline>
+    if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      const scene = document.currentScript.parentElement;
+      scene.dataset.plays = '';
+      const [visit] = performance.getEntriesByType('navigation');
+      const { [scene.dataset.scene]: height, ...over } = history.state?.over ?? {};
+      if (height && visit?.type === 'back_forward') {
+        scene.style.height = height;
+        scene.dataset.over = '';
+      } else if (height) {
+        history.replaceState({ ...history.state, over }, '');
+      }
+    }
+  </script>
+  <div class="stage" data-part="stage">
+    <div class="stage-in" data-part="floor">
+      <slot />
+      <Pointer />
+    </div>
+    {turn && <p class="turn">{turn}</p>}
+  </div>
+</div>

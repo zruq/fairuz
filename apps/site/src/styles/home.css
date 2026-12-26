@@ -1,0 +1,648 @@
+/* The first page: a room for each picture. Where things are stacked is at the end. */
+
+/* 1. Fragonard. The header hangs over this room, so both take their measures from here. */
+.home {
+  --wall: #cbbfe3;
+  --ink: #2a1a3a;
+  --tall: max(100svh, 600px);
+  /* The painting fills the height, and may run off the edge to leave room for the words. */
+  --w: max(var(--tall) * 0.797, min(58vw, var(--tall) * 0.96));
+  --h: calc(var(--w) * 1.2572);
+  --top: calc((var(--tall) - var(--h)) * 0.3);
+  --shown: min(var(--w), 58vw);
+  --beside: calc(100vw - var(--shown) - var(--pad) - 28px);
+  /* How large the headline is, by its longest line in that language. */
+  --headline: 1;
+}
+.home:lang(fr) {
+  --headline: 0.83;
+}
+.home:lang(ar) {
+  --headline: 0.84;
+}
+/* Letters of this size have a blank before them that one sees: 0.06em for the F of Fairuz, and none
+   for a T. So they begin a little earlier, and stand at the edge of the words under them. */
+.home :is(h1, h2) {
+  margin-inline-start: -0.04em;
+}
+.home:lang(fr) h1 {
+  margin-inline-start: -0.02em;
+}
+.home:lang(ar) h1 {
+  margin-inline-start: 0;
+}
+.home:lang(ar) h2 {
+  margin-inline-start: -0.03em;
+}
+.home > .bar {
+  position: absolute;
+  z-index: 1;
+  top: clamp(18px, 3vh, 32px);
+  inset-inline-start: var(--pad);
+  width: var(--beside);
+}
+.hero {
+  height: var(--tall);
+  overflow: hidden;
+}
+.hero .wall-space {
+  position: absolute;
+  top: var(--top);
+  right: calc(var(--shown) - var(--w));
+  width: var(--w);
+}
+/* The ledge is at the left of the painting, so it is always the right that runs off. */
+.hero:dir(rtl) .wall-space {
+  right: auto;
+  left: 0;
+  width: var(--shown);
+}
+.hero:dir(rtl) img {
+  height: var(--h);
+  object-fit: cover;
+  object-position: left;
+}
+.hero .words {
+  position: absolute;
+  z-index: 1;
+  inset-inline-start: var(--pad);
+  /* In the middle of what the header leaves. */
+  top: 84px;
+  bottom: 36px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  width: var(--beside);
+  font-size: 1.1875rem;
+}
+.hero h1 {
+  /* Three lines, as wide as the column or as high as there is room for. */
+  max-width: 4.9em;
+  font-size: calc(min(8.3vw, (var(--tall) - 480px) * 0.4) * var(--headline));
+  text-wrap: initial;
+}
+/* There a “p” stands over a “b”. */
+.hero h1:lang(fr) {
+  --leading: 1.18;
+}
+.hero .words p {
+  margin-top: 0.9em;
+}
+.hero .words .lead {
+  max-width: 20em;
+  margin-top: 1.15em;
+  font-size: 1.5rem;
+  line-height: calc(1.38 * var(--leading));
+  text-wrap: balance;
+}
+.hero .words .get {
+  margin-top: 1.6em;
+  font-size: 1rem;
+}
+/* What it works with. The signs stand under each other, and all of it at the edge of the words. */
+.words > .brings {
+  margin-top: 1.75rem;
+  font-size: 1rem;
+}
+.home .words .brings > p:first-child {
+  margin: 0;
+  color: color-mix(in srgb, var(--ink) 78%, var(--wall));
+}
+.brings ul {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.2rem 1.1rem;
+  width: fit-content;
+  margin-top: 0.4rem;
+}
+/* A narrow one has no room for three as wide as the widest. */
+@container (max-width: 440px) {
+  .brings ul {
+    grid-template-columns: repeat(3, auto);
+  }
+}
+/* The least room there is beside the first painting. */
+@media (min-width: 980px) and (max-width: 1060px) {
+  .hero .get-row .button {
+    font-size: 1.375rem;
+    white-space: nowrap;
+  }
+}
+/* The button stays in one line there, in every language. On a phone `base.css` sees to that. */
+@media (min-width: 641px) {
+  @container (max-width: 440px) {
+    .seat .get-row .button {
+      font-size: min(1.5rem, 4.9cqi);
+      white-space: nowrap;
+    }
+  }
+}
+.brings li {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  white-space: nowrap;
+}
+.brings .glyph {
+  width: 1.15em;
+  height: 1.15em;
+}
+/* On the painting, with a little shade for where the words reach the gold. */
+.hero .painting::before,
+.hero .painting::after {
+  content: '';
+  position: absolute;
+  inset-inline-end: 0;
+  width: var(--shown);
+  height: 110px;
+  pointer-events: none;
+}
+.hero .painting::before {
+  z-index: 1;
+  top: 0;
+  background: linear-gradient(to bottom, rgb(28 12 6 / 0.5), transparent);
+}
+.hero .painting::after {
+  bottom: 0;
+  background: linear-gradient(to top, rgb(28 12 6 / 0.62), transparent);
+}
+/* In line with the logo, and with the label of the painting. */
+.top {
+  --edge: clamp(14px, 1.6vw, 28px);
+
+  position: absolute;
+  z-index: 2;
+  top: clamp(18px, 3vh, 32px);
+  inset-inline-end: var(--edge);
+  display: flex;
+  align-items: center;
+  gap: 1.35rem;
+  min-height: 42px;
+  color: #fff;
+  font-size: 1.0625rem;
+}
+.top > a {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-inline: -0.6rem;
+  padding: 0.4rem 0.6rem;
+  text-decoration: none;
+}
+.top > a:hover {
+  background: color-mix(in srgb, currentColor 13%, transparent);
+}
+.top > a:focus-visible {
+  outline: 3px solid currentColor;
+}
+.top > a .glyph {
+  width: 1.2em;
+  height: 1.2em;
+}
+.hero .label {
+  position: absolute;
+  z-index: 1;
+  inset-inline-end: clamp(14px, 1.6vw, 28px);
+  bottom: clamp(12px, 2.2svh, 24px);
+  margin: 0;
+  color: #fff;
+  font-size: 0.875rem;
+}
+
+/* Where the parts of a room go, by name */
+.painting {
+  grid-area: painting;
+}
+.words {
+  grid-area: words;
+}
+.shot {
+  grid-area: shot;
+}
+.scene-play {
+  grid-area: shot;
+}
+
+/* 2. The scroll hangs from the ceiling */
+.explains {
+  --wall: #221d2b;
+  --ink: #e9ddc9;
+
+  display: grid;
+  grid-template:
+    'painting words' auto
+    'painting shot' 1fr / clamp(280px, 28.5vw, 540px) minmax(0, 1fr);
+  column-gap: clamp(32px, 4.8vw, 100px);
+  padding: 0 var(--pad);
+}
+/* It scrolls by like the rest until its lower edge is there. Then it stays, with the monk in it.
+   It is 1200 by 2740, and has a label under it. */
+.explains .painting {
+  position: sticky;
+  top: min(0px, 100svh - clamp(280px, 28.5vw, 540px) * 2.2833 - 7.5rem);
+  align-self: start;
+  /* Between its label and the next room. */
+  margin-bottom: clamp(36px, 4vw, 64px);
+}
+.explains .words {
+  padding-top: clamp(64px, 7.4vw, 140px);
+}
+
+/* A room that stays for a moment when its lower edge is there, see `hold` in `scene.ts`. */
+.holds[data-holds]::after {
+  content: '';
+  display: block;
+  /* So far that somebody who scrolls on fast still sees how it ends. */
+  height: 1500px;
+}
+.holds[data-holds] .room {
+  position: sticky;
+  top: calc(100svh - var(--high, 100svh));
+}
+
+/* 3. Hokkei */
+.along {
+  --wall: #e8704a;
+  --ink: #2c0f10;
+  /* On the ink, words of the color of the wall are hard to read. */
+  --says: #fff0e4;
+
+  display: grid;
+  grid-template:
+    'words painting' auto
+    'shot painting' 1fr / minmax(0, 1fr) 45vw;
+  column-gap: clamp(32px, 4.4vw, 84px);
+  padding: clamp(64px, 6.4vw, 120px) var(--pad) clamp(64px, 6vw, 110px);
+}
+/* 2000 by 2308. It stays like the scroll does, so that the logo is in sight when it says something. */
+.along .painting {
+  position: sticky;
+  top: min(0px, 100svh - 45vw * 1.154 - 5.5rem);
+  align-self: start;
+}
+.along h2 {
+  font-size: clamp(2.75rem, 6vw, 7rem);
+  line-height: calc(0.88 * var(--leading));
+}
+.along .shot {
+  margin-top: clamp(28px, 3vw, 52px);
+}
+
+/* 4. Vermeer beside the book, 2000 by 2272. The middle of both is at the same height all the way, so
+   they stop and go on together. */
+.looks {
+  --wall: #f1ca4e;
+  --ink: #2b1b12;
+  /* Of the window. */
+  --high: max(430px, min(34vw + 240px, 100svh - 48px));
+  --wide: min(34vw, (100svh - 96px) * 0.88);
+
+  display: grid;
+  grid-template:
+    'words words' auto
+    'painting shot' 1fr / var(--wide) minmax(0, 1fr);
+  column-gap: clamp(32px, 4vw, 80px);
+  padding: clamp(64px, 6.4vw, 120px) var(--pad) 0;
+}
+.looks .words {
+  display: grid;
+  grid-template-columns: 3fr 2fr;
+  gap: clamp(32px, 5vw, 90px);
+  align-items: end;
+}
+.looks .words > * {
+  margin-block: 0;
+}
+.looks .painting {
+  position: sticky;
+  top: calc(50svh - var(--wide) * 0.568);
+  align-self: start;
+  margin-top: calc(clamp(32px, 3.6vw, 60px) + var(--high) / 2 - var(--wide) * 0.568);
+  margin-bottom: calc(50svh - var(--wide) * 0.568);
+}
+/* 5. The bookshelves, from wall to wall */
+.plans {
+  --wall: #c3d79a;
+  --ink: #1d2c17;
+
+  padding-bottom: 1px;
+}
+.plans .label {
+  margin-inline-start: var(--pad);
+}
+.plans h2 {
+  font-size: clamp(2.75rem, min(6.6vw, 10.5svh), 7.75rem);
+  line-height: calc(0.88 * var(--leading));
+}
+.plans .plans-ask {
+  margin-top: clamp(32px, 3.4vw, 56px);
+}
+
+/* 6. Shaikh Zada */
+.asks {
+  --wall: #22315f;
+  --ink: #f6ead2;
+
+  display: grid;
+  grid-template:
+    'words painting' auto
+    'shot painting' 1fr / minmax(0, 1fr) clamp(420px, 47vw, 900px);
+  column-gap: clamp(32px, 5vw, 96px);
+  padding-inline-start: var(--pad);
+}
+/* 1284 by 1624, and it stays like the scroll does. */
+.asks .painting {
+  position: sticky;
+  top: min(0px, 100svh - clamp(420px, 47vw, 900px) * 1.2648 - 7.5rem);
+  align-self: start;
+  margin-bottom: clamp(36px, 4vw, 64px);
+}
+.asks .words {
+  padding-top: clamp(56px, 6.4vw, 120px);
+}
+.asks .scene-play {
+  --rests: 500px;
+  --long: calc(2200px + var(--rests));
+
+  max-width: 720px;
+}
+
+/* 7. The Emir. Nothing happens here. */
+.quiet {
+  --wall: #f0cfd0;
+  --ink: #2a1a2c;
+
+  display: grid;
+  grid-template: 'painting' auto 'words' auto / minmax(0, 1fr);
+  padding-bottom: clamp(96px, 11vw, 200px);
+}
+.quiet .label {
+  margin-inline-start: var(--pad);
+}
+.quiet .words {
+  margin-top: clamp(48px, 5vw, 90px);
+  margin-inline: 43vw var(--pad);
+}
+
+/* 8. Van Gogh */
+.seat {
+  --wall: #2c4a37;
+  --ink: #f6e9b4;
+
+  display: grid;
+  /* The painting is 2200 by 2748, and never higher than the screen. */
+  grid-template: 'painting words' auto / min(56vw, max(100svh, 600px) * 0.8006) minmax(0, 1fr);
+  column-gap: clamp(32px, 4.4vw, 80px);
+  padding-inline-end: var(--pad);
+}
+.seat .words {
+  container-type: inline-size;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding-block: 40px;
+}
+
+.seat .words p {
+  text-wrap: balance;
+}
+/* Each of its two sentences in a line, as large as there is room for. */
+.seat h2 {
+  /* How long the longer one is in that language, in `em`, and a little. */
+  --longest: 6.95;
+
+  font-size: min(100cqw / var(--longest), 7rem);
+  line-height: calc(0.92 * var(--leading));
+}
+.seat h2:lang(fr) {
+  --longest: 8.3;
+}
+.seat h2:lang(ar) {
+  --longest: 7.8;
+}
+
+@media (max-width: 1240px) {
+  .home {
+    --shown: min(var(--w), 51vw);
+  }
+  .hero h1 {
+    font-size: calc(min(8.6vw, (var(--tall) - 480px) * 0.4) * var(--headline));
+  }
+  .hero .words {
+    font-size: 1.0625rem;
+  }
+  .hero .words .lead {
+    font-size: 1.25rem;
+  }
+}
+@media (min-width: 1800px) {
+  .hero .words {
+    font-size: 1.3125rem;
+  }
+  .hero .words .lead {
+    font-size: 1.6875rem;
+  }
+  .hero .words :is(.get, .brings) {
+    font-size: 1.125rem;
+  }
+}
+
+/* One under the other: what it does, how that looks, and how it looks in the app. */
+@media (max-width: 979px), (max-aspect-ratio: 23/20) {
+  /* Two lines, as in English. */
+  .home:lang(fr) {
+    --headline: 0.73;
+  }
+  .home:lang(ar) {
+    --headline: 1;
+  }
+  .home > .bar {
+    position: static;
+    width: auto;
+    padding: 18px var(--pad) 0;
+  }
+  /* The painting takes what is left of the first screen, from her face to her book at least. */
+  .hero {
+    display: flex;
+    flex-direction: column;
+    height: auto;
+    /* The header is 60px. */
+    min-height: calc(100svh - 60px);
+  }
+  .hero .painting {
+    position: relative;
+    flex: 1 0 50vw;
+    max-height: 125.72vw;
+  }
+  .hero .painting::before {
+    display: none;
+  }
+  .hero .painting::after {
+    width: 100%;
+    height: 80px;
+  }
+  /* There it is beside the logo, over the painting, and the signs are enough. */
+  .top {
+    --edge: var(--pad);
+
+    top: 18px;
+    gap: 1.1rem;
+    color: var(--ink);
+  }
+  .top .sound {
+    --ears: #017e99;
+  }
+  /* There it is on the wall. */
+  .top .languages-panel {
+    --panel: var(--ink);
+    --on-panel: var(--wall);
+  }
+  .top > a span,
+  .top .sound span,
+  .top .points {
+    display: none;
+  }
+  .hero .wall-space,
+  .hero:dir(rtl) .wall-space {
+    inset: 0;
+    width: auto;
+  }
+  .hero img,
+  .hero:dir(rtl) img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: 50% 35%;
+  }
+  .hero .words {
+    position: static;
+    display: block;
+    width: auto;
+    padding: clamp(16px, 4vw, 44px) var(--pad) 20px;
+  }
+  .hero h1 {
+    max-width: none;
+    font-size: calc(min(14.9vw, 8.5rem) * var(--headline));
+  }
+  .hero .words .lead {
+    margin-top: 0.8em;
+  }
+  .home .hero .words p {
+    margin-top: 0.65em;
+  }
+  .home .hero .words .get {
+    margin-top: 1em;
+  }
+  .hero .label {
+    inset-inline-start: 14px;
+    max-width: none;
+    text-align: end;
+    font-size: min(0.8125rem, 3.25vw);
+  }
+
+  .scene {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    padding: 56px 0 64px;
+  }
+  .scene .words {
+    display: block;
+    margin: 0;
+    padding: 0 var(--pad) 28px;
+  }
+  .home .words p {
+    margin-top: 0.9em;
+  }
+  .scene h2 {
+    font-size: min(12vw, 5.5rem);
+    line-height: calc(0.92 * var(--leading));
+  }
+  .scene .painting:not(.signed) .label {
+    margin-inline-start: 0;
+    padding: 0 var(--pad);
+  }
+  .scene .painting {
+    position: static;
+    margin-block: 0;
+  }
+  /* As high as there is room for, so that the page of the book has most of it. */
+  .looks {
+    --high: max(480px, min(100svh - 72px, 860px));
+  }
+  .scene .scene-play {
+    width: 100%;
+    max-width: calc(640px + 2 * var(--pad));
+    padding: 0 var(--pad);
+  }
+  .scene .shot {
+    max-width: 640px;
+    margin: 44px 0 0;
+    padding: 0 var(--pad);
+  }
+  /* Its painting comes first, as from wall to wall. */
+  .scene.plans {
+    padding-top: 0;
+  }
+  .plans .words {
+    padding-top: 44px;
+  }
+  .plans .plans-ask {
+    margin: 0;
+  }
+  .plans .plans-plan {
+    margin-top: 20px;
+    padding-inline: var(--pad);
+  }
+  .explains .wall-space {
+    width: 78vw;
+    max-width: 560px;
+    margin-inline-start: var(--pad);
+  }
+  .scene.quiet .words {
+    padding-bottom: 32px;
+  }
+  .scene.seat {
+    padding: 0;
+  }
+  .scene.seat .words {
+    order: 1;
+    padding: 36px var(--pad) 56px;
+  }
+}
+/* As wide as the paintings, so that the words in it are as large as they can be. */
+@media (max-width: 640px) {
+  /* Nobody installs it on a phone, so there it is only said what it is. What it works with stands at
+     the end of the page, and the code in the foot. */
+  .hero .brings,
+  .top > a,
+  .top .own-name {
+    display: none;
+  }
+  .top {
+    gap: 1.2rem;
+  }
+  /* As large as a finger needs it. */
+  .top :is(summary, .sound) {
+    padding: 0.6rem;
+  }
+  .top :is(summary, .sound) svg {
+    width: 1.4em;
+    height: 1.4em;
+  }
+  /* A phone names the painting in fewer words. */
+  .hero .wide {
+    display: none;
+  }
+  .hero .words {
+    padding-top: 28px;
+    padding-bottom: 24px;
+  }
+  .scene .shot,
+  .scene .scene-play,
+  .plans .plans-plan {
+    padding: 0 12px;
+  }
+}

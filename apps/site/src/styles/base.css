@@ -1,0 +1,374 @@
+*,
+::before,
+::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  border: 0 solid;
+}
+[hidden] {
+  display: none !important;
+}
+/* The walls have their own colors, day and night, and no browser may darken the paintings. */
+:root {
+  color-scheme: only light;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+body {
+  --pad: clamp(20px, 4.4vw, 88px);
+  --font-display: var(--font-display-latin);
+  --font-text: var(--font-text-latin);
+  /* Arabic needs more room between lines, and its letters stay joined and upright. */
+  --leading: 1;
+  --tracking: 1;
+
+  font-family: var(--font-text);
+  font-size: 1.25rem;
+  line-height: calc(1.52 * var(--leading));
+  background: var(--wall);
+  color: var(--ink);
+  -webkit-font-smoothing: antialiased;
+}
+:lang(ar) body {
+  /* Each has only the letters, so signs and digits are those of the other. */
+  --font-display: var(--font-display-arabic), var(--font-display-latin);
+  --font-text: var(--font-text-arabic), var(--font-text-latin);
+  --leading: 1.25;
+  --tracking: 0;
+}
+:lang(ar) :is(h1, h2) {
+  /* Many letters do not join the next one, so a narrow space looks like none. */
+  word-spacing: 0.1em;
+  /* For the letters that go far below the line. */
+  padding-bottom: 0.12em;
+}
+:lang(ar) h1 {
+  --leading: 1.42;
+}
+:lang(ar) cite {
+  font-style: normal;
+}
+:lang(ar) cite::before {
+  content: '«';
+}
+:lang(ar) cite::after {
+  content: '»';
+}
+/* It stands higher without pushing the lines apart. */
+sup {
+  font-size: 0.7em;
+  line-height: 0;
+}
+main {
+  overflow-x: clip;
+}
+h1,
+h2 {
+  font-family: var(--font-display);
+  font-weight: 800;
+  text-wrap: balance;
+}
+h1 {
+  line-height: calc(0.82 * var(--leading));
+  letter-spacing: calc(-0.02em * var(--tracking));
+}
+h2 {
+  font-size: clamp(2.5rem, 5vw, 6rem);
+  line-height: calc(0.94 * var(--leading));
+  letter-spacing: calc(-0.014em * var(--tracking));
+}
+p {
+  max-width: 32em;
+  text-wrap: pretty;
+}
+ul {
+  list-style: none;
+}
+img,
+svg {
+  display: block;
+}
+img {
+  width: 100%;
+  height: auto;
+}
+a {
+  color: inherit;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.18em;
+}
+a:hover {
+  text-decoration-thickness: 2px;
+}
+a:focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 4px;
+}
+
+/* A room: one wall color, one picture. */
+.room {
+  position: relative;
+  background: var(--wall);
+  color: var(--ink);
+}
+.words > * + * {
+  margin-top: 1em;
+}
+/* What a picture hangs in. The logo stands in it by percentages, from the left in every language. */
+.wall-space {
+  position: relative;
+}
+.wall-space img {
+  background: var(--ground);
+}
+.label {
+  margin-top: 1rem;
+  max-width: 34em;
+  font-size: 1rem;
+  line-height: calc(1.5 * var(--leading));
+}
+/* In the corner of a painting, with a shade that is as high as its lines. */
+.signed {
+  display: grid;
+  align-content: start;
+}
+.signed > * {
+  grid-area: 1 / 1;
+}
+.signed > .label {
+  align-self: end;
+}
+.on-painting {
+  z-index: 1;
+  max-width: none;
+  margin: 0;
+  padding: 4.5rem clamp(14px, 1.6vw, 28px) clamp(12px, 2.2svh, 24px);
+  background: linear-gradient(to top, rgb(28 12 6 / 0.62), rgb(28 12 6 / 0.36) 50%, transparent);
+  color: #fff;
+  font-size: 0.875rem;
+  text-align: end;
+  text-wrap: balance;
+  /* The logo may be under it. */
+  pointer-events: none;
+}
+.on-painting a {
+  pointer-events: auto;
+}
+.get {
+  font-size: 1rem;
+}
+.get p {
+  margin-top: 0.8rem;
+}
+/* One button in two parts: the system that somebody has, and a menu with the others. */
+.get-row {
+  display: flex;
+  align-items: stretch;
+  gap: 2px;
+}
+.others {
+  position: relative;
+  flex: none;
+}
+:root:not([data-system]) .others,
+:root[data-system='phone'] .others,
+:root[data-system='windows'] .others [data-system='windows'],
+:root[data-system='mac'] .others [data-system='mac'],
+:root[data-system='linux'] .others [data-system='linux'] {
+  display: none;
+}
+.others summary {
+  display: grid;
+  place-items: center;
+  width: 3rem;
+  height: 100%;
+  background: var(--ink);
+  color: var(--wall);
+  list-style: none;
+  cursor: pointer;
+}
+.others summary::-webkit-details-marker {
+  display: none;
+}
+.others[open] summary,
+.others summary:hover {
+  background: color-mix(in srgb, var(--ink) 86%, var(--wall));
+}
+.others summary:focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 4px;
+}
+.others summary svg {
+  width: 1.4rem;
+  height: 1.4rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+/* What opens is of the same kind as the buttons: flat, square, in the two colors of the room. */
+.menu-panel {
+  --panel: var(--ink);
+  --on-panel: var(--wall);
+
+  position: absolute;
+  z-index: 3;
+  padding: 8px;
+  background: var(--panel);
+  color: var(--on-panel);
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 1.1875rem;
+  line-height: 1.2;
+  animation: menu-opens 0.16s ease-out;
+}
+@keyframes menu-opens {
+  from {
+    opacity: 0;
+    translate: 0 -4px;
+  }
+}
+.menu-panel a {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding-block: 0.5rem;
+  padding-inline: 0.6rem 1.1rem;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.menu-panel a:hover {
+  background: color-mix(in srgb, var(--on-panel) 16%, transparent);
+}
+.menu-panel a:focus-visible {
+  outline-color: var(--on-panel);
+  outline-offset: -3px;
+}
+.menu-panel .glyph {
+  width: 1.5rem;
+  height: 1.25rem;
+}
+.others .menu-panel {
+  top: calc(100% + 2px);
+  inset-inline-end: 0;
+  min-width: 11rem;
+}
+@media (prefers-reduced-motion: reduce) {
+  .menu-panel {
+    animation: none;
+  }
+}
+/* Which system it is stands on the root, see `Page.astro`. */
+:root:not([data-system]) [data-for]:not([data-for~='any']),
+:root[data-system='phone'] [data-for]:not([data-for~='phone']),
+:root[data-system='windows'] [data-for]:not([data-for='windows']),
+:root[data-system='mac'] [data-for]:not([data-for='mac']),
+:root[data-system='linux'] [data-for]:not([data-for='linux']) {
+  display: none;
+}
+.glyph {
+  display: inline-block;
+  flex: none;
+  width: 1em;
+  height: 1em;
+}
+/* One of ours, in lines. */
+.drawn {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.button {
+  display: inline-block;
+  padding: 0.74em 1.15em 0.6em;
+  background: var(--ink);
+  color: var(--wall);
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 1.5rem;
+  line-height: 1;
+  text-decoration: none;
+  /* In two lines rather than out of the screen. */
+  text-wrap: balance;
+}
+.button .glyph {
+  margin-inline-end: 0.4em;
+  /* The letters of Zain stand high in their line. */
+  vertical-align: -0.17em;
+}
+/* Its words are the longest, and a phone is where it is. */
+button.button {
+  font-size: min(1.5rem, 5.7vw);
+  cursor: pointer;
+}
+.button:focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 4px;
+}
+.button:hover {
+  background: color-mix(in srgb, var(--ink) 86%, var(--wall));
+}
+
+.logo {
+  --color-nuqta: #017e99;
+
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  width: fit-content;
+  /* The blank around its drawing. */
+  margin-inline-start: -2px;
+}
+.logo svg {
+  overflow: visible;
+}
+.logo-mark,
+.logo-mark svg {
+  display: block;
+  width: 42px;
+  height: 42px;
+}
+/* Two of them can be there at once, see `react` in `marks.ts`. */
+.logo-mark {
+  position: relative;
+}
+.logo-mark svg {
+  position: absolute;
+}
+nav {
+  display: flex;
+  gap: 1.5rem;
+}
+nav a {
+  white-space: nowrap;
+}
+
+@media (max-width: 1240px) {
+  body {
+    font-size: 1.125rem;
+  }
+}
+@media (min-width: 1800px) {
+  body {
+    font-size: 1.4375rem;
+  }
+  .label,
+  .get {
+    font-size: 1.125rem;
+  }
+}
+/* One button in one line, whatever system and language it names. */
+@media (max-width: 640px) {
+  .get-row .button {
+    font-size: min(1.5rem, 5.2vw);
+    white-space: nowrap;
+  }
+  .others {
+    display: none;
+  }
+}

@@ -1,0 +1,13 @@
+---
+import { pathTo } from '../paths.ts';
+import { textIn } from '../text/index.ts';
+import Logo from './Logo.astro';
+
+const { script, shared } = textIn(Astro.currentLocale);
+---
+
+<header class="bar">
+  <a class="logo" href={pathTo('home', Astro.currentLocale)} aria-label={shared.home}>
+    <Logo script={script} />
+  </a>
+</header>

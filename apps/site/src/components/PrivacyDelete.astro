@@ -1,0 +1,28 @@
+---
+import { textIn } from '../text/index.ts';
+import Glyph from './Glyph.astro';
+import Ways from './Ways.astro';
+
+/** How to get rid of all of it, for each system. */
+const { privacy, start } = textIn(Astro.currentLocale);
+const SYSTEMS = [
+  ['windows', 'Windows'],
+  ['mac', 'Mac'],
+  ['linux', 'Linux'],
+] as const;
+---
+
+<div class="tabs" role="group" aria-label={start.install.systems}>
+  {SYSTEMS.map(([id, name]) => (
+    <a href={`#${id}`} data-system={id}>
+      <Glyph name={id} />
+      {name}
+    </a>
+  ))}
+</div>
+{SYSTEMS.map(([id, name]) => (
+  <div class="system" id={id} data-only={id}>
+    <h3 class="system-name">{name}</h3>
+    <Ways ways={[{ steps: privacy.delete[id] }]} heading="h4" />
+  </div>
+))}

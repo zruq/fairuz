@@ -1,0 +1,23 @@
+---
+import Glyph from './Glyph.astro';
+
+/** The sign of an AI that somebody can bring. The last two go through OpenCode. */
+interface Props {
+  name: 'gemini' | 'chatgpt' | 'claude' | 'key' | 'local';
+}
+const { name } = Astro.props;
+---
+
+{name === 'key' ? (
+  <svg class="glyph drawn" viewBox="0 0 20 20" aria-hidden="true">
+    <circle cx="7" cy="13" r="4"></circle>
+    <path d="m10 10 7.2-7.2M14 6l2.6 2.6"></path>
+  </svg>
+) : name === 'local' ? (
+  <svg class="glyph drawn" viewBox="0 0 20 20" aria-hidden="true">
+    <rect x="3.4" y="4" width="13.2" height="9" rx="1.4"></rect>
+    <path d="M1.6 16h16.8"></path>
+  </svg>
+) : (
+  <Glyph name={name} />
+)}

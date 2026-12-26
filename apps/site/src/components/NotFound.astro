@@ -1,0 +1,42 @@
+---
+import { sizesOf } from '../layout.ts';
+import Page from '../layouts/Page.astro';
+import { pathTo } from '../paths.ts';
+import { PAINTINGS } from '../pictures/index.ts';
+import { textIn } from '../text/index.ts';
+import '../styles/not-found.css';
+import Foot from './Foot.astro';
+import Header from './Header.astro';
+import Painting from './Painting.astro';
+
+/**
+ * The page for a wrong address, with the man whose book has nothing in it. Something in it can come
+ * before everything else.
+ */
+const { notFound, shared } = textIn(Astro.currentLocale);
+---
+
+<Page title={notFound.title} description={notFound.description} wall="#c3d79a" class="lost">
+  <slot />
+  <Header />
+  <main>
+    <Painting
+      painting={PAINTINGS.nobleman}
+      sizes={sizesOf('min(62vw, 380px)', 'clamp(280px, 29vw, 520px)')}
+      alt={notFound.painting}
+      label={notFound.label}
+      mark={{ name: shared.mark, x: 19.6, y: 67.6, unit: 0.8, tone: 'ink', act: 'ask', wait: 2.6 }}
+      isFirst
+    />
+    <div class="answers">
+      <h1>{notFound.heading}</h1>
+      <p>{notFound.body}</p>
+      <p class="get">
+        <a class="button" href={pathTo('home', Astro.currentLocale)}>
+          {notFound.back}
+        </a>
+      </p>
+    </div>
+  </main>
+  <Foot />
+</Page>

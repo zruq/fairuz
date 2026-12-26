@@ -1,0 +1,114 @@
+/* What the app keeps, such as a plan or a quiz: a cover of ink, and paper under it. As it is there
+   (`apps/web/src/components/artifacts/item/item.css`). */
+
+.item-stage {
+  container-type: inline-size;
+  position: relative;
+  min-height: 0;
+  flex: 1;
+  background: var(--app-50);
+}
+.item-page {
+  /* What stays at the top is over its own rows only. */
+  isolation: isolate;
+  max-width: 50.5rem;
+  margin-inline: auto;
+  padding: 20px;
+}
+.item-cover,
+.item-tools {
+  background: var(--app-main);
+  color: #fff;
+}
+.item-cover {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding-block: 24px 22px;
+  padding-inline: 22px 14px;
+  border-radius: 18px 18px 0 0;
+  corner-shape: squircle;
+}
+/* What stays at the top is drawn on its own, on whole pixels, and so is what it joins. */
+.item-cover:has(+ .item-tools) {
+  padding-bottom: 12px;
+  will-change: transform;
+}
+.item-words {
+  min-width: 0;
+  flex: 1;
+}
+.item-words p {
+  color: var(--app-on-ink);
+}
+.item-words .item-title {
+  color: #fff;
+  font-family: var(--font-text);
+  font-size: 1.625rem;
+  line-height: 1.25;
+  letter-spacing: -0.005em;
+  text-wrap: balance;
+}
+.item-title:dir(rtl) {
+  letter-spacing: 0;
+  line-height: 1.5;
+}
+.item-title + p {
+  margin-top: 6px;
+}
+.item-tools {
+  position: sticky;
+  z-index: 1;
+  top: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 6px;
+  /* Over the edge of the cover, where a seam would show. */
+  margin-top: -1px;
+  padding-block: 7px 14px;
+  padding-inline: 14px 12px;
+}
+.item-tools[data-alone] {
+  border-radius: 0 0 18px 18px;
+  corner-shape: squircle;
+}
+.item-note {
+  padding-inline: 4px;
+  color: var(--app-on-ink);
+  font-size: 0.75rem;
+  white-space: nowrap;
+}
+.app-window :is(.item-cover, .item-tools) :focus-visible {
+  outline-color: #6fd6ea;
+}
+/* The paper under it, whose rows are white and gray in turn. Those that are out of sight don't count. */
+.item-sheet {
+  /* Whatever is raised in it stays under the tools. */
+  isolation: isolate;
+  overflow: clip;
+  border-radius: 0 0 18px 18px;
+  corner-shape: squircle;
+  background: #fff;
+}
+.item-rows > :nth-child(even of :not([hidden])) {
+  background: var(--app-100);
+}
+
+@container (max-width: 616px) {
+  .item-cover {
+    padding-block-start: 20px;
+    padding-inline: 18px 10px;
+  }
+  .item-words .item-title {
+    font-size: 1.4375rem;
+  }
+  .item-tools {
+    padding-inline: 12px 10px;
+  }
+}
+@container (max-width: 480px) {
+  .item-page {
+    padding: 12px;
+  }
+}

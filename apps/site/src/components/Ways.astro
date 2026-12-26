@@ -1,0 +1,36 @@
+---
+import type { Way } from '../text/en.ts';
+import { textIn } from '../text/index.ts';
+import '../styles/ways.css';
+
+/** What to do, one thing after the other, and that for each way there is. */
+interface Props {
+  ways: Way[];
+  /** What the name of a way is, where it has one. */
+  heading: 'h3' | 'h4';
+}
+const { ways, heading: Heading } = Astro.props;
+const { install } = textIn(Astro.currentLocale).start;
+---
+
+{ways.map(({ name, steps }) => (
+  <div class="way">
+    {name && <Heading>{name}</Heading>}
+    <ol class="steps">
+      {steps.map(([what, how, line]) => (
+        <li>
+          <strong>{what}</strong>
+          <p set:html={how} />
+          {line && (
+            <div class="line">
+              <code>{line}</code>
+              <button type="button" data-copy={line} data-copied={install.copied}>
+                {install.copy}
+              </button>
+            </div>
+          )}
+        </li>
+      ))}
+    </ol>
+  </div>
+))}

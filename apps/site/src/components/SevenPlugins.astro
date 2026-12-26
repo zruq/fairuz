@@ -1,0 +1,378 @@
+---
+import { DAYS, daysFrom, IDEAS, LINKS, monthFrom, moonOn, WORDS } from '../book/moon.ts';
+import { sizesOf } from '../layout.ts';
+import paper from '../pictures/young-317.jpg';
+import { type PluginId, PLUGINS } from '../plugins.ts';
+import { fill, formatOf } from '../scripts/plan-words.ts';
+import { localeOf, textIn } from '../text/index.ts';
+import AppIcon from './AppIcon.astro';
+import AppTools from './AppTools.astro';
+import AppWindow from './AppWindow.astro';
+import ItemCover from './ItemCover.astro';
+import Picture from './Picture.astro';
+import PluginIcon from './PluginIcon.astro';
+import '../styles/cards.css';
+import '../styles/item.css';
+import '../styles/seven.css';
+
+/**
+ * The plugins that come with Fairuz, each with a switch, and a window with what is on. All of them
+ * are about one chapter of a real book, see `book/moon.ts`. `scripts/seven.ts` turns them on and off.
+ */
+const locale = localeOf(Astro.currentLocale);
+const { app, dir, home, plugins } = textIn(locale);
+const { seven, wishes } = plugins;
+const { board, first, map, moon, plan, words } = seven;
+const ids = Object.keys(PLUGINS) as PluginId[];
+/** Calendar has no tab, but a page of its own beside the projects. */
+const tabs = ids.filter((id) => id !== 'calendar');
+const itemOf = (id: PluginId) => {
+  const { item, name } = PLUGINS[id] as { item?: typeof name; name: Record<typeof locale, string> };
+  return (item ?? name)[locale];
+};
+
+const format = formatOf(locale);
+/** The script brings this up to date. */
+const today = new Date().toISOString().slice(0, 10);
+const { days, exam } = daysFrom(today);
+const DAY = 10;
+const { at, lit, phase, share } = moonOn(DAY);
+
+/** From right to left where one reads that way. */
+const placeOf = (idea: keyof typeof IDEAS) => {
+  const [x, y] = IDEAS[idea];
+  return { x: dir === 'rtl' ? 900 - x : x, y };
+};
+const ideas = Object.entries(map.ideas).map(([id, name]) => ({
+  id,
+  name,
+  // As wide as its words, about.
+  wide: Math.round(name.length * 10.6 + 46),
+  ...placeOf(id as keyof typeof IDEAS),
+}));
+const links = LINKS.map(([id, from, to]) => {
+  const [a, b] = [placeOf(from), placeOf(to)];
+  const middle = (a.y + b.y) / 2;
+  return {
+    says: map.links[id].split('\n'),
+    line: `M${a.x} ${a.y}C${a.x} ${middle} ${b.x} ${middle} ${b.x} ${b.y}`,
+    x: (a.x + b.x) / 2,
+    // Over a line that is level, and on one that is not.
+    y: a.y === b.y ? a.y - 8 : middle + 5,
+  };
+});
+const PHASES = [
+  [232, 270, 178, 236, board.phases.new],
+  [400, 438, 400, 494, board.phases.first],
+  [568, 270, 632, 250, board.phases.full],
+  [400, 102, 400, 62, board.phases.last],
+] as const;
+---
+
+<section class="room seven" id="seven" data-scene="seven">
+  <div class="seven-side">
+    <div class="words">
+      <h2>{seven.title}</h2>
+      <p>{seven.body}</p>
+    </div>
+    <ul>
+      {ids.map((id) => (
+        <li data-plugin={id}>
+          <button type="button" class="seven-name" data-show={id}>
+            <strong>{PLUGINS[id].name[locale]}</strong>
+            <span>{seven.about[id]}</span>
+          </button>
+          <button
+            type="button"
+            class="seven-switch"
+            role="switch"
+            aria-checked="true"
+            aria-label={PLUGINS[id].name[locale]}
+          >
+            <i></i>
+          </button>
+        </li>
+      ))}
+    </ul>
+  </div>
+
+  <div class="seven-window" role="group" aria-label={seven.app}>
+    <AppWindow title={home.looks.project}>
+      <div class="app-tabs">
+        <button type="button" class="app-tab" data-tab="book">
+          <AppIcon name="file" size={13} />
+          <span lang="en">Manual of Astronomy</span>
+        </button>
+        {tabs.map((id) => (
+          <button type="button" class="app-tab" data-tab={id}>
+            <PluginIcon name={id} />
+            <span>{itemOf(id)}</span>
+          </button>
+        ))}
+      </div>
+
+      <div class="seven-views">
+        <div data-view="book" hidden>
+          <AppTools fit={app.fit}>
+            <span class="app-number">317</span>
+            <span class="app-of">{home.looks.place}</span>
+          </AppTools>
+          <div class="seven-pages">
+            <div
+              class="app-page"
+              style={`--ground:#fffef9;aspect-ratio:${paper.width}/${paper.height}`}
+            >
+              <Picture
+                src={paper}
+                sizes={sizesOf('min(760px, 92vw)', 'min(760px, 55vw)')}
+                alt={home.looks.appFigure}
+              />
+            </div>
+          </div>
+        </div>
+
+        <div data-view="interactive" class="item-stage">
+          <div class="item-page moon">
+            <ItemCover title={moon.title} />
+            <div class="item-sheet">
+              <p class="moon-says" role="status">
+                <b data-part="phase" data-names={JSON.stringify(moon.phases)}>
+                  {moon.phases[phase]}
+                </b>
+                <span data-part="share" data-says={moon.lit}>
+                  {fill(moon.lit, {
+                    share: new Intl.NumberFormat(locale, { style: 'percent' }).format(share),
+                  })}
+                </span>
+              </p>
+              <div class="moon-both">
+                <figure>
+                  <svg viewBox="-110 -110 220 220" role="img" aria-label={moon.seen}>
+                    <defs>
+                      <clipPath id="moon-lit">
+                        <path data-part="lit" d={lit}></path>
+                      </clipPath>
+                      <g id="moon-face">
+                        <circle r="100"></circle>
+                        <g class="moon-seas">
+                          <ellipse cx="-34" cy="-38" rx="27" ry="23"></ellipse>
+                          <ellipse cx="18" cy="-44" rx="17" ry="15"></ellipse>
+                          <ellipse cx="38" cy="-20" rx="20" ry="17"></ellipse>
+                          <ellipse cx="62" cy="-34" rx="10" ry="13"></ellipse>
+                          <ellipse cx="-62" cy="4" rx="21" ry="36"></ellipse>
+                          <ellipse cx="-26" cy="40" rx="21" ry="15"></ellipse>
+                          <ellipse cx="56" cy="8" rx="13" ry="16"></ellipse>
+                          <circle cx="-6" cy="74" r="6"></circle>
+                          <circle cx="-28" cy="-2" r="5"></circle>
+                        </g>
+                      </g>
+                    </defs>
+                    <use class="moon-dark" href="#moon-face"></use>
+                    <g clip-path="url(#moon-lit)">
+                      <use class="moon-bright" href="#moon-face"></use>
+                    </g>
+                  </svg>
+                  <figcaption>{moon.seen}</figcaption>
+                </figure>
+                <figure>
+                  <svg viewBox="-150 -110 300 220" role="img" aria-label={moon.above}>
+                    <path
+                      class="moon-rays"
+                      d="M-148-66h26m-5-4 5 4-5 4M-148-22h26m-5-4 5 4-5 4M-148 22h26m-5-4 5 4-5 4M-148 66h26m-5-4 5 4-5 4"
+                    ></path>
+                    <circle class="moon-orbit" r="84"></circle>
+                    <circle class="moon-earth" r="17"></circle>
+                    <path class="moon-night" d="M0-17a17 17 0 0 1 0 34z"></path>
+                    <g data-part="there" transform={`translate(${at[0] * 84} ${at[1] * 84})`}>
+                      <circle class="moon-small" r="10"></circle>
+                      <path class="moon-night" d="M0-10a10 10 0 0 1 0 20z"></path>
+                    </g>
+                  </svg>
+                  <figcaption>{moon.above}</figcaption>
+                </figure>
+              </div>
+              {/* From left to right in every language, as a player has it. */}
+              <div class="moon-slide" dir="ltr">
+                <span data-part="day" data-says={moon.day} dir="auto">
+                  {fill(moon.day, { day: String(DAY) })}
+                </span>
+                <input
+                  type="range"
+                  min="0"
+                  max="29.5"
+                  step="0.5"
+                  value={DAY}
+                  aria-label={moon.slide}
+                  data-part="slider"
+                  style={`--at:${(DAY / 29.5) * 100}%`}
+                />
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div data-view="whiteboards" class="board" hidden>
+          <svg viewBox="0 0 900 540" role="img" aria-label={board.drawing}>
+            <filter id="by-hand" x="-5%" y="-5%" width="110%" height="110%">
+              <feTurbulence type="fractalNoise" baseFrequency="0.018" numOctaves="2" seed="4" />
+              <feDisplacementMap in="SourceGraphic" scale="7" />
+            </filter>
+            <g filter="url(#by-hand)" class="board-lines">
+              <path
+                class="board-sun"
+                d="M40 180h84m-16-12 17 12-17 12M40 270h84m-16-12 17 12-17 12M40 360h84m-16-12 17 12-17 12"
+              ></path>
+              <circle cx="400" cy="270" r="44"></circle>
+              <circle cx="400" cy="270" r="168" stroke-dasharray="3 13"></circle>
+              {PHASES.map(([x, y]) => (
+                <>
+                  <circle cx={x} cy={y} r="24" fill="#fff"></circle>
+                  <path fill="#1d2a2e" d={`M${x} ${y - 24}a24 24 0 0 1 0 48z`}></path>
+                </>
+              ))}
+              <path d="M520 402a168 168 0 0 0 38-66M546 344l13-10 7 16"></path>
+              <g class="board-fairuz">
+                <path d="M668 372 852 300M668 336h184M690 337a40 40 0 0 1 3 24"></path>
+                <circle cx="852" cy="300" r="11"></circle>
+                <circle cx="762" cy="336" r="20" fill="#fff"></circle>
+              </g>
+            </g>
+            <g class="board-words" text-anchor="middle">
+              <text class="board-sun" x="84" y="146">
+                {board.sun}
+              </text>
+              <text x="400" y="277">
+                {board.earth}
+              </text>
+              {PHASES.map(([, , x, y, name]) => (
+                <text x={x} y={y}>
+                  {name}
+                </text>
+              ))}
+              {board.asks.map((line, i) => (
+                <text x="744" y={180 + (i - board.asks.length + 1) * 29}>
+                  {line}
+                </text>
+              ))}
+              {board.says.map((line, i) => (
+                <text class="board-fairuz" x="744" y={430 + i * 29}>
+                  {line}
+                </text>
+              ))}
+            </g>
+          </svg>
+          <p>{board.by}</p>
+        </div>
+
+        <div data-view="concept-map" class="map" hidden>
+          <svg viewBox="0 0 900 540" role="img" aria-label={map.drawing} text-anchor="middle">
+            {links.map(({ line }) => (
+              <path class="map-line" d={line}></path>
+            ))}
+            {ideas.map(({ id, name, wide, x, y }) => (
+              <g class="map-idea" data-key={id === 'moon' ? '' : undefined}>
+                <rect x={x - wide / 2} y={y - 30} width={wide} height="60" rx="16"></rect>
+                <text x={x} y={y + 7}>
+                  {name}
+                </text>
+              </g>
+            ))}
+            {links.map(({ says, x, y }) => (
+              <text class="map-says">
+                {says.map((line, i) => (
+                  <tspan x={x} y={y + (i - (says.length - 1) / 2) * 18}>
+                    {line}
+                  </tspan>
+                ))}
+              </text>
+            ))}
+          </svg>
+        </div>
+
+        <div data-view="glossary" class="item-stage" hidden>
+          <div class="item-page">
+            <ItemCover title={words.title}>
+              <p slot="about">{words.about}</p>
+            </ItemCover>
+            <ul class="item-sheet item-rows words-of">
+              {WORDS.map(([id, page]) => (
+                <li>
+                  <b>{words.terms[id][0]}</b>
+                  <span>{words.terms[id][1]}</span>
+                  <span class="app-link">
+                    {app.page} {page}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </div>
+
+        <div data-view="know-first" class="item-stage" hidden>
+          <div class="item-page">
+            <ItemCover title={first.title} />
+            <ul class="item-sheet item-rows known">
+              {first.subjects.map(([name, what], i) => (
+                <li data-known={i < 2 ? '' : undefined}>
+                  <i>{i < 2 && <AppIcon name="tick" size={12} />}</i>
+                  <div>
+                    <b>{name}</b>
+                    <p>{what}</p>
+                  </div>
+                  <span class="app-push" data-quiet>
+                    {i < 2 ? first.know : first.goOver}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </div>
+
+        <div data-view="study-plan" class="item-stage" hidden>
+          <div class="item-page">
+            <ItemCover title={fill(plan.title, { day: format.monthDay(exam) })} />
+            <ul class="item-sheet item-rows days">
+              {DAYS.map(([step, pages, minutes], i) => (
+                <li>
+                  <span data-day={i}>{format.day(days[i]!)}</span>
+                  <div>
+                    <b>{plan.steps[step]}</b>
+                    <p>
+                      {pages ? `${app.plan.pages} ${pages}` : app.plan.quiz} ·{' '}
+                      {format.duration(minutes)}
+                    </p>
+                  </div>
+                  {i === 0 && (
+                    <span class="app-push" data-main>
+                      {plan.start}
+                    </span>
+                  )}
+                </li>
+              ))}
+            </ul>
+          </div>
+        </div>
+
+        <div
+          data-view="calendar"
+          class="weeks"
+          data-words={JSON.stringify({ month: seven.month, plan: plan.title, app: app.plan })}
+          hidden
+        >
+          <div class="app-strip">
+            <span>{wishes.home.name}</span>
+            <span data-current>{PLUGINS.calendar.name[locale]}</span>
+            <span>{wishes.home.settings}</span>
+          </div>
+          <p data-part="month">{format.month(today)}</p>
+          <div class="weekdays" aria-hidden="true">
+            {[1, 2, 3, 4, 5, 6, 0].map((day) => (
+              <span>{format.weekday(day)}</span>
+            ))}
+          </div>
+          <ul data-part="weeks" set:html={monthFrom(today, seven.month, app.plan, format)} />
+        </div>
+      </div>
+    </AppWindow>
+  </div>
+</section>

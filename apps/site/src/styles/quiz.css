@@ -1,0 +1,326 @@
+/* A quiz in the window of the app, each question on a card. The names that begin with `data-` are
+   set by `scripts/quiz.ts`. */
+
+.quiz {
+  overflow: hidden;
+  scrollbar-width: none;
+}
+.scene-play[data-engaged] .quiz {
+  overflow-y: auto;
+}
+@media (hover: none) {
+  .scene-play[data-taken] .quiz {
+    overflow-y: auto;
+  }
+}
+/* Nothing moves it there but whoever reads it. */
+.scene-play:not([data-plays]) .quiz {
+  overflow-y: auto;
+  scrollbar-width: thin;
+}
+/* Its questions, each a number to go to: white once it has an answer. */
+.quiz-map {
+  display: flex;
+  gap: 3px;
+  padding-inline-start: 8px;
+}
+.app-window .quiz-map button {
+  min-width: 25px;
+  height: 25px;
+  padding-inline: 4px;
+  border-radius: 9px;
+  corner-shape: squircle;
+  background: rgb(255 255 255 / 0.1);
+  color: #cfe3e8;
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-align: center;
+  transition:
+    background-color 0.2s,
+    color 0.2s;
+}
+.app-window .quiz-map button:hover {
+  box-shadow: inset 0 0 0 1.5px rgb(255 255 255 / 0.65);
+}
+.app-window .quiz-map [data-done] {
+  background: #fff;
+  color: var(--app-main);
+}
+.quiz .item-note b {
+  font-weight: inherit;
+}
+.quiz .item-note b:not([data-now]) {
+  display: none;
+}
+.quiz-finish {
+  margin-inline: auto 12px;
+  font-weight: 500;
+}
+
+/* The words of a question, its answers and what is said after begin at the same line. */
+.question {
+  --column: 52px;
+
+  margin-top: 16px;
+  padding-block: 20px 12px;
+  border-radius: 18px;
+  corner-shape: squircle;
+  background: #fff;
+}
+.question-ask {
+  display: flex;
+  gap: 8px;
+  padding-inline: 16px 20px;
+  font-size: 1.0625rem;
+  line-height: 1.65;
+}
+.question-number {
+  flex: none;
+  width: 28px;
+  color: var(--app-500);
+  font-size: 0.875rem;
+  font-weight: 600;
+  line-height: 28px;
+  text-align: center;
+}
+.choices {
+  display: grid;
+  gap: 2px;
+  margin-top: 12px;
+  padding-inline: 12px;
+}
+.app-window .choice {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 8px;
+  border-radius: 11px;
+  corner-shape: squircle;
+  font-size: 0.875rem;
+  line-height: 1.5;
+}
+.choice-says {
+  flex: 1;
+  min-width: 0;
+}
+.choice-letter {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border: 1.5px solid var(--app-edge);
+  border-radius: 50%;
+  color: var(--app-600);
+  font-size: 0.6875rem;
+  font-weight: 600;
+  line-height: 1;
+}
+.choice[aria-checked='true'] {
+  background: var(--app-chosen-wide);
+}
+.choice[aria-checked='true'] .choice-letter {
+  border-color: #1b7f98;
+  background: var(--app-chosen);
+  color: var(--app-chosen-words);
+}
+.question:not([data-checked]) .choice:hover:not([aria-checked='true']) {
+  background: var(--app-tint);
+}
+.question[data-checked] .choice {
+  cursor: default;
+}
+.choice .app-icon {
+  margin: 4px 1px 0;
+}
+.choice[data-right] {
+  background: rgb(0 112 78 / 0.1);
+}
+.choice[data-right] :is(.choice-letter, .app-icon) {
+  border-color: #00704e;
+  background: none;
+  color: #005c42;
+}
+.choice[data-right][aria-checked='true'] .choice-letter {
+  background: #00704e;
+  color: var(--app-50);
+}
+.choice[data-wrong] {
+  background: rgb(168 50 46 / 0.12);
+}
+.choice[data-wrong] :is(.choice-why, .app-icon) {
+  color: #97241f;
+}
+.choice[data-wrong] .choice-letter {
+  border-color: #97241f;
+  background: #97241f;
+  color: var(--app-50);
+}
+.choice-why {
+  display: block;
+  margin-top: 4px;
+  font-size: 0.8125rem;
+  line-height: 1.625;
+}
+.choice:not([data-wrong]) .choice-why,
+.choice:not([data-right]) > .app-icon:nth-last-child(2),
+.choice:not([data-wrong]) > .app-icon:last-child {
+  display: none;
+}
+
+.outcome {
+  margin-top: 12px;
+  margin-inline: var(--column) 20px;
+  font-size: 0.875rem;
+  line-height: 1.625;
+}
+.question:not([data-checked]) .outcome,
+.question[data-correct] .outcome-wrong,
+.question:not([data-correct]) .outcome-right {
+  display: none;
+}
+
+/* One quiet row for all that is about the question. */
+.question-does {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 4px;
+  min-height: 28px;
+  margin-top: 8px;
+  padding-inline: var(--column) 20px;
+}
+.app-window :is(.hint, .check) {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 28px;
+  padding-inline: 10px 12px;
+  border-radius: 11px;
+  corner-shape: squircle;
+  color: #3f4f55;
+  font-weight: 500;
+}
+.app-window .hint:hover:not([aria-disabled='true']) {
+  background: var(--app-tint);
+}
+.app-window .hint[aria-disabled='true'] {
+  color: #7c898e;
+  cursor: default;
+}
+/* Its words end where the text of the card does. */
+.app-window .hint {
+  margin-inline-end: -12px;
+}
+.question[data-picked]:not([data-checked]) .hint {
+  margin-inline-end: 0;
+}
+.question[data-hints='0'] .hint span + span,
+.question:not([data-hints='0']) .hint span:first-of-type {
+  display: none;
+}
+.app-window .check {
+  margin-inline-start: 8px;
+  background: var(--app-tint);
+  color: #12303a;
+}
+.app-window .check:hover {
+  background: var(--app-tint-over);
+}
+.app-window .check:active,
+.scene-play[data-pressed] .check {
+  background: var(--app-tint-down);
+}
+.scene-play[data-pressed] .question[data-hints='0'] .hint {
+  background: var(--app-tint);
+}
+.sure {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-inline-end: auto;
+  color: var(--app-500);
+}
+.app-window .sure button {
+  position: relative;
+  padding: 2px 6px;
+  color: #3f4f55;
+  font-weight: 500;
+}
+.app-window .sure button:disabled {
+  cursor: default;
+}
+/* The mark of a pencil around what was picked. */
+.sure svg {
+  position: absolute;
+  inset: -4px -6px;
+  width: calc(100% + 12px);
+  height: calc(100% + 8px);
+  overflow: visible;
+  fill: none;
+  stroke: var(--app-700);
+  stroke-width: 1.4;
+  stroke-linecap: round;
+  pointer-events: none;
+}
+.sure path {
+  vector-effect: non-scaling-stroke;
+}
+.sure button[aria-pressed='false'] svg,
+.question:is(:not([data-picked]), [data-checked]:not([data-sure])) .sure,
+.question:is(:not([data-picked]), [data-checked]) .check,
+.question[data-checked] .hint,
+.question[data-checked]:not([data-sure]) .question-does {
+  display: none;
+}
+
+/* Under the row, so that nothing moves when one comes. */
+.hints {
+  display: grid;
+  gap: 8px;
+  padding-inline: 20px;
+  color: #273336;
+  font-size: 0.875rem;
+  line-height: 1.5;
+}
+.hints p {
+  display: flex;
+  gap: 12px;
+}
+.hints .app-icon {
+  width: 20px;
+  height: 20px;
+  padding: 2.5px;
+  color: #b45309;
+}
+.question:not([data-hints='0']) .hints {
+  margin-block: 10px 6px;
+}
+.question[data-hints='0'] .hints p,
+.question[data-hints='1'] .hints p + p {
+  display: none;
+}
+.scene-play[data-plays] :is(.hints p, .outcome) {
+  animation: quiz-in 0.25s ease-out;
+}
+@keyframes quiz-in {
+  from {
+    opacity: 0;
+  }
+}
+@media (max-width: 640px) {
+  .question-ask {
+    padding-inline: 8px 14px;
+  }
+  .question {
+    --column: 44px;
+  }
+  .choices {
+    padding-inline: 4px;
+  }
+  .question-does,
+  .hints {
+    padding-inline: 12px 14px;
+  }
+}

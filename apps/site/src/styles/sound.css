@@ -1,0 +1,40 @@
+/* The switch for the sound, see `Sound.astro`. In the foot it is like the languages beside it. */
+.sound {
+  --ears: #5cc8da;
+
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-inline: -0.6rem;
+  padding: 0.4rem 0.6rem;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-size: 1.0625rem;
+  cursor: pointer;
+}
+.sound:hover {
+  background: color-mix(in srgb, currentColor 13%, transparent);
+}
+.sound:focus-visible {
+  outline: 3px solid currentColor;
+}
+.sound svg {
+  width: 1.3em;
+  height: 1.3em;
+}
+.sound[aria-pressed='true'] .sound-ears {
+  fill: var(--ears);
+}
+.sound[aria-pressed='true'] .sound-set {
+  mask: none;
+}
+.sound[aria-pressed='true'] .sound-off {
+  display: none;
+}
+/* There is no sound without script. */
+@media (scripting: none) {
+  .sound {
+    display: none;
+  }
+}

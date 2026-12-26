@@ -1,0 +1,229 @@
+---
+import Along from '../../components/Along.astro';
+import Brings from '../../components/Brings.astro';
+import Download from '../../components/Download.astro';
+import Explain from '../../components/Explain.astro';
+import Header from '../../components/Header.astro';
+import LastPage from '../../components/LastPage.astro';
+import Looks from '../../components/Looks.astro';
+import Painting from '../../components/Painting.astro';
+import Plan from '../../components/Plan.astro';
+import Quiz from '../../components/Quiz.astro';
+import Top from '../../components/Top.astro';
+import Page from '../../layouts/Page.astro';
+import { sizesOf } from '../../layout.ts';
+import { languagePaths } from '../../paths.ts';
+import { PAINTINGS } from '../../pictures/index.ts';
+import { textIn } from '../../text/index.ts';
+import '../../styles/home.css';
+
+export const getStaticPaths = () => languagePaths();
+
+const { home, shared } = textIn(Astro.currentLocale);
+const { hero, explains, along, looks, plans, asks, quiet, seat } = home;
+const name = shared.mark;
+---
+
+<Page title={home.title} description={home.description} page="home" wall="#cbbfe3" class="home">
+  <Header />
+  <Top />
+  <main>
+    <section class="room hero">
+      <div class="words">
+        <h1>{hero.title}</h1>
+        <p class="lead">{hero.lead}</p>
+        <Download />
+        <Brings words={hero.terms} />
+      </div>
+      <Painting
+        painting={PAINTINGS.fragonard}
+        sizes={sizesOf('100vw', 'max(79.7vh, min(58vw, 96vh))')}
+        alt={hero.painting}
+        label={hero.label}
+        isFirst
+      />
+    </section>
+
+    <section class="room scene explains">
+      <div class="words">
+        <h2>{explains.title}</h2>
+        <p>{explains.body}</p>
+      </div>
+      <Painting
+        painting={PAINTINGS.scroll}
+        sizes={sizesOf('min(78vw, 560px)', 'clamp(280px, 28.5vw, 540px)')}
+        alt={explains.painting}
+        label={explains.label}
+        mark={{ name, x: 79.5, y: 78.9, unit: 1.06, tone: 'ink', act: 'scene', wait: 2.4 }}
+      />
+      <Explain />
+    </section>
+
+    <div class="holds">
+      <section class="room scene along">
+        <div class="words">
+          <h2>{along.title}</h2>
+          <p>{along.body}</p>
+        </div>
+        <Painting
+          painting={PAINTINGS.buffalo}
+          sizes={sizesOf('100vw', '45vw')}
+          alt={along.painting}
+          label={along.label}
+          mark={{ name, x: 76.4, y: 31.6, unit: 0.48, tone: 'ink', act: 'read', wait: 3.1 }}
+          says={along.turn}
+        />
+        <div class="shot">
+          <Along />
+        </div>
+      </section>
+    </div>
+
+    <section class="room scene looks">
+      <div class="words">
+        <h2>{looks.title}</h2>
+        <p>{looks.body}</p>
+      </div>
+      <Painting
+        painting={PAINTINGS.astronomer}
+        sizes={sizesOf('100vw', '34vw')}
+        alt={looks.painting}
+        label={looks.label}
+        isSigned
+        mark={{ name, x: 56.2, y: 17.6, unit: 0.72, tone: 'light', act: 'look', wait: 2.8 }}
+      />
+      <Looks />
+    </section>
+
+    <section class="room scene plans">
+      <Painting
+        painting={PAINTINGS.shelves}
+        sizes="100vw"
+        alt={plans.painting}
+        label={plans.label}
+        mark={{
+          name,
+          x: 63.5,
+          y: 92.9,
+          unit: 0.3,
+          phone: { x: 58.8, y: 92.9, unit: 0.6 },
+          tone: 'light',
+          act: 'count',
+          wait: 2.2,
+        }}
+      />
+      <Plan>
+        <div class="words">
+          <h2>{plans.title}</h2>
+          <p>{plans.body}</p>
+        </div>
+      </Plan>
+    </section>
+
+    <section class="room scene asks">
+      <div class="words">
+        <h2>{asks.title}</h2>
+        <p>{asks.body}</p>
+      </div>
+      <Painting
+        painting={PAINTINGS.school}
+        sizes={sizesOf('100vw', 'clamp(420px, 47vw, 900px)')}
+        alt={asks.painting}
+        label={asks.label}
+        mark={{ name, x: 42.4, y: 76.8, unit: 0.56, tone: 'ink', act: 'ask', wait: 2.6 }}
+        says={asks.turn}
+      />
+      <Quiz />
+    </section>
+
+    <section class="room scene quiet">
+      <div class="words">
+        <h2>{quiet.title}</h2>
+        <p>{quiet.body}</p>
+      </div>
+      <Painting
+        painting={PAINTINGS.emir}
+        sizes="100vw"
+        alt={quiet.painting}
+        label={quiet.label}
+        mark={{
+          x: 7.2,
+          y: 98.3,
+          unit: 0.32,
+          phone: { x: 13.6, y: 98.3, unit: 0.68 },
+          tone: 'ink',
+          shadow: 0.35,
+        }}
+      />
+    </section>
+
+    <section class="room scene seat">
+      <div class="words">
+        <h2 set:html={seat.title} />
+        <Download />
+        <Brings words={seat.account} />
+      </div>
+      <Painting
+        painting={PAINTINGS.chair}
+        sizes={sizesOf('100vw', 'min(56vw, 80.06vh)')}
+        alt={seat.painting}
+        label={seat.label}
+        isSigned
+        mark={{
+          name,
+          x: 38.4,
+          y: 25.7,
+          unit: 0.98,
+          tone: 'light',
+          shadow: 0.35,
+          act: 'greet',
+          wait: 2.5,
+        }}
+      />
+    </section>
+  </main>
+
+  {/* Each comes when somebody is near it, so that the page itself stays small. */}
+  <script>
+    const comes = {
+      explain: async (scene: HTMLElement) =>
+        (await import('../../scripts/explain.ts')).explain(scene),
+      along: async (scene: HTMLElement) => (await import('../../scripts/along.ts')).along(scene),
+      looks: async (scene: HTMLElement) => (await import('../../scripts/looks.ts')).looks(scene),
+      plans: async (scene: HTMLElement) => (await import('../../scripts/plan.ts')).plans(scene),
+      quiz: async (scene: HTMLElement) => (await import('../../scripts/quiz.ts')).quiz(scene),
+      last: async (scene: HTMLElement) => (await import('../../scripts/sleep.ts')).sleep(scene),
+    };
+    const near = new IntersectionObserver(
+      (entries) => {
+        for (const { isIntersecting, target } of entries) {
+          if (!isIntersecting) continue;
+          near.unobserve(target);
+          const scene = target as HTMLElement;
+          // Without it a scene stands as it ends, so there is nothing to scroll through.
+          comes[scene.dataset['scene'] as keyof typeof comes](scene).catch(
+            () => delete scene.dataset['plays'],
+          );
+        }
+      },
+      { rootMargin: '100% 0px' },
+    );
+    for (const scene of document.querySelectorAll('[data-scene]')) near.observe(scene);
+
+    // This comes when somebody reaches for a switch, so that it is there for the click.
+    const player = () => import('../../scripts/player.ts').catch(() => null);
+    let taps = 0;
+    for (const sound of document.querySelectorAll<HTMLButtonElement>('.sound')) {
+      sound.onpointerenter = sound.onfocus = player;
+      sound.onclick = async () => {
+        if (++taps > 1) return;
+        const made = await player();
+        // Whoever has tapped again meanwhile has taken it back.
+        if (taps % 2) made?.toggle(sound);
+        taps = 0;
+      };
+    }
+  </script>
+
+  <LastPage />
+</Page>

@@ -1,0 +1,31 @@
+---
+import { textIn } from '../text/index.ts';
+import AiSign from './AiSign.astro';
+
+/** Which AI somebody can bring. The last two go through OpenCode, see the page to get started. */
+interface Props {
+  /** What stands over them. */
+  words: string;
+}
+const { words } = Astro.props;
+const { shared } = textIn(Astro.currentLocale);
+const ALL = [
+  ['gemini', 'Gemini'],
+  ['chatgpt', 'ChatGPT'],
+  ['claude', 'Claude'],
+  ['key', shared.apiKey],
+  ['local', shared.localModel],
+] as const;
+---
+
+<div class="brings">
+  <p>{words}</p>
+  <ul>
+    {ALL.map(([sign, name]) => (
+      <li>
+        <AiSign name={sign} />
+        {name}
+      </li>
+    ))}
+  </ul>
+</div>

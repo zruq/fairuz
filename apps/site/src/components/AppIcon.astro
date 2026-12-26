@@ -1,0 +1,56 @@
+---
+/** The icons of the app that are seen in its window (`apps/web/src/components/ui/icons.tsx`). */
+const ICONS = {
+  book: '<path d="M8 4.5C6.8 3.5 5 3 2.5 3v9c2.5 0 4.3.5 5.5 1.5 1.2-1 3-1.5 5.5-1.5V3C11 3 9.2 3.5 8 4.5zM8 4.5v9"/>',
+  back: '<path d="m10 4-4 4 4 4"/>',
+  bulb: '<path d="M6 12h4M6.5 14h3M5.75 10.25C4.6 9.4 4 8.25 4 6.75a4 4 0 0 1 8 0c0 1.5-.6 2.65-1.75 3.5V12h-4.5v-1.75Z"/>',
+  chat: '<path d="M14 8a5.5 5.5 0 0 1-8 4.9L2.5 13.5l.7-3.2A5.5 5.5 0 1 1 14 8Z"/>',
+  close: '<path d="m4 4 8 8M12 4l-8 8"/>',
+  compose:
+    '<path d="M7.5 2.5H4a1.5 1.5 0 0 0-1.5 1.5v8A1.5 1.5 0 0 0 4 13.5h8a1.5 1.5 0 0 0 1.5-1.5V8.5"/><path d="M11.6 2.2a1.4 1.4 0 0 1 2 2L8.4 9.4l-2.6.8.8-2.6z"/>',
+  copy: '<rect x="5.5" y="5.5" width="8" height="8" rx="1.5"/><path d="M10.5 3.5v-.5A1.5 1.5 0 0 0 9 1.5H4A1.5 1.5 0 0 0 2.5 3v5A1.5 1.5 0 0 0 4 9.5h.5"/>',
+  crop: '<path d="M4.5 1.5v9.5a.5.5 0 0 0 .5.5h9.5M1.5 4.5H11a.5.5 0 0 1 .5.5v9.5"/>',
+  down: '<path d="m4 6 4 4 4-4"/>',
+  file: '<path d="M9 1.75H4.5A1.25 1.25 0 0 0 3.25 3v10a1.25 1.25 0 0 0 1.25 1.25h7A1.25 1.25 0 0 0 12.75 13V5.5zM9 1.75V5.5h3.75"/>',
+  flag: '<path d="M3.5 14V2.5M3.5 3h8l-1.75 3 1.75 3h-8"/>',
+  highlight:
+    '<path d="m6 7.5-3.5 3.5v2h2L8 9.5M6 7.5l4-4 2.5 2.5-4 4M6 7.5l2.5 2.5M9.5 13.5h4.5"/>',
+  more: '<circle cx="3.5" cy="8" r="0.75" fill="currentColor"/><circle cx="8" cy="8" r="0.75" fill="currentColor"/><circle cx="12.5" cy="8" r="0.75" fill="currentColor"/>',
+  next: '<path d="m6 4 4 4-4 4"/>',
+  pause: '<path d="M5.5 3.5v9M10.5 3.5v9" stroke-width="2"/>',
+  pen: '<path d="M10.5 3.2a1.6 1.6 0 0 1 2.3 2.3L6 12.3l-3 .7.7-3z"/><path d="M9.4 4.3l2.3 2.3"/>',
+  plan: '<rect x="2.5" y="3" width="11" height="10.5" rx="1.5"/><path d="M2.5 6.5h11M5.5 1.75v2.5M10.5 1.75v2.5M5 9h2M5 11h4"/>',
+  play: '<path d="M5 3.2v9.6L12.8 8z" fill="currentColor"/>',
+  plus: '<path d="M8 3v10M3 8h10"/>',
+  quiz: '<rect x="2.5" y="2.5" width="11" height="11" rx="2"/><path d="m5.5 8 1.75 1.75L10.75 6"/>',
+  search: '<circle cx="7" cy="7" r="4.5"/><path d="m13.5 13.5-3.2-3.2"/>',
+  sidebar: '<rect x="2" y="2.75" width="12" height="10.5" rx="2"/><path d="M6 2.75v10.5"/>',
+  slider:
+    '<rect x="1.75" y="2.75" width="12.5" height="10.5" rx="2"/><path d="M4.75 8h1.5M10.25 8h1"/><circle cx="8.25" cy="8" r="1.75"/>',
+  stone:
+    '<path d="M9.11 12.82 12.82 6.89 6.89 3.18 3.18 9.11z" fill="currentColor" stroke-width="1"/>',
+  stopwatch: '<circle cx="8" cy="9" r="5"/><path d="M8 9V6.25M6.5 1.75h3M12.25 3.75l1 1"/>',
+  tick: '<path transform="translate(0 1.4) scale(.364)" stroke-width="5" d="M4 21C8 25 11 29 14 33 19 21 27 10 40 3"/>',
+  cross:
+    '<path transform="scale(.4)" stroke-width="5" d="M7 7c8 8 17 17 26 27M33 6C24 15 15 25 6 33"/>',
+  up: '<path d="M8 13V3.5M4 7.5l4-4 4 4"/>',
+};
+/** Those that point along the reading direction. */
+const TURNS: string[] = ['back', 'next', 'sidebar'];
+
+interface Props {
+  name: keyof typeof ICONS;
+  size?: number;
+}
+const { name, size = 14 } = Astro.props;
+---
+
+<svg
+  class="app-icon"
+  width={size}
+  height={size}
+  viewBox="0 0 16 16"
+  aria-hidden="true"
+  data-turns={TURNS.includes(name) ? '' : undefined}
+  set:html={ICONS[name]}
+/>

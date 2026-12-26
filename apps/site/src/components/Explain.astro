@@ -1,0 +1,160 @@
+---
+import { MARK_CUTS } from '@fairuz/brand';
+import { ASKED, placeOf, SOURCE, textOf, underOf } from '../book/rihla.ts';
+import { sizesOf } from '../layout.ts';
+import rihla12 from '../pictures/rihla-12.jpg';
+import rihla13 from '../pictures/rihla-13.jpg';
+import { textIn } from '../text/index.ts';
+import AppIcon from './AppIcon.astro';
+import AppTabs from './AppTabs.astro';
+import AppTools from './AppTools.astro';
+import AppWindow from './AppWindow.astro';
+import Picture from './Picture.astro';
+import Scene from './Scene.astro';
+import '../styles/explain.css';
+
+/**
+ * The app with two pages of a book: a line is selected and asked about, and Fairuz answers. Here it
+ * stands as that ends, and `scripts/explain.ts` plays it. It is only looked at, so there is no
+ * button in it, and what is drawn like one is hidden from a screen reader.
+ */
+const { app, home } = textIn(Astro.currentLocale);
+const { explains } = home;
+const { arc, nuqta } = MARK_CUTS.text;
+
+const BOOK = 'رحلة ابن بطوطة';
+const SCANS = [rihla12, rihla13];
+const PAGES = ['12', '13'];
+const { chat } = explains;
+/** Of every word of the line: its left edge and its width. */
+const words = ASKED.words.map(([, x, width]) => `${x} ${width}`).join();
+const inStyle = (place: Record<string, string>) =>
+  Object.entries(place)
+    .map(([name, value]) => `${name}:${value}`)
+    .join(';');
+---
+
+<Scene name="explain">
+  <AppWindow title={BOOK} lang="ar">
+    <div class="app-panes" role="group" aria-label={explains.app}>
+      <div class="app-book">
+        <AppTabs icon="file" title={BOOK} lang="ar" />
+        <AppTools fit={app.fit}>
+          <span class="app-number">
+            <b>{PAGES[0]}</b>
+            <b>{PAGES[1]}</b>
+          </span>
+          <span class="app-of" set:html={app.of} />
+        </AppTools>
+        <div class="app-reader" data-part="reader">
+          {SCANS.map((scan, page) => (
+            <div
+              class="app-page"
+              style={`--ground:#fffef6;aspect-ratio:${scan.width}/${scan.height}`}
+            >
+              <Picture
+                src={scan}
+                sizes={sizesOf('min(620px, 92vw)', '35vw')}
+                alt={explains.pages[page]!}
+              />
+              {page === SOURCE.page && (
+                <i class="app-source" data-part="source" style={inStyle(placeOf(SOURCE))} />
+              )}
+              {page === ASKED.page && (
+                <>
+                  <i
+                    class="app-strip"
+                    data-part="strip"
+                    data-words={words}
+                    style={inStyle(placeOf(ASKED))}
+                  />
+                  <span class="app-sign" aria-hidden="true" style={`top:${placeOf(ASKED).top}`}>
+                    <AppIcon name="chat" />
+                  </span>
+                  <div
+                    class="app-bar"
+                    data-part="bar"
+                    aria-hidden="true"
+                    style={inStyle(underOf(ASKED))}
+                  >
+                    <span>
+                      <AppIcon name="highlight" />
+                      {app.highlight}
+                    </span>
+                    <span data-part="ask">
+                      <AppIcon name="chat" />
+                      {app.ask}
+                    </span>
+                    <i />
+                    <span>
+                      <AppIcon name="copy" />
+                    </span>
+                  </div>
+                </>
+              )}
+            </div>
+          ))}
+        </div>
+      </div>
+
+      <div class="app-chat">
+        <div class="app-chat-head">
+          <span class="when-new">{app.newChat}</span>
+          <span class="when-sent">{chat.title}</span>
+          <AppIcon name="down" size={11} />
+          <span class="app-chat-tools" aria-hidden="true">
+            <AppIcon name="compose" size={15} />
+            <AppIcon name="more" size={15} />
+          </span>
+        </div>
+        <div class="app-scroll">
+          <p class="app-said" data-part="said">
+            <span class="app-chip">
+              <span lang="ar" dir="rtl">
+                {textOf(ASKED)}
+              </span>
+              <span>
+                {app.page} {PAGES[ASKED.page]}
+              </span>
+            </span>
+            {chat.asks}
+          </p>
+          <div class="app-reply">
+            <svg class="app-tutor" data-part="tutor" viewBox="0 0 24 24" aria-hidden="true">
+              <path fill="currentColor" d={arc}></path>
+              <polygon class="app-stone" points={nuqta}></polygon>
+            </svg>
+            <p class="app-thinks">{app.thinking}</p>
+            <div data-part="reply" set:html={chat.says} />
+          </div>
+        </div>
+        <div class="app-foot" aria-hidden="true">
+          <div class="app-box" data-part="box">
+            <p class="app-empty">
+              <span class="when-new">{app.first}</span>
+              <span class="when-sent">{app.next}</span>
+            </p>
+            <p class="app-writes">
+              <span class="app-chip" data-part="chip">
+                <span lang="ar" dir="rtl">
+                  {textOf(ASKED)}
+                </span>
+                <span>
+                  {app.page} {PAGES[ASKED.page]}
+                </span>
+              </span>
+              <span data-part="typed">{chat.asks}</span>
+              <i class="app-caret"></i>
+            </p>
+            <span class="app-add">
+              <AppIcon name="plus" />
+            </span>
+            <span class="app-send">
+              <AppIcon name="up" />
+            </span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </AppWindow>
+</Scene>

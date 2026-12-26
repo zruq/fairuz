@@ -1,0 +1,221 @@
+---
+import { getImage } from 'astro:assets';
+import { MARK_CUTS } from '@fairuz/brand';
+import { boxOf, linesOf, MARKED } from '../book/quixote.ts';
+import { sizesOf } from '../layout.ts';
+import { textIn } from '../text/index.ts';
+import AppIcon from './AppIcon.astro';
+import AppTabs from './AppTabs.astro';
+import AppTools from './AppTools.astro';
+import AppWindow from './AppWindow.astro';
+import Picture from './Picture.astro';
+import '../styles/explain.css';
+import '../styles/privacy-story.css';
+
+/**
+ * Somebody with a book, from making a project to closing Fairuz, and beside that what goes out
+ * meanwhile. `scripts/privacy-story.ts` plays it as they scroll. Without it, all of it stands one
+ * under the other, with the app as it is at the end.
+ */
+const { app, home, privacy } = textIn(Astro.currentLocale);
+const { parts, project } = home.along;
+const { steps, folder, ...story } = privacy.story;
+const { arc, nuqta } = MARK_CUTS.text;
+
+/** The page that is asked about, of the three in `MARKED`. */
+const ASKED = 1;
+const { text: line } = MARKED[ASKED]!;
+const small = await Promise.all(
+  MARKED.map(({ scan }) => getImage({ src: scan, width: 264, format: 'webp' })),
+);
+const searched = story.searched.replace('{query}', story.query);
+/** The files there (`docs/architecture.md`), each with what it is. */
+const FILES = [
+  ['library', folder.library],
+  ['fairuz.sqlite', folder.database],
+  ['profile.md', folder.profile],
+  ['plugins', folder.plugins],
+  ['logs', folder.logs],
+] as const;
+/** What lies on the wall in a step. */
+const PAGES: Partial<Record<keyof typeof steps, number[]>> = { starts: [0, 1, 2], asks: [ASKED] };
+const inStyle = (style: Record<string, string>) =>
+  Object.entries(style)
+    .map(([name, value]) => `${name}:${value}`)
+    .join(';');
+---
+
+<section class="room story" data-story>
+  {/* Before anything is drawn, because it takes room to scroll through. */}
+  <script is:inline>
+    if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      document.currentScript.parentElement.dataset.plays = '';
+    }
+  </script>
+  <div class="story-stage" data-part="stage">
+    <div class="story-steps">
+      {(Object.keys(steps) as (keyof typeof steps)[]).map((id) => {
+        const [does, goes, more] = steps[id];
+        return (
+          <div class="step" data-step={id}>
+            <p class="does">{does}</p>
+            <h2 class:list={{ nothing: id === 'reads' || id === 'closes' }}>{goes}</h2>
+            <p set:html={more} />
+            {(id === 'starts' || id === 'asks' || id === 'searches') && (
+              <div class="sent">
+                {PAGES[id]?.map((page) => (
+                  <img
+                    src={small[page]!.src}
+                    alt={parts[page]!.alt}
+                    width={small[page]!.attributes['width']}
+                    height={small[page]!.attributes['height']}
+                    loading="lazy"
+                  />
+                ))}
+                {id === 'asks' && (
+                  <>
+                    <span class="sent-says">{story.asks}</span>
+                    <span class="sent-line" lang="en" dir="ltr">
+                      {line}
+                    </span>
+                  </>
+                )}
+                {id === 'searches' && (
+                  <span class="sent-says">
+                    <AppIcon name="search" size={20} />
+                    {story.query}
+                  </span>
+                )}
+              </div>
+            )}
+          </div>
+        );
+      })}
+    </div>
+
+    <div class="story-shows">
+      <div class="story-app">
+        <AppWindow title={project}>
+          <div class="app-panes" role="group" aria-label={story.app}>
+            <div class="app-book">
+              <AppTabs icon="file" title={project} />
+              <AppTools fit={app.fit}>
+                <span class="app-number">
+                  {parts.slice(0, ASKED + 1).map(({ page }) => (
+                    <b>{page}</b>
+                  ))}
+                </span>
+                <span class="app-of">
+                  {parts.slice(0, ASKED + 1).map(({ place }) => (
+                    <b>{place}</b>
+                  ))}
+                </span>
+              </AppTools>
+              <div class="app-reader" data-part="reader">
+                {MARKED.map((marked, i) => (
+                  <div
+                    class="app-page"
+                    style={`--ground:#fffef9;aspect-ratio:${marked.scan.width}/${marked.scan.height}`}
+                  >
+                    <Picture
+                      src={marked.scan}
+                      sizes={sizesOf('min(620px, 92vw)', '32vw')}
+                      alt={parts[i]!.alt}
+                    />
+                    {i === ASKED && (
+                      <span class="story-mark" data-part="mark" style={inStyle(boxOf(marked))}>
+                        {linesOf(marked).map((each, j) => (
+                          <i style={`${inStyle(each)};--line:${j}`} />
+                        ))}
+                      </span>
+                    )}
+                  </div>
+                ))}
+              </div>
+            </div>
+            <div class="app-chat">
+              <div class="app-chat-head">
+                <span class="when-asks">{app.newChat}</span>
+                <span class="when-asked">{story.chat}</span>
+                <AppIcon name="down" size={11} />
+                <span class="app-chat-tools" aria-hidden="true">
+                  <AppIcon name="compose" size={15} />
+                  <AppIcon name="more" size={15} />
+                </span>
+              </div>
+              <div class="app-scroll">
+                <div class="app-reply story-first">
+                  <svg class="app-tutor" viewBox="0 0 24 24" aria-hidden="true">
+                    <path fill="currentColor" d={arc}></path>
+                    <polygon class="app-stone" points={nuqta}></polygon>
+                  </svg>
+                  <p>{story.first}</p>
+                </div>
+                <p class="app-said">
+                  <span class="app-chip">
+                    <span lang="en" dir="ltr">
+                      {line}
+                    </span>
+                    <span>
+                      {app.page} {parts[ASKED]!.page}
+                    </span>
+                  </span>
+                  {story.asks}
+                </p>
+                <div class="app-reply story-answer">
+                  <svg class="app-tutor" viewBox="0 0 24 24" aria-hidden="true">
+                    <path fill="currentColor" d={arc}></path>
+                    <polygon class="app-stone" points={nuqta}></polygon>
+                  </svg>
+                  <p class="app-step">{searched}</p>
+                  <div data-part="reply" set:html={story.says} />
+                </div>
+              </div>
+              <div class="app-foot" aria-hidden="true">
+                <div class="app-box">
+                  <p class="app-empty">{app.next}</p>
+                  <p class="app-writes">
+                    <span class="app-chip">
+                      <span lang="en" dir="ltr">
+                        {line}
+                      </span>
+                      <span>
+                        {app.page} {parts[ASKED]!.page}
+                      </span>
+                    </span>
+                    <span data-part="typed">{story.asks}</span>
+                    <i class="app-caret"></i>
+                  </p>
+                  <span class="app-add">
+                    <AppIcon name="plus" />
+                  </span>
+                  <span class="app-send">
+                    <AppIcon name="up" />
+                  </span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </AppWindow>
+      </div>
+      <div class="story-folder">
+        <p>Fairuz</p>
+        <ul>
+          {FILES.map(([name, what]) => (
+            <li>
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                {name.includes('.') ? (
+                  <path d="M6 2.5h8l4.5 4.5v14.5H6zM14 2.5V7h4.5" />
+                ) : (
+                  <path d="M2.5 5.5h7l2 2.5h10v11.5h-19z" />
+                )}
+              </svg>
+              <b dir="ltr">{name}</b>
+              <span>{what}</span>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>

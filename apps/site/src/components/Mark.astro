@@ -1,0 +1,67 @@
+---
+import { MARK_CUTS } from '@fairuz/brand';
+import type { Act } from '../scripts/marks.ts';
+
+/** Where the lowest corner of the stone stands, and one of the mark's 24 units, in percent. */
+export interface Place {
+  x: number;
+  y: number;
+  unit: number;
+}
+
+/**
+ * The whole logo, standing in a picture on the lowest corner of its stone. `scripts/marks.ts` moves
+ * it. Without an `act` it does nothing at all, not even when touched.
+ */
+export interface Props extends Place {
+  /** For the cut of the picture for a phone. */
+  phone?: Place;
+  /** `ink` on something light, `light` on something dark. */
+  tone: 'ink' | 'light';
+  /** How dark its shadow is, on what is painted in light. */
+  shadow?: number;
+  act?: Act;
+  /** Seconds before its first blink, so that no two blink together. */
+  wait?: number;
+  /** What it is, read out. Needed with an `act`. */
+  name?: string;
+}
+
+const { x, y, unit, phone, tone, shadow = 0, act, wait = 2, name } = Astro.props;
+const { arc, nuqta } = MARK_CUTS.display;
+const small = phone ?? { x, y, unit };
+
+const Tag = act ? 'button' : 'span';
+const place = [
+  `--x:${x}%;--y:${y}%;--u:${unit}%`,
+  `--phone-x:${small.x}%;--phone-y:${small.y}%;--phone-u:${small.unit}%`,
+  `--wait:${wait}s`,
+].join(';');
+---
+
+<Tag
+  class="mark"
+  type={act && 'button'}
+  aria-label={act && name}
+  data-tone={tone}
+  data-act={act}
+  style={place}
+>
+  {shadow > 0 && (
+    <svg class="mark-shadow" viewBox="0 0 24 24" aria-hidden="true">
+      <ellipse cx="13.2" cy="21.7" rx="4.6" ry="0.55" opacity={shadow} />
+    </svg>
+  )}
+  {act && (
+    <svg class="mark-ring" viewBox="0 0 24 24" aria-hidden="true">
+      <circle cx="12" cy="12" r="14" />
+      <circle cx="12" cy="12" r="14" />
+    </svg>
+  )}
+  <svg class="mark-drawing" viewBox="0 0 24 24" aria-hidden="true">
+    <path class="mark-arc" fill="currentColor" d={arc}></path>
+    <g class="mark-look">
+      <polygon class="mark-stone" points={nuqta}></polygon>
+    </g>
+  </svg>
+</Tag>

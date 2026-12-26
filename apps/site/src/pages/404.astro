@@ -1,0 +1,22 @@
+---
+import NotFound from '../components/NotFound.astro';
+import { pathTo } from '../paths.ts';
+import { FIRST, LOCALES } from '../text/index.ts';
+
+/**
+ * A host has one file for this, in the first language. Whoever looked for something under `/fr/`
+ * is sent on to the same page in French.
+ */
+const others = LOCALES.filter((locale) => locale !== FIRST).map((locale) => pathTo('home', locale));
+---
+
+<NotFound>
+  <script is:inline data-others={others.join(' ')}>
+    const { others } = document.currentScript.dataset;
+    const other = others.split(' ').find((home) => location.pathname.startsWith(home));
+    if (other) {
+      document.documentElement.style.visibility = 'hidden';
+      location.replace(`${other}404/`);
+    }
+  </script>
+</NotFound>

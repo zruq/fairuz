@@ -1,0 +1,130 @@
+---
+import { fill } from '../scripts/plan-words.ts';
+import { textIn } from '../text/index.ts';
+import AppIcon from './AppIcon.astro';
+import AppTabs from './AppTabs.astro';
+import AppWindow from './AppWindow.astro';
+import ItemCover from './ItemCover.astro';
+import Scene from './Scene.astro';
+import '../styles/quiz.css';
+
+/**
+ * A quiz of two questions. `scripts/quiz.ts` answers the first with the help of a hint, and leaves
+ * the second to whoever is looking. Here it stands as that ends.
+ */
+const { app, home } = textIn(Astro.currentLocale);
+const { quiz, project, turn } = home.asks;
+const LETTERS = ['A', 'B', 'C'];
+/** For an attribute that is there or not. */
+const on = (isOn: boolean) => (isOn ? '' : undefined);
+---
+
+<Scene name="quiz" turn={turn}>
+  <AppWindow title={project}>
+    <AppTabs icon="quiz" title={quiz.title} />
+    <div class="item-stage quiz" data-part="sheet" role="group" aria-label={home.asks.app}>
+      <div class="item-page">
+        <ItemCover title={quiz.title} isAlone>
+          <p slot="about">{app.quiz.practice}</p>
+          <Fragment slot="tools">
+            <div class="quiz-map" role="group" aria-label={app.quiz.questions}>
+              {quiz.questions.map((_, i) => (
+                <button
+                  type="button"
+                  data-done={on(i === 0)}
+                  aria-label={fill(app.quiz.question, { number: String(i + 1) })}
+                >
+                  {i + 1}
+                </button>
+              ))}
+            </div>
+            <span class="item-note" data-part="count">
+              {app.quiz.answered.map((count, i) => (
+                <b data-now={on(i === 1)}>{count}</b>
+              ))}
+            </span>
+            <span class="quiz-finish" aria-hidden="true">
+              {app.quiz.finish}
+            </span>
+          </Fragment>
+        </ItemCover>
+        {quiz.questions.map(({ ask, right, choices, hints, why }, i) => (
+          <div
+            class="question"
+            data-answer={right}
+            data-hints={i === 0 ? 1 : 0}
+            data-picked={on(i === 0)}
+            data-checked={on(i === 0)}
+            data-correct={on(i === 0)}
+          >
+            <p class="question-ask" id={`question-${i + 1}`}>
+              <span class="question-number">{i + 1}</span>
+              <span>{ask}</span>
+            </p>
+            <div class="choices" role="radiogroup" aria-labelledby={`question-${i + 1}`}>
+              {choices.map(([says, wrong], j) => (
+                <button
+                  type="button"
+                  role="radio"
+                  aria-checked={String(i === 0 && j === right) as 'true' | 'false'}
+                  tabindex={j === 0 ? 0 : -1}
+                  class="choice"
+                  data-right={on(i === 0 && j === right)}
+                >
+                  <span class="choice-letter">{LETTERS[j]}</span>
+                  <span class="choice-says">
+                    {says}
+                    {wrong && <span class="choice-why">{wrong}</span>}
+                  </span>
+                  <AppIcon name="tick" />
+                  <AppIcon name="cross" size={12} />
+                </button>
+              ))}
+            </div>
+            <div class="outcome" role="status" tabindex="-1">
+              {/* The rows show it, so it is only read out. */}
+              <p class="unseen outcome-right">{app.quiz.right}</p>
+              <p class="unseen outcome-wrong">
+                {app.quiz.wrong.replace('{letter}', LETTERS[right]!)}
+              </p>
+              <p>{why}</p>
+            </div>
+            <div class="question-does">
+              <div class="sure" role="group" aria-label={app.quiz.sure}>
+                <span aria-hidden="true">{app.quiz.sure}</span>
+                {app.quiz.levels.map((level) => (
+                  <button type="button" aria-pressed="false">
+                    <svg viewBox="0 0 100 40" preserveAspectRatio="none" aria-hidden="true">
+                      <path
+                        pathLength="1"
+                        d="M60 4C28 1 3 9 3 21 3 33 36 39 68 36 92 34 99 24 96 14 92 4 70 1 42 6"
+                      />
+                    </svg>
+                    {level}
+                  </button>
+                ))}
+              </div>
+              <button type="button" class="hint" data-does="hint">
+                <AppIcon name="bulb" />
+                <span>{app.quiz.hint}</span>
+                <span>{app.quiz.nextHint}</span>
+              </button>
+              <button type="button" class="check" data-does="check">
+                <AppIcon name="tick" />
+                {app.quiz.check}
+              </button>
+            </div>
+            <div class="hints" aria-live="polite">
+              {hints.map((hint) => (
+                <p>
+                  <AppIcon name="bulb" size={15} />
+                  <span>{hint}</span>
+                </p>
+              ))}
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  </AppWindow>
+</Scene>

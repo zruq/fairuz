@@ -1,0 +1,127 @@
+---
+import { sizesOf } from '../layout.ts';
+import { pathTo } from '../paths.ts';
+import aid from '../pictures/babel-aid.jpg';
+import app from '../pictures/babel-app.jpg';
+import plugin from '../pictures/babel-plugin.jpg';
+import translate from '../pictures/babel-translate.jpg';
+import trying from '../pictures/babel-try.jpg';
+import { PAINTINGS } from '../pictures/index.ts';
+import { CONTACT, ISSUES, REPO } from '../site.ts';
+import { textIn } from '../text/index.ts';
+import { BEGINS, type Box, FRONT, GOES, PAINTED, type PlaceName, PLACES, STAYS } from '../tower.ts';
+import AppIcon from './AppIcon.astro';
+import Glyph from './Glyph.astro';
+import Header from './Header.astro';
+import Mark from './Mark.astro';
+import Picture from './Picture.astro';
+
+/**
+ * One painting, which somebody climbs from the ground to the top. At each place people work on
+ * something that Fairuz needs too. `scripts/tower.ts` moves it. Without that, all the words stand one
+ * under the other beside the whole tower.
+ */
+const { shared, takePart } = textIn(Astro.currentLocale);
+const { places } = takePart;
+const file = (path: string) => `${REPO}/blob/main/${path}`;
+const MORE: Record<PlaceName, string> = {
+  aid: file('skills/README.md'),
+  try: file('docs/providers.md#what-was-never-tried'),
+  plugin: `${pathTo('plugins', Astro.currentLocale)}#make`,
+  app: file('docs/architecture.md'),
+  translate: file('CONTRIBUTING.md#add-a-language'),
+};
+const CLOSE = { aid, app, plugin, translate, try: trying };
+const all = (Object.keys(PLACES) as PlaceName[]).map((id) => ({
+  id,
+  ...PLACES[id],
+  close: CLOSE[id],
+  words: places[id],
+}));
+/** How much there is to scroll through, in screens. */
+const climb = BEGINS + all.length * (GOES + STAYS);
+
+const share = (part: number, of: number) => `${((part / of) * 100).toFixed(3)}%`;
+const placeOf = ([x, y, width, height]: Box) =>
+  [
+    `left:${share(x, PAINTED.width)}`,
+    `top:${share(y, PAINTED.height)}`,
+    `width:${share(width, PAINTED.width)}`,
+    `height:${share(height, PAINTED.height)}`,
+  ].join(';');
+/** As wide as it is when somebody is there, beside the words or over them. */
+const sizesFor = ([, , width]: Box, seen: number) =>
+  sizesOf(`${Math.round((width / seen) * 100)}vw`, `${Math.round((width / seen) * 61.5)}vw`);
+const { src, ground } = PAINTINGS.babel;
+---
+
+<section class="room tower" style={`--climb:${(climb * 100).toFixed(1)}svh`}>
+  <script is:inline>
+    document.currentScript.parentElement.dataset.plays = '';
+  </script>
+  <div class="tower-stage" data-part="stage">
+    <figure class="tower-view" data-part="view" style={`--ground:${ground}`}>
+      <div class="tower-plane wall-space" data-part="plane">
+        <Picture
+          {src}
+          sizes={sizesOf('130vw', 'max(62vw, 137vh)')}
+          alt={takePart.painting}
+          isFirst
+        />
+        {all.map(({ id, close, box, view, words }) => (
+          <div class="tower-close" data-close={id} style={placeOf(box)}>
+            <Picture src={close} sizes={sizesFor(box, view[2])} alt={words.seen} />
+          </div>
+        ))}
+        <Mark name={shared.mark} x={36.4} y={95.3} unit={0.095} tone="ink" act="greet" wait={2.4} />
+      </div>
+      <figcaption class="label on-painting" set:html={takePart.label} />
+    </figure>
+    <div class="tower-words">
+      <Header />
+      <div class="places">
+        <div class="place" data-here style={`--wall:${FRONT.wall};--ink:${FRONT.ink}`}>
+          <h1>{takePart.heading}</h1>
+          <p class="lead">{takePart.lead}</p>
+          <p class="ways">
+            <a class="button" href={REPO}>
+              <Glyph name="github" />
+              {takePart.github}
+            </a>
+          </p>
+        </div>
+        {all.map(({ id, wall, ink, ideas, words }) => (
+          <div class="place" id={id} tabindex="-1" style={`--wall:${wall};--ink:${ink}`}>
+            <h2>{words.title}</h2>
+            <p>{words.body}</p>
+            {words.ideas.length > 0 && (
+              <ul class="ideas">
+                {words.ideas.map(([title, about], i) => (
+                  <li>
+                    <a href={`${ISSUES}/new?title=${encodeURIComponent(ideas[i]!)}`}>
+                      <AppIcon name="bulb" size={20} />
+                      {title}
+                    </a>
+                    <small>{about}</small>
+                  </li>
+                ))}
+              </ul>
+            )}
+            <p class="ways">
+              <a class="button" href={MORE[id]}>
+                {words.more}
+              </a>
+              {id === 'translate' && <a href={`mailto:${CONTACT}`}>{takePart.write}</a>}
+            </p>
+          </div>
+        ))}
+      </div>
+      <nav class="floors" aria-label={takePart.floors}>
+        {/* As in the tower: the ground is at the bottom. */}
+        {all.toReversed().map(({ id, words }) => (
+          <a href={`#${id}`}>{words.name}</a>
+        ))}
+      </nav>
+    </div>
+  </div>
+</section>

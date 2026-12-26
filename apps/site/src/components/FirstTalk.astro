@@ -1,0 +1,83 @@
+---
+import { MARK_CUTS } from '@fairuz/brand';
+import { textIn } from '../text/index.ts';
+import AppWindow from './AppWindow.astro';
+import '../styles/first-talk.css';
+
+/**
+ * The first talk about a book, with every way it can go. `scripts/get-started.ts` shows what follows
+ * from what was picked.
+ */
+const { app, start } = textIn(Astro.currentLocale);
+const { talk } = start;
+const { arc, nuqta } = MARK_CUTS.text;
+---
+
+<div class="tabs talk-books" role="group" aria-label={talk.books}>
+  {Object.entries(talk.list).map(([id, { title }], i) => (
+    <button type="button" data-book={id} aria-pressed={i === 0 ? 'true' : 'false'}>
+      {title}
+    </button>
+  ))}
+</div>
+<AppWindow>
+  <div class="talk-panel" data-part="talk" aria-live="polite">
+    {Object.entries(talk.list).map(([id, { says, asks, answers }], i) => (
+      <div class="talk" data-talk={id} hidden={i > 0}>
+        <div class="talk-turn">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path fill="currentColor" d={arc}></path>
+            <polygon class="app-stone" points={nuqta}></polygon>
+          </svg>
+          <p>{says}</p>
+          <p class="talk-asks">{asks}</p>
+        </div>
+        <div class="talk-replies" data-part="answers">
+          {answers.map(({ say }) => (
+            <button type="button">{say}</button>
+          ))}
+        </div>
+        {answers.map(({ say, reply, name, purpose, starts }) => (
+          <div class="talk-goes" data-part="answered" hidden>
+            <p class="talk-said">{say}</p>
+            <div class="talk-goes" data-part="reply" hidden>
+              <div class="talk-turn">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path fill="currentColor" d={arc}></path>
+                  <polygon class="app-stone" points={nuqta}></polygon>
+                </svg>
+                <p>{reply}</p>
+                <dl>
+                  <dt>{app.project}</dt>
+                  <dd class="talk-name">{name}</dd>
+                  <dt>{app.purpose}</dt>
+                  <dd>{purpose}</dd>
+                </dl>
+              </div>
+              <div class="talk-replies" data-part="starts">
+                <p class="talk-asks">{app.whereStart}</p>
+                {starts.map(([what, leads]) => (
+                  <button type="button">
+                    <b>{what}</b>
+                    <small>{leads}</small>
+                  </button>
+                ))}
+              </div>
+              {starts.map(([what]) => (
+                <p class="talk-said" data-part="started" hidden>
+                  {what}
+                </p>
+              ))}
+              <p class="talk-over" data-part="over" hidden>
+                {talk.over}{' '}
+                <button type="button" data-part="again">
+                  {talk.again}
+                </button>
+              </p>
+            </div>
+          </div>
+        ))}
+      </div>
+    ))}
+  </div>
+</AppWindow>

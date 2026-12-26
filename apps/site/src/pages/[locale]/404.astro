@@ -1,0 +1,10 @@
+---
+import NotFound from '../../components/NotFound.astro';
+import { FIRST, LOCALES } from '../../text/index.ts';
+
+/** In every language but the first, which `404.astro` beside this folder has. */
+export const getStaticPaths = () =>
+  LOCALES.filter((locale) => locale !== FIRST).map((locale) => ({ params: { locale } }));
+---
+
+<NotFound />

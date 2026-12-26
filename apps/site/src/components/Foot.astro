@@ -1,0 +1,17 @@
+---
+import type { PageName } from '../text/index.ts';
+import '../styles/foot.css';
+import Languages from './Languages.astro';
+import Links from './Links.astro';
+
+/** At the end of every page but the first, which has `LastPage.astro`. */
+interface Props {
+  page?: PageName;
+}
+const { page } = Astro.props;
+---
+
+<footer class="foot">
+  <Links {page} />
+  <Languages {page} />
+</footer>

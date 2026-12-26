@@ -1,0 +1,55 @@
+---
+import { MARK_CUTS, OPTICAL_SCALE, WORDMARKS } from '@fairuz/brand';
+import { textIn } from '../text/index.ts';
+import AppIcon from './AppIcon.astro';
+import '../styles/app.css';
+
+/** The window of the app, as it stands on a desktop. Its head is only drawn: nothing in it works. */
+interface Props {
+  /** What the project is called. Without one it is a part of a window, with no head. */
+  title?: string;
+  lang?: string;
+}
+const { title, lang } = Astro.props;
+const { app, script } = textIn(Astro.currentLocale);
+const { arc, nuqta } = MARK_CUTS.text;
+const word = WORDMARKS[script];
+const scale = 0.105 * OPTICAL_SCALE[script];
+---
+
+<div class="app-window" data-part="window">
+  <div class="app-in">
+    {title && (
+      <div class="app-head" aria-hidden="true">
+        <span class="app-name">
+          <AppIcon name="sidebar" size={16} />
+          <svg class="app-mark" viewBox="0 0 24 24">
+            <path fill="currentColor" d={arc}></path>
+            <polygon class="app-stone" points={nuqta}></polygon>
+          </svg>
+          <svg
+            class="app-word"
+            width={(word.width * scale).toFixed(2)}
+            height={(word.height * scale).toFixed(2)}
+            viewBox={word.viewBox}
+          >
+            <path fill="currentColor" d={word.ink}></path>
+            <path class="app-stone" d={word.stone}></path>
+          </svg>
+          <span class="app-slash">/</span>
+          <span class="app-project" lang={lang} dir="auto">
+            {title}
+          </span>
+        </span>
+        <span class="app-search">
+          <AppIcon name="search" />
+          <span>{app.search}</span>
+        </span>
+        <span class="app-close">
+          <AppIcon name="close" size={12} />
+        </span>
+      </div>
+    )}
+    <slot />
+  </div>
+</div>

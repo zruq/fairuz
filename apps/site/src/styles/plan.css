@@ -1,0 +1,975 @@
+/* A plan asked for in a chat, and the plan. The names that begin with `data-` are set by
+   `scripts/plan.ts`; without it everything stands as it was made. */
+
+.plans-ask {
+  grid-area: asked;
+  align-self: start;
+  width: 100%;
+  max-width: 500px;
+}
+.plans-plan {
+  grid-area: shot;
+}
+[data-scene='plans'] {
+  --window: min(clamp(560px, 50vw, 860px), max(100svh - 64px, 560px));
+  --above: clamp(40px, 4.6vw, 84px);
+  --rests: 800px;
+  --long: calc(1300px + var(--rests));
+}
+/* That is for the plan. The chat is as high as what is in it. */
+.plans-ask .app-window {
+  --window: auto;
+}
+[data-scene='plans'] .stage-in {
+  display: grid;
+  grid-template:
+    'words shot' auto
+    'asked shot' 1fr / minmax(0, 1fr) calc(clamp(420px, 43vw, 760px) - var(--pad));
+  column-gap: clamp(32px, 5.6vw, 110px);
+  padding-inline: var(--pad);
+}
+
+/* The chat -------------------------------------------------------------------------------------- */
+
+.plans-chat {
+  --turn: 26px;
+
+  position: relative;
+  padding: 18px;
+  background: #fff;
+  font-size: 0.875rem;
+  line-height: 1.5;
+}
+.plans-chat .app-said {
+  max-width: 88%;
+  padding: 10px 14px;
+}
+.plans-reply {
+  margin-top: 18px;
+  padding-inline: var(--turn) 0;
+}
+.plans-reply .app-tutor {
+  top: 1px;
+  width: 17px;
+  height: 17px;
+}
+.plans-reply p + p {
+  margin-top: 4px;
+}
+/* Where it is written. */
+.plans-chat .app-foot {
+  margin: 16px -6px -6px;
+}
+/* Until something is there, in the order it comes. */
+[data-scene='plans'][data-tells]:not([data-made]) .app-done,
+[data-scene='plans'][data-tells]:not([data-offered]) .app-offer {
+  opacity: 0;
+}
+[data-scene='plans'][data-tells]:not([data-offered]) .app-offer {
+  translate: 0 10px;
+}
+[data-scene='plans'][data-tells] .plans-says .word:not([data-said]) {
+  opacity: 0;
+}
+[data-scene='plans'][data-tells] .app-offer {
+  transition:
+    translate 0.45s cubic-bezier(0.2, 0.8, 0.25, 1),
+    opacity 0.25s;
+}
+[data-scene='plans'][data-tells] .word {
+  transition: opacity 0.2s;
+}
+[data-scene='plans'][data-thinking] .app-doing {
+  opacity: 1;
+}
+[data-scene='plans'][data-thinking] .plans-chat .app-tutor .app-stone {
+  transform-origin: 12px 13px;
+  animation: mark-swing 1.7s infinite;
+}
+[data-scene='plans'][data-pressed] .app-offer {
+  background: var(--app-tint-down);
+}
+/* The window has the book open, and the plan comes in a tab after it. */
+.plans-stage {
+  position: relative;
+  display: flex;
+  min-height: 0;
+  flex: 1;
+  flex-direction: column;
+}
+.plans-book {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: var(--app-200);
+  visibility: hidden;
+}
+[data-scene='plans']:is([data-tells], [data-opening]) .plans-book {
+  visibility: visible;
+}
+.plans-page {
+  padding: 8px;
+}
+[data-scene='plans']:not([data-tells]) .plans-tab {
+  background: none;
+  color: var(--app-600);
+}
+[data-scene='plans'][data-tells] .plans-tab + .app-tab {
+  display: none;
+}
+[data-scene='plans'][data-tells] .plan {
+  opacity: 0;
+}
+[data-scene='plans'][data-opened] .plan {
+  animation: plan-opens 0.35s ease-out backwards;
+}
+@keyframes plan-opens {
+  from {
+    opacity: 0;
+    translate: 0 14px;
+  }
+}
+/* A narrow window has room for one of the two. */
+@container (max-width: 480px) {
+  [data-scene='plans']:not([data-tells]) .plans-tab {
+    display: none;
+  }
+}
+[data-scene='plans'][data-opening] .plan-day {
+  animation: plan-comes 0.35s calc(0.25s + var(--i) * 0.05s) ease-out backwards;
+}
+@keyframes plan-comes {
+  from {
+    opacity: 0;
+    translate: 0 10px;
+  }
+}
+
+/* The plan ------------------------------------------------------------------------------------- */
+
+.plan {
+  position: relative;
+  display: flex;
+  min-height: 0;
+  flex: 1;
+  flex-direction: column;
+  cursor: default;
+}
+.plan button {
+  transition: background-color 0.15s;
+}
+.app-window .plan-options {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 11px;
+  corner-shape: squircle;
+  color: #d6e8ed;
+}
+.app-window .plan-options:is(:hover, [aria-expanded='true']) {
+  background: rgb(255 255 255 / 0.18);
+}
+/* What it is made for. That is only said here, and changed in the menu. */
+.plan-facts {
+  display: flex;
+  flex: 1 1 auto;
+  flex-wrap: wrap;
+  gap: 2px 18px;
+  padding-inline-start: 8px;
+  color: var(--app-on-ink);
+}
+.plan-facts > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+/* The month they are at, and the way to any day. */
+.app-window .plan-when {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 34px;
+  margin-inline: 8px 10px;
+  padding-inline: 11px;
+  border-radius: 11px;
+  corner-shape: squircle;
+  background: rgb(255 255 255 / 0.13);
+  font-weight: 500;
+}
+.app-window .plan-when:is(:hover, [aria-expanded='true']) {
+  background: rgb(255 255 255 / 0.17);
+}
+.app-window .plan-when[aria-expanded='true'] {
+  box-shadow: inset 0 0 0 1.5px #6fd6ea;
+}
+.plan-when .app-icon {
+  color: #d6e8ed;
+}
+/* As wide as the longest month, so that it stands still while they scroll. */
+.plan-when > span {
+  min-width: 8.5em;
+  flex: 1;
+}
+.plan-when > span::first-letter {
+  text-transform: uppercase;
+}
+.plan-lacks {
+  padding: 10px 22px;
+  color: var(--app-600);
+  font-size: 0.75rem;
+}
+.plan-lacks button {
+  margin-inline-start: 5px;
+  color: #03667c;
+  font-weight: 500;
+}
+.plan-lacks button:hover {
+  text-decoration: underline;
+}
+.plan-news {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 2px;
+  padding-block: 4px;
+  padding-inline: 22px 12px;
+  background: #eaf7f8;
+  color: var(--app-chosen-words);
+  font-size: 0.75rem;
+  line-height: 1.45;
+  animation: plan-comes 0.25s ease-out;
+}
+.plan-news p {
+  flex: 1 1 15rem;
+  padding-block: 4px;
+}
+.plan-news > div {
+  display: flex;
+  gap: 2px;
+}
+.plan-news button {
+  height: 28px;
+  padding-inline: 12px;
+  border-radius: 11px;
+  corner-shape: squircle;
+  font-weight: 500;
+}
+.plan-news button:hover {
+  background: var(--app-tint);
+}
+.plan-news [data-part='undo'] {
+  background: var(--app-tint);
+}
+.plan-news [data-part='undo']:hover {
+  background: var(--app-tint-over);
+}
+
+.plan-days {
+  overflow-y: auto;
+  scrollbar-gutter: stable;
+  scrollbar-width: thin;
+}
+/* The wheel moves the website, until somebody has clicked in it. */
+[data-scene='plans'][data-acts]:not([data-engaged]) .plan-days {
+  overflow: hidden;
+}
+@media (hover: none) {
+  [data-scene='plans'][data-acts][data-used] .plan-days {
+    overflow-y: auto;
+  }
+}
+.plan-day {
+  display: grid;
+  grid-template-columns: 84px minmax(0, 1fr);
+  column-gap: 12px;
+  padding-block: 8px;
+  padding-inline: 22px 10px;
+  outline: none;
+}
+.plan-day h3 {
+  padding-top: 9px;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  line-height: 1.5;
+}
+.plan-day:first-child h3 > :first-child {
+  color: #03667c;
+}
+.plan-sum {
+  display: block;
+  color: var(--app-600);
+  font-size: 0.75rem;
+  font-weight: 400;
+}
+.plan-day[data-far] h3 {
+  padding-top: 4px;
+  color: var(--app-700);
+  font-weight: 400;
+}
+.plan-exam {
+  padding: 4px 10px;
+  font-weight: 600;
+}
+.plan-none {
+  padding: 9px 10px;
+  color: var(--app-600);
+}
+
+/* A row, or the open one as a card. */
+.plan-row {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  gap: 13px;
+  padding: 6px 10px;
+  border-radius: 11px;
+  corner-shape: squircle;
+}
+.plan-row:hover {
+  background: var(--app-tint);
+}
+.plan-what {
+  min-width: 0;
+  flex: 1;
+}
+.plan-name {
+  display: block;
+  font-weight: 500;
+}
+.plan-uses {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  margin-top: 2px;
+  color: var(--app-600);
+  font-size: 0.75rem;
+}
+.plan-time {
+  flex: none;
+  color: var(--app-600);
+  font-size: 0.75rem;
+}
+.plan [data-far] .plan-row {
+  padding-block: 4px;
+}
+.plan [data-far] .plan-row :is(.plan-stack, .plan-uses) {
+  display: none;
+}
+.plan [data-far] .plan-row .plan-name {
+  color: var(--app-700);
+  font-weight: 400;
+}
+.plan-item[data-open] .plan-row,
+.plan-item:not([data-open]) .plan-card,
+.plan-item[data-done] :is(.plan-done, [data-does='another']),
+.plan-item:not([data-done]) .plan-undone,
+.plan-item[data-done] .plan-row > .plan-time,
+.plan-item:not([data-done]) .plan-tick,
+.plan-day .plan-reason {
+  display: none;
+}
+.plan-item[data-done] .plan-row .plan-name {
+  color: var(--app-600);
+  font-weight: 400;
+}
+.plan-card {
+  display: flex;
+  gap: 24px;
+  margin-block: 4px;
+  padding: 16px;
+  border-radius: 18px;
+  corner-shape: squircle;
+  background: var(--app-100);
+  outline: none;
+}
+/* It stands out from its day, whichever ground that has. */
+.item-rows > :nth-child(even of :not([hidden])) .plan-card {
+  background: #fff;
+}
+.plan-item[data-picked] .plan-card {
+  animation: plan-comes 0.25s ease-out;
+}
+.plan-about {
+  min-width: 0;
+  flex: 1;
+}
+.plan-about .plan-name {
+  font-size: 1.0625rem;
+  font-weight: 600;
+  line-height: 1.35;
+  text-wrap: balance;
+}
+.plan-why {
+  display: flex;
+  gap: 8px;
+  margin-top: 7px;
+  color: var(--app-700);
+  line-height: 1.55;
+}
+.plan-why svg {
+  width: 19px;
+  height: 19px;
+  flex: none;
+}
+.plan-about .plan-uses {
+  margin-top: 9px;
+}
+.plan-about .plan-time::before {
+  margin-inline: 2px 7px;
+  content: '·';
+}
+.plan-does {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 13px;
+}
+.plan-does button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 32px;
+  padding: 4px 13px;
+  border-radius: 11px;
+  corner-shape: squircle;
+  font-weight: 500;
+}
+.plan-does .plan-done {
+  background: var(--app-main);
+  color: #fff;
+}
+.plan-does .plan-done:hover {
+  background: #1a586a;
+}
+.plan-does button:not(.plan-done):is(:hover, [aria-expanded='true']) {
+  background: var(--app-tint);
+}
+.plan-does .plan-undone {
+  background: var(--app-tint);
+}
+
+/* A sheet, with others under it when it is of a book. Its measures go by its width. */
+.plan-stack {
+  --sheet: 38px;
+  --peek: 3px;
+  --peek-down: 3px;
+
+  position: relative;
+  width: calc(var(--sheet) + 2 * var(--peek));
+  flex: none;
+  align-self: flex-start;
+  padding-top: calc(2 * var(--peek-down));
+}
+.plan-card .plan-stack {
+  --sheet: 104px;
+  --peek: 9px;
+  --peek-down: 14px;
+}
+.plan-stack:not([data-face='book']) {
+  padding-top: 0;
+}
+.plan-stack i,
+.plan-sheet {
+  display: block;
+  width: var(--sheet);
+  aspect-ratio: 100 / 128;
+  border-radius: 3px;
+  background: #fff;
+  box-shadow: 0 0 0 1px rgb(12 22 25 / 0.18);
+}
+.plan-stack i {
+  position: absolute;
+  top: 0;
+  inset-inline-start: calc(2 * var(--peek));
+}
+.plan-stack i + i {
+  top: var(--peek-down);
+  inset-inline-start: var(--peek);
+}
+.plan-sheet {
+  position: relative;
+}
+.plan-sheet > :is(img, svg:not(.plan-tick)) {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: inherit;
+}
+.plan-sheet :is(.line, .pen, .tick) {
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.plan-sheet .line {
+  stroke: #b4c0c4;
+  stroke-width: 6;
+}
+.plan-sheet .strong {
+  stroke: #7d8c92;
+}
+.plan-stack[data-face='talk'] .plan-sheet {
+  background: #e4f3f5;
+}
+.plan-stack[data-face='talk'] .line {
+  stroke: #9fc3ca;
+}
+.plan-sheet .ink {
+  fill: #123640;
+}
+.plan-sheet .said {
+  fill: #fff;
+}
+.plan-sheet .said-line {
+  stroke: #c3ced1;
+}
+.plan-sheet .picked {
+  fill: #cfeaee;
+}
+.plan-sheet .ring {
+  fill: #fff;
+  stroke: #93a2a7;
+  stroke-width: 2.5;
+}
+.plan-sheet .full {
+  fill: var(--app-stone);
+}
+.plan-sheet .tick {
+  stroke: #fff;
+  stroke-width: 2.4;
+}
+.plan-sheet .picked-line {
+  stroke: #5aa3b2;
+}
+/* A whiteboard. */
+.plan-stack:is([data-face='plexus'], [data-face='shoulder']) .plan-sheet {
+  background: radial-gradient(circle, #cfd8da 0.7px, transparent 1px) 0 0 / calc(var(--sheet) / 8)
+    calc(var(--sheet) / 8) #fff;
+}
+.plan-sheet .pen {
+  stroke: #1b3a44;
+  stroke-width: 3;
+}
+.plan-sheet .thin {
+  stroke-width: 2.4;
+}
+.plan-sheet .accent {
+  stroke: #c05a3c;
+}
+.plan-tick {
+  overflow: visible;
+  flex: none;
+  width: 24px;
+  fill: none;
+  stroke: #00704e;
+  stroke-width: 4.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.plan [data-far] .plan-tick {
+  width: 16px;
+}
+.plan-sheet .plan-tick {
+  position: absolute;
+  right: 8%;
+  bottom: 8%;
+  width: 46%;
+}
+.plan-row .plan-sheet .plan-tick {
+  display: none;
+}
+.plan-item[data-ticked] .plan-tick path {
+  stroke-dasharray: 60;
+  animation: plan-ticks 0.4s ease-out;
+}
+@keyframes plan-ticks {
+  from {
+    stroke-dashoffset: 60;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+/* What has no room. */
+.plan-out h3 {
+  padding: 8px 22px;
+  background: var(--app-200);
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+.plan-out li {
+  padding: 6px 10px;
+}
+.plan-reason {
+  padding-inline: 10px;
+  color: var(--app-600);
+  font-size: 0.75rem;
+}
+
+/* What hangs from a button ---------------------------------------------------------------------- */
+
+.plan-popup,
+.plan-dialog {
+  background: #fff;
+  box-shadow:
+    0 0 1px rgb(15 40 48 / 0.35),
+    0 2px 5px rgb(15 40 48 / 0.08),
+    0 12px 28px -8px rgb(15 40 48 / 0.26);
+}
+.plan-popup {
+  position: absolute;
+  z-index: 4;
+  border-radius: 15px;
+  corner-shape: squircle;
+  animation: plan-comes 0.14s ease-out;
+}
+.plan-menu {
+  min-width: 190px;
+  max-height: 248px;
+  padding: 4px;
+  overflow-y: auto;
+  scrollbar-width: thin;
+}
+.plan-menu button {
+  display: flex;
+  width: 100%;
+  min-height: 28px;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 9px;
+  border-radius: 11px;
+  corner-shape: squircle;
+}
+.plan-menu button:is(:hover, :focus-visible) {
+  background: var(--app-tint);
+  outline: none;
+}
+.plan-menu button > span {
+  flex: 1;
+}
+.plan-menu .app-icon {
+  color: #4c5b61;
+}
+.plan-menu small {
+  color: var(--app-500);
+  font-size: 0.75rem;
+}
+
+/* A month to pick a day from. */
+.plan-month {
+  --day: 36px;
+
+  width: calc(7 * var(--day) + 24px);
+  padding: 12px;
+}
+.plan-month-head {
+  display: grid;
+  grid-template-columns: var(--day) minmax(0, 1fr) var(--day);
+  place-items: center;
+  height: 32px;
+}
+.plan-month-head > span {
+  font-weight: 600;
+}
+.plan-month-head > span::first-letter {
+  text-transform: uppercase;
+}
+.plan-month-head button {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 11px;
+  corner-shape: squircle;
+  color: #4c5b61;
+}
+.plan-week,
+.plan-month-days {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  text-align: center;
+}
+.plan-week {
+  color: var(--app-500);
+  font-size: 0.6875rem;
+  line-height: 28px;
+}
+.plan-month-days button {
+  height: var(--day);
+  border-radius: 11px;
+  corner-shape: squircle;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+.plan-month-days [data-beside] {
+  color: var(--app-500);
+}
+.plan-month button:enabled:hover {
+  background: var(--app-tint);
+}
+.plan-month button:disabled {
+  color: #7c898e;
+  cursor: default;
+  opacity: 0.65;
+}
+.app-window .plan-month-days [aria-current] {
+  background: var(--app-chosen);
+  color: var(--app-chosen-words);
+  font-weight: 600;
+}
+.plan-month > button {
+  width: 100%;
+  height: 28px;
+  margin-top: 4px;
+  border-radius: 11px;
+  corner-shape: squircle;
+  color: #3f4f55;
+  font-weight: 500;
+  text-align: center;
+}
+
+/* The time there is, over the whole window ------------------------------------------------------- */
+
+.plan-over {
+  position: absolute;
+  z-index: 5;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  border-radius: inherit;
+  background: rgb(15 40 48 / 0.4);
+}
+.plan-dialog {
+  width: 100%;
+  max-width: 448px;
+  max-height: 100%;
+  padding: 20px;
+  overflow-y: auto;
+  border-radius: 18px;
+  corner-shape: squircle;
+  cursor: default;
+}
+.plan-dialog > p:first-child {
+  font-weight: 600;
+}
+.plan-dialog > p + p {
+  margin-top: 4px;
+  color: var(--app-600);
+  font-size: 0.75rem;
+}
+.plan-dialog :is(button, label) {
+  border-radius: 11px;
+  corner-shape: squircle;
+  cursor: pointer;
+}
+/* Seen by what is around it. */
+.plan-dialog input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+.plan-dialog label:has(:focus-visible) {
+  outline: 2px solid var(--app-stone);
+  outline-offset: 2px;
+}
+.plan-minutes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 6px;
+  margin-block: 20px 12px;
+  margin-inline: -8px;
+}
+.plan-minutes label {
+  position: relative;
+  padding: 6px 8px;
+  color: #3f4f55;
+  white-space: nowrap;
+}
+.plan-minutes label:has(:checked) {
+  color: #0d1518;
+  font-weight: 600;
+}
+.plan-minutes span {
+  position: relative;
+}
+/* The mark of a pencil around what was picked, as in a quiz. */
+.plan-minutes svg {
+  position: absolute;
+  inset: -4px -6px;
+  width: calc(100% + 12px);
+  height: calc(100% + 8px);
+  overflow: visible;
+  fill: none;
+  stroke: var(--app-700);
+  stroke-width: 1.4;
+  stroke-linecap: round;
+}
+.plan-minutes path {
+  vector-effect: non-scaling-stroke;
+}
+.plan-minutes :not(:checked) + span svg {
+  display: none;
+}
+.plan-weekdays {
+  display: grid;
+  max-width: 288px;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 4px;
+}
+.plan-weekdays label {
+  position: relative;
+  color: var(--app-500);
+  font-size: 0.75rem;
+  line-height: 36px;
+  text-align: center;
+  text-decoration: line-through;
+}
+.plan-weekdays label:has(:checked) {
+  background: var(--app-chosen);
+  color: var(--app-chosen-words);
+  font-weight: 500;
+  text-decoration: none;
+}
+.plan-weekdays label:has(:checked):hover {
+  background: #add9dd;
+}
+.plan-dialog :is(label:not(:has(:checked)), .plan-ends button):hover {
+  background: var(--app-tint);
+}
+.plan-ends {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 20px;
+}
+.plan-ends button {
+  height: 28px;
+  padding-inline: 13px;
+  color: #3f4f55;
+  font-weight: 500;
+}
+.app-window .plan-main {
+  background: var(--app-main);
+  color: #fff;
+}
+.app-window .plan-main:hover {
+  background: #1a586a;
+}
+.app-window .plan-main:disabled {
+  background: rgb(8 74 96 / 0.05);
+  color: #7c898e;
+  cursor: default;
+}
+
+/* No room beside the time and the exam. */
+@container (max-width: 584px) {
+  .plan-facts {
+    padding-inline-start: 6px;
+  }
+  .app-window .plan-when {
+    flex-basis: 100%;
+    margin-inline: 6px 8px;
+  }
+}
+@container (max-width: 560px) {
+  .plan-card {
+    gap: 18px;
+  }
+  .plan-card .plan-stack {
+    --sheet: 88px;
+    --peek: 7px;
+    --peek-down: 11px;
+  }
+  .plan-does {
+    gap: 2px;
+  }
+  .plan-does button {
+    padding-inline: 11px;
+  }
+}
+@container (max-width: 480px) {
+  .plan-day {
+    display: block;
+    padding-inline: 10px;
+  }
+  .plan-out h3,
+  .plan-lacks {
+    padding-inline: 12px;
+  }
+  .plan-news {
+    padding-inline: 12px 6px;
+  }
+  .plan-day h3 {
+    display: flex;
+    gap: 8px;
+    align-items: baseline;
+    padding: 6px 4px 2px;
+  }
+  .plan-card {
+    gap: 16px;
+    padding: 14px;
+  }
+  .plan-card .plan-stack {
+    --sheet: 72px;
+    --peek: 6px;
+    --peek-down: 9px;
+  }
+  .plan-row,
+  .plan-reason {
+    padding-inline: 4px;
+  }
+  .plan-does button {
+    padding-inline: 11px;
+  }
+}
+/* Without its script none of this does anything. */
+[data-scene='plans']:not([data-acts]) :is(.app-offer, .plan-row, .plan-when) {
+  pointer-events: none;
+}
+[data-scene='plans']:not([data-acts])
+  :is(.plan-does, .plan-options, .plan-when .app-icon:last-child, [data-part='opens']) {
+  visibility: hidden;
+}
+@media (scripting: none) {
+  .plan-does,
+  [data-part='opens'] {
+    display: none;
+  }
+}
+@media (max-width: 979px), (max-aspect-ratio: 23/20) {
+  .scene [data-scene='plans'] {
+    max-width: none;
+    margin-block: 0 !important;
+    padding: 0;
+  }
+  [data-scene='plans'] .stage-in {
+    display: block;
+    padding: 0;
+  }
+  .plans-ask,
+  .plans-plan {
+    width: 100%;
+    max-width: 640px;
+    padding: 0 var(--pad);
+  }
+  .plans-plan {
+    --window: 620px;
+
+    margin-top: 20px;
+  }
+}
+@media (max-width: 640px) {
+  .plans-ask,
+  .plans-plan {
+    padding: 0 12px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .plans * {
+    transition: none !important;
+    animation: none !important;
+  }
+}

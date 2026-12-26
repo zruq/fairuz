@@ -1,0 +1,103 @@
+---
+import Foot from '../../components/Foot.astro';
+import Header from '../../components/Header.astro';
+import Painting from '../../components/Painting.astro';
+import PrivacyDelete from '../../components/PrivacyDelete.astro';
+import PrivacyLearns from '../../components/PrivacyLearns.astro';
+import PrivacyOut from '../../components/PrivacyOut.astro';
+import PrivacyStory from '../../components/PrivacyStory.astro';
+import Page from '../../layouts/Page.astro';
+import { sizesOf } from '../../layout.ts';
+import { languagePaths } from '../../paths.ts';
+import { PAINTINGS } from '../../pictures/index.ts';
+import { textIn } from '../../text/index.ts';
+import '../../styles/get-started.css';
+import '../../styles/privacy.css';
+
+export const getStaticPaths = () => languagePaths();
+
+const { privacy } = textIn(Astro.currentLocale);
+const { out, learns, delete: gone, last } = privacy;
+const jumps = { out, learns, delete: gone };
+---
+
+<Page
+  title={privacy.title}
+  description={privacy.description}
+  page="privacy"
+  wall="#f0cfd0"
+  ink="#2a1a2c"
+  class="start privacy"
+>
+  {/* Before anything is drawn, as on the page to get started: which system the steps are for. */}
+  <script is:inline>
+    {
+      const { dataset } = document.documentElement;
+      dataset.about =
+        [location.hash.slice(1), dataset.system].find((name) =>
+          ['windows', 'mac', 'linux'].includes(name),
+        ) ?? 'windows';
+    }
+  </script>
+  <main>
+    <section class="room front">
+      <div class="front-words">
+        <Header />
+        <div class="words">
+          <h1>{privacy.heading}</h1>
+          <p class="lead">{privacy.lead}</p>
+          <nav class="jumps" aria-label={privacy.hurry}>
+            <span>{privacy.hurry}</span>
+            {Object.entries(jumps).map(([id, { title }]) => (
+              <a href={`#${id}`}>{title}</a>
+            ))}
+          </nav>
+        </div>
+      </div>
+      <Painting
+        painting={PAINTINGS.curiosity}
+        sizes={sizesOf('100vw', 'max(58vw, 95.1vh)')}
+        alt={privacy.painting}
+        label={privacy.label}
+        isSigned
+        isFirst
+      />
+    </section>
+
+    <PrivacyStory />
+
+    <section class="room goes-out" id="out">
+      <h2>{out.title}</h2>
+      <PrivacyOut />
+    </section>
+
+    <section class="room learning" id="learns">
+      <h2>{learns.title}</h2>
+      <PrivacyLearns />
+    </section>
+
+    <section class="room deleting" id="delete">
+      <div class="words">
+        <h2>{gone.title}</h2>
+        <p>{gone.body}</p>
+      </div>
+      <div>
+        <PrivacyDelete />
+      </div>
+    </section>
+
+    <div class="last-words">
+      {Object.entries(last).map(([id, [title, words]]) => (
+        <section id={id}>
+          <h2>{title}</h2>
+          <div set:html={words} />
+        </section>
+      ))}
+    </div>
+  </main>
+  <Foot page="privacy" />
+  <script>
+    import { privacy } from '../../scripts/privacy.ts';
+    privacy();
+  </script>
+</Page>

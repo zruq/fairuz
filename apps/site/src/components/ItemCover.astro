@@ -1,0 +1,30 @@
+---
+import '../styles/item.css';
+
+/**
+ * The head of what the app keeps: a plan, a quiz, an activity. What is about all of it is on the
+ * ink, and what is in it on the paper under that. The tools stay in sight when it is scrolled.
+ */
+interface Props {
+  title: string;
+  /** Nothing joins it, as with the cards of a quiz. */
+  isAlone?: boolean;
+}
+const { title, isAlone } = Astro.props;
+const alone = isAlone ? '' : undefined;
+---
+
+<div class="item-cover">
+  <div class="item-words">
+    <p class="item-title" dir="auto">
+      {title}
+    </p>
+    <slot name="about" />
+  </div>
+  <slot name="end" />
+</div>
+{Astro.slots.has('tools') && (
+  <div class="item-tools" data-part="tools" data-alone={alone}>
+    <slot name="tools" />
+  </div>
+)}

@@ -1,0 +1,123 @@
+---
+import { MARK_CUTS } from '@fairuz/brand';
+import { boxOf, endOf, linesOf, MARKED, noteOf, stoneOf } from '../book/quixote.ts';
+import { sizesOf } from '../layout.ts';
+import { textIn } from '../text/index.ts';
+import AppIcon from './AppIcon.astro';
+import AppTabs from './AppTabs.astro';
+import AppTools from './AppTools.astro';
+import AppWindow from './AppWindow.astro';
+import Picture from './Picture.astro';
+import Pointer from './Pointer.astro';
+import '../styles/along.css';
+
+/**
+ * A chapter that is read together, in three parts. A marked passage opens its note, and Next goes
+ * on: `scripts/along.ts`, which also shows the first of that as somebody scrolls by. What can be pressed is only what does something here, so Ask and Remove
+ * are not in the note.
+ */
+const { app, home } = textIn(Astro.currentLocale);
+const { along } = home;
+const { arc, nuqta } = MARK_CUTS.text;
+const parts = MARKED.map((marked, i) => ({ marked, ...along.parts[i]! }));
+
+const inStyle = (style: Record<string, string>) =>
+  Object.entries(style)
+    .map(([name, value]) => `${name}:${value}`)
+    .join(';');
+/** A window shows the first part, with its note open. */
+const isLater = (i: number) => i > 0;
+---
+
+<div class="along-play" data-scene="along">
+  <AppWindow title={along.project}>
+    <div class="along-app" data-part="floor" role="group" aria-label={along.app}>
+      <div class="along-bar" role="group" aria-label={app.together}>
+        <svg class="app-mark" viewBox="0 0 24 24" aria-hidden="true">
+          <path fill="currentColor" d={arc}></path>
+          <polygon class="app-stone" points={nuqta}></polygon>
+        </svg>
+        <div class="along-look" role="status">
+          {parts.map(({ look, pages }, i) => (
+            <p data-of={i} hidden={isLater(i)}>
+              {look} <span class="along-pages-of">· {pages}</span>
+            </p>
+          ))}
+        </div>
+        <span class="along-dots" aria-hidden="true">
+          {parts.map((_, i) => (
+            <i data-at={i === 0 ? 'here' : 'ahead'} />
+          ))}
+        </span>
+        <button type="button" class="along-back" data-part="back" aria-label={app.back} hidden>
+          <AppIcon name="back" />
+        </button>
+        <button type="button" class="along-next" data-part="next">
+          <span>{app.onward}</span>
+          <span hidden>{along.again}</span>
+        </button>
+      </div>
+      <AppTabs icon="file" title={along.project} />
+      <AppTools fit={app.fit}>
+        <span class="app-number">
+          {parts.map(({ page }, i) => (
+            <b data-of={i} hidden={isLater(i)}>
+              {page}
+            </b>
+          ))}
+        </span>
+        <span class="app-of">
+          {parts.map(({ place }, i) => (
+            <b data-of={i} hidden={isLater(i)}>
+              {place}
+            </b>
+          ))}
+        </span>
+      </AppTools>
+      <div class="along-reader">
+        <div class="along-pages" data-part="pages" style={`--at:0;--end:${endOf(MARKED[0]!)}`}>
+          {parts.map(({ marked, note, alt }, i) => (
+            <div
+              class="app-page"
+              data-of={i}
+              data-end={endOf(marked)}
+              inert={isLater(i)}
+              style={`--ground:#fffef9;aspect-ratio:${marked.scan.width}/${marked.scan.height}`}
+            >
+              <Picture src={marked.scan} sizes={sizesOf('min(640px, 92vw)', '42vw')} alt={alt} />
+              <button
+                type="button"
+                class="along-mark"
+                lang="en"
+                aria-label={marked.text}
+                aria-expanded={isLater(i) ? 'false' : 'true'}
+                aria-controls={`note-${i + 1}`}
+                data-new={isLater(i) ? '' : undefined}
+                style={inStyle(boxOf(marked))}
+              >
+                {linesOf(marked).map((line, j) => (
+                  <i style={`${inStyle(line)};--line:${j}`} />
+                ))}
+                <span class="along-stone" style={inStyle(stoneOf(marked))}>
+                  <AppIcon name="stone" size={9} />
+                </span>
+              </button>
+              <div
+                class="along-note"
+                id={`note-${i + 1}`}
+                role="group"
+                aria-label={app.note}
+                hidden={isLater(i)}
+                style={inStyle(noteOf(marked))}
+              >
+                {note}
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+      <Pointer />
+    </div>
+  </AppWindow>
+  <p class="turn">{along.turn}</p>
+</div>

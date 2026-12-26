@@ -1,0 +1,23 @@
+---
+import AppIcon from './AppIcon.astro';
+
+/** Above the pages of a book, with the number of the page in it. Only drawn. */
+interface Props {
+  /** How large the pages are shown. */
+  fit: string;
+}
+const { fit } = Astro.props;
+---
+
+<div class="app-tools" aria-hidden="true">
+  <AppIcon name="sidebar" size={16} />
+  <slot />
+  <span class="app-fit">
+    {fit}
+    <AppIcon name="down" size={11} />
+  </span>
+  <i />
+  <AppIcon name="search" size={15} />
+  <AppIcon name="crop" size={15} />
+  <AppIcon name="pen" size={15} />
+</div>

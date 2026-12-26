@@ -1,0 +1,186 @@
+---
+import AiPicker from '../../components/AiPicker.astro';
+import Download from '../../components/Download.astro';
+import FirstTalk from '../../components/FirstTalk.astro';
+import Foot from '../../components/Foot.astro';
+import Glyph from '../../components/Glyph.astro';
+import Header from '../../components/Header.astro';
+import NewProject from '../../components/NewProject.astro';
+import Painting from '../../components/Painting.astro';
+import Practice from '../../components/Practice.astro';
+import Ways from '../../components/Ways.astro';
+import Page from '../../layouts/Page.astro';
+import { sizesOf } from '../../layout.ts';
+import { languagePaths, linked } from '../../paths.ts';
+import { PAINTINGS } from '../../pictures/index.ts';
+import { download } from '../../site.ts';
+import { textIn } from '../../text/index.ts';
+import '../../styles/get-started.css';
+
+export const getStaticPaths = () => languagePaths();
+
+const { start } = textIn(Astro.currentLocale);
+const { begun, install, book, ai, talk, stuck } = start;
+const SYSTEMS = [
+  ['windows', 'Windows'],
+  ['mac', 'Mac'],
+  ['linux', 'Linux'],
+] as const;
+/** What comes by itself, where one file is right for nearly everyone. */
+const files = { windows: download('windows'), mac: download('mac') };
+---
+
+<Page
+  title={start.title}
+  description={start.description}
+  page="get-started"
+  wall="#f1ca4e"
+  ink="#2b1b12"
+  class="start"
+>
+  {/* Before anything is drawn. It says which system the steps are for: the one in the address, or else the one of whoever is looking. With `?start=` the file comes too. That goes away at once, so that whoever reloads the page, sends its address on or reads it in another language does not get the file again. */}
+  <script is:inline data-files={JSON.stringify(files)}>
+    const { dataset } = document.documentElement;
+    const files = JSON.parse(document.currentScript.dataset.files);
+    const file = new URLSearchParams(location.search).get('start');
+    dataset.about =
+      [location.hash.slice(1), file, dataset.system].find((name) =>
+        ['windows', 'mac', 'linux'].includes(name),
+      ) ?? 'windows';
+    if (file in files) {
+      dataset.begun = file;
+      history.replaceState(null, '', location.pathname);
+      // In a frame that nobody sees: when GitHub has no answer, this page is still there.
+      addEventListener('load', () => {
+        const frame = document.createElement('iframe');
+        frame.hidden = true;
+        frame.src = files[file];
+        document.body.append(frame);
+      });
+    }
+  </script>
+  <main>
+    <section class="room front">
+      <div class="front-words">
+        <Header />
+        <div class="words">
+          <h1>{start.heading}</h1>
+          <p class="lead">{start.lead}</p>
+          <Download />
+          <div class="begun">
+            <a class="button" href="#install">
+              {start.next}
+            </a>
+            {Object.entries(begun).map(([system, words]) => (
+              <p data-with={system} set:html={words} />
+            ))}
+          </div>
+        </div>
+      </div>
+      <Painting
+        painting={PAINTINGS.schoolmistress}
+        sizes={sizesOf('116vw', 'max(127.5vh, 58vw)')}
+        alt={start.painting}
+        label={start.label}
+        isSigned
+        isFirst
+      />
+    </section>
+
+    <section class="room install" id="install">
+      <div class="install-title">
+        <h2>{install.title}</h2>
+        <div class="tabs" role="group" aria-label={install.systems}>
+          {SYSTEMS.map(([id, name]) => (
+            <a href={`#${id}`} data-system={id}>
+              <Glyph name={id} />
+              {name}
+            </a>
+          ))}
+        </div>
+      </div>
+      <div class="beside-steps">
+        <div>
+          {SYSTEMS.map(([id, name]) => (
+            <div class="system" id={id} data-only={id}>
+              <h3 class="system-name">{name}</h3>
+              <Ways ways={install[id].ways} heading="h3" />
+            </div>
+          ))}
+        </div>
+        <div class="stays">
+          <Practice />
+        </div>
+      </div>
+      {SYSTEMS.map(([id]) => (
+        <div class="notes" data-only={id}>
+          {install[id].notes.map(([title, words]) => (
+            <div>
+              <h3>{title}</h3>
+              <p set:html={words} />
+            </div>
+          ))}
+        </div>
+      ))}
+    </section>
+
+    <section class="room book" id="book">
+      <NewProject hasMark />
+      <div class="words">
+        <h2>{book.title}</h2>
+        {book.parts.map(([title, words]) => (
+          <div>
+            <h3>{title}</h3>
+            <p set:html={words} />
+          </div>
+        ))}
+      </div>
+    </section>
+
+    <section class="room ai" id="ai">
+      <div class="words">
+        <h2>{ai.title}</h2>
+        <p>{ai.lead}</p>
+      </div>
+      <div class="stays">
+        <AiPicker />
+        <a class="ai-none" href="#none" data-ai="none">
+          {ai.none}
+        </a>
+      </div>
+      <div class="ai-answers" aria-live="polite">
+        {Object.entries(ai.list).map(([id, { name, lead, ways }], i) => (
+          <div class="ai-answer" id={id} data-chosen={i === 0 ? '' : undefined}>
+            <h3>{name}</h3>
+            <p>{lead}</p>
+            <div class="ai-ways">
+              <Ways {ways} heading="h4" />
+            </div>
+          </div>
+        ))}
+        <p set:html={ai.later} />
+      </div>
+    </section>
+
+    <section class="room talks" id="talk">
+      <div class="words">
+        <h2>{talk.title}</h2>
+        <Ways ways={[{ steps: talk.steps }]} heading="h3" />
+        <p set:html={talk.hurry} />
+      </div>
+      <div class="talks-window">
+        <FirstTalk />
+      </div>
+    </section>
+
+    <section class="stuck">
+      <h2>{stuck.title}</h2>
+      <p set:html={linked(stuck.body, Astro.currentLocale)} />
+    </section>
+  </main>
+  <Foot page="get-started" />
+  <script>
+    import { begin } from '../../scripts/get-started.ts';
+    begin();
+  </script>
+</Page>

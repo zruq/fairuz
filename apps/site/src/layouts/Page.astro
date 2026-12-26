@@ -1,0 +1,113 @@
+---
+import type { ImageMetadata } from 'astro';
+import { Font, getImage } from 'astro:assets';
+import favicon from '../../../web/public/favicon.svg?url&no-inline';
+import icon from '../../../../design/brand/icon-1024.png';
+import OwnLanguage from '../components/OwnLanguage.astro';
+import { pathTo } from '../paths.ts';
+import { FIRST, localeOf, LOCALES, type PageName, TEXTS } from '../text/index.ts';
+import '../styles/base.css';
+import '../styles/mark.css';
+
+/** Around every page: what is in its head, and the wall it hangs on. */
+interface Props {
+  title: string;
+  description: string;
+  /** Without one it is no page to be found or shared, like the one for a wrong address. */
+  page?: PageName;
+  /** The color behind the first thing on it. In the stylesheets it is `--wall`. */
+  wall: string;
+  /** The color of the words, where no stylesheet says it. */
+  ink?: string;
+  class: string;
+}
+
+const { title, description, page, wall, ink, class: className } = Astro.props;
+const locale = localeOf(Astro.currentLocale);
+const { dir, region, script, shared } = TEXTS[locale];
+
+const absolute = (path: string) => new URL(path, Astro.site).href;
+
+const cards = import.meta.glob<{ default: ImageMetadata }>('../pictures/card-*.jpg', {
+  eager: true,
+});
+const card = cards[`../pictures/card-${locale}.jpg`]!.default;
+const picture = { src: card, width: 1200, height: 630 };
+const [shown, touchIcon] = await Promise.all([
+  getImage({ ...picture, format: 'jpg', quality: 86 }),
+  // A phone cuts the corners itself, so they are filled.
+  getImage({ src: icon, width: 180, height: 180, format: 'png', background: '#0F2830' }),
+]);
+---
+
+<!doctype html>
+<html lang={locale} dir={dir} style={`background:${wall}`}>
+  <head>
+    <meta charset="utf-8" />
+    {page === 'home' && locale === FIRST && <OwnLanguage />}
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    {page ? (
+      <>
+        <link rel="canonical" href={absolute(pathTo(page, locale))} />
+        {LOCALES.map((other) => (
+          <link rel="alternate" hreflang={other} href={absolute(pathTo(page, other))} />
+        ))}
+        <link rel="alternate" hreflang="x-default" href={absolute(pathTo(page, FIRST))} />
+        <meta property="og:type" content="website" />
+        <meta property="og:site_name" content="Fairuz" />
+        <meta property="og:locale" content={region} />
+        {LOCALES.filter((other) => other !== locale).map((other) => (
+          <meta property="og:locale:alternate" content={TEXTS[other].region} />
+        ))}
+        <meta property="og:title" content={title} />
+        <meta property="og:description" content={description} />
+        <meta property="og:url" content={absolute(pathTo(page, locale))} />
+        <meta property="og:image" content={absolute(shown.src)} />
+        <meta property="og:image:width" content={String(picture.width)} />
+        <meta property="og:image:height" content={String(picture.height)} />
+        <meta property="og:image:alt" content={shared.card} />
+        <meta name="twitter:card" content="summary_large_image" />
+      </>
+    ) : (
+      <meta name="robots" content="noindex" />
+    )}
+    <meta name="theme-color" content={wall} />
+    <link rel="icon" type="image/svg+xml" href={favicon} />
+    <link rel="apple-touch-icon" href={touchIcon.src} />
+    {/* Before anything is drawn, so that the button does not change its words. See `Download.astro`. An iPad says that it is a Mac. */}
+    <script is:inline>
+      {
+        const { userAgent, maxTouchPoints } = navigator;
+        const isTablet = /Macintosh/.test(userAgent) && maxTouchPoints > 1;
+        const system =
+          isTablet || /iPhone|iPad|Android/.test(userAgent)
+            ? navigator.share && 'phone'
+            : /Windows NT/.test(userAgent)
+              ? 'windows'
+              : /Macintosh/.test(userAgent)
+                ? 'mac'
+                : /Linux|X11/.test(userAgent) && !/CrOS/.test(userAgent) && 'linux';
+        if (system) document.documentElement.dataset.system = system;
+      }
+    </script>
+    {script === 'arabic' && (
+      <>
+        <Font cssVariable="--font-display-arabic" preload />
+        <Font cssVariable="--font-text-arabic" preload />
+      </>
+    )}
+    <Font cssVariable="--font-display-latin" preload={script === 'latin'} />
+    <Font cssVariable="--font-text-latin" preload={script === 'latin' && [{ style: 'normal' }]} />
+  </head>
+  <body class={className} style={ink && `--wall:${wall};--ink:${ink}`}>
+    <slot />
+    <script>
+      import { start } from '../scripts/marks.ts';
+      import { menus } from '../scripts/menus.ts';
+      start();
+      menus();
+    </script>
+  </body>
+</html>

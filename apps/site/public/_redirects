@@ -1,0 +1,12 @@
+# Read by the host, see `cloudflare.config.ts`. It is not served itself.
+
+# Addresses that each system once had for itself, so that links to them still lead there.
+/windows/ /get-started/#windows 301
+/mac/ /get-started/#mac 301
+/linux/ /get-started/#linux 301
+/fr/windows/ /fr/get-started/#windows 301
+/fr/mac/ /fr/get-started/#mac 301
+/fr/linux/ /fr/get-started/#linux 301
+/ar/windows/ /ar/get-started/#windows 301
+/ar/mac/ /ar/get-started/#mac 301
+/ar/linux/ /ar/get-started/#linux 301

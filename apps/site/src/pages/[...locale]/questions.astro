@@ -1,0 +1,69 @@
+---
+import Download from '../../components/Download.astro';
+import Foot from '../../components/Foot.astro';
+import Header from '../../components/Header.astro';
+import Painting from '../../components/Painting.astro';
+import Page from '../../layouts/Page.astro';
+import { sizesOf } from '../../layout.ts';
+import { languagePaths, linked } from '../../paths.ts';
+import { PAINTINGS } from '../../pictures/index.ts';
+import { textIn } from '../../text/index.ts';
+import '../../styles/questions.css';
+
+/**
+ * All questions at once, and one place for the answer to the one that is picked. Without script,
+ * every answer stands under its question.
+ */
+export const getStaticPaths = () => languagePaths();
+
+const { questions } = textIn(Astro.currentLocale);
+const rows = Object.entries(questions.list);
+---
+
+<Page
+  title={questions.title}
+  description={questions.description}
+  page="questions"
+  wall="#9dc7e9"
+  class="doubts"
+>
+  <main>
+    <div class="beside">
+      <Header />
+      <h1>{questions.heading}</h1>
+      <div class="board" style={`--rows:${Math.ceil(rows.length / 2)}`}>
+        {rows.map(([id, [asks, says]], i) => (
+          <div class="row" id={id}>
+            <h2>
+              <button type="button" aria-expanded={i === 0 ? 'true' : 'false'}>
+                {asks}
+              </button>
+            </h2>
+            <div class="answer">
+              <div class="sheet">
+                <p class="again" aria-hidden="true">
+                  {asks}
+                </p>
+                <p set:html={linked(says!, Astro.currentLocale)} />
+              </div>
+            </div>
+          </div>
+        ))}
+      </div>
+      <Download />
+      <Foot page="questions" />
+    </div>
+    <Painting
+      painting={PAINTINGS.letter}
+      sizes={sizesOf('100vw', 'max(65vh, 34vw)')}
+      alt={questions.painting}
+      label={questions.label}
+      isSigned
+      isFirst
+    />
+  </main>
+  <script>
+    import { questions } from '../../scripts/questions.ts';
+    questions();
+  </script>
+</Page>

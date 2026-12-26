@@ -1,0 +1,285 @@
+/* The warnings of Windows and of a Mac, to practice on, and a terminal. They look as they do there,
+   so their fonts and colors are those of the systems. */
+
+.practice-says {
+  max-width: none;
+  /* It changes, and nothing may move with it. */
+  min-height: calc(1.25em * var(--leading));
+  margin-bottom: 0.7rem;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 1.4375rem;
+  line-height: calc(1.25 * var(--leading));
+}
+.screen {
+  display: grid;
+  place-items: center;
+  min-height: clamp(440px, 31vw, 640px);
+  padding: 28px;
+  background: #3d2d52;
+}
+.screen > div {
+  width: 100%;
+}
+.screen > div > * {
+  margin-inline: auto;
+}
+.screen p {
+  max-width: none;
+  text-wrap: auto;
+}
+.screen button {
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+.screen .app-window {
+  max-width: 560px;
+}
+.screen .screen-again {
+  display: block;
+  margin-top: 1.2rem;
+  color: #efe8f8;
+  font-size: 1rem;
+  text-decoration: underline;
+  text-underline-offset: 0.18em;
+}
+
+/* Windows */
+.smart {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  max-width: 430px;
+  min-height: 380px;
+  padding: 24px 24px 22px;
+  overflow: hidden;
+  border-radius: 8px;
+  background: #0063b1;
+  box-shadow: 0 18px 50px -12px rgb(0 0 0 / 0.55);
+  color: #fff;
+  font:
+    400 0.9375rem/1.4 'Segoe UI',
+    Selawik,
+    system-ui,
+    sans-serif;
+}
+.smart .smart-title {
+  margin-bottom: 0.6em;
+  padding-inline-end: 24px;
+  font-size: 1.625rem;
+  font-weight: 300;
+  line-height: 1.25;
+}
+.screen .smart-close {
+  position: absolute;
+  top: 0;
+  inset-inline-end: 0;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 22px;
+  background: #fff;
+}
+.smart-close svg {
+  width: 9px;
+  height: 9px;
+  stroke: #000;
+}
+.screen .smart-more {
+  width: fit-content;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.smart dl {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 3px 14px;
+  margin-top: 0.9em;
+}
+.smart dd {
+  text-align: start;
+}
+.smart dd:dir(ltr) {
+  justify-self: start;
+}
+.smart-keys {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 14px;
+  margin-top: auto;
+  padding-top: 24px;
+}
+.smart-keys button {
+  min-width: 112px;
+  padding: 6px 14px 7px;
+  background: #fff;
+  color: #000;
+  font-weight: 600;
+  text-align: center;
+}
+.smart-keys button:hover {
+  background: #dfe9f3;
+}
+
+/* A Mac */
+.mac-alert,
+.mac-settings {
+  box-shadow:
+    0 0 0 1px rgb(0 0 0 / 0.2),
+    0 18px 50px -12px rgb(0 0 0 / 0.55);
+  color: #1f1f1f;
+  font:
+    400 0.8125rem/1.35 -apple-system,
+    'SF Pro Text',
+    Inter,
+    system-ui,
+    sans-serif;
+}
+.mac-alert {
+  max-width: 272px;
+  padding: 22px 18px 18px;
+  border-radius: 14px;
+  background: #dcdcda;
+  text-align: center;
+}
+.mac-alert svg {
+  width: 62px;
+  margin: 0 auto 14px;
+}
+.mac-alert .mac-title {
+  margin-bottom: 8px;
+  font-size: 0.9375rem;
+  font-weight: 700;
+}
+/* Where the names are long they stand under each other there, and the blue one is first. */
+.mac-keys {
+  display: grid;
+  gap: 8px;
+  margin-top: 18px;
+}
+.mac-keys button {
+  padding: 6px 4px 7px;
+  border-radius: 7px;
+  background: #bdbdbb;
+  text-align: center;
+}
+.screen .mac-blue {
+  order: -1;
+  background: #0a7bff;
+  color: #fff;
+}
+.mac-keys:lang(en) {
+  grid-template-columns: 1fr 1fr;
+}
+.mac-keys:lang(en) .mac-blue {
+  order: 0;
+}
+.mac-settings {
+  max-width: 480px;
+  padding-bottom: 24px;
+  overflow: hidden;
+  border-radius: 12px;
+  background: #ececea;
+}
+.mac-bar {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin-bottom: 18px;
+  padding: 12px 14px;
+  border-bottom: 1px solid #d3d3d1;
+}
+.mac-bar i {
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background: #ff5f57;
+}
+.mac-bar i + i {
+  background: #febc2e;
+}
+.mac-bar i + i + i {
+  background: #28c840;
+}
+.mac-bar b {
+  margin-inline-start: 14px;
+  font-weight: 600;
+}
+.mac-head {
+  margin: 0 18px 8px;
+  font-weight: 700;
+}
+.mac-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 0 18px;
+  padding: 10px 12px;
+  border: 1px solid #dcdcda;
+  border-radius: 8px;
+  background: #e6e6e4;
+}
+.mac-row + .mac-row {
+  margin-top: 8px;
+}
+.mac-row > span + span {
+  color: #5c5c5c;
+  text-align: end;
+}
+.mac-row button {
+  flex: none;
+  padding: 3px 10px 4px;
+  border-radius: 6px;
+  background: #fff;
+  box-shadow: 0 0.5px 2px rgb(0 0 0 / 0.35);
+}
+
+/* Linux */
+.terminal {
+  max-width: 560px;
+  overflow: hidden;
+  border-radius: 12px;
+  background: #1d1a22;
+  box-shadow: 0 18px 50px -12px rgb(0 0 0 / 0.55);
+  color: #ece6f2;
+  font:
+    400 0.875rem/1.7 ui-monospace,
+    monospace;
+}
+.terminal-bar {
+  padding: 8px 14px;
+  background: #322c3a;
+  font:
+    500 0.8125rem/1.4 system-ui,
+    sans-serif;
+  text-align: center;
+}
+.terminal > div {
+  min-height: 150px;
+  padding: 16px 18px 20px;
+  text-align: left;
+}
+.terminal > div p {
+  overflow-wrap: anywhere;
+}
+.terminal b {
+  color: #8fd6a5;
+  font-weight: 400;
+}
+
+@media (min-width: 1800px) {
+  .practice-says {
+    font-size: 1.625rem;
+  }
+}
+@media (max-width: 760px) {
+  .screen {
+    margin-inline: calc(-1 * var(--pad));
+    padding: 24px 14px;
+  }
+}

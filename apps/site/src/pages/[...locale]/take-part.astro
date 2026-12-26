@@ -1,0 +1,57 @@
+---
+import Foot from '../../components/Foot.astro';
+import Tower from '../../components/Tower.astro';
+import Ways from '../../components/Ways.astro';
+import Page from '../../layouts/Page.astro';
+import { languagePaths } from '../../paths.ts';
+import { textIn } from '../../text/index.ts';
+import { FRONT } from '../../tower.ts';
+import '../../styles/take-part.css';
+
+export const getStaticPaths = () => languagePaths();
+
+const { takePart } = textIn(Astro.currentLocale);
+const { how, know } = takePart;
+---
+
+<Page
+  title={takePart.title}
+  description={takePart.description}
+  page="take-part"
+  wall={FRONT.wall}
+  ink={FRONT.ink}
+  class="take-part"
+>
+  <main>
+    <Tower />
+    <section class="room how" id="how">
+      <div class="words">
+        <h2>{how.title}</h2>
+        <p>{how.lead}</p>
+      </div>
+      <Ways ways={[{ steps: how.steps }]} heading="h3" />
+    </section>
+    <section class="room before">
+      <h2>{know.title}</h2>
+      <div class="three">
+        {know.parts.map(([title, words]) => (
+          <div>
+            <h3>{title}</h3>
+            <p set:html={words} />
+          </div>
+        ))}
+      </div>
+    </section>
+  </main>
+  <Foot page="take-part" />
+  <script>
+    import { copying } from '../../scripts/steps.ts';
+    copying();
+    const room = document.querySelector<HTMLElement>('.tower')!;
+    // Without it there is nothing to climb.
+    import('../../scripts/tower.ts').then(
+      ({ tower }) => tower(room),
+      () => delete room.dataset['plays'],
+    );
+  </script>
+</Page>

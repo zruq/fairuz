@@ -1,0 +1,10 @@
+# Read by the host, see `cloudflare.config.ts`. It is not served itself.
+
+/*
+  X-Content-Type-Options: nosniff
+  X-Frame-Options: DENY
+  Referrer-Policy: strict-origin-when-cross-origin
+
+# Their names change with what is in them.
+/_astro/*
+  Cache-Control: public, max-age=31536000, immutable

@@ -1,0 +1,421 @@
+---
+import { MARK_CUTS } from '@fairuz/brand';
+import { ALL, CHOICES, DAYS, type ItemId, termsOn } from '../book/arm.ts';
+import { sizesOf } from '../layout.ts';
+import hand from '../pictures/hand-222.jpg';
+import { addDays, dayOf, schedule } from '../scripts/schedule.ts';
+import { fill, formatOf, nearFrom, WEEK } from '../scripts/plan-words.ts';
+import { localeOf, textIn } from '../text/index.ts';
+import AppBox from './AppBox.astro';
+import AppIcon from './AppIcon.astro';
+import AppTabs from './AppTabs.astro';
+import AppTools from './AppTools.astro';
+import AppWindow from './AppWindow.astro';
+import ItemCover from './ItemCover.astro';
+import Picture from './Picture.astro';
+import PlanSheet from './PlanSheet.astro';
+import Scene from './Scene.astro';
+import '../styles/plan.css';
+
+/**
+ * A plan asked for in a chat, and the plan. `scripts/plan.ts` tells how it comes about: the
+ * message is there, the reply comes and a cursor opens the plan, which then works by the rules of
+ * the app, from the visitor's own day on. Until then the window has the book open, so that nobody
+ * who only scrolls by finds an empty wall there. In the slot are the words about it.
+ * Start is not there, because the work itself cannot be done here, and its menu has only what
+ * changes the time. Without script it stands as it was made.
+ */
+const { app, home } = textIn(Astro.currentLocale);
+const { plans } = home;
+const { arc, nuqta } = MARK_CUTS.text;
+const format = formatOf(localeOf(Astro.currentLocale));
+
+/** The day this was built. The script puts the visitor's own there. */
+const terms = termsOn(dayOf(new Date()));
+const { today, exam, minutes, weekdays } = terms;
+const made = schedule({ ...terms, items: ALL });
+const nameOf = (day: string) =>
+  day === today ? app.plan.today : day === addDays(today, 1) ? app.plan.tomorrow : format.day(day);
+const onDay = { day: format.monthDay(exam) };
+const name = fill(plans.name, onDay);
+const examOn = (day: string) => fill(app.plan.examOn, { day });
+const duration = format.duration(minutes);
+const time =
+  weekdays.length === 7
+    ? fill(app.plan.everyDay, { time: duration })
+    : fill(app.plan.onDays, { time: duration, days: format.weekdays(weekdays) });
+/** Short names fit seven to a row, except where they are whole words, as in Arabic. */
+const areShort = WEEK.every((day) => format.weekday(day).length <= 4);
+
+const items = ALL.map((item) => {
+  const [title, why] = plans.items[item.id as ItemId];
+  const { face } = item;
+  const priority = 'priority' in item ? item.priority : null;
+  const uses =
+    typeof face !== 'string'
+      ? { icon: 'book' as const, text: `${app.plan.pages} ${face[0]}–${face[1]}` }
+      : face === 'quiz'
+        ? { icon: 'quiz' as const, text: app.plan.quiz }
+        : face === 'talk'
+          ? { icon: 'chat' as const, text: app.plan.talk }
+          : { icon: 'pen' as const, text: app.plan.board };
+  return {
+    ...item,
+    title,
+    why,
+    uses,
+    priority,
+    day: made.items.find(({ id }) => id === item.id)!.date,
+  };
+});
+const days = Array.from({ length: DAYS }, (_, i) => {
+  const day = addDays(today, i);
+  return {
+    day,
+    name: nameOf(day),
+    isFar: i >= nearFrom(today),
+    items: items.filter((item) => item.day === day),
+  };
+});
+const [first] = items;
+/** What the script says when something changes. */
+const { moved, later, nowOut, nowIn, more, lacks } = app.plan;
+const { everyDay, onDays, tomorrow, isDone, options } = app.plan;
+const said = {
+  moved,
+  later,
+  time: app.plan.time,
+  days: app.plan.days,
+  nowOut,
+  nowIn,
+  more,
+  lacks,
+  everyDay,
+  onDays,
+  tomorrow,
+  isDone,
+  options,
+  today: app.plan.today,
+  examOn: app.plan.examOn,
+  asks: plans.asks,
+  name: plans.name,
+};
+const minutesOf = (list: { minutes: number }[]) =>
+  list.reduce((sum, { minutes }) => sum + minutes, 0);
+---
+
+<Scene name="plans">
+  <slot />
+  <div class="plans-ask" data-part="chat">
+    <AppWindow>
+      <div class="plans-chat">
+        <div class="plans-talk">
+          <p class="app-said" data-part="said">
+            {fill(plans.asks, onDay)}
+          </p>
+          <div class="app-reply plans-reply">
+            <svg class="app-tutor" data-part="tutor" viewBox="0 0 24 24" aria-hidden="true">
+              <path fill="currentColor" d={arc}></path>
+              <polygon class="app-stone" points={nuqta}></polygon>
+            </svg>
+            <p class="app-step">
+              <span class="app-doing" aria-hidden="true">
+                {app.thinking}
+              </span>
+              <span class="app-done">{plans.made}</span>
+            </p>
+            <p class="plans-says" data-part="reply">
+              {plans.says}
+            </p>
+            <button type="button" class="app-offer" data-part="open">
+              <AppIcon name="plan" size={16} />
+              <b>{name}</b>
+              <span>
+                <span data-part="opens">{app.plan.open}</span>
+                <span data-part="offers-exam">{examOn(format.fullDay(exam))}</span>
+              </span>
+            </button>
+          </div>
+        </div>
+        <AppBox message={fill(plans.asks, onDay)} />
+      </div>
+    </AppWindow>
+  </div>
+
+  <div class="plans-plan" data-part="made">
+    <AppWindow title={plans.project}>
+      <AppTabs icon="plan" title={name}>
+        <span class="app-tab plans-tab">
+          <AppIcon name="file" size={13} />
+          <span dir="auto">{plans.project}</span>
+          <AppIcon name="close" size={11} />
+        </span>
+      </AppTabs>
+      <div class="plans-stage">
+        <div class="plans-book" aria-hidden="true">
+          <AppTools fit={app.fit}>
+            <span class="app-number">222</span>
+            <span class="app-of">{plans.place}</span>
+          </AppTools>
+          <div class="plans-page">
+            <Picture src={hand} sizes={sizesOf('min(640px, 92vw)', '43vw')} alt="222" />
+          </div>
+        </div>
+        <div
+          class="plan"
+          data-part="page"
+          data-words={JSON.stringify(said)}
+          role="group"
+          aria-label={plans.app}
+        >
+          <div class="item-stage plan-days" data-part="days">
+            <div class="item-page">
+              <ItemCover title={name}>
+                <button
+                  slot="end"
+                  type="button"
+                  class="plan-options"
+                  data-part="options"
+                  aria-haspopup="menu"
+                  aria-label={fill(options, { title: name })}
+                >
+                  <AppIcon name="more" size={15} />
+                </button>
+                <Fragment slot="tools">
+                  <div class="plan-facts">
+                    <span>
+                      <AppIcon name="stopwatch" size={13} />
+                      <span data-part="study-time">{time}</span>
+                    </span>
+                    <span>
+                      <AppIcon name="flag" size={13} />
+                      <span>
+                        <span data-part="exam-on">{examOn(format.day(exam))}</span>{' '}
+                        <span data-part="left">{format.inDays(today, exam)}</span>
+                      </span>
+                    </span>
+                  </div>
+                  <button
+                    type="button"
+                    class="plan-when"
+                    data-part="when"
+                    aria-haspopup="dialog"
+                    title={app.plan.goToDay}
+                  >
+                    <AppIcon name="plan" />
+                    <span data-part="when-month">{format.month(today)}</span>
+                    <AppIcon name="down" size={9} />
+                  </button>
+                </Fragment>
+              </ItemCover>
+              <div class="item-sheet">
+                <p class="plan-lacks" data-part="lacks" hidden>
+                  <span></span>
+                  <button type="button" data-part="why">
+                    {app.plan.seeWhy}
+                  </button>
+                </p>
+                <div role="status">
+                  <div class="plan-news" data-part="news" hidden>
+                    <p></p>
+                    <div>
+                      <button type="button" data-part="undo">
+                        {app.plan.undo}
+                      </button>
+                      <button type="button" data-part="dismiss">
+                        {app.plan.dismiss}
+                      </button>
+                    </div>
+                  </div>
+                </div>
+                <div class="item-rows">
+                  {days.map(({ day, name, isFar, items: list }, i) => (
+                    <section
+                      class="plan-day"
+                      data-far={isFar ? '' : undefined}
+                      hidden={list.length === 0 && day !== exam}
+                      style={`--i:${i}`}
+                    >
+                      <h3>
+                        <span>{name}</span>
+                        <span class="plan-sum">
+                          {list.length > 1 && !isFar ? format.duration(minutesOf(list)) : ''}
+                        </span>
+                      </h3>
+                      <div>
+                        <ul>
+                          {list.map((item) => (
+                            <li
+                              class="plan-item"
+                              data-item={item.id}
+                              data-open={item === first ? '' : undefined}
+                            >
+                              <button
+                                type="button"
+                                class="plan-row"
+                                aria-expanded={item === first ? 'true' : 'false'}
+                              >
+                                <PlanSheet
+                                  face={item.face}
+                                  front={'front' in item ? item.front : undefined}
+                                />
+                                <span class="plan-what">
+                                  <span class="plan-name">{item.title}</span>
+                                  <span class="plan-uses">
+                                    <AppIcon name={item.uses.icon} size={13} />
+                                    {item.uses.text}
+                                  </span>
+                                </span>
+                                <span class="plan-time">{format.duration(item.minutes)}</span>
+                                <svg class="plan-tick" viewBox="0 0 44 38" aria-hidden="true">
+                                  <path d="M4 21C8 25 11 29 14 33 19 21 27 10 40 3"></path>
+                                </svg>
+                              </button>
+                              <div
+                                class="plan-card"
+                                role="group"
+                                aria-label={item.title}
+                                tabindex="-1"
+                              >
+                                <PlanSheet
+                                  face={item.face}
+                                  front={'front' in item ? item.front : undefined}
+                                />
+                                <div class="plan-about">
+                                  <p class="plan-name">{item.title}</p>
+                                  <p class="plan-why">
+                                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                                      <path fill="currentColor" d={arc}></path>
+                                      <polygon class="app-stone" points={nuqta}></polygon>
+                                    </svg>
+                                    <span>{item.why}</span>
+                                  </p>
+                                  <p class="plan-uses">
+                                    <AppIcon name={item.uses.icon} size={13} />
+                                    {item.uses.text}
+                                    <span class="plan-time">{format.duration(item.minutes)}</span>
+                                  </p>
+                                  <div class="plan-does">
+                                    <button type="button" class="plan-done" data-does="done">
+                                      {app.plan.done}
+                                    </button>
+                                    <button type="button" class="plan-undone" data-does="undone">
+                                      {app.plan.undone}
+                                    </button>
+                                    <button type="button" data-does="another" aria-haspopup="menu">
+                                      {app.plan.another}
+                                      <AppIcon name="down" size={10} />
+                                    </button>
+                                  </div>
+                                </div>
+                              </div>
+                              <p class="plan-reason">
+                                {app.plan.full}
+                                {item.priority === 'extra' && ` ${app.plan.extra}`}
+                                {item.priority === 'useful' && ` ${app.plan.useful}`}
+                              </p>
+                            </li>
+                          ))}
+                        </ul>
+                        {day === exam && <p class="plan-exam">{app.plan.exam}</p>}
+                        {day === today && (
+                          <p class="plan-none" hidden>
+                            {app.plan.nothing}
+                          </p>
+                        )}
+                      </div>
+                    </section>
+                  ))}
+                </div>
+                <section class="plan-out" data-part="out" data-far hidden>
+                  <h3>{app.plan.doesNotFit}</h3>
+                  <ul class="item-rows"></ul>
+                </section>
+              </div>
+            </div>
+          </div>
+          <div class="plan-popup plan-menu" data-part="menu" role="menu" hidden></div>
+          <div class="plan-popup plan-menu" data-part="options-menu" role="menu" hidden>
+            <button type="button" role="menuitem" tabindex="-1" data-part="change-time">
+              <AppIcon name="stopwatch" />
+              <span>{app.plan.changeTime}</span>
+            </button>
+          </div>
+          <div
+            class="plan-popup plan-month"
+            data-part="month"
+            role="dialog"
+            aria-label={app.plan.goToDay}
+            hidden
+          >
+            <div class="plan-month-head">
+              <button type="button" data-month="before" aria-label={app.plan.monthBefore}>
+                <AppIcon name="back" />
+              </button>
+              <span data-month="name" aria-live="polite"></span>
+              <button type="button" data-month="after" aria-label={app.plan.monthAfter}>
+                <AppIcon name="next" />
+              </button>
+            </div>
+            <div class="plan-week" aria-hidden="true">
+              {WEEK.map((day) => (
+                <span>{format.weekday(day, 'narrow')}</span>
+              ))}
+            </div>
+            <div class="plan-month-days" data-month="days"></div>
+            <button type="button" data-part="to-today">
+              {app.plan.today}
+            </button>
+          </div>
+        </div>
+      </div>
+      <div class="plan-over" data-part="over" hidden>
+        <div
+          class="plan-dialog"
+          role="dialog"
+          aria-labelledby="study-time"
+          aria-describedby="study-time-does"
+        >
+          <p id="study-time">{app.plan.studyTime}</p>
+          <p id="study-time-does">{app.plan.newDays}</p>
+          <form data-part="study">
+            <div class="plan-minutes" role="radiogroup" aria-label={app.plan.perDay}>
+              {CHOICES.map((each) => (
+                <label>
+                  <input type="radio" name="minutes" value={each} />
+                  <span>
+                    <svg viewBox="0 0 100 40" preserveAspectRatio="none" aria-hidden="true">
+                      <path d="M60 4C28 1 3 9 3 21 3 33 36 39 68 36 92 34 99 24 96 14 92 4 70 1 42 6" />
+                    </svg>
+                    {format.duration(each)}
+                  </span>
+                </label>
+              ))}
+            </div>
+            <div class="plan-weekdays" role="group" aria-label={app.plan.whichDays}>
+              {WEEK.map((day) => (
+                <label>
+                  <input
+                    type="checkbox"
+                    name="weekdays"
+                    value={day}
+                    aria-label={format.weekday(day, 'long')}
+                  />
+                  {format.weekday(day, areShort ? 'short' : 'narrow').replace('.', '')}
+                </label>
+              ))}
+            </div>
+            <div class="plan-ends">
+              <button type="button" data-part="cancel">
+                {app.plan.cancel}
+              </button>
+              <button class="plan-main" data-part="update">
+                {app.plan.update}
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </AppWindow>
+  </div>
+</Scene>

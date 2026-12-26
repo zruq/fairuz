@@ -1,0 +1,29 @@
+---
+import { MARK_CUTS, OPTICAL_SCALE, WORDMARKS } from '@fairuz/brand';
+
+/** The mark and the word side by side, as in the header of the app. */
+interface Props {
+  script?: keyof typeof WORDMARKS;
+}
+const { script = 'latin' } = Astro.props;
+const { arc, nuqta } = MARK_CUTS.display;
+const word = WORDMARKS[script];
+const scale = 0.23 * OPTICAL_SCALE[script];
+---
+
+<span class="logo-mark">
+  <svg class="mark-drawing" viewBox="0 0 24 24" aria-hidden="true">
+    <path fill="currentColor" d={arc}></path>
+    <polygon class="mark-stone" points={nuqta}></polygon>
+  </svg>
+</span>
+<svg
+  class="word"
+  width={(word.width * scale).toFixed(2)}
+  height={(word.height * scale).toFixed(2)}
+  viewBox={word.viewBox}
+  aria-hidden="true"
+>
+  <path fill="currentColor" d={word.ink}></path>
+  <path class="mark-stone" d={word.stone}></path>
+</svg>

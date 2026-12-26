@@ -1,0 +1,49 @@
+---
+import Foot from '../../components/Foot.astro';
+import Header from '../../components/Header.astro';
+import Page from '../../layouts/Page.astro';
+import { languagePaths, linked } from '../../paths.ts';
+import { PAINTINGS, type PaintingName } from '../../pictures/index.ts';
+import { PLAIN_PAGES, type PlainPage, textIn } from '../../text/index.ts';
+import '../../styles/plain.css';
+
+/** The pages of nothing but words. Each has a wall of its own, as the rooms of the first page do. */
+const WALLS: Record<PlainPage, [wall: string, ink: string]> = {
+  pictures: ['#bce2e6', '#0b3844'],
+};
+
+export const getStaticPaths = () =>
+  languagePaths().flatMap(({ params }) =>
+    PLAIN_PAGES.map((page) => ({ params: { ...params, page }, props: { page } })),
+  );
+
+const { page } = Astro.props;
+const { pages, owners, shared } = textIn(Astro.currentLocale);
+const { title, description, heading, parts } = pages[page];
+const [wall, ink] = WALLS[page];
+const works = Object.entries(owners) as [PaintingName, [string, string]][];
+---
+
+<Page {title} {description} {page} {wall} class="plain" ink={ink}>
+  <Header />
+  <main>
+    <h1>{heading}</h1>
+    {Object.entries(parts as Record<string, string[]>).map(([id, [name, words]]) => (
+      <section id={id}>
+        <h2>{name}</h2>
+        <div set:html={linked(words!, Astro.currentLocale)} />
+      </section>
+    ))}
+    {page === 'pictures' && (
+      <ul class="works">
+        {works.map(([painting, [work, owner]]) => (
+          <li>
+            <a href={PAINTINGS[painting].href}>{work}</a>
+            {`${shared.comma} ${owner}`}
+          </li>
+        ))}
+      </ul>
+    )}
+  </main>
+  <Foot {page} />
+</Page>

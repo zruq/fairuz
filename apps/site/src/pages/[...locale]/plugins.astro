@@ -1,0 +1,102 @@
+---
+import Foot from '../../components/Foot.astro';
+import Header from '../../components/Header.astro';
+import Painting from '../../components/Painting.astro';
+import SevenPlugins from '../../components/SevenPlugins.astro';
+import Wishes from '../../components/Wishes.astro';
+import Page from '../../layouts/Page.astro';
+import { sizesOf } from '../../layout.ts';
+import { languagePaths } from '../../paths.ts';
+import { PAINTINGS } from '../../pictures/index.ts';
+import { textIn } from '../../text/index.ts';
+import '../../styles/plugins.css';
+
+export const getStaticPaths = () => languagePaths();
+
+const { plugins, shared } = textIn(Astro.currentLocale);
+---
+
+<Page
+  title={plugins.title}
+  description={plugins.description}
+  page="plugins"
+  wall="#e8704a"
+  ink="#2c0f10"
+  class="plugins"
+>
+  <main>
+    <section class="room teach">
+      <div class="teach-words">
+        <Header />
+        <div class="words">
+          <h1>{plugins.heading}</h1>
+          <p class="lead">{plugins.lead}</p>
+          <p class="ways">
+            <a class="button" href="#make">
+              {plugins.toMake}
+            </a>
+            <a href="#seven">{plugins.toSeven}</a>
+          </p>
+        </div>
+      </div>
+      <Painting
+        painting={PAINTINGS.clock}
+        sizes={sizesOf('100vw', 'min(50vw, 70.12vh)')}
+        alt={plugins.painting}
+        label={plugins.label}
+        mark={{
+          name: shared.mark,
+          x: 76.5,
+          y: 81.5,
+          unit: 0.42,
+          tone: 'ink',
+          act: 'greet',
+          wait: 2.4,
+        }}
+        isFirst
+      />
+    </section>
+
+    <section class="room make" id="make">
+      <Wishes />
+      <ol class="steps">
+        {plugins.steps.map(([name, words], i) => (
+          <li>
+            <h3>
+              <span>{i + 1}</span>
+              {name}
+            </h3>
+            <p set:html={words} />
+          </li>
+        ))}
+      </ol>
+      <p class="know" set:html={plugins.know} />
+    </section>
+
+    <SevenPlugins />
+  </main>
+  <Foot page="plugins" />
+
+  {/* Each comes when somebody is near it, so that the page itself stays small. */}
+  <script>
+    const comes = {
+      wishes: async (scene: HTMLElement) => (await import('../../scripts/wishes.ts')).wishes(scene),
+      seven: async (scene: HTMLElement) => (await import('../../scripts/seven.ts')).seven(scene),
+    };
+    const near = new IntersectionObserver(
+      (entries) => {
+        for (const { isIntersecting, target } of entries) {
+          if (!isIntersecting) continue;
+          near.unobserve(target);
+          const scene = target as HTMLElement;
+          // Without it there is nothing to scroll through.
+          comes[scene.dataset['scene'] as keyof typeof comes](scene).catch(
+            () => delete scene.dataset['plays'],
+          );
+        }
+      },
+      { rootMargin: '100% 0px' },
+    );
+    for (const scene of document.querySelectorAll('[data-scene]')) near.observe(scene);
+  </script>
+</Page>

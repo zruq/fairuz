@@ -1,0 +1,113 @@
+---
+import { MARKED } from '../book/quixote.ts';
+import gray from '../pictures/gray-451.jpg';
+import rihla from '../pictures/rihla-12.jpg';
+import young from '../pictures/young-317.jpg';
+import { PLUGINS } from '../plugins.ts';
+import { formatOf } from '../scripts/plan-words.ts';
+import { localeOf, textIn } from '../text/index.ts';
+import AppIcon from './AppIcon.astro';
+import Picture from './Picture.astro';
+import PluginIcon from './PluginIcon.astro';
+import '../styles/cards.css';
+
+/**
+ * Where the app begins: the project that was open last, the work of today, the other projects, and
+ * among them the card of the plugin that was asked for, with one of their highlights.
+ */
+const locale = localeOf(Astro.currentLocale);
+const { app, home, plugins } = textIn(locale);
+const { home: words } = plugins.wishes;
+const format = formatOf(locale);
+const { scan, text } = MARKED[0]!;
+
+const arm = home.plans.items;
+const today = [
+  [arm.elbow[0], home.plans.project, 25],
+  [arm.handElbow[0], home.plans.project, 10],
+  [plugins.seven.plan.steps.orbit, home.looks.project, 45],
+  [home.asks.quiz.title, home.asks.project, 15],
+] as const;
+const minutes = today.reduce((sum, [, , each]) => sum + each, 0);
+const others = [
+  { name: home.looks.project, cover: young, at: `${app.page} 317`, when: words.others.astronomy },
+  { name: home.plans.project, cover: gray, at: `${app.page} 451`, when: words.others.anatomy },
+  { name: home.asks.project, at: home.asks.quiz.title, when: words.others.economics },
+  { name: 'رحلة ابن بطوطة', cover: rihla, at: `${app.page} 12`, when: words.others.rihla },
+];
+---
+
+<div class="app-strip">
+  <span data-current>{words.name}</span>
+  <span>{PLUGINS.calendar.name[locale]}</span>
+  <span>{words.settings}</span>
+</div>
+<div class="projects">
+  <div class="app-card project-last">
+    <Picture src={scan} sizes="150px" alt={home.along.project} />
+    <div>
+      <p class="project-name">{home.along.project}</p>
+      <p>{words.place}</p>
+      <span class="app-push" data-main>
+        {words.goOn}
+      </span>
+    </div>
+  </div>
+
+  <div class="app-card from-before">
+    <p class="app-card-name">
+      <PluginIcon name="sun" size={16} />
+      {words.card}
+    </p>
+    <p class="from-before-words" lang="en" dir="ltr">
+      “{text}”
+    </p>
+    <p>
+      <span class="app-link">
+        {home.along.project}, {app.page} 7
+      </span>
+    </p>
+  </div>
+
+  <ul class="app-card project-others">
+    {others.map(({ name, cover, at, when }) => (
+      <li>
+        {cover ? <Picture src={cover} sizes="38px" alt={name} /> : <i class="project-plain" />}
+        <div>
+          {/* In another script it still begins where the others do. */}
+          <b>
+            <bdi>{name}</bdi>
+          </b>
+          <p>{at}</p>
+        </div>
+        <span>{when}</span>
+      </li>
+    ))}
+    <li>
+      <i class="project-new">
+        <AppIcon name="plus" size={13} />
+      </i>
+      <div>
+        <b>{app.newProject}</b>
+        <p>{app.drop}</p>
+      </div>
+    </li>
+  </ul>
+
+  <div class="app-card project-today">
+    <p class="app-card-name">
+      {app.plan.today}
+      <span>{format.duration(minutes)}</span>
+    </p>
+    <ul>
+      {today.map(([name, project, each]) => (
+        <li>
+          <b>{name}</b>
+          <span>
+            {project} · {format.duration(each)}
+          </span>
+        </li>
+      ))}
+    </ul>
+  </div>
+</div>

@@ -1,0 +1,34 @@
+---
+import { textIn } from '../text/index.ts';
+import AppIcon from './AppIcon.astro';
+
+/**
+ * The message box of a chat in which `tell` in `scripts/scene.ts` writes a message. It is as high as
+ * all of that needs from the start, in every language. In the slot is what goes along with it.
+ */
+interface Props {
+  message: string;
+}
+const { message } = Astro.props;
+const { app } = textIn(Astro.currentLocale);
+---
+
+<div class="app-foot" aria-hidden="true">
+  <div class="app-box app-grows" data-part="box">
+    <p class="app-empty">
+      <span class="when-new">{app.first}</span>
+      <span class="when-sent">{app.next}</span>
+    </p>
+    <p class="app-writes">
+      <slot />
+      <span data-part="typed"></span>
+      <i class="app-caret"></i>
+      <span class="app-unwritten" data-part="rest">
+        {message}
+      </span>
+    </p>
+    <span class="app-send">
+      <AppIcon name="up" />
+    </span>
+  </div>
+</div>

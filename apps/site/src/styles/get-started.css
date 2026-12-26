@@ -1,0 +1,476 @@
+/* The page to get started: a room for each step, in the order in which the app asks. */
+
+.start {
+  --tall: max(100svh, 640px);
+  /* How large the headline is, by its longest line in that language. */
+  --headline: 1;
+  /* Between the two halves of a room, and around all of it. */
+  --between: clamp(40px, 6vw, 120px);
+  --around: clamp(64px, 6.4vw, 120px);
+}
+.start:lang(fr) {
+  --headline: 0.86;
+}
+.start :is(h1, h2) {
+  margin-inline-start: -0.04em;
+}
+.start:lang(ar) :is(h1, h2) {
+  margin-inline-start: 0;
+}
+.start :is(h3, h4, strong) {
+  font-family: var(--font-display);
+  font-weight: 800;
+}
+.start :is(h3, h4) {
+  font-size: 1.4375rem;
+  line-height: calc(1.15 * var(--leading));
+}
+.start :is(p, li) > strong {
+  font-size: 1.08em;
+  /* Its lines are higher, and would push the others apart. */
+  line-height: 0;
+}
+/* A line to type is the same way round in every language. */
+.start code {
+  direction: ltr;
+  unicode-bidi: isolate;
+  font-family: ui-monospace, monospace;
+  font-size: 0.85em;
+  overflow-wrap: anywhere;
+}
+
+/* Which system it is about stands on the root, see `get-started.astro`. Without script all three are
+   there, each under its name. */
+:root[data-about='windows'] .start [data-only]:not([data-only='windows']),
+:root[data-about='mac'] .start [data-only]:not([data-only='mac']),
+:root[data-about='linux'] .start [data-only]:not([data-only='linux']),
+:root[data-about] .ai-answer:not([data-chosen]),
+:root:not([data-about]) :is(.practice, .talk-books) {
+  display: none;
+}
+:root[data-about] .system-name {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+:root:not([data-about]) :is(.system + .system, .ai-answer + .ai-answer) {
+  margin-top: 3rem;
+}
+.system-name {
+  margin-bottom: 1.2rem;
+}
+
+/* One of several, in a row. */
+.tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px;
+}
+.tabs > * {
+  display: flex;
+  align-items: center;
+  gap: 0.5em;
+  padding: 0.62em 0.95em 0.5em;
+  background: color-mix(in srgb, var(--ink) 12%, transparent);
+  color: inherit;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 1.1875rem;
+  line-height: 1;
+  text-decoration: none;
+  cursor: pointer;
+}
+.tabs > :hover {
+  background: color-mix(in srgb, var(--ink) 20%, transparent);
+}
+.tabs > [aria-pressed='true'],
+:root[data-about='windows'] .tabs [data-system='windows'],
+:root[data-about='mac'] .tabs [data-system='mac'],
+:root[data-about='linux'] .tabs [data-system='linux'] {
+  background: var(--ink);
+  color: var(--wall);
+}
+.start :is(.tabs, .talk-over, .screen) > button:focus-visible,
+.start .practice button:focus-visible {
+  outline: 3px solid currentColor;
+  outline-offset: 3px;
+}
+.tabs .glyph {
+  margin-top: -0.14em;
+}
+
+/* What to do, one thing after the other */
+.way + .way {
+  margin-top: 2.4rem;
+}
+.way > :is(h3, h4) {
+  margin-bottom: 1.1rem;
+  font-size: 1.6875rem;
+}
+.start :is(.notes, .book .words) p {
+  margin-top: 0.3rem;
+  font-size: 1.125rem;
+  line-height: calc(1.5 * var(--leading));
+}
+/* The front. The painting is as high as the room, and what does not fit of it runs off at the right. */
+.front {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) min(58vw, var(--tall) * 1.12);
+  height: var(--tall);
+}
+.front-words {
+  display: flex;
+  flex-direction: column;
+  padding: clamp(18px, 3vh, 32px) 28px 36px;
+  padding-inline-start: var(--pad);
+}
+.front-words .words {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+.front h1 {
+  max-width: 4.5em;
+  font-size: calc(min(11vw, 13.5rem) * var(--headline));
+}
+.front .lead {
+  max-width: 19em;
+  margin-top: 1.3em;
+  font-size: clamp(1.25rem, 1.5vw, 1.75rem);
+  line-height: calc(1.38 * var(--leading));
+  text-wrap: balance;
+}
+.front :is(.get, .begun) {
+  margin-top: 1.7rem;
+}
+.begun p {
+  max-width: 26em;
+  margin-top: 1rem;
+  font-size: 1.0625rem;
+}
+:root:not([data-begun]) .begun,
+:root[data-begun] .front .get,
+:root[data-begun='windows'] [data-with='mac'],
+:root[data-begun='mac'] [data-with='windows'] {
+  display: none;
+}
+.front :is(.painting, .wall-space, picture, img) {
+  min-width: 0;
+  height: 100%;
+}
+.front .painting {
+  grid-template-rows: 100%;
+}
+.front img {
+  object-fit: cover;
+  object-position: left;
+}
+
+/* What stays in sight while the words beside it go by. */
+.stays {
+  position: sticky;
+  top: max(24px, 50svh - 300px);
+  align-self: start;
+  min-width: 0;
+}
+
+/* First */
+.install {
+  --wall: #cbbfe3;
+  --ink: #2a1a3a;
+
+  padding: var(--around) var(--pad) clamp(56px, 6vw, 104px);
+}
+.install-title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.4rem 3rem;
+}
+.beside-steps,
+.notes {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  gap: 1.6rem var(--between);
+  margin-top: clamp(36px, 4vw, 72px);
+}
+/* Somebody who comes for one system sees the title over it too. */
+.system {
+  scroll-margin-top: 13rem;
+}
+
+/* Then */
+.book {
+  --wall: #e8704a;
+  --ink: #2c0f10;
+
+  display: grid;
+  grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+  gap: 40px var(--between);
+  align-items: center;
+  padding: var(--around) var(--pad);
+}
+.book h2 {
+  margin-bottom: 1.9rem;
+}
+.book .words > div + div {
+  margin-top: 1.5rem;
+}
+.new-project {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 20px;
+  min-height: 250px;
+  padding: 30px 20px;
+  border-top: 1px solid var(--app-200);
+  background: #fff;
+  text-align: center;
+}
+.book .new-project {
+  min-height: clamp(400px, 34vw, 640px);
+}
+.new-mark {
+  width: clamp(120px, 15vw, 250px);
+  margin-bottom: 18px;
+  overflow: visible;
+  color: #0d1518;
+}
+.app-window .app-asks {
+  color: #0d1518;
+  font-size: 1.5rem;
+  font-weight: 600;
+  letter-spacing: calc(-0.02em * var(--tracking));
+  line-height: 1.25;
+  text-wrap: balance;
+}
+.app-window .new-keys {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+}
+.new-keys span {
+  padding: 6px 14px;
+  border-radius: 11px;
+  font-weight: 500;
+}
+.new-keys span:first-child {
+  background: var(--app-main);
+  color: #fff;
+}
+
+/* Now */
+.ai {
+  --wall: #2c4a37;
+  --ink: #f6e9b4;
+
+  display: grid;
+  grid-template: 'picker words' auto 'picker answers' 1fr / minmax(0, 5fr) minmax(0, 7fr);
+  gap: 0 var(--between);
+  padding: var(--around) var(--pad);
+}
+.ai .stays {
+  grid-area: picker;
+}
+.ai-answers {
+  grid-area: answers;
+  margin-top: 2rem;
+}
+.ai-answer {
+  scroll-margin-top: 2rem;
+}
+.ai-answer h3 {
+  margin-bottom: 0.4rem;
+  font-size: 2rem;
+}
+/* Two ways stand beside each other. */
+.ai-ways {
+  display: flex;
+  gap: 2rem clamp(28px, 3vw, 56px);
+  margin-top: 1.5rem;
+}
+.ai-ways .way {
+  flex: 1;
+  margin-top: 0;
+}
+.ai-answers > p {
+  margin-top: 1.7rem;
+}
+.ai-none {
+  display: block;
+  width: fit-content;
+  margin: 1.4rem auto 0;
+}
+.picker {
+  display: grid;
+  gap: 8px;
+  padding: 28px 30px 32px;
+  background: #fff;
+}
+.picker .app-asks {
+  margin-bottom: 12px;
+}
+.picker-ai {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 11px 16px;
+  border-radius: 18px;
+  background: var(--app-tint);
+  color: var(--app-chosen-words);
+  text-decoration: none;
+  transition: background-color 0.15s;
+}
+.picker-ai:hover {
+  background: var(--app-tint-over);
+}
+.picker-ai[aria-current] {
+  background: var(--app-chosen);
+}
+.picker-ai .glyph {
+  width: 22px;
+  height: 22px;
+}
+.picker-name {
+  flex: 1;
+  min-width: 0;
+}
+.picker-name > * {
+  display: block;
+  font-size: 0.8125rem;
+  line-height: 1.2rem;
+}
+.picker-name b {
+  font-size: 0.9375rem;
+  font-weight: 500;
+  line-height: 1.375rem;
+}
+.picker-name small {
+  opacity: 0.85;
+}
+.picker-ready {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.picker-ai:not([data-state='ready']) .picker-ready,
+.picker-ai[data-state] .picker-new {
+  display: none;
+}
+
+/* Last */
+.talks {
+  --wall: #22315f;
+  --ink: #f6ead2;
+
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  gap: 40px var(--between);
+  align-items: center;
+  padding: var(--around) var(--pad);
+}
+.talks .way {
+  margin-top: 1.9rem;
+}
+.talks-window {
+  min-width: 0;
+}
+
+/* The end */
+.stuck {
+  padding: clamp(56px, 6vw, 104px) var(--pad) 0;
+}
+.stuck p {
+  margin-top: 0.8em;
+}
+.start > .foot {
+  padding-inline: var(--pad);
+}
+
+@media (min-width: 1800px) {
+  .start :is(.notes, .book .words) p {
+    font-size: 1.25rem;
+  }
+  .start :is(h3, h4) {
+    font-size: 1.625rem;
+  }
+  .way > :is(h3, h4) {
+    font-size: 1.875rem;
+  }
+  .ai-answer > h3 {
+    font-size: 2.25rem;
+  }
+  /* As large beside the words as on a smaller screen. */
+  .screen > div,
+  .start :is(.ai, .talks) .app-window {
+    zoom: 1.2;
+  }
+}
+
+/* The button stays in one line, in every language. On a phone `base.css` sees to that. */
+@media (min-width: 980px) and (max-width: 1240px) {
+  .front .get-row .button {
+    font-size: min(1.5rem, 1.95vw);
+    white-space: nowrap;
+  }
+}
+
+/* One under the other */
+@media (max-width: 979px), (max-aspect-ratio: 23/20) {
+  .front {
+    display: flex;
+    flex-direction: column;
+    height: auto;
+  }
+  .front-words {
+    padding: 18px var(--pad) 28px;
+  }
+  .front-words .words {
+    display: block;
+    padding-top: clamp(28px, 8vw, 60px);
+  }
+  .front h1 {
+    max-width: none;
+    font-size: calc(min(17vw, 9rem) * var(--headline));
+  }
+  .front .painting {
+    height: 91vw;
+  }
+  .beside-steps,
+  .book,
+  .ai,
+  .talks {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .stays {
+    position: static;
+    align-self: stretch;
+  }
+  .book .words {
+    order: -1;
+  }
+  .ai {
+    gap: 28px;
+  }
+  .ai-answers {
+    margin-top: 0;
+  }
+}
+@media (max-width: 760px) {
+  .notes {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .ai-ways {
+    flex-direction: column;
+  }
+  .picker {
+    padding: 22px 16px 20px;
+  }
+}

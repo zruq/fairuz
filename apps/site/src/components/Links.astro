@@ -1,0 +1,25 @@
+---
+import { REPO } from '../site.ts';
+import { pathTo } from '../paths.ts';
+import { type PageName, textIn } from '../text/index.ts';
+
+/** Where the foot of every page leads. */
+interface Props {
+  /** The page they are on. */
+  page?: PageName;
+}
+const { page } = Astro.props;
+const { shared } = textIn(Astro.currentLocale);
+const links = Object.entries(shared.links) as [PageName, string][];
+---
+
+<nav aria-label={shared.menu}>
+  {links.map(([to, name]) => (
+    <a href={pathTo(to, Astro.currentLocale)} aria-current={to === page ? 'page' : undefined}>
+      {name}
+    </a>
+  ))}
+  <a href={REPO} target="_blank">
+    {shared.code}
+  </a>
+</nav>

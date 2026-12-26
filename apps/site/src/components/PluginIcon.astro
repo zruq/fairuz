@@ -1,0 +1,21 @@
+---
+import { MADE_UP, type PluginId, PLUGINS } from '../plugins.ts';
+
+/** The icon of a plugin, as the app draws it. */
+interface Props {
+  name: PluginId | keyof typeof MADE_UP;
+  size?: number;
+}
+const { name, size = 13 } = Astro.props;
+const drawing =
+  name in MADE_UP ? MADE_UP[name as keyof typeof MADE_UP] : PLUGINS[name as PluginId].icon;
+---
+
+<svg
+  class="app-icon"
+  width={size}
+  height={size}
+  viewBox="0 0 16 16"
+  aria-hidden="true"
+  set:html={drawing}
+/>

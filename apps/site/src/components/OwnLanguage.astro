@@ -1,0 +1,30 @@
+---
+import { LOCALES } from '../text/index.ts';
+
+/**
+ * At `/`, which is in English but does not say so in its address: whoever has chosen another
+ * language before, or whose browser asks for one first, goes on to that. Every other address stays
+ * what it says. Nor does it happen to somebody who comes from a page of ours, since they have seen
+ * which language they are in. It has to be first in the head, so that no English is drawn before;
+ * the wall is there already, in the same color. The choice is kept by `Languages.astro`, unless
+ * storage is forbidden.
+ */
+---
+
+<script is:inline data-locales={LOCALES.join(' ')}>
+  {
+    const root = document.documentElement;
+    const locales = document.currentScript.dataset.locales.split(' ');
+    let chosen;
+    try {
+      chosen = localStorage.getItem('language');
+    } catch {}
+    const own = [chosen, ...navigator.languages]
+      .map((tag) => tag?.split('-')[0].toLowerCase())
+      .find((tag) => locales.includes(tag));
+    if (own && own !== root.lang && !document.referrer.startsWith(`${location.origin}/`)) {
+      root.style.visibility = 'hidden';
+      location.replace(`${own}/${location.search}${location.hash}`);
+    }
+  }
+</script>

@@ -1,0 +1,185 @@
+---
+import { boxOf, MARKED } from '../book/quixote.ts';
+import { sizesOf } from '../layout.ts';
+import { PLUGIN_GUIDE_RAW } from '../site.ts';
+import { textIn } from '../text/index.ts';
+import AppIcon from './AppIcon.astro';
+import AppTools from './AppTools.astro';
+import AppWindow from './AppWindow.astro';
+import Picture from './Picture.astro';
+import PluginIcon from './PluginIcon.astro';
+import PluginShelf from './PluginShelf.astro';
+import ProjectsHome from './ProjectsHome.astro';
+import QuoteWall from './QuoteWall.astro';
+import Scene from './Scene.astro';
+import '../styles/quotes.css';
+import '../styles/wishes.css';
+
+/**
+ * A sentence with four ends, and a window of the app that has what each asks for. The last is for
+ * whoever reads it to write. `scripts/wishes.ts` plays it. Without it all of the sentence is there,
+ * and the window has the first.
+ */
+const { app, home, plugins, script } = textIn(Astro.currentLocale);
+const { wishes } = plugins;
+const { quotes, tea } = wishes;
+const BOOK = 'Don Quixote';
+const marked = MARKED[1]!;
+const box = boxOf(marked);
+const percent = (share: number) => `${(share * 100).toFixed(2)}%`;
+/** What comes at once while it is written. Arabic letters join, so there it is a word. */
+const partsOf = (word: string) => (script === 'arabic' ? [word] : [...word]);
+const [before, after] = wishes.line.replace('{wish}', wishes.ends[0]!).split('{link}');
+---
+
+<Scene name="wishes">
+  <div class="wishes">
+    <div class="wishes-says">
+      <h2>{wishes.title}</h2>
+      <ol>
+        {wishes.ends.map((end, i) => (
+          <li data-wish={end} data-now={i === 0 ? '' : undefined}>
+            <button type="button">
+              <span class="unseen">{end}</span>
+              <span aria-hidden="true">
+                {end.split(/(?<= )/).map((word) => (
+                  <span class="wish-word">
+                    {partsOf(word).map((part) => (
+                      <i>{part}</i>
+                    ))}
+                  </span>
+                ))}
+              </span>
+            </button>
+          </li>
+        ))}
+        <li data-wish="">
+          <span
+            class="wish-own"
+            data-part="own"
+            contenteditable="plaintext-only"
+            role="textbox"
+            aria-label={wishes.field}
+            data-empty={wishes.own}
+            spellcheck="false"
+          />
+        </li>
+      </ol>
+      <button
+        type="button"
+        class="button"
+        data-part="copy"
+        data-line={wishes.line}
+        data-copied={wishes.copied}
+      >
+        {wishes.copy}
+      </button>
+      <p class="wishes-line" data-part="line">
+        {before}
+        <bdi dir="ltr">
+          {PLUGIN_GUIDE_RAW.split(/(?<=\/)/).map((part) => (
+            <>
+              {part}
+              <wbr />
+            </>
+          ))}
+        </bdi>
+        {after}
+      </p>
+    </div>
+
+    <div class="wishes-window" role="group" aria-label={wishes.app}>
+      <AppWindow title={home.along.project}>
+        <div class="tea" aria-hidden="true">
+          <PluginIcon name="tea" size={15} />
+          <span data-part="clock">4:00</span>
+          <p>
+            <b>{tea.ready}</b>
+            {tea.waits}
+          </p>
+        </div>
+        <div class="wish-layers">
+          <div class="wish-layer" data-layer="book">
+            <div class="app-tabs" aria-hidden="true">
+              <span class="app-tab" data-tab="book">
+                <AppIcon name="file" size={13} />
+                <span lang="en">{BOOK}</span>
+                <AppIcon name="close" size={11} />
+              </span>
+              <span class="app-tab" data-tab="quotes">
+                <PluginIcon name="quote" />
+                {quotes.name}
+                <AppIcon name="close" size={11} />
+              </span>
+              <AppIcon name="plus" />
+            </div>
+            <div class="wish-layers">
+              <div class="wish-layer">
+                <AppTools fit={app.fit}>
+                  <span class="app-number">9</span>
+                  <span class="app-of">{wishes.chapter}</span>
+                </AppTools>
+                <div class="wish-pages">
+                  <div
+                    class="app-page"
+                    style={`--ground:#fffef9;aspect-ratio:${marked.scan.width}/${marked.scan.height}`}
+                  >
+                    <Picture
+                      src={marked.scan}
+                      sizes={sizesOf('min(760px, 92vw)', 'min(760px, 50vw)')}
+                      alt={wishes.page}
+                    />
+                    {marked.lines.map(([top, from, to]) => (
+                      <i
+                        class="wish-passage"
+                        style={`top:${percent(top)};left:${percent(from)};width:${percent(to - from)}`}
+                      />
+                    ))}
+                    <div
+                      class="wish-bar"
+                      aria-hidden="true"
+                      style={`top:calc(${box.top} + ${box.height})`}
+                    >
+                      <span>
+                        <AppIcon name="highlight" />
+                        <span>{app.highlight}</span>
+                      </span>
+                      <span>
+                        <AppIcon name="chat" />
+                        <span>{app.ask}</span>
+                      </span>
+                      <div class="wish-keep">
+                        <div>
+                          <b>
+                            <PluginIcon name="quote" size={14} />
+                            <span>{quotes.keep}</span>
+                            <span>{quotes.kept}</span>
+                          </b>
+                        </div>
+                      </div>
+                      <i />
+                      <span>
+                        <AppIcon name="copy" />
+                      </span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <div class="wish-layer" data-layer="quotes">
+                <QuoteWall />
+              </div>
+            </div>
+          </div>
+
+          <div class="wish-layer" data-layer="home">
+            <ProjectsHome />
+          </div>
+
+          <div class="wish-layer" data-layer="settings">
+            <PluginShelf />
+          </div>
+        </div>
+      </AppWindow>
+    </div>
+  </div>
+</Scene>

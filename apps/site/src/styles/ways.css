@@ -1,0 +1,95 @@
+/* What to do, one thing after the other, and the lines to type (`Ways.astro`). */
+
+.steps {
+  list-style: none;
+  counter-reset: step;
+}
+.steps > li {
+  counter-increment: step;
+  position: relative;
+  padding-inline-start: 2.6rem;
+}
+.steps > li + li {
+  margin-top: 1.35rem;
+}
+.steps > li::before {
+  content: counter(step);
+  position: absolute;
+  inset-inline-start: 0;
+}
+.steps > li::before,
+.way .steps > li > strong {
+  display: block;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 1.4375rem;
+  line-height: calc(1.15 * var(--leading));
+}
+.way .steps p {
+  margin-top: 0.3rem;
+  font-size: 1.125rem;
+  line-height: calc(1.5 * var(--leading));
+}
+/* A line to type is the same way round in every language. */
+.way code {
+  direction: ltr;
+  unicode-bidi: isolate;
+  font-family: ui-monospace, monospace;
+  font-size: 0.85em;
+  overflow-wrap: anywhere;
+}
+.line {
+  display: flex;
+  align-items: stretch;
+  width: fit-content;
+  max-width: 100%;
+  margin-top: 0.7rem;
+  background: var(--ink);
+  color: var(--wall);
+  direction: ltr;
+}
+.line code {
+  padding: 0.55em 0.9em;
+}
+.line button {
+  flex: none;
+  padding: 0.2em 0.9em 0.1em;
+  border-inline-start: 2px solid var(--wall);
+  background: none;
+  color: inherit;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 1.0625rem;
+  cursor: pointer;
+}
+.line button:hover {
+  background: color-mix(in srgb, var(--wall) 16%, transparent);
+}
+.line button:focus-visible {
+  outline: 3px solid currentColor;
+  outline-offset: 3px;
+}
+
+@media (min-width: 1800px) {
+  .way .steps p {
+    font-size: 1.25rem;
+  }
+  .steps > li::before,
+  .way .steps > li > strong {
+    font-size: 1.625rem;
+  }
+  .steps > li {
+    padding-inline-start: 3rem;
+  }
+}
+@media (max-width: 760px) {
+  .steps > li {
+    padding-inline-start: 2.1rem;
+  }
+  .line {
+    width: auto;
+  }
+  .line code {
+    flex: 1;
+  }
+}

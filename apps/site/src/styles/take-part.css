@@ -1,0 +1,386 @@
+/* The page to take part: a tower to climb, how a change gets into Fairuz, and what to know before. */
+.take-part {
+  /* How large the headline is, by its longest line in that language. */
+  --headline: 1;
+  --around: clamp(64px, 6.4vw, 120px);
+}
+.take-part:lang(fr) {
+  --headline: 0.94;
+}
+.take-part:lang(ar) {
+  --headline: 0.7;
+}
+.take-part :is(h1, h2) {
+  margin-inline-start: -0.04em;
+}
+.take-part:lang(ar) :is(h1, h2) {
+  margin-inline-start: 0;
+}
+.take-part h3 {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: clamp(1.4375rem, 1.75vw, 2rem);
+  line-height: calc(1.1 * var(--leading));
+}
+
+/* The tower ------------------------------------------------------------------------------------- */
+
+.tower-stage {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 8fr);
+  background: var(--wall);
+  color: var(--ink);
+}
+.tower-words {
+  display: flex;
+  flex-direction: column;
+  padding-block: clamp(18px, 3vh, 32px) clamp(20px, 3.4vh, 40px);
+  padding-inline: var(--pad) clamp(28px, 3vw, 60px);
+}
+.place > * + * {
+  margin-top: min(1.1em, 2.1vh);
+}
+.place h1 {
+  font-size: calc(min(8.6vw, 24vh) * var(--headline));
+}
+.place h2 {
+  font-size: clamp(2.5rem, min(5vw, 11vh), 6.5rem);
+}
+.place .lead {
+  font-size: clamp(1.25rem, 1.5vw, 1.75rem);
+  line-height: calc(1.38 * var(--leading));
+}
+.place:focus {
+  outline: none;
+}
+.ways {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1rem 1.8rem;
+  max-width: none;
+}
+.place .ways {
+  margin-top: min(1.7rem, 2.8vh);
+}
+.ideas a {
+  display: flex;
+  align-items: center;
+  gap: 0.6em;
+  width: fit-content;
+  padding-block: 0.22em;
+}
+.ideas li + li {
+  margin-top: 0.5em;
+}
+.ideas small {
+  display: block;
+  /* Under the first letter of its idea. */
+  padding-inline-start: 1.943em;
+  font-size: 0.875em;
+  line-height: calc(1.4 * var(--leading));
+  opacity: 0.85;
+}
+.ideas svg {
+  flex: none;
+  width: 1.1em;
+  height: 1.1em;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.tower-view {
+  position: relative;
+  /* Beside the words, which begin the line. */
+  order: 1;
+  overflow: hidden;
+  background: var(--ground);
+}
+/* The whole tower, in the middle of what there is room for. */
+.tower-plane {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: max(100%, 100svh * 1.3667);
+  aspect-ratio: 3000 / 2195;
+  translate: -50% -50%;
+}
+.tower-plane img {
+  width: 100%;
+  height: 100%;
+}
+.tower-close {
+  --ground: transparent;
+  --from-top: transparent;
+  --to-bottom: transparent;
+
+  position: absolute;
+  display: none;
+  /* So that it has no edge on the painting behind it. */
+  mask:
+    linear-gradient(to right, transparent, #000 6%, #000 94%, transparent),
+    linear-gradient(var(--from-top), #000 6%, #000 94%, var(--to-bottom));
+  mask-composite: intersect;
+}
+/* Those two reach the edge of the painting. */
+[data-close='translate'] {
+  --from-top: #000;
+}
+[data-close='aid'] {
+  --to-bottom: #000;
+}
+.tower-close[data-near] {
+  display: block;
+}
+.tower-close img {
+  opacity: 0;
+  transition: opacity 0.35s;
+}
+.tower-close img[data-there] {
+  opacity: 1;
+}
+.tower-view > .label {
+  position: absolute;
+  inset: auto 0 0;
+  text-align: start;
+}
+
+/* It stays on the screen while somebody climbs. */
+@media (min-width: 980px) and (min-aspect-ratio: 23/20) {
+  .tower[data-plays] {
+    height: calc(100svh + var(--climb));
+  }
+  .tower[data-plays] .tower-stage {
+    position: sticky;
+    top: 0;
+    height: 100svh;
+    min-height: 560px;
+    overflow: clip;
+    transition:
+      background-color 0.5s,
+      color 0.5s;
+  }
+  .tower[data-plays] .places {
+    display: grid;
+    flex: 1;
+    align-items: center;
+  }
+  .tower[data-plays] .place {
+    grid-area: 1 / 1;
+    transition:
+      opacity 0.35s,
+      translate 0.5s cubic-bezier(0.2, 0.8, 0.25, 1);
+  }
+  .tower[data-plays] .place:not([data-here]) {
+    opacity: 0;
+    translate: 0 26px;
+    pointer-events: none;
+    transition:
+      opacity 0.2s,
+      translate 0s 0.2s;
+  }
+}
+.tower[data-moves] .tower-plane {
+  top: 0;
+  left: 0;
+  width: 2400px;
+  translate: none;
+  transform-origin: 0 0;
+}
+.floors {
+  flex-direction: column;
+  gap: 0;
+  width: fit-content;
+  font-size: min(0.95em, 2.05vh);
+}
+.floors a {
+  position: relative;
+  padding-block: 0.16em;
+  padding-inline-start: 1.15em;
+  text-decoration: none;
+  opacity: 0.62;
+  transition: opacity 0.25s;
+}
+.floors a:hover,
+.floors a:focus-visible,
+.floors a[aria-current] {
+  opacity: 1;
+}
+.floors a:hover {
+  text-decoration: underline;
+}
+.floors a::before {
+  content: '';
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: 0;
+  width: 2px;
+  background: currentColor;
+  opacity: 0.4;
+}
+.floors a[aria-current]::before {
+  width: 5px;
+  opacity: 1;
+}
+
+/* Without script the words go by beside the tower, each place on a wall of its own. */
+.tower:not([data-plays]) .tower-words {
+  padding: 0;
+}
+.tower:not([data-plays]) :is(.tower-words > .bar, .place) {
+  padding-inline: var(--pad) clamp(28px, 3vw, 60px);
+}
+.tower:not([data-plays]) .tower-words > .bar {
+  padding-top: clamp(18px, 3vh, 32px);
+}
+.tower:not([data-plays]) .place {
+  padding-block: clamp(56px, 11vh, 120px);
+  background: var(--wall);
+  color: var(--ink);
+}
+.tower:not([data-plays]) .floors {
+  display: none;
+}
+.tower:not([data-plays]) .tower-view {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+}
+
+/* How, and what to know before ------------------------------------------------------------------- */
+
+.how {
+  --wall: #e8704a;
+  --ink: #2c0f10;
+
+  display: grid;
+  grid-template-columns: minmax(0, 4fr) minmax(0, 7fr);
+  gap: 40px clamp(40px, 6vw, 120px);
+  align-items: start;
+  padding: var(--around) var(--pad);
+}
+.before,
+.take-part > .foot {
+  --wall: #f0cfd0;
+  --ink: #2a1a2c;
+
+  padding-inline: var(--pad);
+  background: var(--wall);
+  color: var(--ink);
+}
+.before {
+  padding-top: var(--around);
+}
+.take-part > .foot {
+  margin-top: 0;
+  padding-top: clamp(56px, 6vw, 104px);
+}
+.three {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 2rem clamp(32px, 4.4vw, 88px);
+  margin-top: clamp(28px, 3vw, 56px);
+}
+.three p {
+  margin-top: 0.5rem;
+  font-size: 0.95em;
+}
+
+/* Small screens, and low windows ------------------------------------------------------------------ */
+
+/* The painting stays at the top and moves, and the words go by under it, so that none are cut off. */
+@media (max-width: 979px), (max-aspect-ratio: 23/20) {
+  .tower {
+    --seen: 40svh;
+  }
+  .tower .tower-stage {
+    display: block;
+    position: relative;
+  }
+  .tower .tower-view {
+    position: sticky;
+    z-index: 1;
+    top: 0;
+    height: var(--seen);
+  }
+  .tower-plane {
+    width: max(100%, var(--seen) * 1.3667);
+  }
+  .tower .tower-words {
+    display: block;
+    padding: 0;
+  }
+  /* On the painting, on a piece of the wall. */
+  .tower .tower-words > .bar {
+    position: absolute;
+    z-index: 2;
+    top: 0;
+    inset-inline-start: 0;
+    padding-block: 9px;
+    padding-inline: var(--pad) 16px;
+    background: var(--wall);
+  }
+  .tower .place {
+    min-height: calc(88svh - var(--seen));
+    padding: 28px var(--pad) 52px;
+    background: var(--wall);
+    color: var(--ink);
+    /* What gets the focus is not under the painting. */
+    scroll-margin-top: var(--seen);
+  }
+  .place a {
+    scroll-margin-top: calc(var(--seen) + 1rem);
+  }
+  .place > * + * {
+    margin-top: 0.75em;
+  }
+  .place h1 {
+    font-size: calc(min(15vw, 7rem) * var(--headline));
+  }
+  .place h2 {
+    font-size: min(10.5vw, 4.5rem);
+  }
+  .place .ways {
+    margin-top: 1.1rem;
+  }
+  .place .button {
+    font-size: 1.25rem;
+  }
+  .tower .floors {
+    display: none;
+  }
+  .how,
+  .three {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (min-width: 641px) and (max-width: 979px) and (min-height: 900px),
+  (min-width: 980px) and (max-aspect-ratio: 23/20) {
+  .tower {
+    --seen: 52svh;
+  }
+}
+/* So that all words have room over the list, in every language. Below that the list goes. */
+@media (min-height: 840.1px) and (min-width: 980px) and (min-aspect-ratio: 23/20) {
+  .tower[data-plays] .places {
+    font-size: min(1em, 2.15vh);
+  }
+}
+@media (max-height: 840px) {
+  .tower .floors {
+    display: none;
+  }
+}
+@media (max-height: 680px) and (min-width: 980px) and (min-aspect-ratio: 23/20) {
+  .tower[data-plays] .ideas small {
+    display: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tower * {
+    transition: none !important;
+  }
+}

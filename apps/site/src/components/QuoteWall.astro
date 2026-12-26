@@ -1,0 +1,47 @@
+---
+import { QUOTES } from '../book/quixote.ts';
+import { textIn } from '../text/index.ts';
+import AppIcon from './AppIcon.astro';
+
+/**
+ * The quotes somebody kept, as cards on a wall. A plugin may look its own way, so this one has the
+ * colors of the walls of the site. `styles/quotes.css` gives each its place and color by its name.
+ */
+const { app, plugins } = textIn(Astro.currentLocale);
+const { quotes } = plugins.wishes;
+const notes: Partial<Record<(typeof QUOTES)[number][0], string>> = quotes.notes;
+---
+
+<div class="quotes">
+  <div class="quotes-head">
+    <p>{quotes.name}</p>
+    <span>{quotes.count}</span>
+    <span class="quotes-all">
+      <AppIcon name="copy" />
+      {quotes.copyAll}
+    </span>
+  </div>
+  <ul>
+    {QUOTES.map(([name, text, page], i) => (
+      <li data-quote={name}>
+        <p lang="en" dir="ltr">
+          {text}
+        </p>
+        {notes[name] && <span class="quote-note">{notes[name]}</span>}
+        <span class="quote-foot">
+          <span>
+            {app.page} {page}
+          </span>
+          {i === 0 ? (
+            <span class="quote-copy">
+              <AppIcon name="copy" />
+              {quotes.copy}
+            </span>
+          ) : (
+            <AppIcon name="copy" />
+          )}
+        </span>
+      </li>
+    ))}
+  </ul>
+</div>

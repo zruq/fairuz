@@ -1,0 +1,146 @@
+/* The first talk, as it looks in the app (`onboarding.css` and `chat/replies.css` there). */
+
+.talk-books {
+  margin-bottom: 16px;
+}
+.talk-panel {
+  display: flex;
+  flex-direction: column;
+  height: 560px;
+  padding: 24px 32px;
+  overflow-y: auto;
+  background: #fff;
+  scrollbar-width: thin;
+}
+/* In the middle, but never out of reach at the top. */
+.talk {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  margin-block: auto;
+  color: #273336;
+  font-size: 0.9375rem;
+  line-height: 1.6;
+}
+.talk-goes {
+  display: contents;
+}
+/* What comes of an answer appears, and nothing else moves. */
+.talk-goes > * {
+  animation: talk-appears 0.35s both;
+}
+@keyframes talk-appears {
+  from {
+    opacity: 0;
+  }
+}
+.talk-turn {
+  position: relative;
+  padding-inline-start: 30px;
+}
+.talk-turn > svg {
+  position: absolute;
+  top: 2px;
+  inset-inline-start: 0;
+  width: 19px;
+  height: 19px;
+  color: #0d1518;
+}
+.app-window .talk-asks {
+  color: #0d1518;
+  font-size: 1.125rem;
+  font-weight: 600;
+}
+.talk-turn > .talk-asks {
+  margin-top: 6px;
+}
+.talk-replies {
+  display: flex;
+  flex-direction: column;
+  align-items: start;
+  gap: 7px;
+  padding-inline-start: 30px;
+}
+.app-window .talk-replies button {
+  max-width: 92%;
+  padding: 8px 15px;
+  border-radius: 18px;
+  background: var(--app-tint);
+  color: var(--app-chosen-words);
+  transition: background-color 0.15s;
+}
+.app-window .talk-replies button:hover {
+  background: var(--app-tint-over);
+}
+/* What Fairuz would do. */
+.app-window .talk-replies .talk-asks + button {
+  background: var(--app-main);
+  color: #fff;
+}
+.app-window .talk-replies .talk-asks + button:hover {
+  background: var(--app-chosen-words);
+}
+.talk-replies :is(b, small) {
+  display: block;
+  font-weight: 500;
+}
+.talk-replies small {
+  font-size: 0.8125rem;
+  font-weight: 400;
+  opacity: 0.8;
+}
+/* On the right in every language, as everything one says in the app. */
+.app-window .talk-said {
+  align-self: end;
+  max-width: 85%;
+  padding: 8px 15px;
+  border-radius: 18px;
+  background: var(--app-100);
+}
+.app-window .talk-said:dir(rtl) {
+  align-self: start;
+  margin-inline-start: 30px;
+}
+.talk-turn dl {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: baseline;
+  gap: 2px 16px;
+  margin-top: 12px;
+  padding: 11px 18px 13px;
+  border-radius: 18px;
+  background: var(--app-100);
+}
+.talk-turn dt {
+  color: var(--app-600);
+  font-size: 0.8125rem;
+}
+.talk-turn dd {
+  color: var(--app-900);
+}
+.talk-turn .talk-name {
+  color: #0d1518;
+  font-size: 1.0625rem;
+  font-weight: 600;
+}
+.app-window .talk-over {
+  padding-inline-start: 30px;
+  color: var(--app-600);
+}
+.app-window .talk-over button {
+  color: #035366;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+@media (max-width: 760px) {
+  .talk-panel {
+    height: 620px;
+    padding: 18px 16px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .talk-goes > * {
+    animation: none;
+  }
+}

@@ -1,0 +1,250 @@
+/* The questions, all in sight at once, beside somebody who writes and has to wait. All answers have one
+   place, which is as high as the longest of them, so nothing moves when somebody picks a question. */
+.doubts {
+  --wall: #9dc7e9;
+  --ink: #10264b;
+  /* 1450 by 2230. A narrow window leaves the room to the words, and a wide one cuts a little of it. */
+  --painting: clamp(250px, max(65svh, 34vw), 66vw - 400px);
+  /* Under the last line. */
+  --line: clamp(20px, min(2.6vw, 3.8svh), 44px);
+}
+.doubts main {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) var(--painting);
+  overflow: visible;
+}
+.doubts .beside {
+  container-type: inline-size;
+  display: flex;
+  flex-direction: column;
+  min-height: 100svh;
+  padding-block: clamp(18px, 3vh, 32px) 0;
+  padding-inline: var(--pad);
+}
+/* In one line, which is as long as this in `em`, and a little. */
+.doubts h1 {
+  --long: 10.2;
+
+  margin-top: clamp(24px, 4.6svh, 84px);
+  margin-inline-start: -0.04em;
+  font-size: min(100cqi / var(--long), 9svh, 5.75rem);
+  text-wrap: initial;
+}
+.doubts:lang(fr) h1 {
+  --long: 14.7;
+}
+.doubts:lang(ar) h1 {
+  --long: 10.4;
+
+  margin-top: clamp(16px, 3.4svh, 60px);
+  margin-inline-start: 0;
+  font-size: min(100cqi / var(--long), 7.6svh, 5.5rem);
+}
+.doubts .beside > .get {
+  margin-top: clamp(20px, 2.4svh, 40px);
+}
+/* At the end of the screen, in line with the label of the painting. */
+.doubts .foot {
+  margin-top: auto;
+  padding-top: clamp(24px, 2.4svh, 56px);
+  padding-bottom: var(--line);
+}
+
+/* The questions and the answer --------------------------------------------------------------------- */
+.board {
+  margin-top: clamp(16px, 2.8svh, 40px);
+  background: color-mix(in srgb, var(--ink) 9%, var(--wall));
+}
+.row h2 {
+  padding: 0;
+  font-weight: 400;
+  font-size: 1em;
+  letter-spacing: normal;
+  word-spacing: normal;
+}
+.row button {
+  display: block;
+  width: 100%;
+  background: none;
+  color: inherit;
+  font-family: var(--font-text);
+  font-size: 1em;
+  line-height: 1.3;
+  text-align: start;
+  cursor: pointer;
+}
+.row button:hover {
+  background: color-mix(in srgb, var(--ink) 18%, var(--wall));
+}
+.row button[aria-expanded='true'] {
+  background: var(--ink);
+  color: var(--wall);
+}
+.row button:focus-visible {
+  /* Over the questions beside it. */
+  position: relative;
+  z-index: 1;
+  outline: 3px solid var(--ink);
+  outline-offset: 2px;
+}
+.answer {
+  background: #fff;
+}
+.again {
+  font-family: var(--font-display);
+  font-weight: 800;
+}
+@keyframes answer-comes {
+  from {
+    opacity: 0;
+  }
+}
+/* `scripts/questions.ts` has the same query. */
+@media (min-width: 720px) {
+  .board {
+    --edge: clamp(18px, min(1.9vw, 3svh), 36px);
+
+    display: grid;
+    grid-template:
+      auto repeat(var(--rows), minmax(clamp(32px, 6.1svh - 22.5px, 52px), auto))
+      / auto auto;
+    grid-auto-flow: column;
+  }
+  .row {
+    display: contents;
+  }
+  .row button {
+    height: 100%;
+    padding-block: 0.12em;
+    padding-inline: var(--edge) 0.5em;
+    font-size: 0.95em;
+  }
+  .answer {
+    grid-area: 1 / 1 / auto / -1;
+    /* The columns are as wide as the questions need them. */
+    contain: inline-size;
+    padding: var(--edge);
+    visibility: hidden;
+  }
+  .row:has([aria-expanded='true']) .answer {
+    visibility: visible;
+  }
+  .sheet {
+    /* So that all questions are in sight under it, also in a low window. */
+    font-size: clamp(1.125rem, min(1.05vw + 0.35rem, 2.55svh), 1.8rem);
+  }
+  .sheet p {
+    max-width: 38em;
+  }
+  .row:has([aria-expanded='true']) .sheet {
+    animation: answer-comes 0.16s ease-out;
+  }
+  .again {
+    margin-bottom: 0.4em;
+    font-size: 1.8em;
+    line-height: var(--leading);
+  }
+}
+/* Under its question, from edge to edge. */
+@media (max-width: 719.98px) {
+  .board {
+    margin-inline: calc(-1 * var(--pad));
+  }
+  .row button {
+    padding: 0.62em var(--pad);
+  }
+  .row + .row {
+    border-top: 1px solid var(--wall);
+  }
+  .again {
+    display: none;
+  }
+  .answer {
+    display: grid;
+    grid-template-rows: 0fr;
+    visibility: hidden;
+    transition:
+      grid-template-rows 0.24s ease-out,
+      visibility 0.24s;
+  }
+  .row:has([aria-expanded='true']) .answer {
+    grid-template-rows: 1fr;
+    visibility: visible;
+  }
+  .sheet {
+    min-height: 0;
+    overflow: hidden;
+  }
+  .sheet p {
+    padding: 0.85em var(--pad) 1.1em;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .answer {
+    transition: none !important;
+  }
+  .sheet {
+    animation: none !important;
+  }
+}
+/* Nobody can pick one, so every answer stands under its question. */
+@media (scripting: none) {
+  .doubts .board {
+    display: block;
+  }
+  .doubts .row button {
+    padding-block: 0.6em;
+    background: none;
+    color: inherit;
+    font-family: var(--font-display);
+    font-weight: 800;
+    cursor: auto;
+  }
+  .doubts .again {
+    display: none;
+  }
+  .doubts .answer {
+    display: block;
+    contain: none;
+    visibility: visible;
+  }
+}
+
+/* The painting ------------------------------------------------------------------------------------- */
+.doubts .painting {
+  position: sticky;
+  top: 0;
+  grid-template-rows: 100%;
+  height: 100svh;
+}
+.doubts :is(.wall-space, picture, img) {
+  display: block;
+  height: 100%;
+}
+.doubts .painting img {
+  object-fit: cover;
+  object-position: 40% 45%;
+}
+.doubts .on-painting {
+  /* Its last line, like the one of the foot. */
+  padding-bottom: calc(var(--line) + 0.4rem);
+  background: linear-gradient(to top, rgb(8 16 36 / 0.72), rgb(8 16 36 / 0.54) 55%, transparent);
+  line-height: calc(1.0625rem * 1.52 * var(--leading));
+}
+/* It comes after the questions, or it would push them out of sight. */
+@media (max-width: 979px), (max-aspect-ratio: 23/20) {
+  .doubts main {
+    display: flex;
+    flex-direction: column;
+  }
+  .doubts .beside {
+    min-height: 0;
+  }
+  .doubts h1 {
+    font-size: min(100cqi / var(--long), 5rem);
+  }
+  .doubts .painting {
+    position: relative;
+    height: min(154vw, 90svh);
+  }
+}

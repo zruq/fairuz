@@ -1,0 +1,292 @@
+/* The foot of the pages: the last page of the first one, and a line on every other. */
+
+.read-out {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+/* On every other page */
+.foot {
+  display: flex;
+  align-items: center;
+  gap: 1rem 2.5rem;
+  margin-top: clamp(40px, 5vw, 88px);
+  padding-bottom: clamp(24px, 2.6vw, 44px);
+  font-size: 1.0625rem;
+}
+/* The links wrap by themselves, so the languages stay at the end, where their panel has room. */
+.foot nav {
+  flex: 1;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.75rem;
+}
+.foot a[aria-current] {
+  text-decoration: none;
+}
+
+/* The last page */
+.last {
+  /* The dark of the painting, so it has no edge toward the words. */
+  --wall: #1b1a14;
+  --ink: #efe6c8;
+  --picture: min(56vw, 940px);
+  /* Under the last line. */
+  --line: clamp(28px, 2.6vw, 44px);
+
+  position: relative;
+  display: flex;
+  min-height: calc(var(--picture) * 0.94);
+  /* Not `hidden`: a link in it that gets the focus would scroll it inside. */
+  overflow: clip;
+  background: var(--wall);
+  color: var(--ink);
+}
+.last-picture {
+  position: absolute;
+  top: 0;
+  inset-inline-end: 0;
+  width: var(--picture);
+  /* From above his hat to below the books. */
+  transform: translateY(-18.5%);
+  mask-image: linear-gradient(to right, transparent, #000 24%);
+}
+.last-picture:dir(rtl) {
+  mask-image: linear-gradient(to left, transparent, #000 24%);
+}
+.sleeper {
+  --x: 42%;
+  --y: 41.35%;
+  --u: 0.458%;
+  --phone-x: 42%;
+  --phone-y: 41.35%;
+  --phone-u: 0.583%;
+}
+.last button.mark.sleeper .mark-stone {
+  animation: none;
+}
+/* Until its script is there it cannot be woken. */
+.sleeper:disabled {
+  cursor: default;
+}
+.sleeper:focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 6px;
+}
+.last-words {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: calc(100% - var(--picture));
+  padding: clamp(56px, 6vw, 110px) 0 var(--line);
+  padding-inline-start: var(--pad);
+}
+.last h2 {
+  max-width: 6.2em;
+}
+.last nav {
+  display: grid;
+  grid: repeat(3, auto) / auto-flow max-content;
+  gap: 0.35em clamp(32px, 4.4vw, 80px);
+  margin: clamp(32px, 3.4vw, 56px) 0 auto;
+  font-size: clamp(1.1875rem, 1.45vw, 1.5rem);
+}
+/* In one line with the switches and the label of the painting, in the middle of the page. */
+.last .maker {
+  padding-block: 0.4rem;
+  font-size: 1.0625rem;
+}
+@media (min-width: 980px) and (min-aspect-ratio: 23/20) {
+  .last .maker {
+    position: absolute;
+    z-index: 2;
+    bottom: var(--line);
+    left: 50%;
+    translate: -50% 0;
+    white-space: nowrap;
+  }
+  .last .on-painting {
+    padding-bottom: calc(var(--line) + 0.4rem);
+    font-size: 1rem;
+    line-height: calc(1.0625rem * 1.52 * var(--leading));
+  }
+}
+.last .on-painting {
+  position: absolute;
+  inset-inline-end: 0;
+  bottom: 0;
+  width: var(--picture);
+  /* Of the color of the wall, so that it has no edge toward the words. */
+  background: linear-gradient(to top, var(--wall), transparent);
+}
+.last .on-painting a {
+  white-space: nowrap;
+}
+.last-switches {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1.75rem;
+  margin-top: 1.25rem;
+}
+
+/* The languages */
+.languages {
+  position: relative;
+  width: fit-content;
+  font-size: 1.0625rem;
+}
+.languages summary {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-inline: -0.6rem;
+  padding: 0.4rem 0.6rem;
+  list-style: none;
+  cursor: pointer;
+  user-select: none;
+}
+.languages summary::-webkit-details-marker {
+  display: none;
+}
+.languages summary:hover,
+.languages[open] summary {
+  background: color-mix(in srgb, currentColor 13%, transparent);
+}
+.languages summary:focus-visible {
+  outline: 3px solid currentColor;
+}
+.languages svg {
+  width: 1.15em;
+  height: 1.15em;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.4;
+}
+.languages .points {
+  width: 0.85em;
+  height: 0.85em;
+  stroke-width: 1.8;
+}
+/* It opens upward, since there is nothing below. */
+.languages-panel {
+  bottom: calc(100% + 2px);
+  inset-inline-end: -0.6rem;
+}
+.last .languages-panel {
+  inset-inline: -0.6rem auto;
+}
+.languages ul {
+  min-width: 11rem;
+}
+/* At the top of the first page it opens downward, and on the painting it is of the color of the wall. */
+.top .points {
+  rotate: 180deg;
+}
+.top .languages-panel {
+  --panel: var(--wall);
+  --on-panel: var(--ink);
+
+  top: calc(100% + 2px);
+  bottom: auto;
+}
+/* The one it is in. */
+.languages-panel li svg {
+  margin-inline-start: auto;
+  stroke-width: 2;
+}
+/* Every name begins where the others do, whichever way it is read. */
+.languages li a {
+  direction: ltr;
+}
+.languages:dir(rtl) li a {
+  direction: rtl;
+}
+.languages-panel .languages-add {
+  margin-top: 8px;
+  font-family: var(--font-text);
+  font-weight: 400;
+  font-size: 1.0625rem;
+}
+.languages[data-many='true'] ul {
+  width: max-content;
+  columns: 3 9.5rem;
+  column-gap: 0.4rem;
+}
+
+@media (max-width: 979px), (max-aspect-ratio: 23/20) {
+  .last {
+    flex-direction: column;
+    min-height: 0;
+  }
+  .last-picture {
+    position: relative;
+    order: 1;
+    width: 100%;
+    margin: -20% 0 -9%;
+    transform: none;
+  }
+  .last-picture,
+  .last-picture:dir(rtl) {
+    mask-image: linear-gradient(transparent 14%, #000 34%);
+  }
+  .last-words {
+    z-index: 1;
+    width: auto;
+    padding: 48px var(--pad) 0;
+  }
+  .last h2 {
+    font-size: min(12vw, 5.5rem);
+  }
+  .last nav {
+    justify-content: start;
+    gap: 0.5em 2.5rem;
+    margin-top: 28px;
+  }
+  .last .maker {
+    z-index: 1;
+    padding-inline: var(--pad);
+  }
+  .last .on-painting {
+    z-index: 1;
+    width: 100%;
+  }
+}
+@media (max-width: 860px) {
+  .foot {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  .foot .languages-panel {
+    inset-inline: -0.6rem auto;
+  }
+}
+@media (max-width: 640px) {
+  /* As high as a finger needs it. */
+  .languages-panel a {
+    padding-block: 0.68rem;
+  }
+  /* It hangs from the edge of the screen there, or a long list would run out at the other. */
+  .top .languages {
+    position: static;
+  }
+  .languages[data-many='true'] .languages-panel {
+    width: calc(100vw - 2 * var(--pad) + 1.2rem);
+    max-width: 26rem;
+    max-height: 25rem;
+    padding-bottom: 0;
+    overflow-y: auto;
+  }
+  .languages[data-many='true'] ul {
+    width: auto;
+    columns: 2;
+  }
+  /* In sight however long the list is. */
+  .languages[data-many='true'] .languages-add {
+    position: sticky;
+    bottom: 0;
+    padding-block: 0.7rem;
+    background: var(--panel);
+  }
+}
