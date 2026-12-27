@@ -1,0 +1,13 @@
+version: 2
+updates:
+  # Only the actions, all in one pull request. For the npm packages somebody has to look: some are
+  # patched, and some have to move together (`pnpm-workspace.yaml`).
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+    cooldown:
+      default-days: 7
+    groups:
+      actions:
+        patterns: ['*']

@@ -1,0 +1,76 @@
+name: Installers
+
+# Builds the app for every system, and starts its server there. It can't make a release: nothing here
+# may write. `release.yml` runs it for a tag, and a person can start it on any branch.
+on:
+  push:
+    branches: [main]
+    # What a change can break an installer with: how it is packed, and what goes into it.
+    paths: &made-of
+      - .github/workflows/installers.yml
+      - apps/desktop/electron-builder.yml
+      - apps/desktop/package.json
+      - apps/desktop/resources/**
+      - apps/desktop/scripts/**
+      - apps/desktop/vite.config.ts
+      - apps/server/package.json
+      - apps/server/vite.config.ts
+      - patches/**
+      - pnpm-lock.yaml
+      - pnpm-workspace.yaml
+  pull_request:
+    paths: *made-of
+  workflow_dispatch:
+  workflow_call:
+
+permissions: {}
+
+concurrency:
+  group: installers-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  build:
+    name: Build ${{ matrix.name }}
+    # A push builds in the public repository only: in a private one these machines cost money, and a
+    # fork has no use for it.
+    if: github.event_name != 'push' || github.ref_type == 'tag' || github.repository == 'zruq/fairuz'
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: linux-x64, runner: ubuntu-24.04, target: --linux --x64 }
+          - { name: windows-x64, runner: windows-2025, target: --win --x64 }
+          - { name: macos-arm64, runner: macos-15, target: --mac --arm64 }
+          - { name: macos-x64, runner: macos-15-intel, target: --mac --x64 }
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 45
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      # No dependency cache in this workflow: another run could have filled it.
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: ^26.15.1
+          package-manager-cache: false
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm package ${{ matrix.target }}
+        env:
+          XZ_DEFAULTS: -T0 # compress the .deb on every core; it takes minutes on one
+      - run: pnpm package:smoke
+      # Not from a pull request: it could be anybody's, and would look like ours.
+      - if: github.event_name != 'pull_request'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: installers-${{ matrix.name }}
+          path: |
+            apps/desktop/release/Fairuz-*
+            apps/desktop/release/latest*.yml
+          if-no-files-found: error
+          compression-level: 0
+          # All four are 1 GB.
+          retention-days: 3
