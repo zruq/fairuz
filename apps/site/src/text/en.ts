@@ -180,15 +180,16 @@ export const en = {
   },
 
   home: {
-    title: 'Fairuz: read and learn with an AI tutor beside you',
+    title: 'Fairuz: an app to read and learn with an AI tutor',
     description:
       'Fairuz is an open-source app for reading and learning with an AI tutor beside you. Open a textbook, a novel or a whole course in it.',
 
     hero: {
       title: 'Learn in good company.',
       lead: 'Open a textbook, a novel or a whole course in Fairuz, and read with an AI tutor beside you.',
-      /** Under the button. The AIs follow, each with its sign. */
-      terms: 'Free and open source. Bring the AI you already have:',
+      /** Under the button. The AIs follow, each with its sign. The second sentence stays in one line. */
+      terms:
+        'A free, open-source app for PDFs and e-books. Bring\u00a0the\u00a0AI\u00a0you\u00a0already\u00a0have:',
       painting:
         'A painting of a girl in a yellow dress, seen from the side, reading a small book she holds in one hand. Her other arm rests on a ledge.',
       /** A phone leaves out what is marked "wide". */
@@ -532,7 +533,7 @@ export const en = {
 
   /** The page somebody has beside them while they set Fairuz up. */
   start: {
-    title: 'Get started with Fairuz',
+    title: 'Download Fairuz for Windows, Mac and Linux',
     description:
       'Every step from the download to your first book, on Windows, Mac and Linux, and with the AI you have.',
     heading: 'Get started.',

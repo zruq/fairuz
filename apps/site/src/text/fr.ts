@@ -144,14 +144,15 @@ export const fr: SiteText = {
   },
 
   home: {
-    title: 'Fairuz : lire et apprendre avec un tuteur IA à vos côtés',
+    title: 'Fairuz : une application pour lire et apprendre avec un tuteur IA',
     description:
       'Fairuz est une application open source pour lire et apprendre avec un tuteur IA à vos côtés. Ouvrez-y un manuel, un roman ou un cours entier.',
 
     hero: {
       title: 'Apprendre en bonne compagnie.',
       lead: 'Dans Fairuz, ouvrez un manuel, un roman ou un cours entier et lisez avec un tuteur IA à vos côtés.',
-      terms: 'Gratuite et open source. Venez avec l’IA que vous avez déjà :',
+      terms:
+        'Une application gratuite et open source pour vos PDF et livres numériques. Venez avec l’IA que vous avez déjà :',
       painting:
         'Un tableau : une jeune fille en robe jaune, vue de profil, lit un petit livre qu’elle tient d’une main. Son autre bras repose sur un rebord.',
       label:
@@ -486,7 +487,7 @@ export const fr: SiteText = {
   },
 
   start: {
-    title: 'Premiers pas avec Fairuz',
+    title: 'Télécharger Fairuz pour Windows, Mac et Linux',
     description:
       'Toutes les étapes, du téléchargement à votre premier livre, sur Windows, Mac et Linux, et avec l’IA que vous avez.',
     heading: 'Premiers pas.',
