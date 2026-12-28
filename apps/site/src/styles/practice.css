@@ -126,8 +126,7 @@
 }
 
 /* A Mac */
-.mac-alert,
-.mac-settings {
+.mac-alert {
   box-shadow:
     0 0 0 1px rgb(0 0 0 / 0.2),
     0 18px 50px -12px rgb(0 0 0 / 0.55);
@@ -138,8 +137,6 @@
     Inter,
     system-ui,
     sans-serif;
-}
-.mac-alert {
   max-width: 272px;
   padding: 22px 18px 18px;
   border-radius: 14px;
@@ -155,9 +152,9 @@
   font-size: 0.9375rem;
   font-weight: 700;
 }
-/* Where the names are long they stand under each other there, and the blue one is first. */
 .mac-keys {
   display: grid;
+  grid-template-columns: 1fr 1fr;
   gap: 8px;
   margin-top: 18px;
 }
@@ -168,75 +165,8 @@
   text-align: center;
 }
 .screen .mac-blue {
-  order: -1;
   background: #0a7bff;
   color: #fff;
-}
-.mac-keys:lang(en) {
-  grid-template-columns: 1fr 1fr;
-}
-.mac-keys:lang(en) .mac-blue {
-  order: 0;
-}
-.mac-settings {
-  max-width: 480px;
-  padding-bottom: 24px;
-  overflow: hidden;
-  border-radius: 12px;
-  background: #ececea;
-}
-.mac-bar {
-  display: flex;
-  align-items: center;
-  gap: 7px;
-  margin-bottom: 18px;
-  padding: 12px 14px;
-  border-bottom: 1px solid #d3d3d1;
-}
-.mac-bar i {
-  width: 11px;
-  height: 11px;
-  border-radius: 50%;
-  background: #ff5f57;
-}
-.mac-bar i + i {
-  background: #febc2e;
-}
-.mac-bar i + i + i {
-  background: #28c840;
-}
-.mac-bar b {
-  margin-inline-start: 14px;
-  font-weight: 600;
-}
-.mac-head {
-  margin: 0 18px 8px;
-  font-weight: 700;
-}
-.mac-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  margin: 0 18px;
-  padding: 10px 12px;
-  border: 1px solid #dcdcda;
-  border-radius: 8px;
-  background: #e6e6e4;
-}
-.mac-row + .mac-row {
-  margin-top: 8px;
-}
-.mac-row > span + span {
-  color: #5c5c5c;
-  text-align: end;
-}
-.mac-row button {
-  flex: none;
-  padding: 3px 10px 4px;
-  border-radius: 6px;
-  background: #fff;
-  box-shadow: 0 0.5px 2px rgb(0 0 0 / 0.35);
 }
 
 /* Linux */

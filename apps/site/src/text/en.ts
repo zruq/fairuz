@@ -461,7 +461,7 @@ export const en = {
   questions: {
     title: 'Questions about Fairuz',
     description:
-      'What Fairuz costs, which AI is behind it, where your files go, what you can open and what not, and why your computer warns you about the download.',
+      'What Fairuz costs, which AI is behind it, where your files go, what you can open and what not, and why Windows warns you about the download.',
     heading: 'You have doubts. Good.',
     painting:
       'A print in clear, flat colors. A woman in a dark blue dress sits at an open desk, before a wallpaper with green leaves. She looks down and holds an envelope to her lips to seal it.',
@@ -518,8 +518,8 @@ export const en = {
         'Then your files are still on your computer, and your notes and chats can be saved as plain text that any program opens. My code stays public, so somebody else can go on with me.',
       ],
       warning: [
-        'Why does my computer warn me?',
-        'It doesn’t know me. A certificate costs money, and nobody has paid for one. How to open me anyway <a href="page:get-started#windows">on Windows</a> and <a href="page:get-started#mac">on a Mac</a>',
+        'Why does Windows warn me?',
+        'It doesn’t know me. A certificate for Windows costs money, and nobody has paid for one. <a href="page:get-started#windows">How to open me anyway</a>. A Mac only asks once before it opens me.',
       ],
       broken: [
         'What if something breaks?',
@@ -604,28 +604,16 @@ export const en = {
                 'Open the file. In its window, drag Fairuz onto Applications.',
               ],
               [
-                'Open it, and press Done',
-                'Open Fairuz from Applications. Your Mac refuses, because Apple has not checked it. Press <strong>Done</strong>. The blue button, <strong>Move to Trash</strong>, would delete it.',
-              ],
-              [
-                'Let it in',
-                'Open <strong>System Settings</strong>, then <strong>Privacy &amp; Security</strong>, and scroll down to Security. Beside “Fairuz”, press <strong>Open Anyway</strong>.',
-              ],
-              [
-                'Confirm it',
-                'Your Mac asks once more, and for your password. After that, Fairuz opens like any other app.',
+                'Open it',
+                'Open Fairuz from Applications. The first time, your Mac asks whether you really want to open an app from the internet. Press <strong>Open</strong>.',
               ],
             ],
           },
         ] as Way[],
         notes: [
           [
-            'No “Open Anyway”?',
-            'It is only there for about an hour after your Mac has refused. Open Fairuz once more, press <strong>Done</strong>, and look again.',
-          ],
-          [
             'New versions',
-            'Fairuz tells you when there is one, but on a Mac it can’t install it. Delete the file you downloaded before, get the new one here, and drag Fairuz onto Applications again. Your Mac may refuse once more.',
+            'Fairuz tells you when there is one. Press <strong>Download</strong>, then <strong>Restart</strong>, and it installs it.',
           ],
         ] as Part[],
       },
@@ -695,21 +683,13 @@ export const en = {
         },
       },
       mac: {
-        about: 'This is how your Mac refuses. Try it here first.',
-        title: '“Fairuz” Not Opened',
-        body: 'Apple could not verify “Fairuz” is free of malware that may harm your Mac or compromise your privacy.',
-        done: 'Done',
-        trash: 'Move to Trash',
-        settings: 'Privacy & Security',
-        security: 'Security',
-        allow: 'Allow applications from',
-        known: 'App Store & Known Developers',
-        blocked: '“Fairuz” was blocked to protect your Mac.',
-        anyway: 'Open Anyway',
+        about: 'Your Mac asks this once. Try it here first.',
+        title: '“Fairuz” is an app downloaded from the Internet. Are you sure you want to open it?',
+        cancel: 'Cancel',
+        open: 'Open',
         after: {
-          done: 'Now the settings, under Privacy & Security. Press “Open Anyway”.',
-          trash: 'That would delete Fairuz. Press “Done”.',
-          anyway: 'That’s it. Your Mac asks for your password, and Fairuz opens.',
+          cancel: 'Fairuz stays closed. You can open it again whenever you like.',
+          open: 'That’s it. Fairuz opens.',
         },
       },
       linux: {

@@ -423,7 +423,7 @@ export const fr: SiteText = {
   questions: {
     title: 'Questions sur Fairuz',
     description:
-      'Ce que coûte Fairuz, avec quelle IA elle fonctionne, où vont vos fichiers, ce que vous pouvez ouvrir ou non, et pourquoi votre ordinateur se méfie du téléchargement.',
+      'Ce que coûte Fairuz, avec quelle IA elle fonctionne, où vont vos fichiers, ce que vous pouvez ouvrir ou non, et pourquoi Windows se méfie du téléchargement.',
     heading: 'Vous avez des doutes. Tant mieux.',
     painting:
       'Une estampe aux couleurs claires et sans ombres : une femme en robe bleu foncé est assise à un secrétaire ouvert, devant un papier peint à feuilles vertes. Les yeux baissés, elle porte une enveloppe à ses lèvres pour la fermer.',
@@ -475,8 +475,8 @@ export const fr: SiteText = {
         'Vos fichiers seront toujours sur votre ordinateur, et vos notes et vos discussions peuvent être enregistrées en texte brut, que n’importe quel programme ouvre. Mon code reste public, pour que quelqu’un d’autre puisse continuer.',
       ],
       warning: [
-        'Pourquoi mon ordinateur se méfie-t-il ?',
-        'Il ne me connaît pas. Pour qu’il me reconnaisse, il faut un certificat payant, et personne n’en a acheté. Comment m’ouvrir quand même <a href="page:get-started#windows">sur Windows</a> et <a href="page:get-started#mac">sur Mac</a>',
+        'Pourquoi Windows se méfie-t-il ?',
+        'Il ne me connaît pas. Un certificat pour Windows est payant, et personne n’en a acheté. <a href="page:get-started#windows">Comment m’ouvrir quand même</a>. Un Mac demande seulement une fois avant de m’ouvrir.',
       ],
       broken: [
         'Quelque chose ne marche pas ?',
@@ -558,28 +558,16 @@ export const fr: SiteText = {
                 'Ouvrez le fichier. Dans sa fenêtre, faites glisser Fairuz sur Applications.',
               ],
               [
-                'L’ouvrir, et choisir Terminé',
-                'Ouvrez Fairuz depuis Applications. Votre Mac refuse, parce qu’Apple ne l’a pas vérifiée. Choisissez <strong>Terminé</strong>. Le bouton bleu, <strong>Placer dans la corbeille</strong>, la supprimerait.',
-              ],
-              [
-                'L’autoriser',
-                'Ouvrez <strong>Réglages Système</strong>, puis <strong>Confidentialité et sécurité</strong>, et descendez jusqu’à Sécurité. À côté de « Fairuz », choisissez <strong>Ouvrir quand même</strong>.',
-              ],
-              [
-                'Confirmer',
-                'Votre Mac demande encore une confirmation, et votre mot de passe. Ensuite, Fairuz s’ouvre comme n’importe quelle application.',
+                'L’ouvrir',
+                'Ouvrez Fairuz depuis Applications. La première fois, votre Mac demande si vous voulez vraiment ouvrir une app téléchargée d’Internet. Choisissez <strong>Ouvrir</strong>.',
               ],
             ],
           },
         ],
         notes: [
           [
-            'Pas de « Ouvrir quand même » ?',
-            'Il n’est là que pendant une heure environ après le refus de votre Mac. Ouvrez Fairuz encore une fois, choisissez <strong>Terminé</strong>, et regardez à nouveau.',
-          ],
-          [
             'Les nouvelles versions',
-            'Fairuz vous prévient quand il y en a une, mais sur Mac elle ne peut pas l’installer. Supprimez le fichier téléchargé la dernière fois, prenez le nouveau ici, et faites de nouveau glisser Fairuz sur Applications. Votre Mac refusera peut-être encore une fois.',
+            'Fairuz vous prévient quand il y en a une. Choisissez <strong>Télécharger</strong>, puis <strong>Redémarrer</strong>, et elle l’installe.',
           ],
         ],
       },
@@ -651,21 +639,13 @@ export const fr: SiteText = {
         },
       },
       mac: {
-        about: 'Voici comment votre Mac refuse. Essayez d’abord ici.',
-        title: 'Élément « Fairuz » non ouvert',
-        body: 'Apple n’a pas pu confirmer que « Fairuz » ne contenait pas de logiciel malveillant susceptible d’endommager votre Mac ou de porter atteinte à votre vie privée.',
-        done: 'Terminé',
-        trash: 'Placer dans la corbeille',
-        settings: 'Confidentialité et sécurité',
-        security: 'Sécurité',
-        allow: 'Autoriser les applications depuis',
-        known: 'L’App Store et les développeurs connus',
-        blocked: '« Fairuz » a été bloqué pour protéger votre Mac.',
-        anyway: 'Ouvrir quand même',
+        about: 'Votre Mac pose cette question une seule fois. Essayez d’abord ici.',
+        title: '« Fairuz » est une app téléchargée d’Internet. Voulez-vous vraiment l’ouvrir ?',
+        cancel: 'Annuler',
+        open: 'Ouvrir',
         after: {
-          done: 'Et maintenant les réglages, sous Confidentialité et sécurité. Choisissez « Ouvrir quand même ».',
-          trash: 'Cela supprimerait Fairuz. Choisissez « Terminé ».',
-          anyway: 'C’est tout. Votre Mac demande votre mot de passe, et Fairuz s’ouvre.',
+          cancel: 'Fairuz reste fermée. Vous pourrez l’ouvrir quand vous voudrez.',
+          open: 'C’est tout. Fairuz s’ouvre.',
         },
       },
       linux: {

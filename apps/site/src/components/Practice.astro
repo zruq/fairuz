@@ -5,13 +5,14 @@ import NewProject from './NewProject.astro';
 import '../styles/practice.css';
 
 /**
- * What Windows and a Mac say about a file they don't know, to press the right button here before it
- * counts. A button says what comes of it (`data-says`) and what is on the screen then
- * (`data-shows`); `scripts/get-started.ts` does the rest.
+ * What Windows says about a file it doesn't know, and what a Mac asks about one from the internet, to
+ * press the right button here before it counts. A button says what comes of it (`data-says`) and
+ * what is on the screen then (`data-shows`); `scripts/get-started.ts` does the rest.
  *
  * The one of Windows is drawn after captures from 2023, and has the color that somebody chose for
- * their windows; this is the usual one. Those of a Mac are drawn after the ones on Apple's page
- * https://support.apple.com/102445, which has them in every language.
+ * their windows; this is the usual one. The one of a Mac is drawn after a capture from 2026. There,
+ * small print says that Apple looked for malware. Leave it out: Apple's agreement forbids us to say
+ * so.
  */
 const { practice, talk } = textIn(Astro.currentLocale).start;
 const { windows, mac, linux } = practice;
@@ -87,49 +88,14 @@ const { windows, mac, linux } = practice;
           <path fill="#8f9ba3" d="M32 3 6 24v27h52V24l-6-5V8h-8v5z"></path>
           <circle cx="32" cy="32" r="14" fill="#4a5257"></circle>
           <circle cx="32" cy="32" r="8" fill="#aab4ba"></circle>
-          <path
-            fill="#f7bd12"
-            stroke="#fff"
-            stroke-width="2"
-            stroke-linejoin="round"
-            d="m47 30 13 23H34z"
-          ></path>
-          <path
-            stroke="#fff"
-            stroke-width="2.6"
-            stroke-linecap="round"
-            d="M47 38v7m0 3.4v.4"
-          ></path>
         </svg>
         <p class="mac-title">{mac.title}</p>
-        <p>{mac.body}</p>
         <div class="mac-keys">
-          <button type="button" data-says={mac.after.done} data-shows="second">
-            {mac.done}
+          <button type="button" data-says={mac.after.cancel}>
+            {mac.cancel}
           </button>
-          <button type="button" class="mac-blue" data-says={mac.after.trash}>
-            {mac.trash}
-          </button>
-        </div>
-      </div>
-    </div>
-    <div data-at="second" hidden>
-      <div class="mac-settings">
-        <p class="mac-bar">
-          <i></i>
-          <i></i>
-          <i></i>
-          <b>{mac.settings}</b>
-        </p>
-        <p class="mac-head">{mac.security}</p>
-        <p class="mac-row">
-          <span>{mac.allow}</span>
-          <span>{mac.known}</span>
-        </p>
-        <div class="mac-row">
-          <span>{mac.blocked}</span>
-          <button type="button" data-says={mac.after.anyway} data-shows="end">
-            {mac.anyway}
+          <button type="button" class="mac-blue" data-says={mac.after.open} data-shows="end">
+            {mac.open}
           </button>
         </div>
       </div>

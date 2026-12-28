@@ -39,10 +39,10 @@ There is no version for phones, and copy-protected books don’t open. And like 
 | Ubuntu, Debian, Mint | `.deb`, then `sudo apt install ./Fairuz-linux-amd64.deb` |
 | Any other Linux | `.AppImage`. Make it executable, then open it |
 
-On Linux, you need a processor from Intel or AMD. The files are on [fairuz.app](https://fairuz.app) and under [Releases](https://github.com/zruq/fairuz/releases). I haven’t paid for certificates, so your computer will warn you:
+On Linux, you need a processor from Intel or AMD. The files are on [fairuz.app](https://fairuz.app) and under [Releases](https://github.com/zruq/fairuz/releases). The first time, your computer asks or warns you:
 
-- **Windows** says that it protected your PC. Choose **More info**, then **Run anyway**. If there is no such button, Smart App Control is on, and Fairuz can’t be installed.
-- **macOS** refuses the first time. Open **System Settings → Privacy & Security**, scroll down to Fairuz and choose **Open Anyway**. On a Mac, Fairuz can’t update itself either: it tells you when there is a new version, and your Mac may refuse that one too.
+- **Windows** says that it protected your PC, because I haven’t paid for a certificate there. Choose **More info**, then **Run anyway**. If there is no such button, Smart App Control is on, and Fairuz can’t be installed.
+- **macOS** asks whether you want to open an app from the internet. Choose **Open**. Fairuz is signed and notarized there.
 - **Ubuntu 24.04 or later:** take the `.deb`. The AppImage opens there too, but without the sandbox that protects you from harmful files.
 
 To see that a file was really built from this code, run `gh attestation verify <file> --repo zruq/fairuz` with the [GitHub CLI](https://cli.github.com).
