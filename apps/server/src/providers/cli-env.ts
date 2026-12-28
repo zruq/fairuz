@@ -201,21 +201,30 @@ export async function isCliBroken(binary: string, timeout: number): Promise<bool
   return existsSync(binary) && (await answersVersion(binary, timeout)) === 'broken';
 }
 
-// Escaping for running a `.cmd`/`.bat` launcher (an npm shim) through cmd.exe, ported from
-// cross-spawn 7 (MIT, Copyright (c) 2018 Made With MOXY Lda). Node refuses to spawn these without a
-// shell (EINVAL), and `shell: true` joins arguments unescaped, which breaks JSON and spaces.
-const CMD_META_CHARS = /([()\][%!^"`<>&|;, *?])/g;
-const NPM_CMD_SHIM = /node_modules[\\/].bin[\\/][^\\/]+\.cmd$/i;
+// Quoting for running a `.cmd`/`.bat` launcher (an npm shim) through cmd.exe, ported from cross-spawn
+// 7.1.2 (MIT, Copyright (c) 2018 Made With MOXY Lda). Node refuses to spawn these without a shell
+// (EINVAL), and `shell: true` joins arguments as they are, which breaks JSON and spaces and lets an `&`
+// in one of them start something else.
+//
+// A launcher hands on what it gets with `%*`, so cmd.exe reads it twice. `^` protects a character only
+// the first time, and double quotes do both times.
 
-function escapeCmdCommand(command: string): string {
-  return command.replace(CMD_META_CHARS, '^$1');
-}
+/** cmd.exe fills in `%NAME%` even between quotes. `%cd:~,%` stands for nothing, and breaks it up. */
+const keepPercent = (text: string): string => text.replaceAll('%', '%%cd:~,%');
 
-function escapeCmdArgument(arg: string, doubleEscapeMetaChars: boolean): string {
-  let escaped = arg.replace(/(?=(\\+?)?)\1"/g, '$1$1\\"');
-  escaped = escaped.replace(/(?=(\\+?)?)\1$/, '$1$1');
-  escaped = `"${escaped}"`.replace(CMD_META_CHARS, '^$1');
-  return doubleEscapeMetaChars ? escaped.replace(CMD_META_CHARS, '^$1') : escaped;
+/** A quote inside is written twice, and backslashes count only before a quote. */
+function quoteForLauncher(arg: string): string {
+  let quoted = '';
+  let backslashes = 0;
+  for (const char of arg) {
+    if (char === '\\') backslashes++;
+    else {
+      quoted +=
+        char === '"' ? `${'\\'.repeat(backslashes * 2)}""` : '\\'.repeat(backslashes) + char;
+      backslashes = 0;
+    }
+  }
+  return keepPercent(`"${quoted}${'\\'.repeat(backslashes * 2)}"`);
 }
 
 export interface CliSpawnCommand {
@@ -226,7 +235,7 @@ export interface CliSpawnCommand {
 
 /**
  * How to spawn a resolved CLI. Executables run directly; a Windows `.cmd`/`.bat` launcher runs
- * through cmd.exe with each argument escaped. cmd.exe cannot carry a newline inside an argument,
+ * through cmd.exe with each argument quoted. cmd.exe cannot carry a newline inside an argument,
  * so callers pass multi-line text (system prompts) through stdin or a file instead.
  */
 export function cliSpawnCommand(
@@ -243,16 +252,16 @@ export function cliSpawnCommand(
       `Cannot pass multi-line arguments to ${binary}. Reinstall the app from Settings to get its native launcher.`,
     );
   }
-  const doubleEscape = NPM_CMD_SHIM.test(binary);
   const line = [
-    escapeCmdCommand(binary.replace(/\//g, '\\')),
-    ...args.map((arg) => escapeCmdArgument(arg, doubleEscape)),
+    `"${keepPercent(binary.replaceAll('/', '\\'))}"`,
+    ...args.map(quoteForLauncher),
   ].join(' ');
   const comspec =
     Object.entries(env).findLast(([key]) => key.toUpperCase() === 'COMSPEC')?.[1] || 'cmd.exe';
   return {
     command: comspec,
-    args: ['/d', '/s', '/c', `"${line}"`],
+    // Whatever the registry says: `%cd:~,%` works, and `!NAME!` is not filled in.
+    args: ['/d', '/e:on', '/v:off', '/s', '/c', `"${line}"`],
     windowsVerbatimArguments: true,
   };
 }

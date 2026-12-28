@@ -1,5 +1,9 @@
+import { once } from 'node:events';
+import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { describe, expect, it } from 'vite-plus/test';
-import { buildLoginPathEnv, cliSpawnCommand } from './cli-env.ts';
+import { buildLoginPathEnv, cliSpawnCommand, spawnCli } from './cli-env.ts';
 
 describe('cliSpawnCommand', () => {
   it('runs executables directly', () => {
@@ -15,32 +19,42 @@ describe('cliSpawnCommand', () => {
     });
   });
 
-  it('runs a Windows .cmd launcher through cmd.exe with every argument escaped', () => {
-    expect(
-      cliSpawnCommand('C:/npm/codex.cmd', ['app-server', '{"a":1}', 'x & y'], 'win32', {
-        ComSpec: 'C:\\Windows\\system32\\cmd.exe',
-      }),
-    ).toEqual({
-      command: 'C:\\Windows\\system32\\cmd.exe',
+  it('runs a Windows .cmd launcher through cmd.exe with every argument quoted', () => {
+    const run = (args: string[], env: NodeJS.ProcessEnv = {}) =>
+      cliSpawnCommand('C:/npm/codex.cmd', args, 'win32', env);
+    expect(run(['app-server', '{"a":1}', 'x & y'], { ComSpec: 'C:\\Windows\\cmd.exe' })).toEqual({
+      command: 'C:\\Windows\\cmd.exe',
       args: [
         '/d',
+        '/e:on',
+        '/v:off',
         '/s',
         '/c',
-        '"C:\\npm\\codex.cmd ^"app-server^" ^"{\\^"a\\^":1}^" ^"x^ ^&^ y^""',
+        '""C:\\npm\\codex.cmd" "app-server" "{""a"":1}" "x & y""',
       ],
       windowsVerbatimArguments: true,
     });
+    expect(run([]).command).toBe('cmd.exe');
+    expect(run(['%PATH%', 'C:\\a b\\', '\\"']).args.at(-1)).toBe(
+      '""C:\\npm\\codex.cmd" "%%cd:~,%PATH%%cd:~,%" "C:\\a b\\\\" "\\\\""""',
+    );
   });
 
-  it('escapes twice for npm’s node_modules/.bin shims, and falls back to cmd.exe', () => {
-    const { command, args } = cliSpawnCommand(
-      'C:\\proj\\node_modules\\.bin\\claude.cmd',
-      ['a b'],
-      'win32',
-      {},
-    );
-    expect(command).toBe('cmd.exe');
-    expect(args.at(-1)).toBe('"C:\\proj\\node_modules\\.bin\\claude.cmd ^^^"a^^^ b^^^""');
+  // Only Windows can say whether that is right.
+  it.runIf(process.platform === 'win32')('hands every argument on as it is', async () => {
+    const dir = join(mkdtempSync(join(tmpdir(), 'fairuz-')), 'an (odd) & 100% folder');
+    mkdirSync(dir);
+    writeFileSync(join(dir, 'say.mjs'), 'console.log(JSON.stringify(process.argv.slice(2)))');
+    // As npm writes them.
+    writeFileSync(join(dir, 'say.cmd'), `@"${process.execPath}" "%~dp0\\say.mjs" %*\r\n`);
+    const words = ['plain', 'a b', '', '^', 'a^b', '100%', '%PATH%', '!PATH!', 'déjà vu', 'فيروز'];
+    const quotes = ['say "hi"', '{"a":{"b":"c d"}}', 'a\\"b', '" & echo no & "', 'x & echo no'];
+    const args = [...words, ...quotes, 'C:\\a b\\', '\\\\server\\x', '(a) | b > c < d'];
+    const child = spawnCli(join(dir, 'say.cmd'), args, { stdio: ['ignore', 'pipe', 'inherit'] });
+    let said = '';
+    child.stdout!.setEncoding('utf8').on('data', (text: string) => (said += text));
+    await once(child, 'close');
+    expect(JSON.parse(said)).toEqual(args);
   });
 
   it('refuses multi-line arguments to a .cmd launcher instead of cutting them short', () => {
