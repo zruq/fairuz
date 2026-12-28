@@ -29,7 +29,7 @@ export const fr: SiteText = {
       mac: 'Télécharger pour Mac',
       linux: 'Télécharger pour Linux',
     },
-    send: 'Envoyer vers mon ordinateur',
+    send: 'Envoyer le lien à mon ordinateur',
     availableFor: 'Pour Windows, Mac et Linux',
     otherSystems: 'Autres systèmes',
     star: 'Étoile',
@@ -98,7 +98,7 @@ export const fr: SiteText = {
       undone: 'Pas encore fait',
       isDone: 'Fait',
       another: 'Un autre jour',
-      options: 'Options de « {title} »',
+      options: 'Options de « {title} »',
       changeTime: 'Modifier le temps d’étude…',
       studyTime: 'Temps d’étude',
       newDays:
@@ -150,18 +150,18 @@ export const fr: SiteText = {
 
     hero: {
       title: 'Apprendre en bonne compagnie.',
-      lead: 'Dans Fairuz, ouvrez un manuel, un roman ou un cours entier et lisez avec un tuteur IA à vos côtés.',
+      lead: 'Ouvrez un manuel, un roman ou un cours entier. Fairuz, un tuteur IA, lit avec vous.',
       terms:
         'Une application gratuite et open source pour vos PDF et livres numériques. Venez avec l’IA que vous avez déjà :',
       painting:
         'Un tableau : une jeune fille en robe jaune, vue de profil, lit un petit livre qu’elle tient d’une main. Son autre bras repose sur un rebord.',
       label:
-        '<span class="wide">Jean-Honoré</span> Fragonard, <cite>La Liseuse</cite><span class="wide">, vers 1769</span>',
+        '<span class="wide">Jean-Honoré</span> Fragonard, <cite>La Liseuse</cite><span class="wide">, vers 1769. Fonctionne sans batterie.</span>',
     },
 
     explains: {
-      title: 'Fairuz explique.',
-      body: 'Sélectionnez la ligne qui vous arrête et posez votre question. La réponse reste juste à côté. L’an prochain, vous l’aurez oubliée, et elle sera toujours là.',
+      title: 'Je ne comprends pas.',
+      body: 'Cela arrive même aux moines. Sélectionnez le mot, la phrase ou la formule, et demandez à Fairuz. Elle vous l’explique juste à côté.',
       painting:
         'Un haut rouleau chinois à l’encre grise. Sous une branche de pin, cinq courtes colonnes d’écriture. Loin en dessous, un vieux moine est assis par terre, courbé, un feuillet de texte sacré tout près du visage. Le logo de Fairuz se tient devant lui.',
       label:
@@ -179,9 +179,9 @@ export const fr: SiteText = {
     },
 
     along: {
-      title: 'Fairuz lit avec vous.',
+      title: 'On lit ensemble ?',
       project: 'Don Quichotte',
-      body: 'Fairuz lit le chapitre avant vous et connaît le chemin. Vous le parcourez ensemble, partie par partie, avec une note en marge quand une phrase mérite un arrêt.',
+      body: 'Fairuz a déjà lu le chapitre. À chaque partie, elle vous dit à quoi faire attention, mais pas pourquoi. Une vieille coutume, un jeu de mots ? Il y a une note.',
       painting:
         'Une estampe japonaise : un vieil homme au bonnet bleu sourit à son livre, assis de côté sur un buffle sombre. Derrière lui, sur le dos du buffle, le logo de Fairuz lit par-dessus son épaule.',
       label:
@@ -191,7 +191,7 @@ export const fr: SiteText = {
         {
           look: 'Gardez un œil sur le cheval.',
           pages: 'p. 7–8',
-          note: 'Dans les romans de chevalerie, on lâche souvent la bride à son cheval : c’est au hasard, ou à la Providence, de choisir la route.',
+          note: '« Aventure » voulait d’abord dire « ce qui doit arriver ». Alors, dans les romans, le chevalier laisse son cheval choisir la route.',
           page: '7',
           place: '(1 sur 8)',
           alt: 'Page 7 de Don Quichotte, en anglais.',
@@ -199,15 +199,15 @@ export const fr: SiteText = {
         {
           look: 'Gardez un œil sur l’aubergiste.',
           pages: 'p. 9–11',
-          note: 'On demandait pardon avant de dire « cochons ». Le narrateur s’y refuse, juste devant le château de Don Quichotte.',
+          note: 'On disait autrefois « un cochon, sauf votre respect ». Le narrateur s’en passe, juste devant le château de Don Quichotte.',
           page: '9',
           place: '(3 sur 8)',
           alt: 'Page 9 de Don Quichotte, en anglais.',
         },
         {
-          look: 'Gardez un œil sur le dîner.',
+          look: 'Gardez un œil sur le repas.',
           pages: 'p. 11–13',
-          note: 'La pièce de huit des pirates valait huit réaux. Il attend de petites truites, mais « troutlet » est un nom de la morue séchée.',
+          note: 'Le compte est bon : la pièce de huit, celle des pirates, valait huit réaux. Mais ici, « troutlet » n’est pas une petite truite. C’est de la morue séchée.',
           page: '12',
           place: '(6 sur 8)',
           alt: 'Page 12 de Don Quichotte, en anglais.',
@@ -218,8 +218,8 @@ export const fr: SiteText = {
     },
 
     looks: {
-      title: 'Fairuz regarde ce que vous montrez.',
-      body: 'Encadrez une figure, une formule ou un tableau et posez votre question. Quand les mots ne suffisent pas, Fairuz vous prépare quelque chose à essayer.',
+      title: 'Et ça, c’est quoi ?',
+      body: 'Tracez un cadre autour d’une figure, d’une carte ou d’une formule. Quand les mots ne suffisent pas, Fairuz vous prépare quelque chose à essayer.',
       painting:
         'Un tableau : un homme à sa table, près d’une fenêtre, se penche pour poser la main sur un globe céleste. Le logo de Fairuz se tient sur l’armoire, derrière, et regarde le globe d’en haut.',
       label:
@@ -246,20 +246,20 @@ export const fr: SiteText = {
         fromEarth:
           'Vu de la Terre, Jupiter recule onze fois en douze ans. <b>Passez maintenant au Soleil.</b>',
         fromSun:
-          'Vu du Soleil, pas une seule boucle. Jupiter tourne, et nous aussi, mais plus vite.',
+          'Vu du Soleil, pas une seule boucle. Tout le monde tourne en rond, la Terre plus vite que Jupiter.',
         scale: 'Les orbites sont à l’échelle, les points non.',
       },
     },
 
     plans: {
-      title: 'Fairuz prépare votre programme.',
+      title: 'J’ai un examen.',
       project: 'Gray’s Anatomy',
       place: '(222 sur 1402)',
-      body: 'Fairuz lit d’abord toutes les pages qu’il vous faut pour l’examen, puis répartit le travail jour par jour.',
+      body: 'Dites quand, et combien de temps vous avez par jour. Fairuz lit les pages qu’il faut, puis répartit le travail jour par jour.',
       painting:
         'Une peinture coréenne : de hautes étagères remplies de piles de livres, avec çà et là un vase ou une théière. Le logo de Fairuz se tient sur l’une d’elles et les passe en revue.',
       label:
-        'Yi Taek-gyun, <cite>Livres et objets de lettrés</cite>, Corée, fin du XIX<sup>e</sup> siècle, détail. Le paravent entier a dix panneaux.',
+        'Yi Taek-gyun, <cite>Livres et objets de lettrés</cite>, Corée, fin du XIX<sup>e</sup> siècle, détail. Tout n’est pas au programme.',
       app: 'Un programme dans Fairuz pour les os, les muscles et les nerfs du bras, jour après jour jusqu’à l’examen.',
       asks: 'Mon examen d’anatomie est le {day}. Seulement le membre supérieur. J’ai 45 minutes par jour.',
       made: 'Création du programme',
@@ -270,24 +270,27 @@ export const fr: SiteText = {
           'Les os de la main',
           'Il y en a vingt-sept, alors ils passent en premier, tant que vous avez la tête fraîche.',
         ],
-        wrist: ['Réciter les huit os du poignet', 'Vous les nommez, je repère celui qui manque.'],
+        wrist: ['Réciter les huit os du poignet', 'Vous les nommez, je compte jusqu’à huit.'],
         elbow: [
           'Le coude',
-          'Trois os s’y rejoignent. Après cela, une bonne partie du membre supérieur devient plus facile.',
+          'Trois os s’y rejoignent. Nerfs, artères, muscles : tout passe par là.',
         ],
         handElbow: ['La main et le coude', 'Un quiz court, pour voir ce qui est resté.'],
         plexus: [
           'Le plexus brachial',
-          'Le plus difficile de tout le membre supérieur. Il a une journée pour lui seul.',
+          'C’est souvent la bête noire. Il a une journée pour lui seul.',
         ],
-        drawPlexus: ['Dessiner le plexus sans regarder', 'Qui sait le dessiner sait répondre.'],
+        drawPlexus: [
+          'Dessiner le plexus sans regarder',
+          'On croit le connaître, jusqu’au moment de le dessiner.',
+        ],
         forearm: [
           'Les deux os de l’avant-bras',
-          'Vous avez vu leur extrémité haute avec le coude.',
+          'Grâce au coude, vous en connaissez déjà un bout.',
         ],
         shoulder: [
           'Les os de l’épaule',
-          'Clavicule, scapula, humérus : la plupart de ses muscles s’y attachent.',
+          'Clavicule, scapula, humérus : la plupart des muscles de l’épaule s’y attachent.',
         ],
         drawShoulder: [
           'Dessiner l’épaule de mémoire',
@@ -305,8 +308,8 @@ export const fr: SiteText = {
         soFar: ['Bilan : os et muscles', 'Ce qui vous échappe reviendra plus tard.'],
         front: ['La face antérieure de l’avant-bras', 'Ce qui ferme la main.'],
         wristAgain: ['Revoir le poignet', 'Quelques jours après, pour voir si c’est resté.'],
-        back: ['La face postérieure de l’avant-bras', 'Ce qui la rouvre.'],
-        plexusAgain: ['Revoir le plexus', 'En partant de zéro, comme à l’examen.'],
+        back: ['La face postérieure de l’avant-bras', 'Ce qui rouvre la main.'],
+        plexusAgain: ['Revoir le plexus', 'Sur une feuille blanche, comme à l’examen.'],
         nerves: [
           'Les trois grands nerfs',
           'Médian, ulnaire et radial. Ils tombent souvent à l’examen.',
@@ -331,8 +334,8 @@ export const fr: SiteText = {
     },
 
     asks: {
-      title: 'Fairuz vous pose des questions.',
-      body: 'Les questions viennent de vos propres pages. Si vous séchez, il y a un indice avant la réponse.',
+      title: 'Je crois que j’ai compris.',
+      body: 'Fairuz vous interroge sur vos propres pages. Si vous bloquez, elle vous souffle un indice, pas la réponse.',
       painting:
         'Une peinture persane : une école pleine de monde. Des élèves sont assis sur des tapis avec des livres, autour d’un maître à la barbe blanche, et l’un d’eux lui tend un livre. Un garçon a les yeux fermés et la tête sur son bras. Le logo de Fairuz se tient par terre, entre les élèves.',
       label:
@@ -429,11 +432,11 @@ export const fr: SiteText = {
       cost: ['Combien coûtez-vous ?', 'Rien. Et chez moi, il n’y a rien à acheter non plus.'],
       ai: [
         'Quelle IA me faut-il ?',
-        'Je n’ai pas d’IA à moi, vous vous connectez donc avec la vôtre. Avec Gemini, un compte Google ordinaire suffit. ChatGPT et Claude demandent un abonnement payant, et ce que vous me demandez y est décompté. <a href="page:get-started#ai">Laquelle choisir</a>',
+        'Je n’ai pas d’IA à moi, vous vous connectez donc avec la vôtre. Avec Gemini, un compte Google ordinaire suffit. ChatGPT et Claude demandent un abonnement payant, et vos questions comptent dans ses limites. <a href="page:get-started#ai">Laquelle choisir</a>',
       ],
       directly: [
         'Pourquoi pas juste ChatGPT ?',
-        'Vous pouvez. Mais avec moi, le livre reste ouvert à côté de vous, je renvoie à la page dont je parle, et l’an prochain vos notes seront encore à côté de leur ligne.',
+        'Vous pouvez. Mais avec moi, le livre est ouvert juste à côté, vous montrez une ligne ou une figure sans rien copier, et je renvoie à la page dont je parle.',
       ],
       wrong: [
         'Avez-vous toujours raison ?',
@@ -449,7 +452,7 @@ export const fr: SiteText = {
       ],
       languages: [
         'Vous parlez ma langue ?',
-        'Je réponds dans celle où vous m’écrivez, et vos livres peuvent être dans n’importe laquelle. Mes menus sont en français, en anglais et en arabe.',
+        'Je réponds dans la langue de votre message, et vos livres peuvent être dans n’importe laquelle. Mes menus sont en français, en anglais et en arabe.',
       ],
       phone: [
         'Et sur téléphone ?',
@@ -461,7 +464,7 @@ export const fr: SiteText = {
       ],
       others: [
         'Qui d’autre voit mes fichiers ?',
-        'L’entreprise qui est derrière l’IA que vous avez choisie, selon les conditions de votre compte. Certains comptes l’autorisent à s’entraîner sur ce que vous envoyez, sauf si vous désactivez l’option. Personne d’autre : je n’ai ni comptes, ni serveur qui garde quoi que ce soit. <a href="page:privacy">Tout ce qui est envoyé</a>',
+        'L’entreprise qui est derrière l’IA que vous avez choisie, selon les conditions de votre compte. Certains comptes l’autorisent à entraîner ses modèles avec ce que vous envoyez, sauf si vous désactivez l’option. Personne d’autre : je n’ai ni comptes, ni serveur qui garde quoi que ce soit. <a href="page:privacy">Tout ce qui est envoyé</a>',
       ],
       source: [
         'Êtes-vous open source ?',
@@ -472,8 +475,8 @@ export const fr: SiteText = {
         'Vos fichiers seront toujours sur votre ordinateur, et vos notes et vos discussions peuvent être enregistrées en texte brut, que n’importe quel programme ouvre. Mon code reste public, pour que quelqu’un d’autre puisse continuer.',
       ],
       warning: [
-        'Pourquoi mon ordinateur m’avertit-il ?',
-        'Il ne me connaît pas. Un certificat coûte de l’argent, et personne n’en a payé. Comment m’ouvrir quand même <a href="page:get-started#windows">sur Windows</a> et <a href="page:get-started#mac">sur Mac</a>',
+        'Pourquoi mon ordinateur se méfie-t-il ?',
+        'Il ne me connaît pas. Pour qu’il me reconnaisse, il faut un certificat payant, et personne n’en a acheté. Comment m’ouvrir quand même <a href="page:get-started#windows">sur Windows</a> et <a href="page:get-started#mac">sur Mac</a>',
       ],
       broken: [
         'Quelque chose ne marche pas ?',
@@ -499,10 +502,11 @@ export const fr: SiteText = {
     next: 'La suite : l’installer',
     painting:
       'Un tableau : une jeune fille en robe bleue montre une ligne dans un livre avec une longue épingle. À côté d’elle, un petit enfant a le doigt sur la même page.',
-    label: 'Jean Siméon Chardin, <cite>La Petite Maîtresse d’école</cite>, après 1740',
+    label:
+      'Jean Siméon Chardin, <cite>La Petite Maîtresse d’école</cite>, après 1740. Une ligne à la fois.',
 
     install: {
-      title: 'D’abord, l’installer.',
+      title: 'Installez Fairuz chez vous.',
       systems: 'Votre système',
       copy: 'Copier',
       copied: 'Copié',
@@ -516,7 +520,7 @@ export const fr: SiteText = {
               ],
               [
                 'Garder le fichier',
-                'Peu de gens l’ont déjà, alors votre navigateur le retiendra peut-être. Dans Chrome, choisissez <strong>Télécharger le fichier suspect</strong>. Dans Edge, cliquez sur les trois points à côté du fichier, puis sur <strong>Conserver</strong>, <strong>Afficher plus</strong> et <strong>Conserver quand même</strong>.',
+                'Peu de gens l’ont déjà, alors votre navigateur le bloquera peut-être. Dans Chrome, choisissez <strong>Télécharger le fichier suspect</strong>. Dans Edge, cliquez sur les trois points à côté du fichier, puis sur <strong>Conserver</strong>, <strong>Afficher plus</strong> et <strong>Conserver quand même</strong>.',
               ],
               ['L’ouvrir', 'Il est dans vos téléchargements.'],
               [
@@ -533,7 +537,7 @@ export const fr: SiteText = {
         notes: [
           [
             'Pas de « Exécuter quand même » ?',
-            'Alors le contrôle intelligent des applications (Smart App Control) est actif, et Windows n’accepte que celles qu’il connaît. Tant qu’il est actif, Fairuz ne peut pas s’installer. Vous le trouverez dans l’application Sécurité Windows.',
+            'Alors le contrôle intelligent des applications (Smart App Control) est actif, et Windows n’accepte que les applications qu’il connaît. Tant qu’il est actif, Fairuz ne peut pas s’installer. Vous le trouverez dans l’application Sécurité Windows, sous Contrôle des applications et du navigateur.',
           ],
           [
             'Les nouvelles versions',
@@ -589,8 +593,8 @@ export const fr: SiteText = {
                 `Prenez <a href="${download('deb')}">${FILES.deb}</a>. Il faut un processeur Intel ou AMD.`,
               ],
               [
-                'Entrer une ligne',
-                'Ouvrez un terminal dans le dossier du fichier, et entrez cette ligne. Elle demande votre mot de passe, et n’affiche rien pendant que vous le tapez.',
+                'Taper une ligne',
+                'Ouvrez un terminal dans le dossier du fichier, et tapez cette ligne. Elle demande votre mot de passe, et n’affiche rien pendant que vous le tapez.',
                 LINES.deb,
               ],
               ['L’ouvrir', 'Fairuz est maintenant parmi vos applications.'],
@@ -605,7 +609,7 @@ export const fr: SiteText = {
               ],
               [
                 'L’ouvrir',
-                'Ouvrez un terminal dans ce dossier, et entrez cette ligne.',
+                'Ouvrez un terminal dans ce dossier, et tapez cette ligne.',
                 LINES.appImage,
               ],
               [
@@ -618,7 +622,7 @@ export const fr: SiteText = {
         notes: [
           [
             'Deux choses qui peuvent mal tourner',
-            'Si le fichier est introuvable, le terminal est dans un autre dossier. Entrez d’abord <code>cd ~/Téléchargements</code>, ou le dossier où votre navigateur met ses fichiers. Et sur Ubuntu 24.04 ou plus récent, prenez le .deb : l’AppImage s’y ouvre aussi, mais sans le bac à sable qui vous protège des fichiers malveillants.',
+            'Si le fichier est introuvable, le terminal est dans un autre dossier. Tapez d’abord <code>cd ~/Téléchargements</code>, ou le dossier où votre navigateur met ses fichiers. Et sur Ubuntu 24.04 ou plus récent, prenez le .deb : l’AppImage s’y ouvre aussi, mais sans le bac à sable qui vous protège des fichiers malveillants.',
           ],
           [
             'Les nouvelles versions',
@@ -659,7 +663,7 @@ export const fr: SiteText = {
         blocked: '« Fairuz » a été bloqué pour protéger votre Mac.',
         anyway: 'Ouvrir quand même',
         after: {
-          done: 'Et maintenant les réglages. Choisissez « Ouvrir quand même ».',
+          done: 'Et maintenant les réglages, sous Confidentialité et sécurité. Choisissez « Ouvrir quand même ».',
           trash: 'Cela supprimerait Fairuz. Choisissez « Terminé ».',
           anyway: 'C’est tout. Votre Mac demande votre mot de passe, et Fairuz s’ouvre.',
         },
@@ -671,15 +675,15 @@ export const fr: SiteText = {
     },
 
     book: {
-      title: 'Puis, lui donner un livre.',
+      title: 'Donnez-\u2060lui un livre.',
       parts: [
         [
           'Comment l’ajouter',
-          'Faites-le glisser dans la fenêtre, ou cliquez sur <strong>Choisir des fichiers</strong>. Vous pouvez aussi déposer un dossier entier ou un zip, ou coller le lien d’une page web. Le reste peut venir plus tard.',
+          'Faites-le glisser dans la fenêtre, ou cliquez sur <strong>Choisir des fichiers</strong>. Vous pouvez aussi déposer un dossier entier ou un fichier zip, ou coller le lien d’une page web. Vous pourrez ajouter d’autres fichiers plus tard.',
         ],
         [
           'Ce qui s’ouvre',
-          'Les PDF, les livres numériques (EPUB), les scans, les photos, les diapositives, les fichiers Word, le texte brut et les pages web, dans toutes les langues. Ce qui ne s’ouvre pas : les livres protégés contre la copie, l’audio, la vidéo et les tableurs.',
+          'Les PDF, les livres numériques (EPUB), les scans, les photos, les diapositives, les fichiers Word, le texte brut et les pages web, dans toutes les langues. Ce qui ne s’ouvre pas : les livres protégés contre la copie, l’audio, la vidéo et les feuilles de calcul.',
         ],
         [
           'Diapositives et fichiers Word',
@@ -689,8 +693,8 @@ export const fr: SiteText = {
     },
 
     ai: {
-      title: 'Ensuite, choisir votre IA.',
-      lead: 'Fairuz n’en a pas à elle. Elle passe par le compte que vous avez déjà, et demande lequel dès que votre livre est ajouté. Cliquez sur le vôtre pour voir quoi faire.',
+      title: 'Prêtez-\u2060lui votre IA.',
+      lead: 'Fairuz n’en a pas à elle. Elle passe par le compte que vous avez déjà, et vous demande lequel dès que votre livre est ajouté. Cliquez sur le vôtre pour voir quoi faire.',
       none: 'Je n’en ai aucune',
       list: {
         gemini: {
@@ -761,18 +765,18 @@ export const fr: SiteText = {
         },
         opencode: {
           name: 'OpenCode',
-          lead: 'Une application gratuite qui donne accès à de nombreux services, et aux modèles sur votre ordinateur. Avec une clé, vous payez à votre service ce que vous demandez. Votre propre modèle ne coûte rien, mais demande un ordinateur puissant.',
+          lead: 'Une application gratuite qui donne accès à de nombreux services, et aux modèles sur votre ordinateur. Avec une clé, le service vous facture ce que vous demandez. Votre propre modèle ne coûte rien, mais demande un ordinateur puissant.',
           ways: [
             {
               name: 'Avec une clé d’API',
               steps: [
                 [
                   'Cliquer sur OpenCode',
-                  'Sur Mac et Linux, Fairuz le télécharge, environ 130 Mo. Sous Windows, <a href="https://opencode.ai/docs">téléchargez vous-même sa CLI</a> et décompressez-la dans ce dossier : <code>%USERPROFILE%\\.opencode\\bin</code>',
+                  'Sur Mac et Linux, Fairuz le télécharge, environ 130 Mo. Sous Windows, <a href="https://opencode.ai/docs">téléchargez vous-même sa version en ligne de commande (CLI)</a> et décompressez-la dans ce dossier : <code>%USERPROFILE%\\.opencode\\bin</code>',
                 ],
                 [
                   'Connecter votre service',
-                  'Ouvrez un nouveau terminal et entrez cette ligne. Choisissez-y votre service, et collez la clé. Fairuz ne la voit jamais.',
+                  'Ouvrez un nouveau terminal et tapez cette ligne. Choisissez-y votre service, et collez la clé. Fairuz ne la voit jamais.',
                   LINES.openCode,
                 ],
                 [
@@ -786,7 +790,7 @@ export const fr: SiteText = {
               steps: [
                 [
                   'Lancer le modèle',
-                  'Prenez-en un, dans Ollama ou LM Studio, qui sait se servir d’outils. Sinon, il ne peut pas regarder dans vos fichiers.',
+                  'Prenez-en un, dans Ollama ou LM Studio, qui sache se servir d’outils. Sinon, il ne peut pas regarder dans vos fichiers.',
                 ],
                 [
                   'Lui donner de la place',
@@ -794,7 +798,7 @@ export const fr: SiteText = {
                 ],
                 [
                   'Cliquer sur OpenCode dans Fairuz',
-                  'Fairuz le télécharge, ou vous-même sous Windows, comme avec une clé. Le modèle apparaît ensuite tout seul.',
+                  'Fairuz le télécharge. Sous Windows, c’est à vous de le faire, comme avec une clé. Le modèle apparaît ensuite tout seul.',
                 ],
               ],
             },
@@ -824,15 +828,15 @@ export const fr: SiteText = {
         },
       },
       later:
-        'Vous pourrez changer plus tard, dans les réglages, sous <strong>IA</strong>. Vos livres, vos notes et vos discussions restent en place.',
+        'Vous pourrez en changer plus tard, dans les paramètres, sous <strong>IA</strong>. Vos livres, vos notes et vos discussions restent en place.',
     },
 
     talk: {
-      title: 'Enfin, dire à quoi ça sert.',
+      title: 'Dites-\u2060lui ce qui vous amène.',
       steps: [
         [
           'Répondre à ses questions',
-          'Fairuz parcourt vos fichiers, puis demande. Cliquez sur une réponse, ou écrivez la vôtre.',
+          'Fairuz parcourt vos fichiers, puis vous demande ce que vous voulez en faire. Cliquez sur une réponse, ou écrivez la vôtre.',
         ],
         [
           'Lire ce qu’elle propose',
@@ -850,18 +854,18 @@ export const fr: SiteText = {
       hurry:
         'Pas le temps ? Cliquez sur <strong>Passer</strong>, et le projet s’ouvre sans aucune question.',
       books: 'Essayer avec',
-      over: 'Avec votre propre livre, le projet s’ouvre maintenant, et Fairuz répond.',
+      over: 'Avec votre propre livre, le projet s’ouvre à ce moment-là, et Fairuz répond.',
       again: 'Recommencer',
       list: {
         gray: {
           title: 'Gray’s Anatomy',
-          says: 'C’est Gray’s Anatomy, l’édition de 1918 : le corps entier, en 1 402 pages. Je doute qu’il vous les faille toutes.',
+          says: 'C’est Gray’s Anatomy, l’édition de 1918 : le corps entier, en 1 402 pages. Vous n’aurez sans doute pas besoin de tout.',
           asks: 'À quoi va-t-il vous servir ?',
           answers: [
             {
               say: 'Un examen dans trois semaines, seulement le bras',
               reply:
-                'Alors je commencerais par la main. Elle a vingt-sept os, et presque tout le bras y mène.',
+                'Alors je commencerais par la main. Elle a vingt-sept os, et presque tout le bras travaille pour elle.',
               name: 'Anatomie du bras',
               purpose: 'Réussir l’examen dans trois semaines. Seulement le bras.',
               starts: [
@@ -894,14 +898,14 @@ export const fr: SiteText = {
               purpose: 'Chercher des choses précises, avec la page où elles se trouvent.',
               starts: [
                 ['Où est le canal carpien ?', 'Une réponse avec des liens vers les pages'],
-                ['Ouvre simplement le livre', 'Je suis là quand vous demandez'],
+                ['Ouvre simplement le livre', 'Je suis là si vous avez une question'],
               ],
             },
           ],
         },
         quixote: {
           title: 'Don Quichotte',
-          says: 'Don Quichotte, le premier volume, dans la traduction anglaise de John Ormsby.',
+          says: 'Don Quichotte, le premier volume, dans la traduction anglaise de John Ormsby. L’histoire d’un homme qui a trop lu.',
           asks: 'Comment voulez-vous le lire ?',
           answers: [
             {
@@ -913,15 +917,15 @@ export const fr: SiteText = {
               starts: [
                 [
                   'Lis le chapitre 1 avec moi',
-                  'En plusieurs parties, chacune avec une chose à guetter',
+                  'En plusieurs parties, chacune avec un détail à guetter',
                 ],
-                ['Laisse-moi simplement lire', 'Je suis là quand vous demandez'],
+                ['Laisse-moi simplement lire', 'Je suis là si vous avez une question'],
               ],
             },
             {
               say: 'Je dois écrire une dissertation dessus',
               reply:
-                'Vous n’avez pas encore de sujet. Je chercherais donc d’abord une question, pour lire en l’ayant en tête.',
+                'Alors cherchons d’abord une question. On ne lit pas de la même façon quand on cherche quelque chose.',
               name: 'Dissertation sur Don Quichotte',
               purpose: 'Écrire une dissertation pour un cours. Le sujet reste à trouver.',
               starts: [
@@ -937,8 +941,7 @@ export const fr: SiteText = {
             },
             {
               say: 'Je l’ai lu il y a des années, et je veux y revenir',
-              reply:
-                'Voyons ce qui est resté. Vous vous souvenez peut-être d’autre chose que des moulins.',
+              reply: 'Voyons ce qu’il vous en reste. Les moulins, sans doute. Et à part eux ?',
               name: 'Don Quichotte, de nouveau',
               purpose: 'Revenir à un livre lu il y a des années.',
               starts: [
@@ -971,9 +974,9 @@ export const fr: SiteText = {
               ],
             },
             {
-              say: 'Je suis un cours',
+              say: 'J’ai un cours d’astronomie',
               reply:
-                'Les mouvements sont toujours justes, une bonne part du reste ne l’est plus. Je dirai quand quelque chose a changé depuis.',
+                'Les planètes tournent comme avant, mais le livre a vieilli. Je vous dirai ce qui a changé depuis.',
               name: 'Cours d’astronomie',
               purpose: 'Suivre le cours, et voir ce qui a changé depuis 1902.',
               starts: [
@@ -986,7 +989,7 @@ export const fr: SiteText = {
             },
             {
               say: 'J’aime la science ancienne',
-              reply: 'Alors ses erreurs en sont la meilleure partie.',
+              reply: 'Alors vous allez aimer ses erreurs.',
               name: 'L’astronomie en 1902',
               purpose: 'Voir ce que l’on savait en 1902, et ce que l’on ignorait.',
               starts: [
@@ -1008,14 +1011,14 @@ export const fr: SiteText = {
   privacy: {
     title: 'Fairuz et votre vie privée',
     description:
-      'Ce qui quitte votre ordinateur quand vous utilisez Fairuz, qui le reçoit, si une IA en apprend quelque chose, et comment tout supprimer.',
+      'Ce qui quitte votre ordinateur quand vous utilisez Fairuz, qui le reçoit, si une IA s’en sert pour s’entraîner, et comment tout supprimer.',
     /** What stands after the hyphen keeps the word in one line. */
     heading: 'Qui lit par-\u2060dessus votre épaule ?',
     lead: 'Personne chez Fairuz. Seulement l’IA que vous avez choisie, quand vous lui demandez quelque chose.',
     hurry: 'Peu de temps ?',
     painting:
       'Un tableau : une jeune femme écrit une lettre à une table. Une autre, appuyée sur sa chaise, lit en même temps qu’elle. Une troisième nous regarde, et un petit chien observe la scène depuis un tabouret.',
-    label: 'Gerard ter Borch, <cite>La Curiosité</cite>, vers 1660',
+    label: 'Gerard ter Borch, <cite>La Curiosité</cite>, vers 1660. Même le chien veut savoir.',
 
     story: {
       app: 'La page 9 de Don Quichotte dans Fairuz, en anglais. Une ligne y est surlignée et, dans la discussion à côté, Fairuz répond à une question sur cette ligne.',
@@ -1030,7 +1033,7 @@ export const fr: SiteText = {
         starts: [
           'Vous créez un projet.',
           'Les pages de votre livre partent.',
-          'Votre IA les parcourt, pour que vous décidiez ensemble de ce que vous voulez apprendre. Cela peut être toutes les pages.',
+          'Votre IA les parcourt, pour que vous décidiez ensemble de ce que vous voulez apprendre. Parfois, ce sont toutes les pages.',
         ],
         reads: [
           'Vous lisez, surlignez et prenez des notes.',
@@ -1040,17 +1043,17 @@ export const fr: SiteText = {
         asks: [
           'Vous posez une question sur une ligne.',
           'Votre question, la ligne et la page 9.',
-          'S’il en faut plus pour répondre, d’autres pages partent aussi, ou des notes, des surlignages, des discussions précédentes, des réponses aux quiz. Dans la discussion, vous voyez quelles pages ont été lues.',
+          'S’il en faut plus pour répondre, d’autres pages partent aussi, et parfois des notes, des surlignages, des discussions précédentes ou des réponses aux quiz. Dans la discussion, vous voyez quelles pages ont été lues.',
         ],
         searches: [
           'Votre IA fait une recherche.',
           'Les mots de la recherche.',
-          'La discussion les montre, mot pour mot. L’IA a pour consigne de n’y mettre rien de personnel.',
+          'La discussion les montre, mot pour mot. L’IA a pour consigne de ne rien y mettre de personnel.',
         ],
         closes: [
           'Vous fermez Fairuz.',
           'Rien.',
-          'Tout ce que vous avez est dans ce dossier. Ce que votre IA a reçu est chez l’entreprise qui est derrière elle, et <a href="#learns">certaines s’en servent pour entraîner leurs modèles</a>.',
+          'Tout ce que vous avez est dans ce dossier. Ce que votre IA a reçu est chez l’entreprise qui est derrière elle, et <a href="#learns">certaines entreprises s’en servent pour entraîner leurs modèles</a>.',
         ],
       },
       folder: {
@@ -1069,7 +1072,7 @@ export const fr: SiteText = {
       who: 'Qui le reçoit',
       groups: {
         itself: {
-          name: 'Tout seul',
+          name: 'Automatiquement',
           rows: [
             [
               'Une minute après le démarrage, puis toutes les quatre heures',
@@ -1104,7 +1107,7 @@ export const fr: SiteText = {
               'L’entreprise qui est derrière cette IA, ou LibreOffice',
             ],
             [
-              'Vous cherchez sur le web depuis la recherche de Fairuz',
+              'Vous cherchez sur le web depuis la barre de recherche de Fairuz',
               'Ce que vous avez tapé, dans votre navigateur',
               'DuckDuckGo',
             ],
@@ -1114,7 +1117,7 @@ export const fr: SiteText = {
               'Mehdi, par e-mail, en passant par Cloudflare',
             ],
             [
-              'Vous activez l’extension de quelqu’un d’autre',
+              'Vous activez une extension faite par quelqu’un d’autre',
               'Tout ce qu’elle veut. N’activez donc que celles auxquelles vous faites confiance',
               'La personne qui l’a faite',
             ],
@@ -1136,7 +1139,7 @@ export const fr: SiteText = {
           steps: [
             [
               'Ouvrir un terminal',
-              'Entrez cette ligne. Elle lance Antigravity, que Fairuz a installé.',
+              'Tapez cette ligne. Elle lance Antigravity, que Fairuz a installé.',
               LINES.antigravity,
             ],
             [
@@ -1182,7 +1185,7 @@ export const fr: SiteText = {
         claude: {
           short: 'Seulement si une option est activée.',
           says: [
-            'Regardez où en est la vôtre. Si elle est activée, Anthropic entraîne ses modèles avec ce que vous envoyez, et le garde cinq ans. Sinon, il est gardé 30 jours.',
+            'Regardez si elle l’est chez vous. Si oui, Anthropic entraîne ses modèles avec ce que vous envoyez, et le garde cinq ans. Sinon, Anthropic le garde 30 jours.',
           ],
           steps: [
             [
@@ -1217,7 +1220,7 @@ export const fr: SiteText = {
           short: 'Non. Vos pages restent chez vous.',
           says: [
             'Le modèle tourne sur votre ordinateur, alors personne d’autre ne reçoit vos pages ni vos questions.',
-            'Seuls les mots d’une recherche sur le web partent, vers un service de recherche. Si vous désactivez la recherche dans OpenCode, elle l’est aussi dans Fairuz.',
+            'Seuls les mots d’une recherche sur le web partent, vers un service de recherche. Si la recherche est désactivée dans OpenCode, elle l’est aussi dans Fairuz.',
           ],
           steps: [],
           pages: [],
@@ -1235,12 +1238,12 @@ export const fr: SiteText = {
         ],
         [
           'Supprimer son dossier',
-          'Collez ceci dans la barre d’adresse d’un dossier. Vous en voyez alors un qui s’appelle <strong>Fairuz</strong>. Vos fichiers, vos notes et vos discussions sont tous dedans.',
+          'Collez ceci dans la barre d’adresse d’un dossier. Vous voyez alors un dossier qui s’appelle <strong>Fairuz</strong>. Vos fichiers, vos notes et vos discussions sont tous dedans.',
           FOLDERS.windows,
         ],
         [
           'Supprimer aussi du côté de votre IA',
-          'Son programme garde une copie de chaque discussion dans un dossier à lui, sur votre ordinateur. Et l’entreprise qui est derrière garde ce qu’elle a reçu aussi longtemps que le disent ses conditions, sauf si vous l’y faites supprimer.',
+          'Son programme garde une copie de chaque discussion dans un dossier à lui, sur votre ordinateur. Et l’entreprise qui est derrière garde ce qu’elle a reçu aussi longtemps que le disent ses conditions, sauf si vous le faites supprimer chez elle.',
         ],
       ],
       mac: [
@@ -1252,13 +1255,13 @@ export const fr: SiteText = {
         ],
         [
           'Supprimer aussi du côté de votre IA',
-          'Son programme garde une copie de chaque discussion dans un dossier à lui, sur votre ordinateur. Et l’entreprise qui est derrière garde ce qu’elle a reçu aussi longtemps que le disent ses conditions, sauf si vous l’y faites supprimer.',
+          'Son programme garde une copie de chaque discussion dans un dossier à lui, sur votre ordinateur. Et l’entreprise qui est derrière garde ce qu’elle a reçu aussi longtemps que le disent ses conditions, sauf si vous le faites supprimer chez elle.',
         ],
       ],
       linux: [
         [
           'Désinstaller Fairuz',
-          'Supprimez l’AppImage. Si vous avez installé le .deb, entrez <code>sudo apt remove fairuz</code> dans un terminal.',
+          'Supprimez l’AppImage. Si vous avez installé le .deb, tapez <code>sudo apt remove fairuz</code> dans un terminal.',
         ],
         [
           'Supprimer son dossier',
@@ -1267,7 +1270,7 @@ export const fr: SiteText = {
         ],
         [
           'Supprimer aussi du côté de votre IA',
-          'Son programme garde une copie de chaque discussion dans un dossier à lui, sur votre ordinateur. Et l’entreprise qui est derrière garde ce qu’elle a reçu aussi longtemps que le disent ses conditions, sauf si vous l’y faites supprimer.',
+          'Son programme garde une copie de chaque discussion dans un dossier à lui, sur votre ordinateur. Et l’entreprise qui est derrière garde ce qu’elle a reçu aussi longtemps que le disent ses conditions, sauf si vous le faites supprimer chez elle.',
         ],
       ],
     },
@@ -1275,7 +1278,7 @@ export const fr: SiteText = {
     last: {
       reports: [
         'Quand vous m’écrivez',
-        `<p>Je suis Mehdi, et je développe Fairuz. Un signalement ou un message de votre part arrive dans ma propre boîte, et je ne le garde nulle part ailleurs. Si vous voulez que je le supprime, écrivez à <a href="mailto:${CONTACT}">${CONTACT}</a>.</p><p>Un signalement contient ce que vous avez écrit, et votre adresse si vous l’avez donnée. Pour un problème, il contient aussi la version, votre système, l’IA et les extensions que vous utilisez, et les dernières erreurs. Avant de l’envoyer, vous pouvez tout lire, modifier ou effacer, et une image de la fenêtre n’est jointe que si vous l’ajoutez.</p>`,
+        `<p>Je suis Mehdi, et je développe Fairuz. Un signalement ou un message de votre part arrive dans ma propre boîte mail, et je ne le garde nulle part ailleurs. Si vous voulez que je le supprime, écrivez à <a href="mailto:${CONTACT}">${CONTACT}</a>.</p><p>Un signalement contient ce que vous avez écrit, et votre adresse si vous l’avez donnée. Pour un problème, il contient aussi la version, votre système, l’IA et les extensions que vous utilisez, et les dernières erreurs. Avant de l’envoyer, vous pouvez tout lire, et modifier ou effacer ce que vous voulez. Une image de la fenêtre n’est jointe que si vous l’ajoutez.</p>`,
       ],
       website: [
         'Ce site',
@@ -1287,15 +1290,15 @@ export const fr: SiteText = {
   plugins: {
     title: 'Extensions pour Fairuz',
     description:
-      'Ce qui vous manque dans Fairuz, une IA peut en faire une extension pour vous, même si vous ne programmez pas. Et sept sont déjà incluses.',
-    heading: 'Apprenez du nouveau à Fairuz.',
-    lead: 'Il vous manque quelque chose ? Dites quoi, et une IA qui écrit du code le fait pour vous. Pas besoin de savoir programmer.',
+      'S’il vous manque quelque chose dans Fairuz, une IA peut en faire une extension pour vous, même si vous ne savez pas programmer. Et sept sont déjà incluses.',
+    heading: 'Au tour de Fairuz d’apprendre.',
+    lead: 'Il vous manque quelque chose ? Dites quoi, et une IA qui écrit du code le fait pour vous. Pas besoin de savoir programmer.',
     toMake: 'Faire une extension',
     toSeven: 'Voir les sept déjà incluses',
     painting:
       'Une peinture d’une haute horloge sur le dos d’un éléphant, avec un oiseau au sommet, un homme, un faucon, deux dragons et un cornac armé d’une hache. Le logo de Fairuz voyage derrière l’horloge.',
     label:
-      'Farrukh ibn Abd al-Latif, <cite>L’Horloge à l’éléphant</cite>, 1315, tirée du livre d’al-Jazari sur les machines ingénieuses. Al-Jazari a écrit comment la construire, pour que d’autres le puissent.',
+      'Farrukh ibn Abd al-Latif, <cite>L’Horloge à l’éléphant</cite>, 1315, tirée du livre d’al-Jazari sur les machines ingénieuses. Al-Jazari a écrit comment la construire, pour que d’autres puissent le faire.',
     wishes: {
       app: 'Fairuz avec Don Quichotte ouvert, et l’extension demandée.',
       title: 'Fais-moi une extension qui',
@@ -1319,7 +1322,7 @@ export const fr: SiteText = {
         copyAll: 'Tout copier, avec les pages',
         copy: 'Copier avec la page',
         notes: {
-          pigs: 'La meilleure parenthèse de tout le livre.',
+          pigs: 'Ma parenthèse préférée de tout le livre.',
           arms: 'Pareil avant un examen.',
         },
       },
@@ -1359,22 +1362,22 @@ export const fr: SiteText = {
       ],
       [
         'Activez-la.',
-        'Votre extension est maintenant dans les paramètres, avec la mention <strong>Nouvelle</strong>. Vous la voulez autrement ? Dites-le simplement à votre IA.',
+        'Votre extension est maintenant dans les paramètres, avec la mention <strong>Nouvelle</strong>. Vous voulez la modifier ? Dites-le simplement à votre IA.',
       ],
     ],
     know: `Une extension peut lire, modifier et supprimer tout ce que vous avez dans Fairuz, et l’envoyer n’importe où. N’en ajoutez donc que si vous faites confiance à la personne qui l’a faite. Si vous préférez l’écrire à la main, <a href="${PLUGIN_GUIDE}">le guide</a> dit tout ce qu’une extension peut faire.`,
     seven: {
       title: 'Sept sont déjà incluses.',
       body: 'Ce sont aussi des extensions. Désactivez celles dont vous n’avez pas besoin, et elles disparaissent de Fairuz. Ce que vous avez fait avec est gardé.',
-      app: 'Fairuz avec un livre sur les astres ouvert, et ce que les extensions ont pour son chapitre sur la Lune.',
+      app: 'Fairuz avec un livre sur les astres ouvert, et ce que les extensions proposent pour son chapitre sur la Lune.',
       about: {
-        interactive: 'Fairuz vous prépare de quoi essayer.',
-        whiteboards: 'Cherchez à la main. Fairuz dessine aussi.',
-        'concept-map': 'Comment les idées d’un texte se tiennent.',
-        glossary: 'Ce que ses mots veulent dire, et où.',
-        'know-first': 'Ce qu’un chapitre suppose connu.',
-        'study-plan': 'Quoi faire chaque jour, jusqu’à l’examen.',
-        calendar: 'Vos programmes et examens, jour par jour.',
+        interactive: 'Des choses à essayer, pas à lire.',
+        whiteboards: 'Un crayon pour vous, un pour Fairuz.',
+        'concept-map': 'Les liens entre les idées d’un texte.',
+        glossary: 'Le sens des mots, avec la page.',
+        'know-first': 'Ce que le livre croit que vous savez.',
+        'study-plan': 'Quoi faire avant l’examen, et quand.',
+        calendar: 'Tous vos programmes, côte à côte.',
       },
       moon: {
         title: 'La Lune, jour après jour',
@@ -1396,7 +1399,7 @@ export const fr: SiteText = {
       },
       board: {
         drawing:
-          'Un dessin à la main : la Lune tourne autour de la Terre, et le côté tourné vers le Soleil est éclairé. Quelqu’un demande pourquoi il n’y a pas d’éclipse à chaque nouvelle lune, et Fairuz a dessiné l’orbite inclinée.',
+          'Un dessin à la main : la Lune tourne autour de la Terre, et le côté tourné vers le Soleil est éclairé. Quelqu’un demande pourquoi il n’y a pas d’éclipse à chaque nouvelle lune, et Fairuz a dessiné l’orbite inclinée.',
         sun: 'Soleil',
         earth: 'Terre',
         phases: {
@@ -1405,9 +1408,9 @@ export const fr: SiteText = {
           full: 'pleine',
           last: 'dernier quartier',
         },
-        asks: ['Et pourquoi pas d’éclipse', 'à chaque nouvelle lune ?'],
+        asks: ['Et pourquoi pas d’éclipse', 'à chaque nouvelle lune ?'],
         says: ['Son orbite penche de 5°.', 'Le plus souvent, elle passe', 'plus haut ou plus bas.'],
-        by: 'Vous avez dessiné la gauche. Fairuz a répondu à droite.',
+        by: 'Vous avez dessiné à gauche. Fairuz a répondu à droite.',
       },
       map: {
         drawing: 'Une carte de huit idées du chapitre, avec la Lune au milieu.',
@@ -1441,7 +1444,7 @@ export const fr: SiteText = {
           ],
           month: [
             'Mois synodique',
-            'D’une nouvelle lune à la suivante : environ 29 jours et demi.',
+            'D’une nouvelle lune à la suivante : environ 29 jours et demi.',
           ],
           libration: [
             'Libration',
@@ -1462,11 +1465,11 @@ export const fr: SiteText = {
         subjects: [
           [
             'Ellipse',
-            'Un ovale. L’orbite de la Lune en est une, donc sa distance n’est pas toujours la même.',
+            'Un ovale. L’orbite de la Lune a cette forme, donc sa distance n’est pas toujours la même.',
           ],
           [
             'Degrés dans le ciel',
-            'L’écart apparent entre deux choses. La Lune a un demi-degré de large.',
+            'L’écart apparent entre deux choses. La Lune fait un demi-degré de large.',
           ],
           ['L’écliptique', 'Le chemin que le Soleil semble suivre parmi les étoiles en une année.'],
           ['Rotation et révolution', 'Tourner sur soi-même, et tourner autour d’autre chose.'],
@@ -1495,9 +1498,9 @@ export const fr: SiteText = {
   takePart: {
     title: 'Participer à Fairuz',
     description:
-      'Une aide à l’étude, une extension, un essai, votre langue : voyez où vous pourriez aider, et comment votre première modification arrive dans Fairuz.',
+      'Une aide à l’étude, une extension, un essai, votre langue : voyez où vous pourriez aider, et comment votre première modification arrive dans Fairuz.',
     heading: 'Elle n’est pas finie.',
-    lead: 'Fairuz non plus. Le code est ouvert : montez, et voyez où vous pourriez aider.',
+    lead: 'Fairuz non plus. Le code est ouvert : montez, et voyez où vous pourriez aider.',
     github: 'Ouvrir GitHub',
     painting:
       'Une peinture d’une immense tour ronde en construction, plus haute que les nuages, entre une ville et un port. Partout, des gens y travaillent. Devant elle, des maçons taillent des pierres pour un roi venu voir le chantier, et le logo de Fairuz se tient sur l’une d’elles.',
@@ -1506,12 +1509,12 @@ export const fr: SiteText = {
     places: {
       aid: {
         name: 'Une aide à l’étude',
-        title: 'Posez une pierre.',
+        title: 'Apportez votre pierre.',
         body: 'Une aide à l’étude est un simple fichier texte qui dit au tuteur quoi faire. Vous l’écrivez en anglais courant, sans une ligne de code.',
         ideas: [
           [
-            'Qui est le coupable ?',
-            'Pour un roman policier. Le tuteur garde la liste de vos suspects, et ne dit jamais qui c’était.',
+            'Qui est le coupable ?',
+            'Pour un roman policier. Le tuteur garde la liste de vos suspects, et ne dit jamais qui c’est.',
           ],
           [
             'Un oral',
@@ -1531,8 +1534,8 @@ export const fr: SiteText = {
       },
       plugin: {
         name: 'Une extension',
-        title: 'Bâtissez votre maison.',
-        body: 'Une extension ajoute une page, un bouton ou un outil. Elle est à vous : personne n’a à l’approuver.',
+        title: 'Faites comme chez vous.',
+        body: 'Une extension ajoute une page, un bouton ou un outil. Elle est à vous : personne n’a à l’approuver.',
         ideas: [
           [
             'Un échiquier pour les livres d’échecs',
@@ -1545,8 +1548,8 @@ export const fr: SiteText = {
       },
       app: {
         name: 'L’application',
-        title: 'Entrez.',
-        body: 'Tout est en TypeScript : Electron, React et un petit serveur sur votre propre ordinateur. Pour plus qu’une petite correction, demandez d’abord.',
+        title: 'Entrez, c’est ouvert.',
+        body: 'Tout est en TypeScript : Electron, React et un petit serveur sur votre propre ordinateur. Pour plus qu’une petite correction, demandez d’abord.',
         ideas: [
           [
             'Le grec et le russe dans les scans',
@@ -1558,8 +1561,8 @@ export const fr: SiteText = {
       },
       translate: {
         name: 'Une langue',
-        title: 'Reprenez où ils ont arrêté.',
-        body: 'Ils ne se comprenaient plus. Ajoutez votre langue avec une pull request. Les mots de l’application sont dans un seul fichier, et ce qui n’est pas encore traduit s’affiche en anglais : une partie suffit pour commencer.',
+        title: 'Reprenez le chantier.',
+        body: 'Ils ne se comprenaient plus. Ajoutez votre langue avec une pull request. Les mots de l’application sont dans un seul fichier, et ce qui n’est pas encore traduit s’affiche en anglais : une partie suffit pour commencer.',
         ideas: [],
         more: 'Comment en ajouter une',
         seen: 'Le sommet de la tour, ouvert et inachevé, avec un nuage devant.',
@@ -1576,22 +1579,22 @@ export const fr: SiteText = {
           LINES.clone,
         ],
         [
-          'Prenez ce dont il est fait.',
+          'Installez ce qu’il lui faut.',
           'Avec <a href="https://nodejs.org">Node.js</a> 26.15.1 ou plus récent, et <a href="https://pnpm.io">pnpm</a> 10.',
           LINES.install,
         ],
         [
-          'Lancez-le.',
+          'Lancez Fairuz.',
           'Cette copie garde ses données dans un dossier à elle. Vous pouvez le jeter quand vous voulez.',
           LINES.start,
         ],
         [
           'Changez quelque chose.',
-          `Une aide à l’étude, par exemple, va dans <a href="${REPO}/tree/main/skills">skills</a>. Tapez <code>/</code> dans le champ de message, et elle est là. Elle est relue chaque fois que vous l’enregistrez.`,
+          `Une aide à l’étude, par exemple, va dans <a href="${REPO}/tree/main/skills">skills</a>. Tapez <code>/</code> dans le champ de message, et elle est là. Fairuz la relit chaque fois que vous l’enregistrez.`,
         ],
         [
-          'Envoyez-le.',
-          `Ouvrez une pull request, et dites ce qui change pour les personnes qui utilisent Fairuz. Vous ne parlez pas arabe ? Dites-le, et je vous aiderai pour les mots. <a href="${REPO}/blob/main/CONTRIBUTING.md">Tout savoir</a>`,
+          'Envoyez votre modification.',
+          `Ouvrez une pull request, et dites ce qui change pour les personnes qui utilisent Fairuz. Vous ne parlez pas arabe ? Dites-le, et je vous aiderai pour les mots. <a href="${REPO}/blob/main/CONTRIBUTING.md">Tout savoir</a>`,
         ],
       ],
     },
@@ -1607,7 +1610,7 @@ export const fr: SiteText = {
           `Faites-lui d’abord lire <a href="${REPO}/blob/main/AGENTS.md">AGENTS.md</a>. Puis relisez vous-même ce qu’elle a écrit, avant de l’envoyer.`,
         ],
         [
-          'Certaines choses restent dehors.',
+          'Tout n’y a pas sa place.',
           'Fairuz n’a ni comptes ni séries de jours à tenir, et ne dit jamais que vous êtes en retard. Elle ne passe que par les outils d’IA que chacun a déjà.',
         ],
       ],
@@ -1644,9 +1647,10 @@ export const fr: SiteText = {
     description: 'Il n’y a pas de page à cette adresse.',
     heading: 'Rien sur cette page.',
     body: 'Ni sur celles qu’il tient. Il y a peut-être une erreur dans l’adresse, ou la page a été déplacée.',
-    back: 'Vers la page d’accueil',
+    back: 'Retour à l’accueil',
     painting:
-      'Un dessin indien : un homme à moustache et turban blanc, assis bien droit, tient ouvert un livre aux pages vides. Il n’y a rien sous lui. Derrière lui, posé sur rien non plus, le logo de Fairuz.',
-    label: 'Anonyme, <cite>Noble lisant</cite>, Inde, vers 1750–1775.',
+      'Un dessin indien : un homme à moustache et turban blanc, assis bien droit, tient ouvert un livre aux pages vides. Il n’y a rien sous lui. Derrière lui, le logo de Fairuz ne repose sur rien non plus.',
+    label:
+      'Anonyme, <cite>Noble lisant</cite>, Inde, vers 1750-\u20601775. Son siège aussi est introuvable.',
   },
 };
