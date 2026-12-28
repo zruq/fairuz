@@ -210,6 +210,11 @@ describe('what a model is told of the tools', () => {
     expect(schemaBytes(tool)).toBeLessThanOrEqual(TOOL_SCHEMA_MAX_BYTES);
   });
 
+  it('says to add to a figure only to who sees it', () => {
+    expect(drawTool(PIXELS).description).toContain('add to the figure');
+    expect(drawTool(null).description).not.toContain('add to the figure');
+  });
+
   it('is what the server takes', () => {
     expect(CORE.map(({ name }) => name).toSorted()).toEqual(Object.keys(TAKEN).toSorted());
     const found = CORE.flatMap((tool) =>

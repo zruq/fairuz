@@ -32,6 +32,8 @@ People use their own account, under its terms: [Anthropic](https://www.anthropic
 
 "Draws on a picture" means that the tutor says where something is in it, and Fairuz draws there. How well a model does that was only measured for Claude Opus 5.6 and Sonnet 5.6, which found 31 and 30 of 33 things on 15 pages (2026-12-26). With every model, the tutor gets to see what it drew before anybody else does, and can put it right once.
 
+**When to draw** stands with the tool (`tools/draw-tools.ts`), and also in the system prompt (`how-to-explain.ts`), since not every AI is shown what stands with a tool. Told only that a drawing shows where something is, the tutor put rings and arrows on a mistake and explained it in words, also for people who want to be shown things. Told that it can add to a figure what lets somebody see why, it did so in 8 of 10 replies about homework, and before in 2 of 10. Asked something with a short answer, it drew in 3 of 8 replies, and before in 4 of 8, each time for somebody who had written that they want to be shown things (Claude Code 2.1.358 with its default model, 2026-12-28). That is few, so it shows a direction and no rate.
+
 ## What holds for all
 
 **One process for each reply.** It starts in the folder of the project, gets the message, and ends when the reply is there. The next one goes on with the session that the program kept. When that session is gone, a new one gets the chat so far from us.
