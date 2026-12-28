@@ -765,7 +765,10 @@ export class ProviderSetupService {
     if (this.closed) throw userError('server_shutting_down', {}, 'Server is shutting down');
   }
 
-  /** An empty file for a tool that Fairuz installed. */
+  /**
+   * An empty file for a tool that Fairuz installed. The uninstaller for Windows looks for it too, and asks
+   * whether the tool should go as well (`apps/desktop/resources/installer.nsh`).
+   */
   private noteOf(cli: VendorCli): string {
     return join(this.options.installedToolsDir, cli);
   }

@@ -13,7 +13,8 @@ function folderFrom(variable: string, usual: string): string {
 /**
  * What a vendor's install script puts on the computer, the program first. The folder of the company, such
  * as `.codex`, also has chats, settings and the sign-in, which other apps may share, so never all of it. Each
- * is named in full: beside a program there can be those of others.
+ * is named in full: beside a program there can be those of others. The uninstaller for Windows removes the
+ * same (`apps/desktop/resources/installer.nsh`).
  */
 function filesOf(cli: VendorCli): string[] {
   const home = homedir();
