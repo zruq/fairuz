@@ -191,6 +191,25 @@ describe('a passage of a text', () => {
       ...more,
     });
 
+  it.each(['gone', 'damaged'])(
+    'is there again when its file was %s and is added once more, also without the second one',
+    async (how) => {
+      const file = await add('Cells.epub', epub(BOOK));
+      const { crop } = await capture(file, 0, 6);
+      const { textPath } = db.getSavedText(file.id)!;
+      if (how === 'gone') rmSync(textPath);
+      else writeFileSync(textPath, 'x');
+      library.texts.close();
+      expect(await library.texts.read(file.id)).toBeNull();
+
+      const again = await add('Cells.epub', epub(BOOK));
+      expect(again.id).not.toBe(file.id);
+      library.deleteResource(again.id);
+      expect(await library.texts.read(file.id)).not.toBeNull();
+      expect(db.getCrop(crop.id)).toMatchObject({ resourceId: file.id });
+    },
+  );
+
   it('is saved by its letters, with its words and how it is written', async () => {
     const file = await add('Cells.epub', epub(BOOK));
     // “OneAcellholdswater,H2O,andsalts.”

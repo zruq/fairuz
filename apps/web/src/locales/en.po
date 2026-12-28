@@ -6970,8 +6970,8 @@ msgid "This file is locked with a password. Save a copy without one and add that
 msgstr "This file is locked with a password. Save a copy without one and add that instead."
 
 #: src/components/pdf-stage.tsx
-msgid "This file is missing or damaged. Remove it from the project and add it again."
-msgstr "This file is missing or damaged. Remove it from the project and add it again."
+msgid "This file is missing or damaged. Add the same file to the project again, and it opens here with your highlights and notes. Don’t remove this one before that: they would be deleted."
+msgstr "This file is missing or damaged. Add the same file to the project again, and it opens here with your highlights and notes. Don’t remove this one before that: they would be deleted."
 
 #: src/components/pdf-stage.tsx
 #: src/lib/server-messages.ts

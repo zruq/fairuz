@@ -43,7 +43,16 @@ export async function addItem(
     resource,
     ...(prev ?? []).filter((other) => other.id !== resource.id),
   ]);
+  readLostAgain(queryClient, resource.sha256);
   return resource;
+}
+
+/** The server keeps one copy of what is in a file, so a lost one is back once it was added again. */
+function readLostAgain(queryClient: QueryClient, sha256: string): void {
+  void queryClient.invalidateQueries({
+    predicate: ({ queryKey: [what, , content], state }) =>
+      (what === 'readingText' || what === 'pdfFile') && content === sha256 && !state.data,
+  });
 }
 
 /** Why it was not added, for the learner. */

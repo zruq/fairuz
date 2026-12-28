@@ -3,6 +3,7 @@ import { QueryClient } from '@tanstack/react-query';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vite-plus/test';
 import type { FileItem, PicturesItem } from '../lib/file-intake.ts';
 import { addItem } from './add-item.ts';
+import { queryKeys } from './query-keys.ts';
 
 /** Stands in for the server: what it was sent, and what it still has. */
 const server = vi.hoisted(() => ({
@@ -117,6 +118,19 @@ describe('adding a file', () => {
     });
   });
   afterEach(() => vi.unstubAllGlobals());
+
+  it('has a lost one with the same content read again, and leaves the others alone', async () => {
+    const queryClient = new QueryClient();
+    const lost = queryKeys.readingText('old', 'same');
+    const others = [queryKeys.readingText('open', 'same'), queryKeys.readingText('x', 'other')];
+    queryClient.setQueryData(lost, null);
+    queryClient.setQueryData(others[0]!, { root: '/' });
+    queryClient.setQueryData(others[1]!, null);
+    server.importResource.mockResolvedValue({ id: 'made', sha256: 'same' });
+    await addItem(queryClient, 'p', book('sets.pdf'));
+    expect(queryClient.getQueryState(lost)?.isInvalidated).toBe(true);
+    for (const key of others) expect(queryClient.getQueryState(key)?.isInvalidated).toBe(false);
+  });
 
   it('names one on the disk by the id the shell gave for it', async () => {
     await add(book('book.pdf'));

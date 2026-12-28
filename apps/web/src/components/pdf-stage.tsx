@@ -190,7 +190,9 @@ export function PdfStage({ resourceId, page, onClose, onPageChange }: PdfStagePr
         <p className="max-w-md text-xs text-stone-600">
           {isLost ? (
             <Trans>
-              This file is missing or damaged. Remove it from the project and add it again.
+              This file is missing or damaged. Add the same file to the project again, and it opens
+              here with your highlights and notes. Don’t remove this one before that: they would be
+              deleted.
             </Trans>
           ) : (
             <Trans>Opening…</Trans>
