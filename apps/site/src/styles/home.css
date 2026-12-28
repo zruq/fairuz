@@ -71,14 +71,15 @@
   bottom: 36px;
   display: flex;
   flex-direction: column;
-  justify-content: center;
+  /* What is too high for that goes down, and never up to the logo. */
+  justify-content: safe center;
   width: var(--beside);
   font-size: 1.1875rem;
 }
 .hero h1 {
   /* Three lines, as wide as the column or as high as there is room for. */
   max-width: 4.9em;
-  font-size: calc(min(8.3vw, (var(--tall) - 480px) * 0.4) * var(--headline));
+  font-size: calc(min(8.3vw, (var(--tall) - 512px) * 0.4) * var(--headline));
   text-wrap: initial;
 }
 /* There a “p” stands over a “b”. */
@@ -260,7 +261,29 @@
   top: calc(100svh - var(--high, 100svh));
 }
 
-/* 3. Hokkei */
+/* 3. Raphael, 1984 by 2400. His pupils and the window are at the same height all the way. */
+.works {
+  --wall: #9cc6dc;
+  --ink: #15283a;
+
+  display: grid;
+  grid-template:
+    'words painting' auto
+    'shot painting' 1fr / minmax(0, 1fr) 32vw;
+  column-gap: clamp(32px, 4.8vw, 100px);
+  padding: 0 var(--pad);
+}
+.works .words {
+  padding-top: clamp(64px, 7.4vw, 140px);
+}
+.works .painting {
+  position: sticky;
+  top: calc(50svh - 32vw * 0.605 - 1.4rem);
+  align-self: start;
+  margin-block: clamp(64px, 7.4vw, 140px) clamp(48px, 5vw, 90px);
+}
+
+/* 4. Hokkei */
 .along {
   --wall: #e8704a;
   --ink: #2c0f10;
@@ -288,7 +311,7 @@
   margin-top: clamp(28px, 3vw, 52px);
 }
 
-/* 4. Vermeer beside the book, 2000 by 2272. The middle of both is at the same height all the way, so
+/* 5. Vermeer beside the book, 2000 by 2272. The middle of both is at the same height all the way, so
    they stop and go on together. */
 .looks {
   --wall: #f1ca4e;
@@ -320,7 +343,7 @@
   margin-top: calc(clamp(32px, 3.6vw, 60px) + var(--high) / 2 - var(--wide) * 0.568);
   margin-bottom: calc(50svh - var(--wide) * 0.568);
 }
-/* 5. The bookshelves, from wall to wall */
+/* 6. The bookshelves, from wall to wall */
 .plans {
   --wall: #c3d79a;
   --ink: #1d2c17;
@@ -338,7 +361,7 @@
   margin-top: clamp(32px, 3.4vw, 56px);
 }
 
-/* 6. Shaikh Zada */
+/* 7. Shaikh Zada */
 .asks {
   --wall: #22315f;
   --ink: #f6ead2;
@@ -367,7 +390,7 @@
   max-width: 720px;
 }
 
-/* 7. The Emir. Nothing happens here. */
+/* 8. The Emir. Nothing happens here. */
 .quiet {
   --wall: #f0cfd0;
   --ink: #2a1a2c;
@@ -384,7 +407,7 @@
   margin-inline: 43vw var(--pad);
 }
 
-/* 8. Van Gogh */
+/* 9. Van Gogh */
 .seat {
   --wall: #2c4a37;
   --ink: #f6e9b4;
@@ -426,7 +449,7 @@
     --shown: min(var(--w), 51vw);
   }
   .hero h1 {
-    font-size: calc(min(8.6vw, (var(--tall) - 480px) * 0.4) * var(--headline));
+    font-size: calc(min(8.6vw, (var(--tall) - 512px) * 0.4) * var(--headline));
   }
   .hero .words {
     font-size: 1.0625rem;
@@ -599,6 +622,9 @@
   .plans .plans-plan {
     margin-top: 20px;
     padding-inline: var(--pad);
+  }
+  .works .wall-space {
+    margin-inline: var(--pad);
   }
   .explains .wall-space {
     width: 78vw;

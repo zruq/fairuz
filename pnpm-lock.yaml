@@ -201,6 +201,9 @@ importers:
       '@fairuz/brand':
         specifier: workspace:*
         version: link:../../packages/brand
+      '@fairuz/contracts':
+        specifier: workspace:*
+        version: link:../../packages/contracts
       '@types/node':
         specifier: 'catalog:'
         version: 24.19.5

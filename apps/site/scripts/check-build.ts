@@ -12,7 +12,7 @@ const dist = resolve(import.meta.dirname, '../dist');
 /** Compressed, for what comes with a page: the movements of the logo, and little else. */
 const SCRIPT_LIMIT = 10_200;
 /** And for what comes later, when somebody is near a scene of the app or the foot. */
-const LATER_LIMIT = 18_500;
+const LATER_LIMIT = 20_500;
 /** And for the sound, which only comes when somebody reaches for its switch. */
 const SOUND_LIMIT = 3_500;
 const isSound = (url: string) => /\/player\.[^/]+$/.test(url);

@@ -7,6 +7,7 @@ import clock from './clock.jpg';
 import curiosity from './curiosity.jpg';
 import emirPhone from './emir-phone.jpg';
 import emir from './emir.jpg';
+import euclid from './euclid.jpg';
 import fragonard from './fragonard.jpg';
 import letter from './letter.jpg';
 import nobleman from './nobleman.jpg';
@@ -37,6 +38,11 @@ export const PAINTINGS = {
     src: scroll,
     ground: '#b19b80',
     href: 'https://www.metmuseum.org/art/collection/search/40516',
+  },
+  euclid: {
+    src: euclid,
+    ground: '#907367',
+    href: 'https://www.museivaticani.va/content/museivaticani/en/collezioni/musei/stanze-di-raffaello/stanza-della-segnatura/scuola-di-atene.html',
   },
   buffalo: {
     src: buffalo,

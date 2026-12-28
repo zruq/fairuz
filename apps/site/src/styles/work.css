@@ -1,0 +1,149 @@
+/* Somebody's own work on paper, and what Fairuz draws on it. The names that begin with `data-` are
+   set by `scripts/work.ts`. Without it, everything stands as it ends. */
+
+[data-scene='work'] {
+  /* Nothing stands under this window either, see `explain.css`. */
+  --around: 48px;
+}
+[data-scene='work'] .app-reader {
+  display: grid;
+  align-content: center;
+}
+[data-scene='work'] .app-page {
+  overflow: hidden;
+}
+.work-line {
+  position: absolute;
+  max-width: none;
+}
+
+/* The drawings. They look as in the app (`apps/web/src/components/drawn/drawn.css`). ------------- */
+
+.work-drew {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.work-drew path {
+  fill: none;
+  stroke: var(--app-stone);
+  stroke-width: 2.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.work-drew .work-edge {
+  stroke: #fff;
+  stroke-width: 6;
+  stroke-opacity: 0.55;
+}
+.work-drew .work-stone {
+  fill: var(--app-stone);
+  stroke: #fff;
+  stroke-width: 3.5;
+  paint-order: stroke;
+}
+/* Larger than there, because the page is smaller here. */
+.work-drew text {
+  fill: #016478;
+  stroke: #fff;
+  stroke-width: 4.5;
+  stroke-linejoin: round;
+  paint-order: stroke;
+  font-size: 19px;
+  font-weight: 650;
+}
+/* The first one gives way to the second. In that, a number takes the place of the x². */
+[data-scene='work']:not([data-drew='1']) [data-part='drew-0'],
+[data-scene='work']:is(:not([data-acts]), [data-drew='3']) [data-part='drew-1'] g:nth-child(12),
+[data-scene='work'][data-drew='0'] [data-part='drew-1'],
+[data-scene='work'][data-drew='1'] [data-part='drew-1'],
+[data-scene='work'][data-acts]:not([data-drew='3']) [data-part='drew-2'] {
+  opacity: 0;
+}
+[data-scene='work'][data-acts] .work-drew {
+  transition: opacity 0.3s;
+}
+/* Line by line, in the order they were drawn. */
+.work-drew > g {
+  --wait: calc(var(--i) * var(--each, 0.1s));
+}
+[data-part='drew-0'] > g {
+  --each: 0.35s;
+}
+[data-scene='work'][data-acts] .work-drew:not([data-draws]) path:not(.work-stone) {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  opacity: 0;
+}
+[data-scene='work'][data-acts] .work-drew[data-draws] path:not(.work-stone) {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 0;
+  transition:
+    stroke-dashoffset 0.34s ease-out var(--wait),
+    opacity 0.01s var(--wait);
+}
+[data-scene='work'][data-acts] .work-drew:not([data-draws]) .work-label {
+  opacity: 0;
+}
+[data-scene='work'][data-acts] .work-drew[data-draws] .work-label {
+  transition: opacity 0.25s var(--wait);
+}
+
+/* The pen, once they have taken it. */
+[data-scene='work'] .app-tools > .app-icon:last-child {
+  box-sizing: content-box;
+  margin-block: -6px;
+  padding: 6px;
+  border-radius: 9px;
+}
+[data-scene='work'][data-pen] .app-tools > .app-icon:last-child {
+  background: var(--app-chosen);
+  color: var(--app-chosen-words);
+}
+[data-scene='work'][data-pressed] .app-tools > .app-icon:last-child {
+  background: var(--app-tint-down);
+}
+
+/* The chat, in three turns ----------------------------------------------------------------------- */
+
+[data-scene='work'][data-plays] .app-scroll {
+  overflow: hidden;
+}
+.work-turn + .work-turn {
+  margin-top: 14px;
+}
+[data-scene='work'] .app-reply p + p {
+  margin-top: 0.2em;
+}
+/* The first message comes out of its box, as in `explain.css`. The others come from below. */
+[data-scene='work'][data-acts] .work-turn + .work-turn {
+  transition:
+    opacity 0.25s,
+    translate 0.35s cubic-bezier(0.2, 0.8, 0.25, 1);
+}
+[data-scene='work'][data-acts] .work-turn + .work-turn:not([data-there]) {
+  opacity: 0;
+  translate: 0 26px;
+}
+[data-scene='work'] .work-turn + .work-turn .app-tutor {
+  translate: none;
+  scale: none;
+}
+[data-scene='work'][data-acts] .work-turn:not([data-stepped]) .app-step {
+  opacity: 0;
+}
+.work-turn[data-waits] .app-stone {
+  animation: mark-swing 1.7s infinite;
+}
+
+/* Where one is under the other, all of the paper stays in sight, and the chat goes by under it. */
+@container (max-width: 579px) {
+  [data-scene='work'] .app-panes {
+    grid-template: auto minmax(0, 1fr) / minmax(0, 1fr);
+  }
+  [data-scene='work'] .app-scroll {
+    flex: 1;
+  }
+}

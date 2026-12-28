@@ -23,6 +23,7 @@ interface Cut {
 const PAINTINGS: Record<string, Cut> = {
   fragonard: { from: 'fragonard-young-girl-reading.jpg', width: 2200 },
   scroll: { from: 'reading-a-sutra-by-moonlight.png', box: [60, 60, 2890, 6600], width: 1200 },
+  euclid: { from: 'raphael-school-of-athens-euclid.jpg', box: [20, 40, 1984, 2400] },
   buffalo: { from: 'hokkei-sage-on-a-buffalo.jpg', box: [100, 80, 2990, 3450], width: 2000 },
   astronomer: { from: 'vermeer-astronomer.jpg', width: 2000, gamma: 1.3 },
   shelves: { from: 'yi-taek-gyun-bookshelves.jpg', box: [4794, 454, 6617, 2980], width: 3000 },

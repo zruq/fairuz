@@ -10,6 +10,7 @@ import Painting from '../../components/Painting.astro';
 import Plan from '../../components/Plan.astro';
 import Quiz from '../../components/Quiz.astro';
 import Top from '../../components/Top.astro';
+import Work from '../../components/Work.astro';
 import Page from '../../layouts/Page.astro';
 import { sizesOf } from '../../layout.ts';
 import { languagePaths } from '../../paths.ts';
@@ -20,7 +21,7 @@ import '../../styles/home.css';
 export const getStaticPaths = () => languagePaths();
 
 const { home, shared } = textIn(Astro.currentLocale);
-const { hero, explains, along, looks, plans, asks, quiet, seat } = home;
+const { hero, explains, work, along, looks, plans, asks, quiet, seat } = home;
 const name = shared.mark;
 ---
 
@@ -57,6 +58,21 @@ const name = shared.mark;
         mark={{ name, x: 79.5, y: 78.9, unit: 1.06, tone: 'ink', act: 'scene', wait: 2.4 }}
       />
       <Explain />
+    </section>
+
+    <section class="room scene works">
+      <div class="words">
+        <h2>{work.title}</h2>
+        <p>{work.body}</p>
+      </div>
+      <Painting
+        painting={PAINTINGS.euclid}
+        sizes={sizesOf('100vw', '32vw')}
+        alt={work.painting}
+        label={work.label}
+        mark={{ name, x: 86, y: 25.6, unit: 0.72, tone: 'ink', act: 'scene', wait: 2.7 }}
+      />
+      <Work />
     </section>
 
     <div class="holds">
@@ -188,6 +204,7 @@ const name = shared.mark;
     const comes = {
       explain: async (scene: HTMLElement) =>
         (await import('../../scripts/explain.ts')).explain(scene),
+      work: async (scene: HTMLElement) => (await import('../../scripts/work.ts')).work(scene),
       along: async (scene: HTMLElement) => (await import('../../scripts/along.ts')).along(scene),
       looks: async (scene: HTMLElement) => (await import('../../scripts/looks.ts')).looks(scene),
       plans: async (scene: HTMLElement) => (await import('../../scripts/plan.ts')).plans(scene),

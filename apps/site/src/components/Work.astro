@@ -1,0 +1,173 @@
+---
+import { getImage } from 'astro:assets';
+import { MARK_CUTS } from '@fairuz/brand';
+import { type Drawn, FOUND, HEIGHT, SQUARES, standsUp, WIDTH, WRITTEN } from '../book/ladder.ts';
+import { sizesOf } from '../layout.ts';
+import first from '../pictures/ladder-line-1.png';
+import second from '../pictures/ladder-line-2.png';
+import third from '../pictures/ladder-line-3.png';
+import paper from '../pictures/ladder.jpg';
+import { textIn } from '../text/index.ts';
+import AppIcon from './AppIcon.astro';
+import AppTabs from './AppTabs.astro';
+import AppTools from './AppTools.astro';
+import AppWindow from './AppWindow.astro';
+import Picture from './Picture.astro';
+import Scene from './Scene.astro';
+import '../styles/explain.css';
+import '../styles/work.css';
+
+/**
+ * Somebody's own work on paper. Fairuz draws on it twice, first why the answer can't be and then what
+ * it is made of, and they put it right with the pen. Here it stands as that ends, and
+ * `scripts/work.ts` plays it. It is only looked at, so there is no button in it.
+ */
+const { app, home } = textIn(Astro.currentLocale);
+const { work } = home;
+const { arc, nuqta } = MARK_CUTS.text;
+const drawings: Drawn[][] = [standsUp(work.length, work.answer), SQUARES, FOUND];
+/** Dark on nothing, so they lie on the paper as ink does. */
+const written = await Promise.all(
+  [first, second, third].map((src) => getImage({ src, format: 'webp', quality: 80 })),
+);
+const inStyle = (place: Record<string, string>) =>
+  Object.entries(place)
+    .map(([name, value]) => `${name}:${value}`)
+    .join(';');
+---
+
+<Scene name="work">
+  <AppWindow title={work.project}>
+    <div class="app-panes" role="group" aria-label={work.app}>
+      <div class="app-book">
+        <AppTabs icon="file" title={work.file} />
+        <AppTools fit={app.fit}>
+          <span class="app-number">1</span>
+          <span class="app-of">{work.place}</span>
+        </AppTools>
+        <div class="app-reader">
+          <div
+            class="app-page"
+            data-part="paper"
+            style={`--ground:#e6e4de;aspect-ratio:${paper.width}/${paper.height}`}
+          >
+            <Picture src={paper} sizes={sizesOf('min(620px, 92vw)', '33vw')} alt={work.paper} />
+            {written.map((image, i) => (
+              <img
+                class="work-line"
+                data-part={`line-${i}`}
+                src={image.src}
+                alt={work.lines[i]!}
+                width={image.attributes['width']}
+                height={image.attributes['height']}
+                loading="lazy"
+                style={inStyle(WRITTEN[i]!)}
+              />
+            ))}
+            {/* As in the app (`apps/web/src/components/drawn/drawing-layer.tsx`). */}
+            {drawings.map((drawing, i) => (
+              <svg
+                class="work-drew"
+                data-part={`drew-${i}`}
+                viewBox={`0 0 ${WIDTH} ${HEIGHT}`}
+                aria-hidden="true"
+              >
+                {drawing.map(({ lines, label }, j) => (
+                  <g style={`--i:${j}`}>
+                    {lines.map((d) => (
+                      <>
+                        <path class="work-edge" d={d} pathLength="1" />
+                        <path d={d} pathLength="1" />
+                      </>
+                    ))}
+                    {label && (
+                      <g class="work-label">
+                        <text
+                          x={
+                            label.rtl
+                              ? label.box.x + label.box.width - (label.hasStone ? 19 : 2)
+                              : label.box.x + (label.hasStone ? 19 : 2)
+                          }
+                          y={label.box.y + 15}
+                          direction={label.rtl ? 'rtl' : 'ltr'}
+                        >
+                          {label.text}
+                        </text>
+                        {label.hasStone && (
+                          <svg
+                            x={label.rtl ? label.box.x + label.box.width - 14 : label.box.x + 2}
+                            y={label.box.y + 4}
+                            width="12"
+                            height="12"
+                            viewBox="0 0 16 16"
+                          >
+                            <path
+                              class="work-stone"
+                              d="M9.11 12.82 12.82 6.89 6.89 3.18 3.18 9.11z"
+                            />
+                          </svg>
+                        )}
+                      </g>
+                    )}
+                  </g>
+                ))}
+              </svg>
+            ))}
+          </div>
+        </div>
+      </div>
+
+      <div class="app-chat">
+        <div class="app-chat-head">
+          <span class="when-new">{app.newChat}</span>
+          <span class="when-sent">{work.chat}</span>
+          <AppIcon name="down" size={11} />
+          <span class="app-chat-tools" aria-hidden="true">
+            <AppIcon name="compose" size={15} />
+            <AppIcon name="more" size={15} />
+          </span>
+        </div>
+        <div class="app-scroll" data-part="scroll">
+          {work.talk.map(([asks, says], i) => (
+            <div class="work-turn" data-part={`turn-${i}`}>
+              <p class="app-said" data-part={i === 0 ? 'said' : undefined}>
+                {asks}
+              </p>
+              <div class="app-reply">
+                <svg
+                  class="app-tutor"
+                  data-part={i === 0 ? 'tutor' : undefined}
+                  viewBox="0 0 24 24"
+                  aria-hidden="true"
+                >
+                  <path fill="currentColor" d={arc}></path>
+                  <polygon class="app-stone" points={nuqta}></polygon>
+                </svg>
+                <p class="app-step">{work.drew}</p>
+                <p data-part={`reply-${i}`}>{says}</p>
+              </div>
+            </div>
+          ))}
+        </div>
+        <div class="app-foot" aria-hidden="true">
+          <div class="app-box" data-part="box">
+            <p class="app-empty">
+              <span class="when-new">{app.first}</span>
+              <span class="when-sent">{app.next}</span>
+            </p>
+            <p class="app-writes">
+              <span data-part="typed"></span>
+              <i class="app-caret"></i>
+            </p>
+            <span class="app-add">
+              <AppIcon name="plus" />
+            </span>
+            <span class="app-send">
+              <AppIcon name="up" />
+            </span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </AppWindow>
+</Scene>

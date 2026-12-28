@@ -150,7 +150,7 @@ export const fr: SiteText = {
 
     hero: {
       title: 'Apprendre en bonne compagnie.',
-      lead: 'Ouvrez un manuel, un roman ou un cours entier. Fairuz, un tuteur IA, lit avec vous.',
+      lead: 'Un roman, un livre ancien, un exercice qui coince, un examen qui approche : Fairuz est un tuteur IA, là quand vous en avez besoin.',
       terms:
         'Une application gratuite et open source pour vos PDF et livres numériques. Venez avec l’IA que vous avez déjà :',
       painting:
@@ -176,6 +176,40 @@ export const fr: SiteText = {
         title: 'Seul au départ de Tanger',
         says: '<p>« Seul, sans un compagnon dont la présence me serait douce. »</p><p>Nous sommes en juin 1325, et il quitte Tanger pour La Mecque. Il avait vingt-deux ans, dit-il à la page suivante <span class="app-link">p. 13</span>.</p><p>Le verbe est <em>anisa</em>, se sentir bien auprès de quelqu’un. L’arabe a aussi un nom pour cela, <em>uns</em>. C’est ce que donne la bonne compagnie.</p>',
       },
+    },
+
+    work: {
+      title: 'Tu vois mon erreur ?',
+      body: 'Ouvrez une photo de votre feuille dans Fairuz. Si vous ne trouvez pas l’erreur, elle dessine directement dessus pour vous la faire voir.',
+      painting:
+        'Un détail d’une fresque. Un homme chauve se penche et dessine au compas sur une petite ardoise, et quatre élèves regardent. Le logo de Fairuz se tient sur son dos et regarde avec eux.',
+      label:
+        'Raphaël, <cite>L’École d’Athènes</cite>, vers 1510, détail. Quatre élèves, et aucun n’ose le lui dire.',
+      app: 'La fenêtre de Fairuz, avec la photo d’une feuille : une échelle contre un mur, et le calcul à la main de la hauteur qu’elle atteint. Fairuz dessine un carré sur chaque côté, sur le dessin même, puis le calcul est corrigé au stylo.',
+      project: 'Mathématiques',
+      file: 'L’échelle',
+      place: '(1 sur 1)',
+      chat: 'L’échelle contre le mur',
+      paper:
+        'Une échelle dessinée à la main, longue de 5 mètres, dont le pied est à 3 mètres du mur. À côté, le calcul de la hauteur qu’elle atteint, avec pour résultat 5,8 mètres.',
+      lines: ['25 = 9 + x²', 'x² = 16', 'x = 4 m'],
+      length: '5 m',
+      answer: 'votre résultat',
+      drew: 'Dessin sur la page 1',
+      talk: [
+        [
+          'L’échelle monte jusqu’où ? Je trouve 5,8\u00a0m. C’est bon ?',
+          'Votre dessin est juste, mais l’échelle ne fait que 5\u00a0m. Je l’ai redressée contre le mur : même toute droite, elle n’arrive pas à vos 5,8\u00a0m.',
+        ],
+        [
+          'Ah oui, impossible. Mais où est mon erreur ? Montre-moi sur le dessin.',
+          'Regardez les trois carrés sur le dessin. À la première ligne, vous avez additionné celui de l’échelle et celui du sol. Mais celui de l’échelle est le plus grand : il vaut les deux autres réunis.',
+        ],
+        [
+          'Ça fait 4\u00a0m, alors ?',
+          'Oui, 4\u00a0m. Et cette fois, ça se tient : l’échelle est plus longue que ça.',
+        ],
+      ],
     },
 
     along: {
@@ -1608,6 +1642,7 @@ export const fr: SiteText = {
   owners: {
     fragonard: ['La Liseuse', 'National Gallery of Art, Washington'],
     scroll: ['Lecture d’un sutra au clair de lune', 'Metropolitan Museum of Art, New York'],
+    euclid: ['L’École d’Athènes', 'Musées du Vatican'],
     buffalo: ['Sage chinois lisant sur un buffle', 'Metropolitan Museum of Art, New York'],
     astronomer: ['L’Astronome', 'Musée du Louvre, Paris'],
     babel: ['La Tour de Babel', 'Kunsthistorisches Museum, Vienne'],

@@ -186,7 +186,7 @@ export const en = {
 
     hero: {
       title: 'Learn in good company.',
-      lead: 'Open a textbook, a novel or a whole course in Fairuz, and read with an AI tutor beside you.',
+      lead: 'Fairuz reads a novel or an old book with you, goes over your work, and helps you get ready for an exam. An AI tutor, there when you need one.',
       /** Under the button. The AIs follow, each with its sign. The second sentence stays in one line. */
       terms:
         'A free, open-source app for PDFs and e-books. Bring\u00a0the\u00a0AI\u00a0you\u00a0already\u00a0have:',
@@ -215,6 +215,41 @@ export const en = {
         title: 'Leaving Tangier alone',
         says: '<p>“Alone, without a companion whose company would cheer me.”</p><p>It is June 1325, and he is leaving Tangier for Mecca. He was twenty-two then, he says on the next page <span class="app-link">p. 13</span>.</p><p>The verb is <em>anisa</em>, to be at ease with somebody. Arabic has a noun for that feeling too, <em>uns</em>. It is what good company gives you.</p>',
       },
+    },
+
+    work: {
+      title: 'Fairuz goes over your work.',
+      body: 'Open a photo of your paper in Fairuz. Where you are stuck, it draws right on your page, so that you see it for yourself.',
+      painting:
+        'A part of a fresco. A bald man bends down and draws with compasses on a small slate, and four pupils lean over to see. The logo of Fairuz stands on his back and looks too.',
+      label:
+        'Raphael, <cite>The School of Athens</cite>, about 1510, detail. Five heads over one problem.',
+      app: 'The window of Fairuz with a photo of a sheet of paper: a ladder against a wall, and how high it reaches, worked out by hand. Fairuz draws a square on each side, right on that drawing, and then the calculation is put right with a pen.',
+      /** What the project and the file in the window are called, where that page is, and the chat. */
+      project: 'Mathematics',
+      file: 'The ladder',
+      place: '(1 of 1)',
+      chat: 'A ladder and a wall',
+      paper:
+        'A ladder drawn by hand, 5 meters long, with its foot 3 meters from the wall. Beside it is a calculation of how high it reaches, with the answer 5.8 meters.',
+      /** What is written under it with the pen. The pictures of that are the same in every language. */
+      lines: ['25 = 9 + x²', 'x² = 16', 'x = 4 m'],
+      /** What Fairuz writes on the page: how long the ladder is, and at the height that can't be. */
+      length: '5 m',
+      answer: 'your 5.8 m',
+      /** A step above each reply, and then the three questions with their replies. */
+      drew: 'Drew on page 1',
+      talk: [
+        [
+          'How high does the ladder reach? This is my work.',
+          'Your drawing is right, but the ladder is 5\u00a0m long. Even standing straight up, as I drew it here, it can’t reach 5.8\u00a0m.',
+        ],
+        [
+          'So what did I do wrong? Show me on my drawing.',
+          'In your first line you added the ladder’s square to the ground’s. But look: the ladder’s is the biggest, as big as the other two together.',
+        ],
+        ['So 4 m?', 'Yes. And that makes sense: it is less than the ladder is long.'],
+      ],
     },
 
     along: {
@@ -1623,6 +1658,7 @@ export const en = {
   owners: {
     fragonard: ['Young Girl Reading', 'National Gallery of Art, Washington'],
     scroll: ['Reading a Sutra by Moonlight', 'The Metropolitan Museum of Art, New York'],
+    euclid: ['The School of Athens', 'Vatican Museums'],
     buffalo: [
       'Chinese Sage Reading While Riding on a Buffalo',
       'The Metropolitan Museum of Art, New York',
