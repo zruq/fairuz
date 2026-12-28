@@ -150,10 +150,10 @@ a:focus-visible {
   font-size: 0.875rem;
   text-align: end;
   text-wrap: balance;
-  /* The logo may be under it. */
+  /* The logo may be under it. Its words can be selected. */
   pointer-events: none;
 }
-.on-painting a {
+.on-painting > span {
   pointer-events: auto;
 }
 .get {

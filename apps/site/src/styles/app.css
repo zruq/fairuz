@@ -412,16 +412,23 @@
 
   min-width: 0;
 }
+/* These two are higher than the window, and lie over the words above it, which have to be
+   selectable. */
+.scene-play,
+.stage {
+  pointer-events: none;
+}
 .stage {
   position: relative;
 }
-.stage-in {
+.stage-in,
+.turn {
   position: relative;
+  pointer-events: auto;
 }
 /* Whose turn it is. The logo in the painting says so (`.bubble` in `mark.css`). Where that is out of
    sight, on a small screen, it stands under the window. */
 .turn {
-  position: relative;
   width: fit-content;
   max-width: 100%;
   margin-top: 16px;

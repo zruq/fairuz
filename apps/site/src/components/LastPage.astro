@@ -54,5 +54,7 @@ const { arc, nuqta, down } = drawingAt(ASLEEP);
     </div>
   </div>
   <p class="maker" set:html={last.maker} />
-  <p class="label on-painting" set:html={linked(last.label, Astro.currentLocale)} />
+  <p class="label on-painting">
+    <span set:html={linked(last.label, Astro.currentLocale)} />
+  </p>
 </footer>

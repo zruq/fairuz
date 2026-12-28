@@ -36,5 +36,7 @@ const { src, phone, ground } = painting;
       </span>
     )}
   </div>
-  <figcaption class:list={['label', { 'on-painting': isSigned }]} set:html={label} />
+  <figcaption class:list={['label', { 'on-painting': isSigned }]}>
+    <span set:html={label} />
+  </figcaption>
 </figure>

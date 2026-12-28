@@ -75,7 +75,9 @@ const { src, ground } = PAINTINGS.babel;
         ))}
         <Mark name={shared.mark} x={36.4} y={95.3} unit={0.095} tone="ink" act="greet" wait={2.4} />
       </div>
-      <figcaption class="label on-painting" set:html={takePart.label} />
+      <figcaption class="label on-painting">
+        <span set:html={takePart.label} />
+      </figcaption>
     </figure>
     <div class="tower-words">
       <Header />
