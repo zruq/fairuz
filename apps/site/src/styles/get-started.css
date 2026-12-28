@@ -125,7 +125,7 @@
 .front {
   display: grid;
   grid-template-columns: minmax(0, 1fr) min(58vw, var(--tall) * 1.12);
-  height: var(--tall);
+  min-height: var(--tall);
 }
 .front-words {
   display: flex;
@@ -170,6 +170,8 @@
 }
 .front .painting {
   grid-template-rows: 100%;
+  /* As high as the room. By itself, one that is nearly square would be higher, and hang over. */
+  contain: size;
 }
 .front img {
   object-fit: cover;
@@ -432,7 +434,7 @@
   .front {
     display: flex;
     flex-direction: column;
-    height: auto;
+    min-height: 0;
   }
   .front-words {
     padding: 18px var(--pad) 28px;

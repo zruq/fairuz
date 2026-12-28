@@ -2,32 +2,26 @@
 import { textIn } from '../text/index.ts';
 
 /** Everything that goes out: when, what, and to whom. */
-const { out } = textIn(Astro.currentLocale).privacy;
-const { when, what, who, groups } = out;
+const { when, what, who, rows } = textIn(Astro.currentLocale).privacy.out;
 ---
 
-<div class="out">
-  {Object.entries(groups).map(([id, { name, rows }]) => (
-    <section>
-      <h3 id={`out-${id}`}>{name}</h3>
-      <table aria-labelledby={`out-${id}`}>
-        <thead>
-          <tr>
-            <th scope="col">{when}</th>
-            <th scope="col">{what}</th>
-            <th scope="col">{who}</th>
-          </tr>
-        </thead>
-        <tbody>
-          {rows.map(([does, goes, to]) => (
-            <tr>
-              <th scope="row">{does}</th>
-              <td>{goes}</td>
-              <td data-name={who}>{to}</td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-    </section>
-  ))}
-</div>
+<table class="out" aria-labelledby="out-title">
+  <thead>
+    <tr>
+      <th scope="col">{when}</th>
+      <th scope="col">{what}</th>
+      <th scope="col">{who}</th>
+    </tr>
+  </thead>
+  <tbody>
+    {rows.map(([does, goes, to]) => (
+      <tr>
+        <th scope="row" data-name={when}>
+          {does}
+        </th>
+        <td data-name={what}>{goes}</td>
+        <td data-name={who}>{to}</td>
+      </tr>
+    ))}
+  </tbody>
+</table>

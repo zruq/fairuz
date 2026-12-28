@@ -1,40 +1,32 @@
 /* The page about privacy. Its front, its steps and its tabs are those of the page to get started. */
 
-.privacy {
+/* With both names, because in the build the styles of that page can come after these. */
+.start.privacy {
   --headline: 0.7;
 }
-.privacy:lang(fr) {
+.start.privacy:lang(fr) {
   --headline: 0.62;
 }
-.privacy:lang(ar) {
-  --headline: 0.74;
+.start.privacy:lang(ar) {
+  /* Two lines. If it were larger, each word would have a line of its own, up to the logo. */
+  --headline: 0.64;
 }
 .privacy .front h1 {
   max-width: 4.9em;
   /* Its letters go up and down where the lines meet. */
   line-height: calc(0.93 * var(--leading));
 }
+/* One size for the titles of the rooms. */
+.privacy :is(.goes-out, .deleting) h2 {
+  font-size: clamp(2.25rem, 4.2vw, 5.25rem);
+}
+.privacy .deleting h2 + p {
+  margin-top: 1.2em;
+}
 .privacy .front img {
   object-position: 40% 60%;
 }
-.jumps {
-  flex-wrap: wrap;
-  gap: 0.2rem 1.25rem;
-  max-width: 40rem;
-  margin-top: 1.7rem;
-  font-size: 1.0625rem;
-}
-.jumps span {
-  width: 100%;
-  color: color-mix(in srgb, var(--ink) 76%, var(--wall));
-}
-.jumps a {
-  text-decoration: none;
-}
-.jumps a:hover {
-  text-decoration: underline;
-}
-:is(.goes-out, .learning, .deleting) {
+:is(.goes-out, .deleting) {
   padding: var(--around) var(--pad);
 }
 
@@ -43,14 +35,19 @@
   --wall: #bce2e6;
   --ink: #0b3844;
 }
-.out section {
-  display: grid;
-  grid-template-columns: minmax(0, 3fr) minmax(0, 9fr);
-  gap: 1rem var(--between);
-  margin-top: clamp(40px, 4.4vw, 80px);
+
+.goes-out > .instead {
+  max-width: none;
+  margin-top: clamp(48px, 5vw, 88px);
 }
-.out table {
+/* The question and its answer, so that the line breaks between them. */
+.instead > span {
+  display: inline-block;
+  text-wrap: balance;
+}
+.out {
   width: 100%;
+  margin-top: clamp(28px, 3vw, 52px);
   border-collapse: collapse;
   font-size: 1.125rem;
   line-height: calc(1.45 * var(--leading));
@@ -60,7 +57,7 @@
   padding-inline: 0 2rem;
   font-weight: 400;
   text-align: start;
-  vertical-align: top;
+  vertical-align: baseline;
 }
 .out :is(th, td):first-child {
   width: 32%;
@@ -77,87 +74,19 @@
   color: color-mix(in srgb, var(--ink) 80%, var(--wall));
   font-size: 1rem;
 }
+.out th {
+  text-wrap: balance;
+}
+/* The parts of a sentence, and in a table each begins like one. Not in Arabic, whose letters it could
+   tear apart. */
+.out:not(:lang(ar)) :is(th, td)::first-letter {
+  text-transform: uppercase;
+}
 .out tbody th {
   font-family: var(--font-display);
   font-weight: 800;
   font-size: 1.25rem;
   line-height: calc(1.2 * var(--leading));
-}
-
-/* Does it learn from you? */
-.learning {
-  --wall: #2c4a37;
-  --ink: #f6e9b4;
-}
-.learns {
-  display: grid;
-  grid-template-columns: minmax(0, 3fr) minmax(0, 9fr);
-  gap: 2rem var(--between);
-  margin-top: clamp(36px, 4vw, 72px);
-}
-.learns-ais {
-  flex-direction: column;
-  gap: 2px;
-}
-.learns-ais a {
-  display: flex;
-  align-items: center;
-  gap: 0.8em;
-  padding: 0.72em 1em 0.6em;
-  background: color-mix(in srgb, var(--ink) 12%, transparent);
-  font-family: var(--font-display);
-  font-weight: 800;
-  font-size: 1.375rem;
-  line-height: 1.1;
-  text-decoration: none;
-}
-.learns-ais a:hover {
-  background: color-mix(in srgb, var(--ink) 22%, transparent);
-}
-.learns-ais a[aria-current] {
-  background: var(--ink);
-  color: var(--wall);
-}
-.learns-ais .glyph {
-  margin-top: -0.12em;
-}
-/* Before the script is there, the first is shown. Without it, each stands under its name. */
-:root[data-about] .learns-answer:not([data-chosen]),
-:root[data-about] .learns-name {
-  display: none;
-}
-:root:not([data-about]) .learns-answer + .learns-answer {
-  margin-top: 3rem;
-}
-.learns-answer {
-  scroll-margin-top: 14rem;
-}
-.privacy .learns-answer h3 {
-  margin-top: -0.06em;
-  font-size: clamp(2rem, 3.2vw, 4rem);
-  line-height: calc(1.02 * var(--leading));
-  text-wrap: balance;
-}
-.learns-answer h3 + p {
-  margin-top: 1.1em;
-}
-.learns-answer p + p {
-  margin-top: 0.8em;
-}
-.learns-answer .way {
-  max-width: 40rem;
-  margin-top: 1.9rem;
-}
-.learns-answer .learns-pages {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.2rem 1.4rem;
-  max-width: none;
-  margin-top: 1.9rem;
-  font-size: 1.0625rem;
-}
-.learns-pages span {
-  color: color-mix(in srgb, var(--ink) 80%, var(--wall));
 }
 
 /* Delete everything */
@@ -171,7 +100,6 @@
 }
 .deleting .words p {
   max-width: 24em;
-  margin-top: 1.4em;
 }
 .deleting .system {
   max-width: 44rem;
@@ -194,7 +122,7 @@
 }
 
 @media (min-width: 1800px) {
-  .out table {
+  .out {
     font-size: 1.25rem;
   }
   .out tbody th {
@@ -202,13 +130,11 @@
   }
 }
 @media (max-width: 979px), (max-aspect-ratio: 23/20) {
-  .out section,
-  .learns,
+  .start.privacy:lang(ar) {
+    --headline: 0.74;
+  }
   .deleting {
     grid-template-columns: minmax(0, 1fr);
-  }
-  .learns-answer {
-    scroll-margin-top: 2rem;
   }
 }
 /* No room for three beside each other: each row is a small text of its own. */
@@ -231,15 +157,17 @@
     padding-block: 1.1rem;
   }
   .out td {
-    margin-top: 0.3rem;
+    margin-top: 0.4rem;
   }
-  .out td:last-child {
-    margin-top: 0.6rem;
+  /* The words above the columns stand before each part. */
+  .out tbody th::before {
+    content: attr(data-name) ' ';
   }
-  .out td:last-child::before {
-    content: attr(data-name);
-    display: block;
+  .out td::before {
+    content: attr(data-name) ': ';
     color: color-mix(in srgb, var(--ink) 80%, var(--wall));
-    font-size: 0.875em;
+  }
+  .out:lang(fr) td::before {
+    content: attr(data-name) '\202f: ';
   }
 }

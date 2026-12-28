@@ -1025,226 +1025,84 @@ export const fr: SiteText = {
   privacy: {
     title: 'Fairuz et votre vie privée',
     description:
-      'Ce qui quitte votre ordinateur quand vous utilisez Fairuz, qui le reçoit, si une IA s’en sert pour s’entraîner, et comment tout supprimer.',
+      'Fairuz ne vous prend rien. Tout ce qui est envoyé depuis votre ordinateur, quand et à qui, et comment tout supprimer.',
     /** What stands after the hyphen keeps the word in one line. */
     heading: 'Qui lit par-\u2060dessus votre épaule ?',
-    lead: 'Personne chez Fairuz. Seulement l’IA que vous avez choisie, quand vous lui demandez quelque chose.',
-    hurry: 'Peu de temps ?',
+    lead: 'Pas nous. Fairuz ne vous prend rien. Mais l’IA que vous choisissez reçoit ce qu’il lui faut pour vous aider.',
     painting:
       'Un tableau : une jeune femme écrit une lettre à une table. Une autre, appuyée sur sa chaise, lit en même temps qu’elle. Une troisième nous regarde, et un petit chien observe la scène depuis un tabouret.',
     label: 'Gerard ter Borch, <cite>La Curiosité</cite>, vers 1660. Même le chien veut savoir.',
 
-    story: {
-      app: 'La page 9 de Don Quichotte dans Fairuz, en anglais. Une ligne y est surlignée et, dans la discussion à côté, Fairuz répond à une question sur cette ligne.',
-      chat: 'Pardon pour les cochons',
-      first:
-        'Je l’ai parcouru : un chevalier, une auberge qu’il prend pour un château, et un narrateur que cela amuse beaucoup. Par où voulez-vous commencer ?',
-      asks: 'Pourquoi s’excuser de parler de cochons ?',
-      query: 'demander pardon avant de dire cochon Espagne XVIIe siècle',
-      searched: 'Recherche de « {query} » sur le web',
-      says: '<p>Parce que les gens polis le faisaient. On ne parlait pas de cochons en bonne compagnie sans demander d’abord pardon.</p><p>Le narrateur s’y refuse, juste devant l’auberge que Don Quichotte prend pour un château <span class="app-link">p. 9</span>.</p>',
-      steps: {
-        starts: [
-          'Vous créez un projet.',
-          'Les pages de votre livre partent.',
-          'Votre IA les parcourt, pour que vous décidiez ensemble de ce que vous voulez apprendre. Parfois, ce sont toutes les pages.',
-        ],
-        reads: [
-          'Vous lisez, surlignez et prenez des notes.',
-          'Rien.',
-          'Tout cela est gardé dans un dossier sur votre ordinateur. Un fichier ajouté plus tard y reste aussi, tant que vous ne demandez rien qui le concerne.',
-        ],
-        asks: [
-          'Vous posez une question sur une ligne.',
-          'Votre question, la ligne et la page 9.',
-          'S’il en faut plus pour répondre, d’autres pages partent aussi, et parfois des notes, des surlignages, des discussions précédentes ou des réponses aux quiz. Dans la discussion, vous voyez quelles pages ont été lues.',
-        ],
-        searches: [
-          'Votre IA fait une recherche.',
-          'Les mots de la recherche.',
-          'La discussion les montre, mot pour mot. L’IA a pour consigne de ne rien y mettre de personnel.',
-        ],
-        closes: [
-          'Vous fermez Fairuz.',
-          'Rien.',
-          'Tout ce que vous avez est dans ce dossier. Ce que votre IA a reçu est chez l’entreprise qui est derrière elle, et <a href="#learns">certaines entreprises s’en servent pour entraîner leurs modèles</a>.',
-        ],
-      },
-      folder: {
-        library: 'Vos fichiers',
-        database: 'Vos notes, discussions, surlignages et quiz',
-        profile: 'Ce que vous avez dit de vous à Fairuz',
-        plugins: 'Les extensions que vous avez ajoutées',
-        logs: 'Les erreurs, sans vos textes ni les noms de vos fichiers',
-      },
-    },
-
     out: {
       title: 'Tout ce qui est envoyé',
       when: 'Quand',
-      what: 'Ce qui part',
-      who: 'Qui le reçoit',
-      groups: {
-        itself: {
-          name: 'Automatiquement',
-          rows: [
-            [
-              'Une minute après le démarrage, puis toutes les quatre heures',
-              'Une question : existe-t-il une nouvelle version ? Vous décidez quand la télécharger',
-              'GitHub',
-            ],
-            [
-              'Une fois pour chaque langue dont Fairuz vérifie l’orthographe, sous Windows et Linux',
-              'Le téléchargement d’un dictionnaire',
-              'Google',
-            ],
-          ],
-        },
-        you: {
-          name: 'Quand vous faites quelque chose',
-          rows: [
-            ['Vous créez un projet', 'Les pages de ses fichiers, parfois toutes', 'Votre IA'],
-            [
-              'Vous demandez quelque chose',
-              'Ce que vous avez écrit, la page qui est ouverte, ce que vous avez dit de vous à Fairuz, et ce qu’il faut d’autre pour répondre : des pages, et parfois des notes, des surlignages, des discussions précédentes, des réponses aux quiz ou le temps pendant lequel des pages sont restées ouvertes',
-              'Votre IA',
-            ],
-            [
-              'Votre IA fait une recherche',
-              'Les mots de la recherche, que la discussion montre',
-              'L’entreprise qui est derrière votre IA. Avec OpenCode, un service de recherche comme Exa',
-            ],
-            ['Vous ajoutez une page web', 'Une visite, sans vos cookies', 'Ce site web'],
-            [
-              'Vous installez une IA, ou ouvrez des diapositives ou un fichier Word pour la première fois',
-              'Un téléchargement',
-              'L’entreprise qui est derrière cette IA, ou LibreOffice',
-            ],
-            [
-              'Vous cherchez sur le web depuis la barre de recherche de Fairuz',
-              'Ce que vous avez tapé, dans votre navigateur',
-              'DuckDuckGo',
-            ],
-            [
-              'Vous signalez un problème ou proposez une idée',
-              'Ce que vous voyez dans cette fenêtre avant de cliquer sur Envoyer',
-              'Mehdi, par e-mail, en passant par Cloudflare',
-            ],
-            [
-              'Vous activez une extension faite par quelqu’un d’autre',
-              'Tout ce qu’elle veut. N’activez donc que celles auxquelles vous faites confiance',
-              'La personne qui l’a faite',
-            ],
-          ],
-        },
-      },
-    },
-
-    learns: {
-      title: 'Votre IA apprend-\u2060elle de vous ?',
-      which: 'Votre IA',
-      lookedUp: 'Vérifié le 27 décembre 2026.',
-      list: {
-        gemini: {
-          short: 'Oui, sauf si vous le désactivez.',
-          says: [
-            'Google se sert de ce qui passe par Antigravity, le programme qui fait marcher Gemini dans Fairuz, pour améliorer ses produits. Des personnes qui travaillent pour Google peuvent le lire, et Google demande de ne rien envoyer de confidentiel.',
-          ],
-          steps: [
-            [
-              'Ouvrir un terminal',
-              'Tapez cette ligne. Elle lance Antigravity, que Fairuz a installé.',
-              LINES.antigravity,
-            ],
-            [
-              'Ouvrir ses réglages',
-              'Tapez <code>/settings</code> et cherchez « telemetry » : tout y est en anglais.',
-            ],
-            [
-              'Désactiver l’option',
-              'Elle s’appelle <strong>Enable Telemetry</strong>, et vaut pour tout votre compte.',
-            ],
-          ],
-          pages: [
-            ['Les conditions de Google', 'https://antigravity.google/terms'],
-            ['À propos de l’option', 'https://antigravity.google/docs/settings'],
-          ],
-        },
-        chatgpt: {
-          short: 'Oui, sauf si vous le désactivez.',
-          says: [
-            'Avec un abonnement personnel, comme Plus ou Pro, OpenAI entraîne ses modèles avec ce que vous envoyez. Avec celui d’une école ou d’une entreprise, non.',
-          ],
-          steps: [
-            [
-              'Ouvrir ChatGPT',
-              'Dans votre navigateur, avec le compte que vous utilisez dans Fairuz.',
-            ],
-            [
-              'Aller dans les paramètres',
-              'Choisissez <strong>Paramètres</strong>, puis <strong>Contrôles des données</strong>.',
-            ],
-            [
-              'Désactiver l’option',
-              'Elle s’appelle <strong>Améliorer le modèle pour tous</strong>.',
-            ],
-          ],
-          pages: [
-            [
-              'Ce qu’en dit OpenAI',
-              'https://help.openai.com/fr-fr/articles/7730893-data-controls-faq',
-            ],
-          ],
-        },
-        claude: {
-          short: 'Seulement si une option est activée.',
-          says: [
-            'Regardez si elle l’est chez vous. Si oui, Anthropic entraîne ses modèles avec ce que vous envoyez, et le garde cinq ans. Sinon, Anthropic le garde 30 jours.',
-          ],
-          steps: [
-            [
-              'Ouvrir les paramètres de Claude',
-              'Ils sont <a href="https://claude.ai/settings/data-privacy-controls">sur cette page</a>, dans votre navigateur.',
-            ],
-            [
-              'Désactiver l’option',
-              'Elle s’appelle <strong>Aider à améliorer nos modèles d’IA</strong>.',
-            ],
-          ],
-          pages: [
-            ['Ce qu’en dit Anthropic', 'https://code.claude.com/docs/en/data-usage'],
-            [
-              'À propos de l’option',
-              'https://privacy.claude.com/fr/articles/12109829-how-do-i-change-my-model-improvement-privacy-settings',
-            ],
-          ],
-        },
-        key: {
-          short: 'Le plus souvent, non.',
-          says: [
-            'OpenAI et Anthropic n’entraînent pas leurs modèles avec ce qui arrive par une clé, sauf si vous l’autorisez. Google le fait quand la clé est gratuite, et des personnes peuvent alors le lire. Ce n’est pas le cas si vous payez, ou si vous vivez dans l’Espace économique européen, en Suisse ou au Royaume-Uni.',
-            'Avec un autre service, lisez d’abord ses conditions. Les modèles gratuits d’OpenCode ne sont pas dans Fairuz, parce que certains apprennent de ce qu’ils reçoivent.',
-          ],
-          steps: [],
-          pages: [
-            ['Les conditions de Google pour les clés', 'https://aistudio.google.com/docs/terms'],
-          ],
-        },
-        local: {
-          short: 'Non. Vos pages restent chez vous.',
-          says: [
-            'Le modèle tourne sur votre ordinateur, alors personne d’autre ne reçoit vos pages ni vos questions.',
-            'Seuls les mots d’une recherche sur le web partent, vers un service de recherche. Si la recherche est désactivée dans OpenCode, elle l’est aussi dans Fairuz.',
-          ],
-          steps: [],
-          pages: [],
-        },
-      },
+      what: 'ce qui est envoyé',
+      who: 'à qui',
+      rows: [
+        ['vous créez un projet', 'certaines pages de ses fichiers, ou toutes', 'votre IA'],
+        [
+          'vous demandez quelque chose à Fairuz',
+          'votre question, la page que vous avez ouverte et ce que vous avez dit de vous à Fairuz. Et si besoin, d’autres pages, vos notes et vos surlignages, des discussions précédentes, vos réponses aux quiz ou le temps pendant lequel des pages sont restées ouvertes',
+          'votre IA',
+        ],
+        [
+          'Fairuz cherche sur le web pour vous',
+          'les mots de la recherche, que vous voyez dans la discussion',
+          'l’entreprise qui est derrière votre IA, ou un service de recherche comme Exa si vous utilisez OpenCode',
+        ],
+        [
+          'vous ajoutez une page web',
+          'une demande pour l’ouvrir, sans vos cookies',
+          'son site web',
+        ],
+        [
+          'vous installez une IA',
+          'une demande pour la télécharger',
+          'l’entreprise qui la développe',
+        ],
+        [
+          'vous ouvrez votre premier fichier Word ou vos premières diapositives',
+          'une demande pour télécharger LibreOffice',
+          'le site de LibreOffice',
+        ],
+        [
+          'vous cherchez sur le web depuis la barre de recherche de Fairuz',
+          'ce que vous avez tapé, dans votre navigateur',
+          'DuckDuckGo',
+        ],
+        [
+          'vous signalez un problème ou proposez une idée',
+          'ce que vous voyez dans cette fenêtre avant de cliquer sur Envoyer',
+          'Mehdi, par e-mail, en passant par Cloudflare',
+        ],
+        [
+          'vous activez une extension faite par quelqu’un d’autre',
+          'tout ce que l’extension veut. N’activez donc que celles auxquelles vous faites confiance',
+          'la personne qui l’a faite',
+        ],
+        [
+          'vous ouvrez Fairuz',
+          'une question : existe-t-il une nouvelle version ? Elle revient toutes les quatre heures',
+          'GitHub',
+        ],
+        [
+          'vous ouvrez Fairuz',
+          'une question : quels modèles pouvez-vous utiliser ?',
+          'l’entreprise qui est derrière votre IA',
+        ],
+        [
+          'vous ouvrez Fairuz pour la première fois, ou choisissez une autre langue pour l’orthographe',
+          'une demande pour télécharger un dictionnaire, seulement sous Windows et Linux',
+          'Google',
+        ],
+      ],
+      instead:
+        '<span>Vous ne voulez pas que vos pages arrivent chez une entreprise ?</span> <span>Utilisez <a href="page:get-started#opencode">une IA qui tourne sur votre ordinateur</a>.</span>',
     },
 
     delete: {
       title: 'Tout supprimer',
-      body: 'Il n’y a pas de compte à fermer. Si vous avez fait une sauvegarde, elle est là où vous l’avez mise, et elle n’a pas de mot de passe.',
+      body: 'Il n’y a pas de compte à fermer, et aucun serveur n’a vos fichiers. Si vous avez fait une sauvegarde, elle est là où vous l’avez mise, et aucun mot de passe ne la protège.',
       windows: [
         [
           'Désinstaller Fairuz',

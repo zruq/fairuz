@@ -165,6 +165,7 @@ The website tells people the same at `/privacy/` (`privacy` in `apps/site/src/te
 - **With OpenCode,** it goes to the service of the chosen model. Helpers use models of the same service only. The words of a web search go to a search service: the person's own, or Exa.
 - **Every AI tool keeps its own copy** of the chats, in its own folder on this computer. Deleting a chat in Fairuz doesn't delete that.
 - **To GitHub,** the question whether there is a new version.
+- **To the company behind the AI tool,** the question which models there are. Fairuz asks the tool for them at each start, once somebody is signed in.
 - **When somebody asks for it:** a web page they add, the installer of an AI tool, LibreOffice, a report. **Search the web** in the search opens DuckDuckGo in their browser, with what they typed.
 - **Dictionaries** for checking the spelling, which Chromium downloads by itself. On a Mac, the system has its own.
 

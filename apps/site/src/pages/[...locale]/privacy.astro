@@ -3,12 +3,10 @@ import Foot from '../../components/Foot.astro';
 import Header from '../../components/Header.astro';
 import Painting from '../../components/Painting.astro';
 import PrivacyDelete from '../../components/PrivacyDelete.astro';
-import PrivacyLearns from '../../components/PrivacyLearns.astro';
 import PrivacyOut from '../../components/PrivacyOut.astro';
-import PrivacyStory from '../../components/PrivacyStory.astro';
 import Page from '../../layouts/Page.astro';
 import { sizesOf } from '../../layout.ts';
-import { languagePaths } from '../../paths.ts';
+import { languagePaths, linked } from '../../paths.ts';
 import { PAINTINGS } from '../../pictures/index.ts';
 import { textIn } from '../../text/index.ts';
 import '../../styles/get-started.css';
@@ -17,8 +15,7 @@ import '../../styles/privacy.css';
 export const getStaticPaths = () => languagePaths();
 
 const { privacy } = textIn(Astro.currentLocale);
-const { out, learns, delete: gone, last } = privacy;
-const jumps = { out, learns, delete: gone };
+const { out, delete: gone, last } = privacy;
 ---
 
 <Page
@@ -46,12 +43,6 @@ const jumps = { out, learns, delete: gone };
         <div class="words">
           <h1>{privacy.heading}</h1>
           <p class="lead">{privacy.lead}</p>
-          <nav class="jumps" aria-label={privacy.hurry}>
-            <span>{privacy.hurry}</span>
-            {Object.entries(jumps).map(([id, { title }]) => (
-              <a href={`#${id}`}>{title}</a>
-            ))}
-          </nav>
         </div>
       </div>
       <Painting
@@ -64,16 +55,10 @@ const jumps = { out, learns, delete: gone };
       />
     </section>
 
-    <PrivacyStory />
-
     <section class="room goes-out" id="out">
-      <h2>{out.title}</h2>
+      <h2 id="out-title">{out.title}</h2>
       <PrivacyOut />
-    </section>
-
-    <section class="room learning" id="learns">
-      <h2>{learns.title}</h2>
-      <PrivacyLearns />
+      <p class="instead" set:html={linked(out.instead, Astro.currentLocale)} />
     </section>
 
     <section class="room deleting" id="delete">

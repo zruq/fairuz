@@ -53,17 +53,6 @@ export const boxOf = (marked: Marked) => ({
   height: percent(endOf(marked) - topOf(marked)),
 });
 
-/** Each line in that box. */
-export function linesOf(marked: Marked) {
-  const height = endOf(marked) - topOf(marked);
-  return marked.lines.map(([top, from, to]) => ({
-    top: percent((top - topOf(marked)) / height),
-    height: percent(LINE / height),
-    left: percent(from),
-    width: percent(to - from),
-  }));
-}
-
 /**
  * The paragraphs that each of them stands in, and the first words of the page that begins there. The
  * first page of the site shows them as text, like an e-book.

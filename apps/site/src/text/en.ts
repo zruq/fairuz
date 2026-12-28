@@ -1050,215 +1050,74 @@ export const en = {
   privacy: {
     title: 'Fairuz and your privacy',
     description:
-      'What leaves your computer when you use Fairuz and who gets it, whether an AI learns from it, and how to delete everything.',
+      'Fairuz takes nothing from you. Everything that is sent from your computer, when and to whom, and how to delete it all.',
     heading: 'Who reads over your shoulder?',
-    lead: 'Nobody at Fairuz. Only the AI you chose, when you ask it for something.',
-    /** Over links to the parts of the page. */
-    hurry: 'In a hurry?',
+    lead: 'Not us. Fairuz takes nothing from you. But the AI you choose gets what it needs to help you.',
     painting:
       'A painting of a young woman who writes a letter at a table. Another one leans on her chair and reads along, a third looks at us, and a small dog on a stool watches.',
-    label: 'Gerard ter Borch, <cite>Curiosity</cite>, about 1660',
+    label: 'Gerard ter Borch, <cite>Curiosity</cite>, about 1660. Even the dog wants to know.',
 
-    /** Somebody with a book, and what goes out meanwhile. */
-    story: {
-      app: 'Page 9 of Don Quixote in Fairuz. A line on it is highlighted, and in the chat beside it Fairuz answers a question about that line.',
-      chat: 'Begging pardon for pigs',
-      first:
-        'I’ve looked through it: a knight, an inn he takes for a castle, and a narrator who enjoys both. Where do you want to start?',
-      asks: 'Why would he apologize for pigs?',
-      query: 'begging pardon before saying pigs Spain 1600s',
-      /** As the app says it, with those words. */
-      searched: 'Searched the web for “{query}”',
-      says: '<p>Because polite people did. Pigs were not a thing to name in good company, so one begged pardon first.</p><p>The narrator refuses, right outside the inn that Don Quixote takes for a castle <span class="app-link">p. 9</span>.</p>',
-      /** What somebody does, what goes out then, and more about that. */
-      steps: {
-        starts: [
-          'You start a project.',
-          'The pages of your book go out.',
-          'Your AI looks through them, so that you two can agree on what you want to learn. That can be all of them.',
-        ],
-        reads: [
-          'You read, highlight and take notes.',
-          'Nothing.',
-          'All of that is kept in a folder on your computer. A file that you add later stays there too, until you ask something that needs it.',
-        ],
-        asks: [
-          'You ask about a line.',
-          'Your question, the line and page 9.',
-          'If it takes more to answer, also other pages, notes, highlights, earlier chats or quiz answers. In the chat you see which pages were read.',
-        ],
-        searches: [
-          'Your AI looks something up.',
-          'The words of the search.',
-          'The chat shows them, word for word. The AI is told to put nothing personal in them.',
-        ],
-        closes: [
-          'You close Fairuz.',
-          'Nothing.',
-          'All you have is in this folder. What your AI got is with the company behind it, and <a href="#learns">some of them learn from it</a>.',
-        ],
-      },
-      /** What is in that folder, beside the names of the files. */
-      folder: {
-        library: 'Your files',
-        database: 'Your notes, chats, highlights and quizzes',
-        profile: 'What you told Fairuz about yourself',
-        plugins: 'Plugins you added',
-        logs: 'Errors, without your words or the names of your files',
-      },
-    },
-
-    /** All of it, each with when, what, and who gets it. */
+    /** All of it. Each row reads as a sentence, together with the words above the columns. */
     out: {
-      title: 'Everything that goes out',
+      title: 'Everything that is sent',
       when: 'When',
-      what: 'What goes out',
-      who: 'Who gets it',
-      groups: {
-        itself: {
-          name: 'By itself',
-          rows: [
-            [
-              'A minute after it starts, then every four hours',
-              'The question whether there is a new version. You decide when to download it',
-              'GitHub',
-            ],
-            [
-              'Once for each language whose spelling it checks, on Windows and Linux',
-              'The download of a dictionary',
-              'Google',
-            ],
-          ],
-        },
-        you: {
-          name: 'When you do something',
-          rows: [
-            ['You start a project', 'The pages of its files, up to all of them', 'Your AI'],
-            [
-              'You ask something',
-              'What you wrote, which page you have open, what you told Fairuz about yourself, and what else it takes to answer: pages, and sometimes notes, highlights, earlier chats, quiz answers or how long pages were open',
-              'Your AI',
-            ],
-            [
-              'Your AI looks something up',
-              'The words of the search, which the chat shows',
-              'The company behind your AI. With OpenCode, a search service such as Exa',
-            ],
-            ['You add a web page', 'A visit to it, without your cookies', 'That website'],
-            [
-              'You set up an AI, or open your first slides or Word file',
-              'A download',
-              'The company behind that AI, or LibreOffice',
-            ],
-            [
-              'You search the web from the search in Fairuz',
-              'What you typed, in your browser',
-              'DuckDuckGo',
-            ],
-            [
-              'You report a problem or suggest an idea',
-              'What you see in that window before you press Send',
-              'Mehdi, by email, through Cloudflare',
-            ],
-            [
-              'You turn on a plugin from somebody else',
-              'Anything it likes. So only turn on those you trust',
-              'Whoever made it',
-            ],
-          ],
-        },
-      },
-    },
-
-    /** Whether the company behind an AI learns from what it gets, and how to stop that. */
-    learns: {
-      title: 'Does it learn from you?',
-      which: 'Your AI',
-      lookedUp: 'Looked up on 27 December 2026.',
-      list: {
-        gemini: {
-          short: 'Yes, unless you switch it off.',
-          says: [
-            'Google uses what goes through Antigravity, the program behind Gemini in Fairuz, to improve its products. People who work for Google may read it, and Google itself asks you not to send anything confidential.',
-          ],
-          steps: [
-            [
-              'Open a terminal',
-              'Type this line. It starts Antigravity, which Fairuz has installed.',
-              LINES.antigravity,
-            ],
-            ['Open its settings', 'Type <code>/settings</code> and look for “telemetry”.'],
-            [
-              'Switch it off',
-              'It is called <strong>Enable Telemetry</strong>, and counts for your whole account.',
-            ],
-          ] as Step[],
-          pages: [
-            ['Google’s terms', 'https://antigravity.google/terms'],
-            ['About the switch', 'https://antigravity.google/docs/settings'],
-          ],
-        },
-        chatgpt: {
-          short: 'Yes, unless you switch it off.',
-          says: [
-            'With a plan of your own, such as Plus or Pro, OpenAI trains its models on what you send. With one from a school or a company it does not.',
-          ],
-          steps: [
-            ['Open ChatGPT', 'In your browser, with the account you use in Fairuz.'],
-            [
-              'Go to its settings',
-              'Choose <strong>Settings</strong>, then <strong>Data controls</strong>.',
-            ],
-            ['Switch it off', 'It is called <strong>Improve the model for everyone</strong>.'],
-          ] as Step[],
-          pages: [
-            ['What OpenAI says', 'https://help.openai.com/en/articles/7730893-data-controls-faq'],
-          ],
-        },
-        claude: {
-          short: 'Only while a switch is on.',
-          says: [
-            'Have a look at how yours stands. With it on, Anthropic trains its models on what you send and keeps that for five years. With it off, it keeps it for 30 days.',
-          ],
-          steps: [
-            [
-              'Open the settings of Claude',
-              'They are <a href="https://claude.ai/settings/data-privacy-controls">on this page</a>, in your browser.',
-            ],
-            ['Switch it off', 'It is called <strong>Help improve our AI models</strong>.'],
-          ] as Step[],
-          pages: [
-            ['What Anthropic says', 'https://code.claude.com/docs/en/data-usage'],
-            [
-              'About the switch',
-              'https://privacy.claude.com/en/articles/12109829-how-do-i-change-my-model-improvement-privacy-settings',
-            ],
-          ],
-        },
-        key: {
-          short: 'Mostly not.',
-          says: [
-            'OpenAI and Anthropic do not train on what comes with a key, unless you allow it. Google does when the key is free, and then people may read it. It doesn’t if you pay, or live in the European Economic Area, Switzerland or the United Kingdom.',
-            'With any other service, read its terms first. The free models of OpenCode are not in Fairuz, because some of them learn from what they get.',
-          ],
-          steps: [] as Step[],
-          pages: [['Google’s terms for keys', 'https://aistudio.google.com/docs/terms']],
-        },
-        local: {
-          short: 'No. Your pages stay with you.',
-          says: [
-            'The model runs on your computer, so nobody else gets your pages or your questions.',
-            'Only the words of a web search go out, to a search service. If you switch searching off in OpenCode, it is off in Fairuz too.',
-          ],
-          steps: [] as Step[],
-          pages: [] as string[][],
-        },
-      },
+      what: 'this is sent',
+      who: 'to',
+      /** First what people come to ask about: their files and their questions. */
+      rows: [
+        ['you start a project', 'some or all pages of its files', 'your AI'],
+        [
+          'you ask Fairuz something',
+          'your question, the page you have open, and what you told Fairuz about yourself. If needed, also other pages, your notes and highlights, earlier chats, your quiz answers, or how long pages were open',
+          'your AI',
+        ],
+        [
+          'Fairuz searches the web for you',
+          'the words of the search, which you see in the chat',
+          'the company behind your AI, or a search service such as Exa if you use OpenCode',
+        ],
+        ['you add a web page', 'a request to open it, without your cookies', 'its website'],
+        ['you set up an AI', 'a request to download it', 'the company that makes it'],
+        [
+          'you open your first Word file or slides',
+          'a request to download LibreOffice',
+          'the website of LibreOffice',
+        ],
+        [
+          'you search the web from the search in Fairuz',
+          'what you typed, through your browser',
+          'DuckDuckGo',
+        ],
+        [
+          'you report a problem or suggest an idea',
+          'what you see in that window before you press Send',
+          'Mehdi, by email, through Cloudflare',
+        ],
+        [
+          'you turn on a plugin from somebody else',
+          'anything the plugin likes, so only turn on those you trust',
+          'whoever made it',
+        ],
+        [
+          'you open Fairuz',
+          'the question whether there is a new version, and again every four hours',
+          'GitHub',
+        ],
+        ['you open Fairuz', 'the question which models you can use', 'the company behind your AI'],
+        [
+          'you open Fairuz for the first time, or choose another language for spelling',
+          'a request to download a dictionary, only on Windows and Linux',
+          'Google',
+        ],
+      ],
+      /** Under the table: what somebody can do who wants none of it at a company. */
+      instead:
+        '<span>Don’t want your pages to go to any company?</span> <span>Use <a href="page:get-started#opencode">an AI on your own computer</a>.</span>',
     },
 
     delete: {
       title: 'Delete everything',
-      body: 'There is no account to close. If you made a backup, it is where you put it, and it has no password.',
+      body: 'There is no account to close, and no server that has your files. If you made a backup, it is where you put it, and no password protects it.',
       windows: [
         ['Remove Fairuz', 'In the settings of Windows, under <strong>Apps</strong>.'],
         [
