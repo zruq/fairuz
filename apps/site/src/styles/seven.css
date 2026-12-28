@@ -503,8 +503,13 @@
   .seven-window {
     margin-inline: calc(12px - var(--pad));
   }
+  /* Not seen, but still read out: without it, the button would have no name. */
   .seven-window .app-tab:not([data-front]) > span {
-    display: none;
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
   }
   .moon-both {
     grid-template-columns: minmax(0, 1fr);
