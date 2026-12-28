@@ -213,6 +213,8 @@ describe.skipIf(process.platform === 'win32' || process.getuid?.() === 0)('half 
     const stop = new AbortController();
     let from = 0;
     const onProgress = () => {
+      // The first word of progress can come before the zip is there.
+      if (readdirSync(stick).length === 0) return;
       chmodSync(stick, 0o500);
       from ||= performance.now();
       stop.abort(reason);
