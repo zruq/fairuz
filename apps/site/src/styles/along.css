@@ -2,7 +2,7 @@
    the words and a stone in the margin, and tinted while its note is open. */
 
 .along-play {
-  --window: clamp(540px, 41vw, 820px);
+  --window: clamp(620px, 46vw, 860px);
 }
 .along-app {
   position: relative;
@@ -110,84 +110,114 @@
   }
 }
 
-/* The pages ------------------------------------------------------------------------------------- */
+/* The book. It is text, set as the app sets an e-book (`packages/contracts/src/text-style.ts`). ---- */
 
 .along-reader {
-  container-type: size;
+  position: relative;
   min-height: 0;
   flex: 1;
-  padding-inline: 8px;
   overflow: hidden;
   /* Nothing in it can be scrolled to, by a browser either. */
   overflow: clip;
   border-radius: 0 0 14px 14px;
-  background: var(--app-200);
+  background: #fff;
 }
-/* They are turned until the passage is in sight, with room for its note under it. */
-.along-pages {
-  /* 1600 by 2479. */
-  --high: 154.94cqw;
-  --room: 124px;
+/* One of them is there. The script moves it until its passage is in sight, and so gives it a style. */
+.along-text {
+  --side: 36px;
 
-  display: grid;
-  gap: 10px;
-  padding-top: 8px;
-  translate: 0
-    calc(
-      var(--at) * (var(--high) + 10px) * -1 -
-        max(0px, var(--end) * var(--high) + var(--room) - 100cqh)
-    );
-  transition: translate 0.7s cubic-bezier(0.4, 0, 0.15, 1);
-}
-.along-mark {
   position: absolute;
+  top: 0;
+  width: 100%;
+  /* A line over the first one, so that a whole number of them can be scrolled away. */
+  padding: calc(1.55em + 2px) var(--side) 40px;
+  font-family: var(--font-text);
+  font-size: 1.125rem;
+  line-height: 1.55;
+  transition:
+    translate 0.7s cubic-bezier(0.4, 0, 0.15, 1),
+    opacity 0.35s;
+}
+/* Another one comes from above or below, as it is in the book. */
+.along-text[inert] {
+  opacity: 0;
+  translate: 0 60px;
+}
+.along-text[inert]:has(~ :not([inert])) {
+  translate: 0 -60px;
+}
+.along-text p {
+  text-wrap: wrap;
+}
+.along-text p + p {
+  margin-top: 1em;
+}
+/* Without the script, the first one stands like this: its passage is at the end of its paragraph. */
+.along-text:not([style]) {
+  top: 58%;
+  padding-block: 0;
+}
+.along-text:not([style]) > p:first-child {
+  position: absolute;
+  bottom: 100%;
   left: 0;
   width: 100%;
+  padding-inline: var(--side);
 }
-/* For a finger, where the print is small. */
-.along-mark::after {
+/* Where a page of the printed book begins, beside that line. */
+.along-page {
   position: absolute;
-  inset: -8px 0;
-  content: '';
+  left: 6px;
+  margin-top: 7px;
+  color: var(--app-500);
+  font:
+    0.6875rem / 1 Onest,
+    sans-serif;
 }
-.along-mark i {
-  --thick: clamp(1px, 0.32cqw, 2px);
+.along-mark {
+  --thick: 2px;
 
-  position: absolute;
-  margin-inline: -1px;
+  padding-block: 0.1em;
   background: linear-gradient(var(--app-stone), var(--app-stone)) 0 100% / 100% var(--thick)
     no-repeat;
-  mix-blend-mode: multiply;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+  cursor: pointer;
   transition: background-color 0.2s;
 }
-.along-mark:hover i,
-.along-play[data-over] .along-mark i {
+.along-mark:hover,
+.along-play[data-over] .along-mark {
   background-color: rgb(1 126 153 / 0.09);
 }
-.along-play[data-pressed] .along-mark i,
-.along-mark[aria-expanded='true'] i {
+.along-play[data-pressed] .along-mark,
+.along-mark[aria-expanded='true'] {
   background-color: rgb(1 126 153 / 0.16);
+}
+.along-mark:focus-visible {
+  outline: 2px solid var(--app-stone);
+  outline-offset: 3px;
 }
 .along-stone {
   position: absolute;
-  top: 0;
-  left: max(2px, calc(var(--margin) - 21px));
-  display: grid;
-  align-items: center;
+  left: calc(var(--side) - 21px);
+  margin-top: -3px;
   color: var(--app-stone);
 }
 /* Fairuz marks it as somebody comes to the page. */
-.app-page:not([inert]) > .along-mark[data-new] i {
-  animation: along-line 0.45s calc(0.6s + var(--line) * 0.25s) ease-out backwards;
+.along-text:not([inert]) .along-mark[data-new] {
+  animation: along-line 0.6s 0.6s ease-out backwards;
 }
-.along-play[data-shows] .along-mark[data-new] i {
-  animation-delay: calc(0.15s + var(--line) * 0.25s);
+.along-play[data-shows] .along-mark[data-new] {
+  animation-delay: 0.15s;
 }
 /* Until somebody is there, and the cursor sets out. */
-.along-play[data-shows]:not([data-marked]) .along-mark :is(i, .along-stone) {
+.along-play[data-shows]:not([data-marked]) .along-mark {
+  background-size: 0 var(--thick);
+}
+.along-play[data-shows]:not([data-marked]) .along-stone {
   opacity: 0;
 }
-.along-play:not([data-shows]) .app-page:not([inert]) > .along-mark[data-new] .along-stone {
+.along-play:not([data-shows]) .along-text:not([inert]) .along-mark[data-new] .along-stone {
   animation: along-hop 0.9s 1.7s 2 cubic-bezier(0.3, 0, 0.3, 1);
 }
 @keyframes along-line {
@@ -206,12 +236,14 @@
     rotate: 90deg;
   }
 }
+/* It stands after the passage in the text, so it comes under its last line by itself. */
 .along-note {
   --wide: min(24rem, 100% - 16px);
 
   position: absolute;
   z-index: 2;
-  left: min(var(--margin), 100% - var(--wide) - 8px);
+  left: min(var(--side), 100% - var(--wide) - 8px);
+  display: block;
   width: var(--wide);
   margin-top: 8px;
   padding: 11px 16px 12px;
@@ -222,6 +254,7 @@
     0 0 1px rgb(15 40 48 / 0.35),
     0 2px 5px rgb(15 40 48 / 0.08),
     0 12px 28px -8px rgb(15 40 48 / 0.26);
+  font-family: Onest, 'Noto Sans Arabic', system-ui, sans-serif;
   font-size: 0.875rem;
   line-height: 1.6;
   text-wrap: pretty;
@@ -254,15 +287,9 @@
     border-top: 0;
   }
 }
-/* A note has a line more there. */
-@container (max-width: 340px) {
-  .along-pages {
-    --room: 148px;
-  }
-}
 @media (max-width: 640px) {
   .along-play {
-    --window: 460px;
+    --window: 560px;
   }
 }
 @media (prefers-reduced-motion: reduce) {

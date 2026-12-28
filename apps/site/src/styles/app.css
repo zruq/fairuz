@@ -256,9 +256,21 @@
 .app-tools > i ~ .app-icon {
   margin-inline-start: 14px;
 }
+.of-text .app-fit > .app-icon:first-child {
+  margin-inline-end: 7px;
+}
+.of-text .app-fit > .app-icon:last-child {
+  margin-inline-start: 7px;
+}
 /* A narrow one keeps what it is searched with. */
 @container (max-width: 420px) {
   .app-tools > .app-icon:nth-last-child(-n + 2) {
+    display: none;
+  }
+  .app-tools.of-text > .app-icon:nth-last-child(2) {
+    display: block;
+  }
+  .of-text .app-fit > .app-icon:is(:first-child, :last-child) {
     display: none;
   }
 }

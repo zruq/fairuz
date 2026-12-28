@@ -3,6 +3,7 @@ import {
   gaze,
   hold,
   marks as marksOf,
+  middleOf,
   paintedMark,
   partsOf,
   point,
@@ -17,7 +18,12 @@ import { hear } from './sound.ts';
  * How far down the screen the marked passage is when the cursor sets out, and when all is done, in
  * shares of its height. The window goes by like everything else, so there is room for the note.
  */
-const WAY = { from: 1.12, to: 0.72 } as const;
+const WAY = { from: 1.12, to: 0.66 } as const;
+/**
+ * How far down the window a passage stands, in shares of the height of the book in it. On a small
+ * phone there is just room for a long note under it.
+ */
+const STANDS = 0.42;
 /** What the logo says needs so much room over it, in pixels. */
 const SAYS_PX = 100;
 /** Once the note is open, in milliseconds. */
@@ -31,14 +37,12 @@ const isReduced = matchMedia('(prefers-reduced-motion: reduce)');
 export function along(scene: HTMLElement): void {
   const part = partsOf(scene);
   const logo = paintedMark(scene);
-  const [pages, back, next] = [part('pages'), part('back'), part('next')];
+  const [reader, back, next] = [part('reader'), part('back'), part('next')];
   const [onward, again] = next.children as unknown as [HTMLElement, HTMLElement];
-  const papers = [...pages.children] as HTMLElement[];
+  const papers = [...reader.children] as HTMLElement[];
   const dots = [...scene.querySelectorAll<HTMLElement>('.along-dots i')];
   /** What is said about each part, outside of its page. */
-  const words = [...scene.querySelectorAll<HTMLElement>('[data-of]')].filter(
-    (el) => !papers.includes(el),
-  );
+  const words = [...scene.querySelectorAll<HTMLElement>('[data-of]')];
   const marks = papers.map((paper) => paper.querySelector<HTMLElement>('.along-mark')!);
   const notes = papers.map((paper) => paper.querySelector<HTMLElement>('.along-note')!);
   let at = 0;
@@ -52,14 +56,24 @@ export function along(scene: HTMLElement): void {
     notes[at]!.hidden = !isOpen;
   }
 
+  /** Moves each part of the book until its passage is in sight, with room for the note under it. */
+  function lay() {
+    papers.forEach((paper, i) => {
+      // Without a style the first one stands as it does without this script.
+      paper.style.top ||= '0';
+      const line = Number.parseFloat(getComputedStyle(paper).lineHeight);
+      // What is seen begins with a whole line.
+      const lines = Math.ceil((marks[i]!.offsetTop - reader.offsetHeight * STANDS) / line);
+      paper.style.top = `${-line * Math.max(0, lines)}px`;
+    });
+  }
+
   function goTo(to: number) {
     at = to;
     hear('leaf');
     papers.forEach((paper, i) => (paper.inert = i !== at));
     for (const word of words) word.hidden = Number(word.dataset['of']) !== at;
     dots.forEach((dot, i) => (dot.dataset['at'] = i < at ? 'done' : i === at ? 'here' : 'ahead'));
-    pages.style.setProperty('--at', String(at));
-    pages.style.setProperty('--end', papers[at]!.dataset['end']!);
     const isLast = at === papers.length - 1;
     [onward.hidden, again.hidden] = [isLast, !isLast];
     if (at === 0 && document.activeElement === back) next.focus({ preventScroll: true });
@@ -70,17 +84,23 @@ export function along(scene: HTMLElement): void {
 
   next.addEventListener('click', () => goTo((at + 1) % papers.length));
   back.addEventListener('click', () => goTo(at - 1));
-  pages.addEventListener('click', ({ target }) => {
+  reader.addEventListener('click', ({ target }) => {
     const el = target as Element;
     if (el.closest('.along-note')) return;
-    setNote(el.closest('.along-mark') !== null && marks[at]!.ariaExpanded === 'false');
+    setNote(!!(el.closest('.along-mark') && notes[at]!.hidden));
   });
-  scene.addEventListener('keydown', ({ key }) => {
-    if (key === 'Escape') setNote(false);
+  scene.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') setNote(false);
+    // A passage goes over several lines, which no real button does.
+    if (e.target === marks[at] && (e.key === 'Enter' || e.key === ' ')) {
+      e.preventDefault();
+      marks[at]!.click();
+    }
   });
 
-  // The other pages are out of sight, so a browser would load them only when they are wanted.
-  for (const picture of pages.querySelectorAll('img')) picture.loading = 'eager';
+  // Now, when a font comes and the lines break elsewhere, and when the bar over them gets a line more.
+  const sizes = new ResizeObserver(lay);
+  for (const el of [reader, ...papers]) sizes.observe(el);
 
   /* A cursor shows what the marks are for, as somebody scrolls by ------------------------------- */
 
@@ -92,7 +112,7 @@ export function along(scene: HTMLElement): void {
   if (isReduced.matches) return set({ yours: true });
   const [floor, pointer] = [part('floor'), part('pointer')];
   const first = marks[0]!;
-  let way: { from: Spot; to: Spot };
+  let way: [from: Spot, to: Spot];
   let isTheirs = false;
   /** How high the passage is on the screen when all is done. No higher than where the room stays. */
   let ends: number = WAY.to;
@@ -113,15 +133,12 @@ export function along(scene: HTMLElement): void {
         const { bottom } = scene.closest('.room')!.getBoundingClientRect();
         const under = (bottom - line.top - line.height / 2) / innerHeight;
         ends = Math.max(WAY.to, 1.01 - under);
-        way = {
-          from: { x: box.width * 0.86, y: box.height * 0.36 },
-          to: { x: box.width * 0.52, y: line.top - box.top + line.height * 0.3 },
-        };
+        way = [{ x: box.width * 0.86, y: box.height * 0.36 }, middleOf(first, floor)];
       },
       draw(share) {
         if (isTheirs) return;
         const isPointing = share > 0.02 && share < AT.goes;
-        point(pointer, toward(way.from, way.to, between(share, AT.moves)));
+        point(pointer, toward(...way, between(share, AT.moves)));
         if (share > 0 && !scene.hasAttribute('data-marked')) {
           first.setAttribute('data-new', '');
           set({ marked: true });
@@ -132,8 +149,7 @@ export function along(scene: HTMLElement): void {
           pressed: share > AT.presses && share < AT.opens + 0.03,
         });
         gaze(logo, isPointing ? pointer : null);
-        const isOpen = share >= AT.opens;
-        if (!isOpen || !notes[0]!.hasAttribute('hidden')) return;
+        if (share < AT.opens || !notes[0]!.hidden) return;
         setNote(true);
         // It stays open. The cursor is there for a moment longer.
         stop();

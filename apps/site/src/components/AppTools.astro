@@ -3,21 +3,24 @@ import AppIcon from './AppIcon.astro';
 
 /** Above the pages of a book, with the number of the page in it. Only drawn. */
 interface Props {
-  /** How large the pages are shown. */
-  fit: string;
+  /** How large the pages are shown. Without it the book is text, and what has a size is that. */
+  fit?: string;
 }
 const { fit } = Astro.props;
+const size = new Intl.NumberFormat(Astro.currentLocale, { style: 'percent' }).format(1);
 ---
 
-<div class="app-tools" aria-hidden="true">
+<div class:list={['app-tools', { 'of-text': !fit }]} aria-hidden="true">
   <AppIcon name="sidebar" size={16} />
   <slot />
   <span class="app-fit">
-    {fit}
+    {!fit && <AppIcon name="minus" />}
+    {fit ?? size}
     <AppIcon name="down" size={11} />
+    {!fit && <AppIcon name="plus" />}
   </span>
   <i />
   <AppIcon name="search" size={15} />
-  <AppIcon name="crop" size={15} />
+  {fit && <AppIcon name="crop" size={15} />}
   <AppIcon name="pen" size={15} />
 </div>

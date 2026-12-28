@@ -181,7 +181,7 @@ export const fr: SiteText = {
     along: {
       title: 'Fairuz lit avec vous.',
       project: 'Don Quichotte',
-      body: 'Lisez un chapitre ensemble. On avance par passages qui suivent le fil des idées, avec un détail à repérer et une note en marge au besoin, sans dévoiler la suite.',
+      body: 'Fairuz lit le chapitre avant vous et connaît le chemin. Vous le parcourez ensemble, partie par partie, avec une note en marge quand une phrase mérite un arrêt.',
       painting:
         'Une estampe japonaise : un vieil homme au bonnet bleu sourit à son livre, assis de côté sur un buffle sombre. Derrière lui, sur le dos du buffle, le logo de Fairuz lit par-dessus son épaule.',
       label:
@@ -189,7 +189,7 @@ export const fr: SiteText = {
       app: 'Le chapitre 2 de Don Quichotte dans Fairuz, lu en trois parties.',
       parts: [
         {
-          look: 'Qui décide du chemin qu’il prend ?',
+          look: 'Gardez un œil sur le cheval.',
           pages: 'p. 7–8',
           note: 'Dans les romans de chevalerie, on lâche souvent la bride à son cheval : c’est au hasard, ou à la Providence, de choisir la route.',
           page: '7',
@@ -197,7 +197,7 @@ export const fr: SiteText = {
           alt: 'Page 7 de Don Quichotte, en anglais.',
         },
         {
-          look: 'Qui annonce son arrivée au château ?',
+          look: 'Gardez un œil sur l’aubergiste.',
           pages: 'p. 9–11',
           note: 'On demandait pardon avant de dire « cochons ». Le narrateur s’y refuse, juste devant le château de Don Quichotte.',
           page: '9',
@@ -205,7 +205,7 @@ export const fr: SiteText = {
           alt: 'Page 9 de Don Quichotte, en anglais.',
         },
         {
-          look: 'Que lui sert-on vraiment au dîner ?',
+          look: 'Gardez un œil sur le dîner.',
           pages: 'p. 11–13',
           note: 'La pièce de huit des pirates valait huit réaux. Il attend de petites truites, mais « troutlet » est un nom de la morue séchée.',
           page: '12',

@@ -221,19 +221,20 @@ export const en = {
       title: 'Fairuz reads along.',
       /** What the project in the window is called. */
       project: 'Don Quixote',
-      body: 'Read a chapter together, one idea at a time. Each part comes with something to look out for, and a note in the margin where one helps. No spoilers.',
+      body: 'Fairuz reads the chapter first and knows the way. You go through it together, part by part, with a note in the margin where a line is worth a stop.',
       painting:
         'A Japanese print of an old man in a blue hat, smiling at a book while he sits sideways on a dark buffalo. Behind him, on the buffalo’s back, stands the logo of Fairuz and reads along.',
       label:
         'Totoya Hokkei, <cite>Chinese Sage Reading While Riding on a Buffalo</cite>, about 1820. Nobody is steering.',
       app: 'Chapter 2 of Don Quixote in Fairuz, read in three parts.',
       /**
-       * Each with what to look out for, and the note at its marked passage. Which passage that is
-       * stands in `book/quixote.ts`.
+       * Each with something to watch for, which is no question: nobody is tested on a novel. Then the
+       * note at its marked passage, which stands in `book/quixote.ts`. `alt` is for the scan of that
+       * page, on other pages of the site.
        */
       parts: [
         {
-          look: 'Who decides which way he rides?',
+          look: 'Keep an eye on the horse.',
           pages: 'pp. 7–8',
           note: 'In chivalric romances, knights routinely dropped the reins so chance—or Providence—would choose their path.',
           page: '7',
@@ -241,7 +242,7 @@ export const en = {
           alt: 'Page 7 of Don Quixote.',
         },
         {
-          look: 'Who announces him at the castle?',
+          look: 'Keep an eye on the innkeeper.',
           pages: 'pp. 9–11',
           note: 'People used to beg pardon before they said “pigs.” The narrator refuses, right outside Don Quixote’s castle.',
           page: '9',
@@ -249,7 +250,7 @@ export const en = {
           alt: 'Page 9 of Don Quixote.',
         },
         {
-          look: 'What does he really get for supper?',
+          look: 'Keep an eye on the supper.',
           pages: 'pp. 11–13',
           note: 'A piece of eight, the coin of pirate stories, was worth exactly eight reals. He expects small trout. “Troutlet” is a name for dried cod.',
           page: '12',
