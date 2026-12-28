@@ -64,7 +64,7 @@ export const en = {
     menu: 'Pages',
     /** Switches the sounds and the music of the first page on and off. */
     sound: 'Sound',
-    /** Between a work and the museum that has it. */
+    /** Between a work and the museum that has it, or a page of it. */
     comma: ',',
     /** Read out for the logo in a picture, which is a button. */
     mark: 'Fairuz. Winks when touched.',

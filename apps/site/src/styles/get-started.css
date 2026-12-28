@@ -14,8 +14,12 @@
 .start :is(h1, h2) {
   margin-inline-start: -0.04em;
 }
-.start:lang(ar) :is(h1, h2) {
-  margin-inline-start: 0;
+/* As on the first page: the blank before large letters, so that they stand at the edge of the text. */
+.start:lang(ar) h1 {
+  margin-inline-start: -0.055em;
+}
+.start:lang(ar) h2 {
+  margin-inline-start: -0.035em;
 }
 .start :is(h3, h4, strong) {
   font-family: var(--font-display);
@@ -32,6 +36,9 @@
 }
 /* A line to type is the same way round in every language. */
 .start code {
+  /* It moves to the next line in one piece, and only breaks where it is wider than that. */
+  display: inline-block;
+  max-width: 100%;
   direction: ltr;
   unicode-bidi: isolate;
   font-family: ui-monospace, monospace;

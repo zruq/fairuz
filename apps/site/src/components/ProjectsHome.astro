@@ -16,7 +16,7 @@ import '../styles/cards.css';
  * among them the card of the plugin that was asked for, with one of their highlights.
  */
 const locale = localeOf(Astro.currentLocale);
-const { app, home, plugins } = textIn(locale);
+const { app, home, plugins, shared } = textIn(locale);
 const { home: words } = plugins.wishes;
 const format = formatOf(locale);
 const { scan, text } = MARKED[0]!;
@@ -63,9 +63,7 @@ const others = [
       “{text}”
     </p>
     <p>
-      <span class="app-link">
-        {home.along.project}, {app.page} 7
-      </span>
+      <span class="app-link">{`${home.along.project}${shared.comma} ${app.page} 7`}</span>
     </p>
   </div>
 

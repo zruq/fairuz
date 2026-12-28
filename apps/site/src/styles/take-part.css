@@ -13,8 +13,12 @@
 .take-part :is(h1, h2) {
   margin-inline-start: -0.04em;
 }
-.take-part:lang(ar) :is(h1, h2) {
-  margin-inline-start: 0;
+/* As on the first page: the blank before large letters, so that they stand at the edge of the text. */
+.take-part:lang(ar) h1 {
+  margin-inline-start: -0.055em;
+}
+.take-part:lang(ar) h2 {
+  margin-inline-start: -0.035em;
 }
 .take-part h3 {
   font-family: var(--font-display);

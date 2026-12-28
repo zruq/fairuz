@@ -526,6 +526,10 @@
     max-width: none;
     font-size: calc(min(14.9vw, 8.5rem) * var(--headline));
   }
+  /* Its vowel signs reach up to the logo. */
+  .hero h1:lang(ar) {
+    margin-top: min(1.6vw, 14px);
+  }
   .hero .words .lead {
     margin-top: 0.8em;
   }

@@ -14,8 +14,12 @@
 .plugins :is(h1, h2) {
   margin-inline-start: -0.04em;
 }
-.plugins:lang(ar) :is(h1, h2) {
-  margin-inline-start: 0;
+/* As on the first page: the blank before large letters, so that they stand at the edge of the text. */
+.plugins:lang(ar) h1 {
+  margin-inline-start: -0.055em;
+}
+.plugins:lang(ar) h2 {
+  margin-inline-start: -0.035em;
 }
 .plugins :is(h3, strong) {
   font-family: var(--font-display);
