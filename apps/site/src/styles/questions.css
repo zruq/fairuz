@@ -94,6 +94,10 @@
   font-family: var(--font-display);
   font-weight: 800;
 }
+/* A link stays in one line. */
+.sheet a {
+  white-space: nowrap;
+}
 @keyframes answer-comes {
   from {
     opacity: 0;

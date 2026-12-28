@@ -463,62 +463,65 @@ export const fr: SiteText = {
       'Une estampe aux couleurs claires et sans ombres : une femme en robe bleu foncé est assise à un secrétaire ouvert, devant un papier peint à feuilles vertes. Les yeux baissés, elle porte une enveloppe à ses lèvres pour la fermer.',
     label: 'Mary Cassatt, <cite>La Lettre</cite>, 1890-1891. Elle, elle devra attendre la réponse.',
     list: {
-      cost: ['Combien coûtez-vous ?', 'Rien. Et chez moi, il n’y a rien à acheter non plus.'],
+      cost: [
+        'C’est gratuit ?',
+        'Moi, oui, et il n’y a rien à acheter plus tard. Mais il me faut une IA, et c’est un compte à part. Gemini est gratuit, avec une limite qui se renouvelle chaque semaine. Pour ChatGPT ou Claude, il faut un abonnement payant.',
+      ],
       ai: [
-        'Quelle IA me faut-il ?',
-        'Je n’ai pas d’IA à moi, vous vous connectez donc avec la vôtre. Avec Gemini, un compte Google ordinaire suffit. ChatGPT et Claude demandent un abonnement payant, et vos questions comptent dans ses limites. <a href="page:get-started#ai">Laquelle choisir</a>',
+        'Vous marchez avec quelle IA ?',
+        'Gemini, Claude ou ChatGPT, au choix. Vous vous connectez avec votre compte à vous. Pour un autre modèle, avec une clé API ou installé sur votre ordinateur, il faut passer par un logiciel, OpenCode.',
       ],
       directly: [
-        'Pourquoi pas juste ChatGPT ?',
-        'Vous pouvez. Mais avec moi, le livre est ouvert juste à côté, vous montrez une ligne ou une figure sans rien copier, et je renvoie à la page dont je parle.',
+        'J’ai déjà ChatGPT. Pourquoi vous ?',
+        'Gardez-le, je marche avec. Mais ici, la page est ouverte à côté : vous sélectionnez une ligne ou vous encadrez une formule, et vous demandez, sans rien copier. On lit aussi le chapitre ensemble, je vous interroge sur vos pages, et ce que vous ratez revient plus tard dans une autre question.',
       ],
-      wrong: [
-        'Avez-vous toujours raison ?',
-        'Non. Et quand je me trompe, j’ai l’air tout aussi sûre de moi. C’est pour cela que je renvoie à la page. Allez voir.',
+      work: [
+        'Vous corrigez mes exercices ?',
+        'Oui. Donnez-moi une photo de votre feuille, et je reprends les étapes une par une. Je vous aide d’abord à trouver l’erreur vous-même. Si vous ne la voyez pas, je vous fais un dessin, directement sur la feuille.',
       ],
       opens: [
-        'Que pouvez-vous ouvrir ?',
-        'Des PDF, des livres numériques, des scans, des photos de pages, des diapositives, des fichiers Word et des pages web.',
+        'Quels fichiers pouvez-vous ouvrir ?',
+        'PDF, Word, livres numériques, diapositives, pages web, et même des pages scannées ou prises en photo. Par contre, ni audio, ni vidéo, ni tableurs. Et pas de livres protégés contre la copie, comme la plupart de ceux qu’on achète sur Kindle.',
       ],
-      'opens-not': [
-        'Qu’est-ce que vous n’ouvrez pas ?',
-        'Les livres protégés contre la copie, c’est-à-dire la plupart de ceux de la boutique Kindle. Seule l’application de la boutique peut les ouvrir. Et je ne sais ni écouter, ni regarder une vidéo, ni lire une feuille de calcul.',
+      scans: [
+        'Et les vieux livres scannés ?',
+        'Oui. Vous sélectionnez une ligne sur la page scannée et vous demandez, comme dans n’importe quel livre. Si l’image n’est pas nette, encadrez la ligne, et je la regarde.',
       ],
       languages: [
-        'Vous parlez ma langue ?',
-        'Je réponds dans la langue de votre message, et vos livres peuvent être dans n’importe laquelle. Mes menus sont en français, en anglais et en arabe.',
+        'Vous parlez quelles langues ?',
+        'Écrivez-moi dans votre langue, je vous réponds dans la même. Le livre peut être dans une autre : vous pouvez lire en russe et me poser vos questions en français. Les menus, eux, sont en français, en anglais ou en arabe.',
+      ],
+      offline: [
+        'Ça marche sans Internet ?',
+        'Pour lire, surligner et prendre des notes, oui. Pour me poser une question, il faut Internet, sauf si votre IA tourne sur votre ordinateur.',
       ],
       phone: [
-        'Et sur téléphone ?',
-        'Non, ni sur une tablette. Il me faut un ordinateur, sous Windows, macOS ou Linux.',
+        'Et sur mon téléphone ?',
+        'Non, et sur tablette non plus. Il me faut un ordinateur : Windows, macOS ou Linux, les trois me vont.',
+      ],
+      wrong: [
+        'Vous ne vous trompez jamais ?',
+        'Si, et le pire, c’est que j’ai l’air tout aussi sûre de moi. C’est pour ça que je mets un lien vers la page dans ma réponse : vous lisez, et vous jugez vous-même.',
       ],
       files: [
-        'Que faites-vous de mes fichiers ?',
-        'Ils restent sur votre ordinateur. Quand vous me demandez quelque chose, les pages nécessaires sont envoyées à l’IA que vous avez choisie, et parfois vos notes, vos surlignages, des discussions précédentes, vos réponses aux quiz ou la liste des pages que vous avez ouvertes. Dans la discussion, vous voyez quelles pages j’ai lues.',
-      ],
-      others: [
-        'Qui d’autre voit mes fichiers ?',
-        'L’entreprise qui est derrière l’IA que vous avez choisie, selon les conditions de votre compte. Certains comptes l’autorisent à entraîner ses modèles avec ce que vous envoyez, sauf si vous désactivez l’option. Personne d’autre : je n’ai ni comptes, ni serveur qui garde quoi que ce soit. <a href="page:privacy">Tout ce qui est envoyé</a>',
-      ],
-      source: [
-        'Êtes-vous open source ?',
-        `Oui. Tout le monde peut <a href="${REPO}">lire mon code</a>, le modifier et le transmettre, sous <a href="${REPO}/blob/main/LICENSE">licence MIT</a>.`,
+        'Qui peut voir mes fichiers ?',
+        'L’IA que vous avez choisie, et seulement ce qu’il lui faut pour vous aider. Le reste ne quitte pas votre ordinateur : chez moi, ni inscription ni serveur. Avec certains comptes, elle peut s’entraîner sur ce qu’elle reçoit, mais ça se désactive. <a href="page:privacy">Ce que j’envoie exactement</a>',
       ],
       abandoned: [
         'Et si vous disparaissez un jour ?',
-        'Vos fichiers seront toujours sur votre ordinateur, et vos notes et vos discussions peuvent être enregistrées en texte brut, que n’importe quel programme ouvre. Mon code reste public, pour que quelqu’un d’autre puisse continuer.',
+        `Vos fichiers sont sur votre ordinateur, ils y restent. Vous pouvez enregistrer vos notes et nos discussions en texte simple, pour les relire sans moi. Et comme <a href="${REPO}">mon code est public</a>, sous <a href="${REPO}/blob/main/LICENSE">licence MIT</a>, quelqu’un d’autre peut prendre la suite.`,
       ],
       warning: [
-        'Pourquoi Windows se méfie-t-il ?',
-        'Il ne me connaît pas. Un certificat pour Windows est payant, et personne n’en a acheté. <a href="page:get-started#windows">Comment m’ouvrir quand même</a>. Un Mac demande seulement une fois avant de m’ouvrir.',
+        'Windows vous bloque, c’est normal ?',
+        'Oui. Windows se méfie des applications qui n’ont pas de certificat payant, et je n’en ai pas. Pour me lancer quand même, <a href="page:get-started#windows">suivez ces étapes</a>. Sur Mac, vous aurez juste à confirmer la première fois.',
       ],
       broken: [
-        'Quelque chose ne marche pas ?',
-        `Ouvrez les paramètres et choisissez Signaler un problème, à la fin de Général. Si je ne m’ouvre même pas, écrivez à <a href="mailto:${CONTACT}">${CONTACT}</a>. C’est quelqu’un qui vous lira, pas moi.`,
+        'Et si ça ne marche pas ?',
+        `Dites-le à Mehdi, l’humain qui me développe : c’est lui qui lit les messages. Dans les paramètres, page « Général », tout en bas, cliquez sur « Signaler un problème ». Si je ne démarre même pas, écrivez à <a href="mailto:${CONTACT}">${CONTACT}</a>.`,
       ],
       name: [
-        'Qui vous a donné ce nom ?',
-        'Mehdi, qui me développe et aime les chansons de Fairuz, la chanteuse libanaise. Le mot veut aussi dire turquoise en arabe, et ma pierre en est une.',
+        'Pourquoi « Fairuz » ?',
+        'Comme Fairouz, la chanteuse libanaise. En arabe, le mot veut aussi dire « turquoise ». Regardez bien mon logo, il y en a une dedans.',
       ],
     },
   },

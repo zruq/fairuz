@@ -498,65 +498,68 @@ export const en = {
     /**
      * What somebody asks, and what Fairuz says to that, as “I”. Each has an address of its own, like
      * `/questions/#cost`, so the first word never changes. They stand in two columns, the first of
-     * them a little longer: what it is and works with, then whether to trust it, and help.
+     * them one longer: what it is and works with, then whether to trust it, and help.
      */
     list: {
-      cost: ['What do you cost?', 'Nothing. And there is nothing to buy inside me either.'],
+      cost: [
+        'What do you cost?',
+        'Nothing, and there is nothing to buy later. But I need an AI, and that is an account of its own. Gemini is free, with a limit that starts anew every week. ChatGPT and Claude need a paid plan.',
+      ],
       ai: [
-        'Which AI do I need?',
-        'I bring no AI of my own, so you sign in with yours. Gemini works with a normal Google account, ChatGPT and Claude need a paid plan, and what you ask me counts there. <a href="page:get-started#ai">Which one to choose</a>',
+        'Which AI do you work with?',
+        'Gemini, Claude or ChatGPT, and one of them is enough. You sign in with your own account. Any other model, with an API key or on your own computer, works through OpenCode.',
       ],
       directly: [
-        'Why not ask ChatGPT directly?',
-        'You can. But I have your book open beside you, I link to the page I mean, and next year your notes are still at the line they are about.',
+        'I have ChatGPT. Why you?',
+        'Keep it, I work with it. But here your book is open beside us: select a line, or draw a box around a formula, and ask, with nothing to copy. We also read the chapter together, I ask you questions from your own pages, and what you get wrong comes back later in a new one.',
       ],
-      wrong: [
-        'Are you always right?',
-        'No. And when I am wrong, I sound just as sure. That is why I link to the page. Look there.',
+      work: [
+        'Do you check my work?',
+        'Yes. Give me a photo of your paper, and I go over it step by step. First I help you find the mistake yourself. If you don’t see it, I draw it for you, right on the paper.',
       ],
       opens: [
-        'What can you open?',
-        'PDFs, e-books, scans, photos of pages, slides, Word files and web pages.',
+        'Which files can you open?',
+        'PDFs, Word files, e-books, slides, web pages, and photos of pages. But no audio, no video and no spreadsheets. And no copy-protected books, such as most of those from the Kindle store.',
       ],
-      'opens-not': [
-        'What can’t you open?',
-        'Copy-protected books, which are most of the books from the Kindle store. Only the store’s own app can open those. And I can’t listen, watch or read spreadsheets.',
+      scans: [
+        'And old, scanned books?',
+        'Yes. Select a line on the scanned page and ask, as in any other book. If the picture isn’t clear, draw a box around the line, and I look at it.',
       ],
       languages: [
-        'Do you speak my language?',
-        'I answer in the one you write in, and your books can be in any. My menus are in English, French and Arabic.',
+        'Which languages do you speak?',
+        'Write to me in yours, and I answer in it. The book can be in another one: you can read in Russian and ask me in English. My menus are in English, French and Arabic.',
+      ],
+      offline: [
+        'Do you work without internet?',
+        'For reading, highlighting and taking notes, yes. To ask me something you need it, unless your AI runs on your own computer.',
       ],
       phone: [
-        'Do you run on my phone?',
-        'No, nor on a tablet. I need a computer, with Windows, macOS or Linux.',
+        'And on my phone?',
+        'No, nor on a tablet. I need a computer: Windows, macOS or Linux, I like all three.',
+      ],
+      wrong: [
+        'Are you ever wrong?',
+        'Yes, and when I am, I sound just as sure. That is why I link to the page. Open it and see for yourself, above all before an exam.',
       ],
       files: [
-        'What do you do with my files?',
-        'They stay on your computer. When you ask me for something, the pages it takes go to the AI you chose, and sometimes your notes, highlights, earlier chats, quiz answers, or which pages you had open. In the chat you see which pages I read.',
-      ],
-      others: [
-        'Who else sees my files?',
-        'The company behind the AI you chose, under the terms of your account there. Some accounts let it learn from what you send, unless you switch that off. Nobody else does: I have no accounts, and no server that keeps anything. <a href="page:privacy">Everything that goes out</a>',
-      ],
-      source: [
-        'Are you open source?',
-        `Yes. Anyone can <a href="${REPO}">read my code</a>, change it and pass it on, under the <a href="${REPO}/blob/main/LICENSE">MIT license</a>.`,
+        'Who can see my files?',
+        'They stay on your computer, and none of them come to us. But what I need to help you, such as the page you ask about, goes to the AI you chose, under the terms of your account. Some accounts let the company learn from it, and you can switch that off. <a href="page:privacy">What exactly is sent?</a>',
       ],
       abandoned: [
         'What if you are gone one day?',
-        'Then your files are still on your computer, and your notes and chats can be saved as plain text that any program opens. My code stays public, so somebody else can go on with me.',
+        `Your files are on your computer, and they stay there. You can save your notes and our chats as plain text, to read without me. And <a href="${REPO}">my code is public</a>, under the <a href="${REPO}/blob/main/LICENSE">MIT license</a>, so somebody else can go on.`,
       ],
       warning: [
-        'Why does Windows warn me?',
-        'It doesn’t know me. A certificate for Windows costs money, and nobody has paid for one. <a href="page:get-started#windows">How to open me anyway</a>. A Mac only asks once before it opens me.',
+        'Windows warns me. Is that normal?',
+        'Yes. Windows is wary of apps without a certificate, which costs money, and I have none. To open me anyway, <a href="page:get-started#windows">follow these steps</a>. A Mac only asks you once.',
       ],
       broken: [
         'What if something breaks?',
-        `Open the settings and choose Report a problem, at the end of General. If I don’t even open, write to <a href="mailto:${CONTACT}">${CONTACT}</a>. A person reads that, not me.`,
+        `Tell Mehdi, the human who makes me and reads every message. Open the settings and choose Report a problem, at the end of General. If I don’t even open, write to <a href="mailto:${CONTACT}">${CONTACT}</a>.`,
       ],
       name: [
-        'Who gave you that name?',
-        'Mehdi, who makes me and loves the songs of Fairuz, the Lebanese singer. The word is also Arabic for turquoise, which is what my stone is.',
+        'Why are you called Fairuz?',
+        'After Fairuz, the Lebanese singer. The word is also Arabic for turquoise, and there is one in my logo. I don’t sing, though.',
       ],
     },
   },
