@@ -1,6 +1,6 @@
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { chmodSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { homedir } from 'node:os';
-import { join } from 'node:path';
+import { dirname, join } from 'node:path';
 import type { ProviderDescriptor, ProviderId, SetupProviderId } from '@fairuz/contracts';
 import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vite-plus/test';
 import { createFairuzServer, type RunningFairuzServer } from '../server.ts';
@@ -192,6 +192,103 @@ printf %s '${tools}:/usr/bin:/bin' > '${home}/profile'`;
       message: { params: { version: '3.0.0' } },
     });
     expect(resolveCliBinary('codex')).toBe(join(vendorFolder(), 'codex'));
+  }, 20_000);
+
+  it('notes what it installed, and not what the learner had there before', async () => {
+    const tools = join(home, 'nothing-here');
+    setProfile(tools);
+    startLoginShellPath();
+    await loginShellPathReady();
+    const noted = (target: RunningFairuzServer, cli: string) =>
+      existsSync(join(target.paths.dataDir, 'installed-tools', cli));
+    rmSync(join(vendorFolder(), 'claude'), { force: true });
+    writeCli(vendorFolder(), 'agy', null);
+    const running = await startServer();
+    writeCli(join(home, 'download'), 'claude', '4.0.0');
+    writeCli(join(home, 'download'), 'agy', '4.0.0');
+    installer = `cp '${home}/download/claude' '${home}/download/agy' '${vendorFolder()}'`;
+
+    // The installer of one writes both here, so that each is there afterwards.
+    expect(await install(running, 'antigravity_cli')).toMatchObject({ phase: 'succeeded' });
+    expect(noted(running, 'agy')).toBe(false);
+
+    rmSync(join(vendorFolder(), 'claude'));
+    expect(await install(running, 'claude_code')).toMatchObject({ phase: 'succeeded' });
+    expect(noted(running, 'claude')).toBe(true);
+  }, 20_000);
+
+  it('uninstalls only what it installed, and leaves chats and the sign-in', async () => {
+    setProfile(join(home, 'nothing-here'));
+    startLoginShellPath();
+    await loginShellPathReady();
+    const [codex, claude] = ['codex', 'claude'].map((cli) => join(vendorFolder(), cli));
+    const program = join(home, '.codex/packages/standalone/releases/1/codex');
+    const own = [join(home, '.codex/auth.json'), join(home, '.codex/sessions/chat.jsonl')];
+    rmSync(codex!, { force: true });
+    writeCli(vendorFolder(), 'claude', '5.0.0');
+    for (const file of own) {
+      mkdirSync(dirname(file), { recursive: true });
+      writeFileSync(file, 'theirs');
+    }
+    writeCli(join(home, 'download'), 'codex', '5.0.0');
+    installer = `mkdir -p '${dirname(program)}'; cp '${home}/download/codex' '${program}'; ln -s '${program}' '${codex}'`;
+    const running = await startServer();
+    const canUninstall = (id: SetupProviderId) => running.setup.support(id).canUninstall;
+    const uninstall = async (id: SetupProviderId) => {
+      running.setup.uninstall(id);
+      await waitUntil(() => running.setup.get(id).phase !== 'running');
+      return running.setup.get(id);
+    };
+    await install(running, 'codex_cli');
+    expect([canUninstall('codex_cli'), canUninstall('claude_code')]).toEqual([true, false]);
+
+    // As when Windows keeps a program that is open.
+    chmodSync(vendorFolder(), 0o500);
+    try {
+      expect(await uninstall('codex_cli')).toMatchObject({
+        phase: 'failed',
+        message: { code: 'uninstall_failed', params: { tool: 'Codex' } },
+      });
+    } finally {
+      chmodSync(vendorFolder(), 0o700);
+    }
+    expect([existsSync(program), canUninstall('codex_cli')]).toEqual([true, true]);
+
+    expect(await uninstall('codex_cli')).toMatchObject({
+      operation: 'uninstall',
+      phase: 'succeeded',
+    });
+    expect([existsSync(codex!), existsSync(program), canUninstall('codex_cli')]).toEqual([
+      false,
+      false,
+      false,
+    ]);
+    expect(own.every((file) => existsSync(file))).toBe(true);
+
+    running.setup.uninstall('claude_code');
+    expect(running.setup.get('claude_code').phase).toBe('idle');
+    expect(existsSync(claude!)).toBe(true);
+
+    // Gone for a moment, as when it updates itself, it is still the one from Fairuz.
+    await install(running, 'codex_cli');
+    rmSync(codex!);
+    rmSync(join(home, '.codex/packages/standalone'), { recursive: true });
+    expect(canUninstall('codex_cli')).toBe(false);
+    writeCli(vendorFolder(), 'codex', '6.0.0');
+    expect(canUninstall('codex_cli')).toBe(true);
+    // Removed by hand, it is forgotten, and the next one is theirs.
+    rmSync(codex!);
+    running.setup.uninstall('codex_cli');
+    writeCli(vendorFolder(), 'codex', '6.0.0');
+    expect(canUninstall('codex_cli')).toBe(false);
+    rmSync(codex!);
+
+    // An install that failed halfway leaves no command, and hundreds of megabytes.
+    installer = `mkdir -p '${dirname(program)}'; cp '${home}/download/codex' '${program}'; exit 1`;
+    expect(await install(running, 'codex_cli')).toMatchObject({ phase: 'failed' });
+    expect(canUninstall('codex_cli')).toBe(true);
+    await uninstall('codex_cli');
+    expect(existsSync(program)).toBe(false);
   }, 20_000);
 
   it('prefers the learner’s own CLI until it breaks, also after a restart', async () => {

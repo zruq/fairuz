@@ -88,6 +88,33 @@ async function startServer(options: (dir: string) => Partial<FairuzServerOptions
 
 const posixOnly = it.skipIf(process.platform === 'win32');
 
+describe('stopping what one AI is doing', () => {
+  posixOnly('ends its programs, and leaves those of the others alone', async () => {
+    const { server, pidFile, newThread } = await startServer();
+    const ask = async (providerId: 'antigravity_cli' | 'claude_code') => {
+      const before = readPids(pidFile);
+      await server.providers.sendMessage({
+        content: 'Explain this',
+        captureIds: [],
+        threadId: newThread().id,
+        providerId,
+      });
+      await waitUntil(() => readPids(pidFile).length === before.length + 2);
+      return readPids(pidFile).slice(before.length);
+    };
+    const [agy, claude] = [await ask('antigravity_cli'), await ask('claude_code')];
+    // As when the program of one is uninstalled.
+    let wasRefused = false;
+    await server.providers.closeProvider('antigravity_cli', async () => {
+      await waitUntil(() => !agy.some(isAlive), 4000);
+      await ask('antigravity_cli').catch(() => (wasRefused = true));
+    });
+    expect(wasRefused).toBe(true);
+    expect(claude.every(isAlive)).toBe(true);
+    await ask('antigravity_cli');
+  });
+});
+
 describe('server shutdown', () => {
   posixOnly(
     'kills CLIs and installers that ignore SIGTERM, with their children, and keeps partial answers',

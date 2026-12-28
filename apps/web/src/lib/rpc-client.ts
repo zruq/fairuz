@@ -1295,6 +1295,11 @@ export class FairuzRpcClient {
       .state;
   }
 
+  async uninstallProvider(providerId: SetupProviderId): Promise<ProviderSetupState> {
+    return ProviderSetupResultSchema.parse(await this.call('providers.uninstall', { providerId }))
+      .state;
+  }
+
   async submitProviderSignInCode(
     providerId: SetupProviderId,
     code: string,

@@ -1024,10 +1024,11 @@ type ProviderSetupAction =
   | { kind: 'install'; providerId: SetupProviderId }
   | { kind: 'signIn'; providerId: SetupProviderId }
   | { kind: 'signOut'; providerId: SetupProviderId }
+  | { kind: 'uninstall'; providerId: SetupProviderId }
   | { kind: 'submitCode'; providerId: SetupProviderId; code: string }
   | { kind: 'cancel'; providerId: SetupProviderId };
 
-/** Installs, signs in or out, or stops that; progress arrives as server events. */
+/** Installs or uninstalls, signs in or out, or stops that; progress arrives as server events. */
 export function useProviderSetupMutation() {
   const queryClient = useQueryClient();
   return useMutation({
@@ -1041,9 +1042,11 @@ export function useProviderSetupMutation() {
             ? await client.signInProvider(action.providerId)
             : action.kind === 'signOut'
               ? await client.signOutProvider(action.providerId)
-              : action.kind === 'submitCode'
-                ? await client.submitProviderSignInCode(action.providerId, action.code)
-                : await client.cancelProviderSetup(action.providerId);
+              : action.kind === 'uninstall'
+                ? await client.uninstallProvider(action.providerId)
+                : action.kind === 'submitCode'
+                  ? await client.submitProviderSignInCode(action.providerId, action.code)
+                  : await client.cancelProviderSetup(action.providerId);
       queryClient.setQueryData<ProviderSetupState[]>(queryKeys.providerSetup, (prev) => {
         const current = prev?.find((s) => s.providerId === state.providerId);
         // A server event may already have moved this provider on.

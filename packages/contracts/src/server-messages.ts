@@ -194,7 +194,7 @@ export const SERVER_MESSAGE_PARAMS = {
   antigravity_turbo_mode: z.object({ path: z.string().min(1) }),
   antigravity_outside_access: none,
 
-  // Installing a provider's CLI and signing in
+  // Installing a provider's CLI, signing in, and the way back
   setup_checking: tool,
   setup_already_installed: tool.extend({ version: z.string().nullable() }),
   /** `account` is set when the tool is named differently from the account it signs in to. */
@@ -226,6 +226,8 @@ export const SERVER_MESSAGE_PARAMS = {
   sign_in_code_not_expected: none,
   sign_out_running: account,
   sign_out_failed: account,
+  uninstall_running: tool,
+  uninstall_failed: tool,
 
   // Approval dialog
   permission_edit_files: z.object({ count, files: z.string() }),

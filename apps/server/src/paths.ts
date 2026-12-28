@@ -103,6 +103,8 @@ export interface FairuzStoragePaths {
   printingDir: string;
   /** LibreOffice, when Fairuz set it up. */
   officeDir: string;
+  /** An empty file for each AI tool that Fairuz installed. It is about this computer, so no backup has it. */
+  installedToolsDir: string;
   exportsDir: string;
   profilePath: string;
   workspacesDir: string;
@@ -159,6 +161,7 @@ export function resolveStoragePaths(options: {
   const originalsDir = join(dataDir, 'library', 'originals');
   const printingDir = join(dataDir, 'printing');
   const officeDir = join(dataDir, 'libreoffice');
+  const installedToolsDir = join(dataDir, 'installed-tools');
   const exportsDir = join(dataDir, 'exports');
   const profilePath = join(dataDir, 'profile.md');
   const workspacesDir = join(dataDir, 'workspaces');
@@ -187,6 +190,7 @@ export function resolveStoragePaths(options: {
     originalsDir,
     printingDir,
     officeDir,
+    installedToolsDir,
     exportsDir,
     profilePath,
     workspacesDir,

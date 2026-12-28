@@ -76,6 +76,7 @@ function makeService(
   const marker = join(dir, 'installed');
   const service = new ProviderSetupService({
     emit: (state) => events.push(state),
+    installedToolsDir: join(dir, 'installed-tools'),
     platform: 'linux',
     resolveCli: () => process.execPath,
     cliArgsPrefix: [cliPath],

@@ -222,6 +222,7 @@ interface PendingPermission {
 interface ActiveTurn {
   turnId: string;
   threadId: string;
+  providerId: ProviderId;
   started: boolean;
   suppressed: boolean;
   /** Stop was pressed: the turn is winding down and a retry may wait briefly for it. */
@@ -480,11 +481,15 @@ export class ProviderManager {
   private readonly adapters = new Map<ProviderId, ProviderAdapter>();
   private readonly activeTurns = new Map<string, ActiveTurn>();
   /** One-shot generations that are running, with the project each is for. */
-  private readonly activeTextGenerations = new Map<ProviderTurnHandle, string>();
+  private readonly activeTextGenerations = new Map<
+    ProviderTurnHandle,
+    { projectId: string; providerId: ProviderId }
+  >();
   /** Text generations from the moment they are asked for, before there is a handle to stop. */
   private textGenerationCount = 0;
   /** Projects being deleted: nothing starts in them. */
   private readonly closedProjects = new Set<string>();
+  private readonly closedProviders = new Set<ProviderId>();
   /** The providers whose CLI Fairuz finds by itself (tests point the others at fakes). */
   private readonly vendorClis = new Map<ProviderId, VendorCli>();
   private readonly pendingPermissions = new Map<string, PendingPermission>();
@@ -828,6 +833,7 @@ export class ProviderManager {
     await this.readyToSpawn();
     await this.nameFirstModel(providerId);
     throwIfStopped();
+    this.requireOpenProvider(providerId);
     let lastError: UserFacingError | null = null;
     const { model, effort } = this.resolveModelChoice({ ...input, providerId });
     const toldByLearner = this.toldByLearner(input.projectId).section;
@@ -861,15 +867,15 @@ export class ProviderManager {
       },
     );
 
-    this.activeTextGenerations.set(handle, input.projectId);
+    this.activeTextGenerations.set(handle, { projectId: input.projectId, providerId });
     const stop = () => {
       handle.cancel().catch(() => {
         // It ends by itself then, and what it says is dropped.
       });
     };
     signal?.addEventListener('abort', stop, { once: true });
-    // The server began to stop while the provider was starting, or the learner stopped it.
-    if (this.shuttingDown || signal?.aborted) stop();
+    // The server began to stop while the provider was starting, or the learner stopped or uninstalled it.
+    if (this.shuttingDown || signal?.aborted || this.closedProviders.has(providerId)) stop();
     try {
       // Its project may have been deleted while the provider was starting.
       if (this.closedProjects.has(input.projectId) || !this.db.hasProject(input.projectId)) {
@@ -932,6 +938,40 @@ export class ProviderManager {
     return true;
   }
 
+  /**
+   * Stops all that one AI is doing, as the Stop button does, and lets nothing of it start while `remove`
+   * takes its program away.
+   */
+  async closeProvider(providerId: ProviderId, remove: () => Promise<void>): Promise<void> {
+    this.closedProviders.add(providerId);
+    try {
+      const turns = [...this.activeTurns.values()].filter((turn) => turn.providerId === providerId);
+      const generations = [...this.activeTextGenerations]
+        .filter(([, of]) => of.providerId === providerId)
+        .map(([handle]) => handle);
+      const ended = Promise.allSettled([
+        ...turns.map(({ threadId, turnId }) => this.cancelTurn(threadId, turnId)),
+        ...generations.map((handle) => handle.cancel()),
+        ...turns.map(({ completion }) => completion),
+        ...generations.map(({ done }) => done),
+      ]);
+      await settlesWithin(ended, STOP_WAIT_MS);
+      await remove();
+    } finally {
+      this.closedProviders.delete(providerId);
+    }
+  }
+
+  private requireOpenProvider(providerId: ProviderId): void {
+    if (this.closedProviders.has(providerId)) {
+      throw userError(
+        'provider_unavailable',
+        { provider: providerId },
+        `The provider is being uninstalled: ${providerId}`,
+      );
+    }
+  }
+
   private requireOpenProject(projectId: string): void {
     if (this.closedProjects.has(projectId) || !this.db.hasProject(projectId)) {
       throw userError('project_not_found', {}, `Project not found: ${projectId}`);
@@ -946,7 +986,7 @@ export class ProviderManager {
     this.closedProjects.add(projectId);
     try {
       const generations = Array.from(this.activeTextGenerations)
-        .filter(([, of]) => of === projectId)
+        .filter(([, of]) => of.projectId === projectId)
         .map(([handle]) => handle);
       await Promise.all([
         this.cancelTurnsWhere((id) => this.db.getThread(id)?.projectId === projectId),
@@ -2477,6 +2517,7 @@ export class ProviderManager {
 
     const activeEntry: ActiveTurn = {
       turnId,
+      providerId: input.providerId,
       threadId: thread.id,
       started: false,
       suppressed: false,
@@ -2670,6 +2711,7 @@ export class ProviderManager {
       }
 
       await this.readyToSpawn();
+      this.requireOpenProvider(input.providerId);
       handle = await adapter.startTurn(
         {
           turnId,
@@ -2753,7 +2795,9 @@ export class ProviderManager {
     if (activeEntry.suppressed)
       return abandonTurn(userError('chat_deleted', {}, 'This chat was deleted.'));
     // Stopped while it was starting, when there was nothing to stop yet.
-    if (activeEntry.cancelRequested) handle.cancel().catch(() => {});
+    if (activeEntry.cancelRequested || this.closedProviders.has(input.providerId)) {
+      handle.cancel().catch(() => {});
+    }
 
     let userMessage: ThreadMessage;
     try {

@@ -636,6 +636,11 @@ msgstr "{tool} is installed (v{version})."
 msgid "{tool} is installed."
 msgstr "{tool} is installed."
 
+#. e.g. “Codex is the app that Fairuz uses for ChatGPT.”
+#: src/components/settings/provider-row.tsx
+msgid "{tool} is the app that Fairuz uses for {account}."
+msgstr "{tool} is the app that Fairuz uses for {account}."
+
 #: src/lib/server-messages.ts
 msgid "{tool} isn’t installed yet. Install it first."
 msgstr "{tool} isn’t installed yet. Install it first."
@@ -2109,6 +2114,10 @@ msgstr "Couldn’t suggest something to remember"
 #: src/lib/tool-labels.ts
 msgid "Couldn’t suggest what to do next"
 msgstr "Couldn’t suggest what to do next"
+
+#: src/lib/server-messages.ts
+msgid "Couldn’t uninstall {tool} completely. It may still be open. Close it, then try again."
+msgstr "Couldn’t uninstall {tool} completely. It may still be open. Close it, then try again."
 
 #: src/lib/tool-labels.ts
 msgid "Couldn’t write down what Fairuz learned about your files"
@@ -4861,6 +4870,11 @@ msgstr "Order: {order}"
 msgid "Original"
 msgstr "Original"
 
+#. Before an AI app is uninstalled, such as Codex
+#: src/components/settings/provider-row.tsx
+msgid "Other apps on this computer won’t be able to use it either. Your chats and your sign-in stay."
+msgstr "Other apps on this computer won’t be able to use it either. Your chats and your sign-in stay."
+
 #: src/components/search-palette.tsx
 msgid "Other projects"
 msgstr "Other projects"
@@ -7398,6 +7412,22 @@ msgstr "Undo Fairuz’s change?"
 #: src/components/settings/shortcuts-page.tsx
 msgid "Undo or redo what you drew"
 msgstr "Undo or redo what you drew"
+
+#: src/components/settings/provider-row.tsx
+msgid "Uninstall"
+msgstr "Uninstall"
+
+#: src/components/settings/provider-row.tsx
+msgid "Uninstall {tool}"
+msgstr "Uninstall {tool}"
+
+#: src/components/settings/provider-row.tsx
+msgid "Uninstall {tool}?"
+msgstr "Uninstall {tool}?"
+
+#: src/lib/server-messages.ts
+msgid "Uninstalling {tool}…"
+msgstr "Uninstalling {tool}…"
 
 #: src/components/artifacts/artifact-menu.tsx
 #: src/components/chat/chat-header.tsx

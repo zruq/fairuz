@@ -636,6 +636,11 @@ msgstr "ثُبِّت {tool} (v{version})."
 msgid "{tool} is installed."
 msgstr "ثُبِّت {tool}."
 
+#. e.g. “Codex is the app that Fairuz uses for ChatGPT.”
+#: src/components/settings/provider-row.tsx
+msgid "{tool} is the app that Fairuz uses for {account}."
+msgstr "{tool} هو التطبيق الذي يستخدمه فيروز مع {account}."
+
 #: src/lib/server-messages.ts
 msgid "{tool} isn’t installed yet. Install it first."
 msgstr "لم يُثبَّت {tool} بعد. ثبّته أولًا."
@@ -2109,6 +2114,10 @@ msgstr "تعذّر اقتراح شيء ليتذكّره"
 #: src/lib/tool-labels.ts
 msgid "Couldn’t suggest what to do next"
 msgstr "تعذّر اقتراح ما يمكنك فعله بعد ذلك"
+
+#: src/lib/server-messages.ts
+msgid "Couldn’t uninstall {tool} completely. It may still be open. Close it, then try again."
+msgstr "تعذّرت إزالة {tool} بالكامل. ربما ما زال مفتوحًا. أغلقه ثم حاول من جديد."
 
 #: src/lib/tool-labels.ts
 msgid "Couldn’t write down what Fairuz learned about your files"
@@ -4861,6 +4870,11 @@ msgstr "الترتيب: {order}"
 msgid "Original"
 msgstr "الأصلي"
 
+#. Before an AI app is uninstalled, such as Codex
+#: src/components/settings/provider-row.tsx
+msgid "Other apps on this computer won’t be able to use it either. Your chats and your sign-in stay."
+msgstr "لن تستطيع التطبيقات الأخرى على هذا الحاسوب استخدامه بعد ذلك. أما محادثاتك وتسجيل دخولك فتبقى."
+
 #: src/components/search-palette.tsx
 msgid "Other projects"
 msgstr "مواد أخرى"
@@ -7398,6 +7412,22 @@ msgstr "التراجع عن تعديل فيروز؟"
 #: src/components/settings/shortcuts-page.tsx
 msgid "Undo or redo what you drew"
 msgstr "التراجع عمّا رسمته أو إعادته"
+
+#: src/components/settings/provider-row.tsx
+msgid "Uninstall"
+msgstr "إزالة التطبيق"
+
+#: src/components/settings/provider-row.tsx
+msgid "Uninstall {tool}"
+msgstr "إزالة {tool}"
+
+#: src/components/settings/provider-row.tsx
+msgid "Uninstall {tool}?"
+msgstr "هل تريد إزالة {tool}؟"
+
+#: src/lib/server-messages.ts
+msgid "Uninstalling {tool}…"
+msgstr "جارٍ إزالة {tool}…"
 
 #: src/components/artifacts/artifact-menu.tsx
 #: src/components/chat/chat-header.tsx

@@ -50,6 +50,10 @@ People use their own account, under its terms: [Anthropic](https://www.anthropic
 
 **Installing and signing in** (`setup-service.ts`) run the company's own script and command, after a click. The script is downloaded first and run then. In the usual `curl … | bash`, a failed download gives the shell nothing to do, which counts as success.
 
+**Uninstalling a tool.** The scripts leave nothing under **Apps** in the settings of Windows, so people don't find what they got. Fairuz notes each tool that it installed itself, unless there was a copy in that place before, and forgets it at the next start once the tool is gone. Only for those the settings have **Uninstall** (`uninstall-cli.ts`).
+
+Only the program is removed. Chats, settings and the sign-in stay in the folder of the company, because other apps may use them too, and so does what the scripts put into the `PATH`. Where the files are comes from [Claude's own page](https://code.claude.com/docs/en/setup#uninstall-claude-code), and for the others from their install scripts (2026-12-28).
+
 **Stopping** ends the program and everything it started. On Linux and macOS a small guard process does that even when the server crashes. A sign-in is the exception: only the command itself is ended, because it may have opened the browser.
 
 **Places in a picture** are counted by each model in its own way (`places-in-pictures.ts`), and a drawing is off when Fairuz takes one for another. Most count in pixels. [Gemini](https://aistudio.google.com/docs/image-understanding#object-detection) counts from 0 to 1000, and says how far down before how far across. Some models get a picture made smaller, and their pixels are of that one: [Claude](https://platform.claude.com/docs/en/build-with-claude/vision-coordinates) before 4.7, and [GPT](https://developers.openai.com/api/docs/guides/images-vision#model-sizing-behavior) 5.4, 5.1, 5, 4.1 and 4o. This is from the companies' own pages, as of 2026-12-27. A model that they say nothing about counts in pixels of what it was sent.

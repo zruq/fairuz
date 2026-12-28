@@ -636,6 +636,11 @@ msgstr "{tool} est installé (v{version})."
 msgid "{tool} is installed."
 msgstr "{tool} est installé."
 
+#. e.g. “Codex is the app that Fairuz uses for ChatGPT.”
+#: src/components/settings/provider-row.tsx
+msgid "{tool} is the app that Fairuz uses for {account}."
+msgstr "{tool} est l’application que Fairuz utilise pour {account}."
+
 #: src/lib/server-messages.ts
 msgid "{tool} isn’t installed yet. Install it first."
 msgstr "{tool} n’est pas encore installé. Installez-le d’abord."
@@ -2109,6 +2114,10 @@ msgstr "Impossible de proposer quelque chose à retenir"
 #: src/lib/tool-labels.ts
 msgid "Couldn’t suggest what to do next"
 msgstr "Impossible de proposer une suite"
+
+#: src/lib/server-messages.ts
+msgid "Couldn’t uninstall {tool} completely. It may still be open. Close it, then try again."
+msgstr "Impossible de désinstaller entièrement {tool}. L’application est peut-être encore ouverte. Fermez-la, puis réessayez."
 
 #: src/lib/tool-labels.ts
 msgid "Couldn’t write down what Fairuz learned about your files"
@@ -4861,6 +4870,11 @@ msgstr "Ordre : {order}"
 msgid "Original"
 msgstr "D’origine"
 
+#. Before an AI app is uninstalled, such as Codex
+#: src/components/settings/provider-row.tsx
+msgid "Other apps on this computer won’t be able to use it either. Your chats and your sign-in stay."
+msgstr "Les autres applications de cet ordinateur ne pourront plus l’utiliser non plus. Vos discussions et votre connexion sont conservées."
+
 #: src/components/search-palette.tsx
 msgid "Other projects"
 msgstr "Autres projets"
@@ -7398,6 +7412,22 @@ msgstr "Annuler la modification de Fairuz ?"
 #: src/components/settings/shortcuts-page.tsx
 msgid "Undo or redo what you drew"
 msgstr "Annuler ou rétablir ce que vous avez dessiné"
+
+#: src/components/settings/provider-row.tsx
+msgid "Uninstall"
+msgstr "Désinstaller"
+
+#: src/components/settings/provider-row.tsx
+msgid "Uninstall {tool}"
+msgstr "Désinstaller {tool}"
+
+#: src/components/settings/provider-row.tsx
+msgid "Uninstall {tool}?"
+msgstr "Désinstaller {tool} ?"
+
+#: src/lib/server-messages.ts
+msgid "Uninstalling {tool}…"
+msgstr "Désinstallation de {tool}…"
 
 #: src/components/artifacts/artifact-menu.tsx
 #: src/components/chat/chat-header.tsx

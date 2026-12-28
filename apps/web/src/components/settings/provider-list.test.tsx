@@ -149,3 +149,55 @@ it('says so when signing out failed, or changed nothing', async () => {
   expect(same.host.textContent).toContain('Claude is still signed in.');
   expect(document.activeElement).toBe(same.leave());
 });
+
+it('uninstalls an app that Fairuz installed, after it asked', async () => {
+  const uninstalled: string[] = [];
+  let shown = claude();
+  const t = await show(
+    [],
+    <>
+      <ProviderList />
+      <Look />
+    </>,
+    {},
+    {
+      listProviders: async () => ({ providers: [shown] }),
+      providerSetupStatus: async () => [],
+      uninstallProvider: async (providerId) => {
+        uninstalled.push(providerId);
+        shown = claude({ available: false, authStatus: 'missing_binary' });
+        return {
+          providerId,
+          operation: 'uninstall',
+          phase: 'succeeded',
+          message: null,
+          signInUrl: null,
+          acceptsCode: false,
+          startedAt: null,
+          updatedAt: new Date().toISOString(),
+        };
+      },
+    },
+  );
+  await settle();
+  // Their own one is not for Fairuz to take away.
+  expect(t.button('Uninstall')).toBeUndefined();
+  shown = { ...shown, setup: { ...shown.setup!, canUninstall: true } };
+  await t.press('Look');
+
+  await settle(() => t.button('Uninstall')!.focus());
+  await t.press('Uninstall');
+  const dialog = document.querySelector('[role="dialog"]')!;
+  expect(dialog.textContent).toContain('Uninstall Claude Code?');
+  expect(dialog.textContent).toContain('Your chats and your sign-in stay.');
+  expect(uninstalled).toEqual([]);
+  const [yes] = [...dialog.querySelectorAll('button')].filter(
+    ({ textContent }) => textContent === 'Uninstall',
+  );
+  await settle(() => yes!.click());
+  await settle();
+  await t.press('Look');
+  expect(uninstalled).toEqual(['claude_code']);
+  expect(t.button('Uninstall')).toBeUndefined();
+  expect(document.activeElement).toBe(t.button('Install'));
+});

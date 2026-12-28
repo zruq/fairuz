@@ -51,6 +51,7 @@ What Fairuz saves is in one folder. For the installed app that is `~/.config/Fai
 | `backups/` | Copies of the database from before an upgrade, or before new code of a plugin ran |
 | `before-restore/` | All that was there before a backup was put back |
 | `libreoffice/` | LibreOffice, if Fairuz got it |
+| `installed-tools/` | An empty file for each AI tool that Fairuz installed, named after its command |
 | `logs/` | Errors, without what people read or wrote |
 | `browser/` | What Chromium keeps for itself |
 

@@ -426,6 +426,9 @@ const WORDING: { [C in ServerMessageCode]: Wording<C> } = {
   sign_in_code_not_expected: () => msg`No sign-in is waiting for a code. Start signing in again.`,
   sign_out_running: ({ account }) => msg`Signing out of ${account}…`,
   sign_out_failed: ({ account }) => msg`Couldn’t sign out of ${account}. Try again.`,
+  uninstall_running: ({ tool }) => msg`Uninstalling ${tool}…`,
+  uninstall_failed: ({ tool }) =>
+    msg`Couldn’t uninstall ${tool} completely. It may still be open. Close it, then try again.`,
 
   permission_edit_files: ({ count, files }) =>
     msg({

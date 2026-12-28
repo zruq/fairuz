@@ -103,6 +103,8 @@ export type SetupProviderId = z.infer<typeof SetupProviderIdSchema>;
 export const ProviderSetupSupportSchema = z.object({
   canInstall: z.boolean(),
   canSignIn: z.boolean(),
+  /** Only what Fairuz installed itself. */
+  canUninstall: z.boolean().default(false),
   /** The vendor's install command, shown so a learner can also run it themselves. */
   installCommand: z.string().nullable(),
   /** Its own page on how to get it, for a system it has no script for. */
@@ -119,7 +121,7 @@ export const ProviderDescriptorSchema = z.object({
 });
 export type ProviderDescriptor = z.infer<typeof ProviderDescriptorSchema>;
 
-export const ProviderSetupOperationSchema = z.enum(['install', 'sign_in', 'sign_out']);
+export const ProviderSetupOperationSchema = z.enum(['install', 'sign_in', 'sign_out', 'uninstall']);
 export type ProviderSetupOperation = z.infer<typeof ProviderSetupOperationSchema>;
 
 export const ProviderSetupPhaseSchema = z.enum([

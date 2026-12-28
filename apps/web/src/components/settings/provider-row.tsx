@@ -9,7 +9,7 @@ import type {
   SetupProviderId,
 } from '@fairuz/contracts';
 import { useIsFetching } from '@tanstack/react-query';
-import { type Ref, useEffect, useId, useRef, useState } from 'react';
+import { type ReactNode, type Ref, useEffect, useId, useRef, useState } from 'react';
 import { PROVIDER_AUTH_LABELS } from '../../lib/labels.ts';
 import { isAwaitingRecheck } from '../../lib/provider-setup.ts';
 import { describeServerMessage } from '../../lib/server-messages.ts';
@@ -50,7 +50,7 @@ const TAGLINES: Record<ProviderId, MessageDescriptor> = {
   }),
 };
 
-/** The app of each account, which signs out with it. */
+/** The app of each account, which signs out with it and can be uninstalled. */
 const TOOLS: Record<SetupProviderId, string> = {
   antigravity_cli: 'Antigravity',
   claude_code: 'Claude Code',
@@ -79,7 +79,7 @@ export function ProviderRow({
   const [checking, setChecking] = useState(false);
   const [actionError, setActionError] = useState<string | null>(null);
   const stepStartedAt = useRef(0);
-  /** When they asked to be signed out, until it is known what came of it. */
+  /** When they asked to be signed out or to uninstall it, until it is known what came of it. */
   const [leavingSince, setLeavingSince] = useState<number | null>(null);
   /** The app said that it signed out, and is signed in. */
   const [isStillIn, setIsStillIn] = useState(false);
@@ -92,6 +92,7 @@ export function ProviderRow({
   const setup = provider.setup;
   const running = setupState?.phase === 'running';
   const { id: setupId, displayName: name } = provider;
+  const tool = TOOLS[setupId];
   const line = t(TAGLINES[provider.id]);
 
   // A step just succeeded and the re-check it triggers has not come back: `health` is still the
@@ -110,6 +111,9 @@ export function ProviderRow({
   // is one for a terminal.
   const showRecheck = idle && (authStatus === 'unknown' || command !== undefined);
   const showSignOut = idle && !!setup?.canSignIn && authStatus === 'ready';
+  const showUninstall = idle && !!setup?.canUninstall;
+  const canCancel =
+    running && (setupState?.operation === 'install' || setupState?.operation === 'sign_in');
   const showReinstall = showRecheck && !!setup?.canInstall && !provider.health.available;
   // No second request while one is on its way (the server also joins a duplicate install).
   const pending = setupAction.isPending;
@@ -127,6 +131,7 @@ export function ProviderRow({
       | { kind: 'install' }
       | { kind: 'signIn' }
       | { kind: 'signOut' }
+      | { kind: 'uninstall' }
       | { kind: 'cancel' }
       | { kind: 'submitCode'; code: string },
   ) {
@@ -148,10 +153,11 @@ export function ProviderRow({
     );
   }
 
-  // Signing out takes its button away. Once it is known what came of it, the keyboard goes on at the
-  // one that signs in again, or at this one when they are still signed in.
-  const signIn = useRef<HTMLButtonElement>(null);
+  // Signing out and uninstalling take their buttons away. Once it is known what came of it, the keyboard
+  // goes on at the one that signs in or installs again, or at one of these when nothing has changed.
+  const wayBack = useRef<HTMLButtonElement>(null);
   const signOut = useRef<HTMLButtonElement>(null);
+  const uninstall = useRef<HTMLButtonElement>(null);
   useEffect(() => {
     if (leavingSince === null || !setupState) return;
     const endedAt = Date.parse(setupState.updatedAt);
@@ -159,9 +165,17 @@ export function ProviderRow({
       setupState.phase === 'failed' || (setupState.phase === 'succeeded' && lookedAt >= endedAt);
     if (endedAt < leavingSince || !isOver) return;
     setLeavingSince(null);
-    setIsStillIn(setupState.phase === 'succeeded' && ready);
-    if (document.activeElement === document.body) (signIn.current ?? signOut.current)?.focus();
+    const { operation, phase } = setupState;
+    setIsStillIn(operation === 'sign_out' && phase === 'succeeded' && ready);
+    if (document.activeElement !== document.body) return;
+    const own = operation === 'uninstall' ? uninstall.current : signOut.current;
+    (wayBack.current ?? own ?? signOut.current)?.focus();
   }, [leavingSince, lookedAt, ready, setupState]);
+
+  function leave(kind: 'signOut' | 'uninstall') {
+    setLeavingSince(Date.now());
+    run({ kind });
+  }
 
   function checkAgain() {
     setChecking(true);
@@ -211,15 +225,42 @@ export function ProviderRow({
                 )}
               </span>
               {showSignOut ? (
-                <SignOut
+                <AsksFirst
                   ref={signOut}
-                  name={name}
-                  tool={TOOLS[setupId]}
-                  onSignOut={() => {
-                    setLeavingSince(Date.now());
-                    run({ kind: 'signOut' });
-                  }}
-                />
+                  does={t`Sign out`}
+                  label={t`Sign out of ${ph({ account: name })}`}
+                  title={t`Sign out of ${ph({ account: name })}?`}
+                  onYes={() => leave('signOut')}
+                >
+                  <p>
+                    <Trans comment="tool is the app behind the account, such as Claude Code">
+                      You’ll also be signed out of {ph({ tool })} in the terminal.
+                    </Trans>
+                  </p>
+                </AsksFirst>
+              ) : null}
+              {showUninstall ? (
+                <AsksFirst
+                  ref={uninstall}
+                  does={t`Uninstall`}
+                  label={t`Uninstall ${ph({ tool })}`}
+                  title={t`Uninstall ${ph({ tool })}?`}
+                  onYes={() => leave('uninstall')}
+                >
+                  {tool === name ? null : (
+                    <p>
+                      <Trans comment="e.g. “Codex is the app that Fairuz uses for ChatGPT.”">
+                        {ph({ tool })} is the app that Fairuz uses for {ph({ account: name })}.
+                      </Trans>
+                    </p>
+                  )}
+                  <p>
+                    <Trans comment="Before an AI app is uninstalled, such as Codex">
+                      Other apps on this computer won’t be able to use it either. Your chats and
+                      your sign-in stay.
+                    </Trans>
+                  </p>
+                </AsksFirst>
               ) : null}
             </span>
           </span>
@@ -227,6 +268,7 @@ export function ProviderRow({
         <div className="flex shrink-0 items-center gap-2 ps-15 sm:ps-0">
           {showInstall ? (
             <Button
+              ref={wayBack}
               disabled={pending}
               focusableWhenDisabled
               onClick={() => run({ kind: 'install' })}
@@ -235,14 +277,14 @@ export function ProviderRow({
             </Button>
           ) : showSignIn ? (
             <Button
-              ref={signIn}
+              ref={wayBack}
               disabled={pending}
               focusableWhenDisabled
               onClick={() => run({ kind: 'signIn' })}
             >
               <Trans>Sign in</Trans>
             </Button>
-          ) : running && setupState?.operation !== 'sign_out' ? (
+          ) : canCancel ? (
             <Button
               variant="ghost"
               disabled={pending}
@@ -424,37 +466,54 @@ function Account({ account: { email, plan } }: { account: ProviderAccount }) {
   );
 }
 
-function SignOut({
+/** A small button under the name, for what reaches further than Fairuz. */
+function AsksFirst({
   ref,
-  name,
-  tool,
-  onSignOut,
+  does,
+  label,
+  title,
+  children,
+  onYes,
 }: {
   ref: Ref<HTMLButtonElement>;
-  name: string;
-  tool: string;
-  onSignOut: () => void;
+  /** On the button, and again on the one that says yes. */
+  does: string;
+  /** Read out for the button. */
+  label: string;
+  title: string;
+  children: ReactNode;
+  onYes: () => void;
 }) {
-  const { t } = useLingui();
   const [asks, setAsks] = useState(false);
+  const saidYes = useRef(false);
   return (
     <>
       <button
         ref={ref}
         type="button"
-        aria-label={t`Sign out of ${ph({ account: name })}`}
-        onClick={() => setAsks(true)}
+        aria-label={label}
+        onClick={() => {
+          // Asked again before the last answer was carried out: only the new one counts.
+          saidYes.current = false;
+          setAsks(true);
+        }}
         className="relative z-1 cursor-pointer rounded underline underline-offset-2 hover:text-stone-950"
       >
-        <Trans>Sign out</Trans>
+        {does}
       </button>
-      <DialogRoot open={asks} onOpenChange={setAsks}>
-        <DialogContent title={t`Sign out of ${ph({ account: name })}?`}>
-          <p className="text-sm text-pretty text-stone-700">
-            <Trans comment="tool is the app behind the account, such as Claude Code">
-              You’ll also be signed out of {ph({ tool })} in the terminal.
-            </Trans>
-          </p>
+      <DialogRoot
+        open={asks}
+        onOpenChange={setAsks}
+        // Not before the question is gone: this can be done at once, and take away the button that the
+        // keyboard goes back to.
+        onOpenChangeComplete={(isOpen) => {
+          if (isOpen || !saidYes.current) return;
+          saidYes.current = false;
+          onYes();
+        }}
+      >
+        <DialogContent title={title}>
+          <div className="space-y-2 text-sm text-pretty text-stone-700">{children}</div>
           <DialogFooter>
             <DialogClose
               render={
@@ -466,11 +525,11 @@ function SignOut({
             <Button
               variant="primary"
               onClick={() => {
+                saidYes.current = true;
                 setAsks(false);
-                onSignOut();
               }}
             >
-              <Trans>Sign out</Trans>
+              {does}
             </Button>
           </DialogFooter>
         </DialogContent>

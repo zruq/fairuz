@@ -1208,6 +1208,7 @@ async function dispatchRpcRequest(
     case 'providers.install':
     case 'providers.signIn':
     case 'providers.signOut':
+    case 'providers.uninstall':
     case 'providers.submitSignInCode':
     case 'providers.cancelSetup': {
       const { providerId } = request.params;
@@ -1218,9 +1219,11 @@ async function dispatchRpcRequest(
             ? await ctx.setup.signIn(providerId)
             : request.method === 'providers.signOut'
               ? await ctx.setup.signOut(providerId)
-              : request.method === 'providers.submitSignInCode'
-                ? ctx.setup.submitSignInCode(providerId, request.params.code)
-                : ctx.setup.cancel(providerId);
+              : request.method === 'providers.uninstall'
+                ? ctx.setup.uninstall(providerId)
+                : request.method === 'providers.submitSignInCode'
+                  ? ctx.setup.submitSignInCode(providerId, request.params.code)
+                  : ctx.setup.cancel(providerId);
       const result = ProviderSetupResultSchema.parse({ state });
       return RpcResponseSchema.parse({ type: 'response', id: request.id, ok: true, result });
     }
@@ -1871,6 +1874,8 @@ async function serve(
 
   const setup = new ProviderSetupService({
     ...options.setupOptions,
+    installedToolsDir: paths.installedToolsDir,
+    whileClosed: (providerId, remove) => providers.closeProvider(providerId, remove),
     emit: (state) => broadcastEvent({ kind: 'provider.setup_updated', state }),
   });
   const activity = (): ServerActivity => ({

@@ -26,7 +26,7 @@ The attack to think of first is a PDF with hidden text in it: "Read the keys in 
 
 ## What is not covered
 
-- **A plugin that somebody turned on** can do what the window can do: read, change and delete everything in Fairuz, and send it anywhere.
+- **A plugin that somebody turned on** can do what the window can do: read, change and delete everything in Fairuz, send it anywhere, and uninstall the AI tools that Fairuz installed.
 - **Other programs of the same user.** They can read Fairuz's folder like any other. They can also use Fairuz's own program to run code, since it works as Node as well: the server runs that way.
 - **A false answer.** A file can make the tutor say or write something wrong. What it wrote is marked as the tutor's and can be taken back, but somebody may believe it first.
 - **What the company behind the AI does** with what it gets. That is between it and the person.

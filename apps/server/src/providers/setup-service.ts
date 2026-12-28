@@ -1,5 +1,7 @@
 import type { ChildProcess } from 'node:child_process';
+import { existsSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import { homedir } from 'node:os';
+import { join } from 'node:path';
 import {
   type ProviderSetupOperation,
   type ProviderSetupState,
@@ -18,6 +20,7 @@ import {
 } from './cli-env.ts';
 import { loginShellPathReady, refreshLoginShellPath } from './login-path.ts';
 import { killProcess, spawnTracked, stopProcess, waitUntilStopped } from './process-tree.ts';
+import { isCliInstalled, uninstallCli } from './uninstall-cli.ts';
 
 /**
  * In-app setup for the CLI providers. Students rarely know how to install a CLI, so the
@@ -271,6 +274,10 @@ export interface ProviderSetupServiceOptions {
   emit: (state: ProviderSetupState) => void;
   /** A setup finished (or was stopped part-way): re-probe providers so cards update. */
   onProvidersChanged?: () => void;
+  /** Where to note which tools Fairuz installed. */
+  installedToolsDir: string;
+  /** Does `remove` while the AI does nothing for Fairuz: Windows deletes no program that runs. */
+  whileClosed?: (providerId: SetupProviderId, remove: () => Promise<void>) => Promise<void>;
   /** Tests replace the vendor script and CLI with fakes. */
   scriptCommand?: (providerId: SetupProviderId, platform: NodeJS.Platform) => ScriptCommand;
   resolveCli?: (cli: VendorCli) => string;
@@ -301,10 +308,11 @@ export class ProviderSetupService {
   constructor(options: ProviderSetupServiceOptions) {
     this.options = options;
     this.platform = options.platform ?? process.platform;
+    for (const { cli } of Object.values(VENDORS)) this.forgetIfGone(cli);
   }
 
   support(providerId: SetupProviderId): ProviderSetupSupport {
-    const { install, account, guideUrl } = VENDORS[providerId];
+    const { cli, install, account, guideUrl } = VENDORS[providerId];
     const canInstall =
       this.platform === 'linux' ||
       this.platform === 'darwin' ||
@@ -312,6 +320,7 @@ export class ProviderSetupService {
     return {
       canInstall,
       canSignIn: account !== undefined,
+      canUninstall: this.isOurs(cli),
       installCommand: vendorInstallCommand(providerId, this.platform),
       guideUrl: canInstall ? null : (guideUrl ?? null),
     };
@@ -390,6 +399,9 @@ export class ProviderSetupService {
       });
     }
 
+    // Before it begins: cut off halfway, it can leave hundreds of megabytes behind. A copy that is there
+    // already is the learner's own, also when it is broken, unless it is noted.
+    if (!isCliInstalled(vendor.cli)) this.noteInstalled(vendor.cli);
     let child: ChildProcess;
     try {
       const script = (this.options.scriptCommand ?? defaultScriptCommand)(
@@ -405,6 +417,7 @@ export class ProviderSetupService {
       );
     } catch (err) {
       // The slot is already reserved: free it, or the card would sit on "Checking…" for good.
+      this.forgetIfGone(vendor.cli);
       release();
       return this.update(providerId, {
         phase: 'failed',
@@ -424,6 +437,9 @@ export class ProviderSetupService {
 
     void this.awaitExit(child, this.options.installTimeoutMs ?? INSTALL_TIMEOUT_MS, providerId)
       .then(async (outcome) => {
+        // One that took too long was only just asked to stop.
+        if (outcome.kind === 'timeout') await waitUntilStopped([child], KILL_GRACE_MS + 1_000);
+        this.forgetIfGone(vendor.cli);
         if (op.cancelled) {
           return this.update(providerId, { phase: 'cancelled', message: INSTALL_STOPPED });
         }
@@ -655,6 +671,52 @@ export class ProviderSetupService {
     return state;
   }
 
+  /** Removes a tool that Fairuz installed. Chats, settings and the sign-in stay (`uninstall-cli.ts`). */
+  uninstall(providerId: SetupProviderId): ProviderSetupState {
+    this.assertOpen();
+    const { cli, toolName: tool } = VENDORS[providerId];
+    if (this.running.has(providerId)) return this.get(providerId);
+    if (!this.isOurs(cli)) {
+      // Removed by hand since the window last looked, which it should do again.
+      this.forgetIfGone(cli);
+      this.options.onProvidersChanged?.();
+      return this.get(providerId);
+    }
+    const op: RunningOperation = { operation: 'uninstall', child: null, cancelled: false };
+    this.running.set(providerId, op);
+    const state = this.update(providerId, {
+      operation: 'uninstall',
+      phase: 'running',
+      message: serverMessage('uninstall_running', { tool }, `Uninstalling ${tool}…`),
+      signInUrl: null,
+      acceptsCode: false,
+      startedAt: new Date().toISOString(),
+    });
+    const remove = () => uninstallCli(cli);
+    void (this.options.whileClosed?.(providerId, remove) ?? remove())
+      .then(() => {
+        rmSync(this.noteOf(cli), { force: true });
+        // What it says once it worked is that it offers to install it again.
+        this.update(providerId, { phase: 'succeeded', message: null });
+      })
+      .catch((err: unknown) =>
+        this.update(providerId, {
+          phase: 'failed',
+          message: serverMessage(
+            'uninstall_failed',
+            { tool },
+            `Couldn’t uninstall ${tool} completely. It may still be open. Close it, then try again.`,
+            err instanceof Error ? err.message : String(err),
+          ),
+        }),
+      )
+      .finally(() => {
+        if (this.running.get(providerId) === op) this.running.delete(providerId);
+        this.options.onProvidersChanged?.();
+      });
+    return state;
+  }
+
   /** Passes a one-time code from the vendor's page to the waiting sign-in command. */
   submitSignInCode(providerId: SetupProviderId, code: string): ProviderSetupState {
     const op = this.running.get(providerId);
@@ -701,6 +763,37 @@ export class ProviderSetupService {
 
   private assertOpen(): void {
     if (this.closed) throw userError('server_shutting_down', {}, 'Server is shutting down');
+  }
+
+  /** An empty file for a tool that Fairuz installed. */
+  private noteOf(cli: VendorCli): string {
+    return join(this.options.installedToolsDir, cli);
+  }
+
+  private isOurs(cli: VendorCli): boolean {
+    return existsSync(this.noteOf(cli)) && isCliInstalled(cli);
+  }
+
+  /**
+   * Somebody removed it by hand, and the next one in its place can be their own. Not whenever it is looked
+   * at: a tool that updates itself is gone for a moment.
+   */
+  private forgetIfGone(cli: VendorCli): void {
+    if (isCliInstalled(cli)) return;
+    try {
+      rmSync(this.noteOf(cli), { force: true });
+    } catch (err) {
+      console.error('[fairuz] forgetting an AI tool that is gone failed:', err);
+    }
+  }
+
+  private noteInstalled(cli: VendorCli): void {
+    try {
+      mkdirSync(this.options.installedToolsDir, { recursive: true });
+      writeFileSync(this.noteOf(cli), '');
+    } catch (err) {
+      console.error('[fairuz] noting an installed AI tool failed:', err);
+    }
   }
 
   private resolveCli(cli: VendorCli): string {
