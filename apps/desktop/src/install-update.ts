@@ -2,9 +2,10 @@
  * Puts a downloaded update in place, on the systems where electron-updater's own installers do not
  * fit. For an AppImage it deletes the old file before the new one is there, and starts the new one
  * without the arguments of this run. For a `.deb` it asks for the password after the app is gone,
- * and a second time when the first is refused.
+ * and a second time when the first is refused. On a Mac it closes the app before it knows whether
+ * the update can be installed.
  *
- * Both work in two steps: `prepare…` does everything that can fail or be refused while Fairuz is
+ * All work in two steps: `prepare…` does everything that can fail or be refused while Fairuz is
  * still open, and the function it returns does the rest once Fairuz has stopped.
  */
 import { spawn } from 'node:child_process';
@@ -14,6 +15,7 @@ import {
   chmodSync,
   constants,
   createReadStream,
+  existsSync,
   readFileSync,
   realpathSync,
   renameSync,
@@ -25,14 +27,15 @@ import { basename, dirname, join } from 'node:path';
 import { createInterface } from 'node:readline';
 import { pipeline } from 'node:stream/promises';
 import type { UpdateError } from '@fairuz/contracts';
+import type { AutoUpdater } from 'electron';
 import { ownAppImage } from './bootstrap.ts';
 
 export type Packaging =
   | { kind: 'appimage'; path: string }
   | { kind: 'deb' }
   | { kind: 'nsis' }
-  /** Installing would need a real signature, so an update is only announced. */
-  | { kind: 'mac' };
+  /** `path` is the `.app`. Not notarized is what anybody can build; releases are. */
+  | { kind: 'mac'; path: string; isNotarized: boolean };
 
 /** With these, a secure connection to GitHub proves nothing. */
 const INSECURE_SWITCHES = ['ignore-certificate-errors', 'ignore-certificate-errors-spki-list'];
@@ -48,7 +51,12 @@ export function detectPackaging(options: {
 }): Packaging | null {
   if (!options.packaged || INSECURE_SWITCHES.some(options.hasSwitch)) return null;
   if (options.platform === 'win32') return { kind: 'nsis' };
-  if (options.platform === 'darwin') return { kind: 'mac' };
+  if (options.platform === 'darwin') {
+    const contents = dirname(options.resourcesDir);
+    // Where Apple's `stapler` puts the proof. `installers.yml` checks that it is there.
+    const isNotarized = existsSync(join(contents, 'CodeResources'));
+    return { kind: 'mac', path: dirname(contents), isNotarized };
+  }
   const appImage = ownAppImage(options.env, options.execPath);
   if (appImage) return { kind: 'appimage', path: appImage };
   try {
@@ -62,8 +70,9 @@ export function detectPackaging(options: {
 
 /** Whether Fairuz can replace itself, as far as that is known before trying. */
 export function canInstall(packaging: Packaging): boolean {
-  if (packaging.kind === 'mac') return false;
-  if (packaging.kind !== 'appimage') return true;
+  if (packaging.kind !== 'appimage' && packaging.kind !== 'mac') return true;
+  // Without a real signature, a Mac cannot tell that the new version is from the same people.
+  if (packaging.kind === 'mac' && !packaging.isNotarized) return false;
   try {
     accessSync(dirname(realpathSync(packaging.path)), constants.W_OK);
     return true;
@@ -218,4 +227,45 @@ export async function prepareDeb(
     const reason = await ended;
     if (reason !== 0) throw failure(reason);
   };
+}
+
+/** Electron's own updater, which electron-updater gives the download to. */
+export type MacInstaller = Pick<
+  AutoUpdater,
+  'checkForUpdates' | 'quitAndInstall' | 'once' | 'removeListener'
+>;
+
+/** Ending takes a moment. After this long, it is not going to happen. */
+const MAC_RESTART_MS = 20_000;
+
+/**
+ * Unpacks the new version, and refuses one that is not signed by whoever signed this one. From then
+ * on it is put in place whenever Fairuz ends. The returned function ends it, and has the new version
+ * start; it only ever returns by failing.
+ */
+export async function prepareMac(
+  installer: MacInstaller,
+  restartMs: number = MAC_RESTART_MS,
+): Promise<() => Promise<void>> {
+  await new Promise<void>((resolve, reject) => {
+    const settle = (err?: Error): void => {
+      installer.removeListener('update-downloaded', ready);
+      installer.removeListener('update-not-available', missing);
+      installer.removeListener('error', settle);
+      if (err) reject(err);
+      else resolve();
+    };
+    const ready = (): void => settle();
+    const missing = (): void => settle(new Error('The downloaded update was not found'));
+    installer.once('update-downloaded', ready);
+    installer.once('update-not-available', missing);
+    installer.once('error', settle);
+    installer.checkForUpdates();
+  });
+  return () =>
+    new Promise((_resolve, reject) => {
+      installer.once('error', reject);
+      setTimeout(() => reject(new Error('Fairuz did not end')), restartMs);
+      installer.quitAndInstall();
+    });
 }

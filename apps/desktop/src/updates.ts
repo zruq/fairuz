@@ -16,9 +16,11 @@ import type {
 } from 'electron-updater';
 import {
   canInstall,
+  type MacInstaller,
   type Packaging,
   prepareAppImage,
   prepareDeb,
+  prepareMac,
   removeStagedAppImage,
   UpdateInstallError,
 } from './install-update.ts';
@@ -43,6 +45,8 @@ export type Updater = Pick<AppUpdater, 'checkForUpdates' | 'downloadUpdate'> & {
 
 export interface LoadedUpdater {
   updater: Updater;
+  /** On a Mac only. */
+  macInstaller?: MacInstaller;
   newToken: () => CancellationToken;
   /**
    * It is not used again. Ends its connection, which over HTTP/2 (GitHub) the next one would share.
@@ -218,7 +222,7 @@ export class Updates {
   /**
    * On an ordinary quit, once Fairuz has stopped. Only an AppImage: swapping one file is instant
    * and all or nothing. The Windows installer is neither, and is ended halfway when the computer is
-   * shutting down; a `.deb` needs the password.
+   * shutting down; a `.deb` needs the password; and a Mac would first have to unpack the update.
    */
   async installOnQuit(): Promise<void> {
     if (this.#state.phase !== 'ready' || !this.#installsOnQuit) return;
@@ -372,8 +376,10 @@ export class Updates {
       return prepareAppImage(download.file, download.sha512, packaging.path);
     }
     if (packaging.kind === 'deb') return prepareDeb(download.file, download.sha512);
-    const { updater } = await this.#load();
-    return () => startInstaller(updater);
+    const { updater, macInstaller } = await this.#load();
+    if (packaging.kind === 'nsis') return () => startInstaller(updater);
+    if (!macInstaller) throw new Error('Nothing here installs updates on a Mac');
+    return prepareMac(macInstaller);
   }
 }
 
@@ -414,6 +420,7 @@ export async function createElectronUpdater(
   useOwnFolder(updater, retry);
   return {
     updater,
+    ...(packaging.kind === 'mac' ? { macInstaller: (await import('electron')).autoUpdater } : {}),
     newToken: () => new library.CancellationToken(),
     abandon: () => void updater.netSession.closeAllConnections(),
   };

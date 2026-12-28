@@ -1,4 +1,5 @@
 import { createHash } from 'node:crypto';
+import { EventEmitter } from 'node:events';
 import {
   existsSync,
   mkdirSync,
@@ -42,6 +43,8 @@ const library = vi.hoisted(() => {
   };
 });
 vi.mock('electron-updater', () => library);
+const electron = vi.hoisted(() => ({ autoUpdater: {} }));
+vi.mock('electron', () => electron);
 
 /** Fails like Chromium's network stack does. */
 const offline = () => new Error('net::ERR_INTERNET_DISCONNECTED');
@@ -86,39 +89,41 @@ describe('Updates', () => {
     rmSync(dir, { recursive: true, force: true });
   });
 
+  const createUpdater: UpdatesOptions['createUpdater'] = async (retry) => {
+    loads++;
+    retries.push(retry);
+    let onProgress: (progress: never) => void = () => undefined;
+    const updater = {
+      on: (event: string, listener: (value: never) => void) => {
+        if (event === 'download-progress') onProgress = listener;
+      },
+      checkForUpdates: async () => {
+        if (typeof release !== 'string') throw await release;
+        return {
+          isUpdateAvailable: release !== '0.1.0',
+          updateInfo: {
+            version: release,
+            files: [{ url: 'Fairuz-0.2.0.AppImage', sha512 }],
+          },
+        };
+      },
+      downloadUpdate: () => downloadUpdate((percent) => onProgress({ percent } as never)),
+      install: () => true,
+    };
+    return {
+      updater: updater as unknown as Updater,
+      // The library looks at its token only when data arrives, so cancelling a download that
+      // has gone silent does not end it.
+      newToken: () => ({ cancel: () => undefined }) as never,
+      abandon: () => void abandoned.push(retry),
+    };
+  };
+
   function create(options: Partial<UpdatesOptions> = {}): Updates {
     return new Updates({
       currentVersion: '0.1.0',
       packaging: { kind: 'nsis' },
-      createUpdater: async (retry) => {
-        loads++;
-        retries.push(retry);
-        let onProgress: (progress: never) => void = () => undefined;
-        const updater = {
-          on: (event: string, listener: (value: never) => void) => {
-            if (event === 'download-progress') onProgress = listener;
-          },
-          checkForUpdates: async () => {
-            if (typeof release !== 'string') throw await release;
-            return {
-              isUpdateAvailable: release !== '0.1.0',
-              updateInfo: {
-                version: release,
-                files: [{ url: 'Fairuz-0.2.0.AppImage', sha512 }],
-              },
-            };
-          },
-          downloadUpdate: () => downloadUpdate((percent) => onProgress({ percent } as never)),
-          install: () => true,
-        };
-        return {
-          updater: updater as unknown as Updater,
-          // The library looks at its token only when data arrives, so cancelling a download that
-          // has gone silent does not end it.
-          newToken: () => ({ cancel: () => undefined }) as never,
-          abandon: () => void abandoned.push(retry),
-        };
-      },
+      createUpdater,
       onState: (state) => states.push(state),
       restart: async (version, finish) => void restarts.push({ version, finish }),
       ...options,
@@ -382,9 +387,40 @@ describe('Updates', () => {
     });
   });
 
-  it('only announces updates on macOS and in a folder it cannot write to', async () => {
+  it('restarts on a Mac only once the system has accepted the update', async () => {
+    const answers = ['error', 'update-downloaded'];
+    const macInstaller = Object.assign(new EventEmitter(), {
+      checkForUpdates: () => {
+        const answer = answers.shift()!;
+        setTimeout(() => macInstaller.emit(answer, new Error('signed by somebody else')));
+      },
+      quitAndInstall: vi.fn(),
+    });
+    const path = join(dir, 'Fairuz.app');
+    mkdirSync(path);
+    const updates = create({
+      packaging: { kind: 'mac', path, isNotarized: true },
+      createUpdater: async (retry) => ({
+        ...(await createUpdater(retry)),
+        macInstaller: macInstaller as never,
+      }),
+    });
+    await updates.check();
+    await updates.download();
+    await updates.install();
+    expect(updates.state).toEqual({ phase: 'ready', version: '0.2.0', error: 'install_failed' });
+    expect(restarts).toEqual([]);
+    await updates.install();
+    expect(updates.state).toEqual({ phase: 'installing', version: '0.2.0' });
+    expect(restarts).toMatchObject([{ version: '0.2.0' }]);
+    expect(macInstaller.quitAndInstall).not.toHaveBeenCalled();
+    void restarts[0]?.finish();
+    expect(macInstaller.quitAndInstall).toHaveBeenCalledOnce();
+  });
+
+  it('only announces updates to a Mac app that is not notarized, and in a folder it cannot write to', async () => {
     const packagings: UpdatesOptions['packaging'][] = [
-      { kind: 'mac' },
+      { kind: 'mac', path: join(dir, 'Fairuz.app'), isNotarized: false },
       { kind: 'appimage', path: join(dir, 'missing', 'Fairuz.AppImage') },
     ];
     for (const packaging of packagings) {
@@ -420,9 +456,15 @@ describe('createElectronUpdater', () => {
     ['nsis', library.NsisUpdater],
     ['mac', library.MacUpdater],
   ] as const)('does nothing by itself, and tells nobody who it is: %s', async (kind, type) => {
-    const packaging = kind === 'appimage' ? { kind, path: '/M.AppImage' } : { kind };
-    const { updater } = await createElectronUpdater(packaging, 0);
+    const packaging =
+      kind === 'appimage'
+        ? { kind, path: '/M.AppImage' }
+        : kind === 'mac'
+          ? { kind, path: '/Applications/Fairuz.app', isNotarized: true }
+          : { kind };
+    const { updater, macInstaller } = await createElectronUpdater(packaging, 0);
     expect(updater).toBeInstanceOf(type);
+    expect(macInstaller).toBe(kind === 'mac' ? electron.autoUpdater : undefined);
     expect(updater).toMatchObject({
       autoDownload: false,
       autoInstallOnAppQuit: false,

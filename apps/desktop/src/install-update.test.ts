@@ -1,5 +1,6 @@
 import { spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
+import { EventEmitter } from 'node:events';
 import {
   chmodSync,
   existsSync,
@@ -19,8 +20,10 @@ import {
   canInstall,
   detectPackaging,
   INSTALL_DEB_SCRIPT,
+  type MacInstaller,
   prepareAppImage,
   prepareDeb,
+  prepareMac,
   removeStagedAppImage,
   runsReplacedFile,
 } from './install-update.ts';
@@ -77,13 +80,80 @@ describe.skipIf(process.platform === 'win32')('installing an update', () => {
     expect(detectPackaging({ ...base, execPath })).toEqual({ kind: 'deb' });
     expect(detectPackaging({ ...base, execPath, packaged: false })).toBeNull();
     expect(detectPackaging({ ...base, execPath, platform: 'win32' })).toEqual({ kind: 'nsis' });
-    expect(detectPackaging({ ...base, execPath, platform: 'darwin' })).toEqual({ kind: 'mac' });
     // A terminal that is an AppImage passes its own on.
     const env = { APPIMAGE: '/home/a/Term.AppImage', APPDIR: '/tmp/.mount_a' };
     expect(detectPackaging({ ...base, execPath, env })).toEqual({ kind: 'deb' });
     expect(detectPackaging({ ...base, execPath: '/tmp/.mount_a/fairuz', env })).toEqual({
       kind: 'appimage',
       path: '/home/a/Term.AppImage',
+    });
+  });
+
+  describe('on a Mac', () => {
+    let bundle: string;
+    const detected = () =>
+      detectPackaging({
+        packaged: true,
+        hasSwitch: () => false,
+        platform: 'darwin',
+        env: {},
+        execPath: join(bundle, 'Contents/MacOS/Fairuz'),
+        resourcesDir: join(bundle, 'Contents/Resources'),
+      })!;
+    beforeEach(() => {
+      bundle = join(dir, 'Applications/Fairuz.app');
+      mkdirSync(join(bundle, 'Contents/Resources'), { recursive: true });
+    });
+
+    /** Electron's updater, as far as it is used. */
+    function installer(answer: (it: EventEmitter) => void) {
+      const it = new EventEmitter();
+      return Object.assign(it, {
+        checkForUpdates: vi.fn(() => void setTimeout(() => answer(it))),
+        quitAndInstall: vi.fn(),
+      }) as unknown as MacInstaller & EventEmitter;
+    }
+
+    it('replaces itself only when it is notarized, and where it may write', () => {
+      expect(detected()).toEqual({ kind: 'mac', path: bundle, isNotarized: false });
+      expect(canInstall(detected())).toBe(false);
+      writeFileSync(join(bundle, 'Contents/CodeResources'), 'ticket');
+      expect(detected()).toEqual({ kind: 'mac', path: bundle, isNotarized: true });
+      expect(canInstall(detected())).toBe(true);
+      if (process.getuid?.() === 0) return;
+      // As on the disk image, or where macOS puts an app that was never moved out of Downloads.
+      chmodSync(join(dir, 'Applications'), 0o500);
+      expect(canInstall(detected())).toBe(false);
+      chmodSync(join(dir, 'Applications'), 0o700);
+    });
+
+    it('ends Fairuz only once the update was unpacked and found to be good', async () => {
+      const mac = installer((it) => it.emit('update-downloaded'));
+      const finish = await prepareMac(mac, 20);
+      expect(mac.checkForUpdates).toHaveBeenCalledOnce();
+      expect(mac.quitAndInstall).not.toHaveBeenCalled();
+      expect(mac.eventNames()).toEqual([]);
+      const finished = finish();
+      expect(mac.quitAndInstall).toHaveBeenCalledOnce();
+      // This process would have ended by now.
+      await expect(finished).rejects.toThrow('did not end');
+    });
+
+    it('says so when it is refused, and can try again', async () => {
+      const refused = new Error('Code signature did not pass validation');
+      const answers = [
+        (it: EventEmitter) => it.emit('error', refused),
+        (it: EventEmitter) => it.emit('update-not-available'),
+        (it: EventEmitter) => it.emit('update-downloaded'),
+      ];
+      const mac = installer((it) => answers.shift()?.(it));
+      await expect(prepareMac(mac)).rejects.toBe(refused);
+      await expect(prepareMac(mac)).rejects.toThrow('not found');
+      expect(mac.eventNames()).toEqual([]);
+      const finish = await prepareMac(mac);
+      const finished = finish();
+      mac.emit('error', refused);
+      await expect(finished).rejects.toBe(refused);
     });
   });
 

@@ -166,9 +166,9 @@ Arabic runs from right to left, so the window turns around. Pages of a PDF, form
 
 - **Start:** the shell shows the window at once and starts the server beside it (`apps/desktop/src/local-server.ts`). The window waits on its first screen until the database is open. When the server stops by itself, the shell starts another one, and the window goes on with that. If that one stops within five minutes as well, the window says so.
 - **Stop:** the window saves what was typed last, and only then does the server end. Every AI tool and installer that Fairuz started is ended too, also after a crash (`providers/process-tree.ts`).
-- **Updates:** Fairuz asks GitHub for a newer release a minute after it starts, and every four hours (`apps/desktop/src/updates.ts`). It downloads and installs one when somebody says so. On a Mac it only says that there is one.
+- **Updates:** Fairuz asks GitHub for a newer release a minute after it starts, and every four hours (`apps/desktop/src/updates.ts`). It downloads and installs one when somebody says so. On a Mac, only a release can do that. A copy that somebody built has no real signature, so it only says that there is a new version.
 - **Installers** are made by electron-builder, from `apps/desktop/electron-builder.yml`. Only the shell is inside the `app.asar`. The server, the window and the study aids lie beside it as plain files, because the Python sandbox may only read its own folder, and that doesn't work inside an archive. On Fedora and Arch, making the `.deb` needs `libxcrypt-compat`.
-- **A release** starts with a tag such as `v0.1.0`. `.github/workflows/release.yml` builds all installers and leaves them in a draft, which a person publishes.
+- **A release** starts with a tag such as `v0.1.0`. `.github/workflows/release.yml` builds all installers and leaves them in a draft, which a person publishes. Those for a Mac are signed and notarized, with `apps/desktop/electron-builder.signed.yml` and five secrets of the repository, which `installers.yml` names. To try that without a release, start the workflow **Installers** by hand with `sign_mac`.
 
 ## Tests
 

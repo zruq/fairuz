@@ -707,8 +707,8 @@ async function restartIntoUpdate(version: string, finish: FinishInstall): Promis
   updating = true;
   await stopApp();
   // On Linux before the files change, so that Fairuz comes back even if this process does not get
-  // any further.
-  const installerRestarts = process.platform === 'win32';
+  // any further. Elsewhere that would start the old version while it is being replaced.
+  const installerRestarts = process.platform !== 'linux';
   if (!installerRestarts) relaunch();
   try {
     writeFileSync(installingPath, version);

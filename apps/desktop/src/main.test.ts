@@ -626,10 +626,28 @@ describe('desktop main process', () => {
         'stop server',
         'install on quit',
         // The lock is held until the end, so nothing starts from half-replaced files.
-        ...(process.platform === 'win32' ? ['release lock'] : ['relaunch']),
+        ...(process.platform === 'win32' ? ['release lock'] : []),
+        ...(process.platform === 'linux' ? ['relaunch'] : []),
         'install',
         'exit 0',
       ]);
+    });
+
+    it('leaves starting again to the system on a Mac, which is still replacing the app', async () => {
+      const { platform } = process;
+      await openApp({ loaded: false });
+      Object.defineProperty(process, 'platform', { value: 'darwin' });
+      try {
+        void restart('0.2.0', () => void log.push('install'));
+        await settled();
+        serverStopped();
+        await settled();
+      } finally {
+        Object.defineProperty(process, 'platform', { value: platform });
+      }
+      expect(log.slice(-2)).toEqual(['install', 'exit 0']);
+      expect(log).not.toContain('relaunch');
+      expect(log).not.toContain('release lock');
     });
 
     it('comes back when installing fails, and knows about it', async () => {

@@ -1,0 +1,13 @@
+# For the Mac installers of a release: signed with a certificate from Apple, and notarized.
+# The secrets for that are named in `.github/workflows/installers.yml`.
+extends: electron-builder.yml
+# Rather no installer than one without a signature.
+forceCodeSigning: true
+mac:
+  # The certificate in `CSC_LINK`, whatever its name is.
+  identity: ''
+  hardenedRuntime: true
+  notarize: true
+  # For every process of the app. The builder's own list also lets in code that others signed.
+  entitlements: resources/mac-entitlements.plist
+  entitlementsInherit: resources/mac-entitlements.plist

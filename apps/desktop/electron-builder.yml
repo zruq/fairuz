@@ -150,8 +150,9 @@ mac:
         CFBundleTypeRole: Viewer
         LSHandlerRank: Alternate
         LSItemContentTypes: [org.idpf.epub-container]
-  # Ad-hoc signature: there is no paid Apple account, and Apple Silicon does not run unsigned code.
-  # The hardened runtime needs a real certificate, or Electron cannot load its own framework.
+  # Ad-hoc signature, so that anybody can build it: Apple Silicon does not run unsigned code. The
+  # hardened runtime needs a real certificate, or Electron cannot load its own framework. Releases
+  # have both (`electron-builder.signed.yml`).
   identity: '-'
   hardenedRuntime: false
   notarize: false
