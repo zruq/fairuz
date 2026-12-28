@@ -1,4 +1,4 @@
-import { addDays, daysBetween, weekdayOf } from './schedule.ts';
+import { addDays, weekdayOf } from './schedule.ts';
 
 /** Days, times and lists, as the app writes them, but for the first of a month in French. */
 export function formatOf(locale: string) {
@@ -38,8 +38,6 @@ export function formatOf(locale: string) {
         .filter(Boolean)
         .join(' ');
     },
-    inDays: (from: string, to: string) =>
-      new Intl.RelativeTimeFormat(locale, { numeric: 'auto' }).format(daysBetween(from, to), 'day'),
     weekday,
     /** From Monday on: “Monday – Friday” for days in a row, else “Mon, Wed, Sat”. */
     weekdays(days: readonly number[]) {

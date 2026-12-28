@@ -64,7 +64,8 @@ export function createFormatters(locale: string): Formatters {
   const listFormat = cached((o) => new Intl.ListFormat(locale, o));
 
   const relative: Formatters['relative'] = (value, unit, options) =>
-    relativeFormat(options).format(value, unit);
+    // In Arabic it says “within 17 days”, where everybody says “after” them.
+    relativeFormat(options).format(value, unit).replace(/^خلال /, 'بعد ');
 
   return {
     locale,

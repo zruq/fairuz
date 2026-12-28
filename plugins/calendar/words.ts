@@ -24,7 +24,7 @@ export const allProjects = text('All projects', 'Tous les projets', 'كل الم
 export const nothingYet = text(
   'Nothing planned yet',
   'Rien de prévu pour l’instant',
-  'لا شيء مخطط بعد',
+  'لا شيء في التقويم بعد',
 );
 export const whatIsHere = text(
   'What you plan in your projects is here.',
@@ -62,12 +62,12 @@ export const daysLeft: TranslatedCount = {
 
 // Work.
 /** A thing to do. */
-export const done = text('Done', 'Fait', 'أُنجز');
+export const done = text('Done', 'Fait', 'تم');
 /** A whole day. */
 export const dayDone = text('Done', 'Terminé', 'تم');
-export const doneTitle = text('Done: {title}', 'Terminé : {title}', 'أُنجز: {title}');
-export const allDone = text('All done', 'Tout est fait', 'أُنجز كل شيء');
-export const nothingPlanned = text('Nothing planned.', 'Rien de prévu.', 'لا شيء مقرر.');
+export const doneTitle = text('Done: {title}', 'Terminé : {title}', 'تم: {title}');
+export const allDone = text('All done', 'Tout est fait', 'أنهيتَ كل شيء');
+export const nothingPlanned = text('Nothing planned.', 'Rien de prévu.', 'لا شيء لهذا اليوم.');
 export const moveTo = text('Move to', 'Déplacer vers', 'نقل إلى');
 export const moveItem = text('Move {title}', 'Déplacer {title}', 'نقل {title}');
 /** Things on a day there is no room to list. */
@@ -90,14 +90,14 @@ export const noRoomForWork = text(
 export const keptFree = text('Kept free', 'Jour libre', 'يوم فارغ');
 /** A weekday that the plan does not use. */
 export const dayOff = text('Day off', 'Jour de repos', 'يوم راحة');
-export const fits = text('Fits', 'Ça tient', 'يتسع له الوقت');
+export const fits = text('Fits', 'Ça tient', 'الوقت يكفي');
 export const full = text('Full', 'Complet', 'ممتلئ');
 export const over = text('{duration} over', '{duration} en trop', '{duration} زيادة');
-export const room = text('{duration} free', '{duration} libre', 'يتبقى متسع {duration}');
+export const room = text('{duration} free', '{duration} libre', 'متاح: {duration}');
 export const keepFree = text('Keep free', 'Garder libre', 'تركه فارغًا');
 export const keepThisDayFree = text(
   'Keep this day free',
   'Garder ce jour libre',
   'ترك هذا اليوم فارغًا',
 );
-export const useThisDay = text('Use this day', 'Utiliser ce jour', 'استخدام هذا اليوم');
+export const useThisDay = text('Use this day', 'Utiliser ce jour', 'الدراسة في هذا اليوم');

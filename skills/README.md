@@ -52,9 +52,9 @@ fr:
   chipLabel: Tester mes connaissances
   message: Fais-moi un quiz pour voir ce que je sais.
 ar:
-  name: اختبار تشخيصي
+  name: اختبار تحديد المستوى
   description: اختبار قصير حول المواضيع الرئيسية، دون مساعدة، لترى ما تعرفه.
-  chipLabel: اختبار معلوماتي
+  chipLabel: اختبر ما أعرفه
   message: اختبرني لنرى ما أعرفه.
 ---
 ```

@@ -54,7 +54,7 @@
         "message": {
           "en": "What should I know before I start?",
           "fr": "Que faut-il savoir avant de commencer ?",
-          "ar": "ماذا ينبغي أن أعرف قبل أن أبدأ؟"
+          "ar": "ماذا يجب أن أعرف قبل أن أبدأ؟"
         },
         "aid": "make"
       },
@@ -95,7 +95,7 @@
       "message": {
         "en": "What should I know before I start?",
         "fr": "Que faut-il savoir avant de commencer ?",
-        "ar": "ماذا ينبغي أن أعرف قبل أن أبدأ؟"
+        "ar": "ماذا يجب أن أعرف قبل أن أبدأ؟"
       },
       "description": "What a book, a course or a paper takes for granted, by the chapter that needs it, with what to read for it. Also who wrote it, when, and what it is answering.",
       "recipe": "aids/make.md",
@@ -112,7 +112,7 @@
       "label": {
         "en": "Saved what to know first",
         "fr": "Enregistré ce qu’il faut savoir avant",
-        "ar": "حفظ ما يجب معرفته أولًا"
+        "ar": "كتب ما يجب معرفته أولًا"
       },
       "doing": {
         "en": "Writing what to know first",
@@ -450,7 +450,7 @@
       "label": {
         "en": "Read what to know first",
         "fr": "Lecture de ce qu’il faut savoir avant",
-        "ar": "قراءة ما يجب معرفته أولًا"
+        "ar": "قرأ ما يجب معرفته أولًا"
       },
       "description": "Read a list of what to know first with all that is saved of it, as know_first_save takes it: before you write it again, unless you wrote it in this chat.",
       "input": {

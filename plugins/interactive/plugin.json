@@ -108,7 +108,7 @@
       "label": {
         "en": "Made an activity",
         "fr": "Création d’une activité",
-        "ar": "إنشاء نشاط"
+        "ar": "صنع نشاطًا"
       },
       "doing": {
         "en": "Making an activity",
@@ -200,7 +200,7 @@
       "label": {
         "en": "Changed an activity",
         "fr": "Modification d’une activité",
-        "ar": "تعديل نشاط"
+        "ar": "عدّل نشاطًا"
       },
       "doing": {
         "en": "Improving the activity",
@@ -296,7 +296,7 @@
       "label": {
         "en": "Tried an activity",
         "fr": "Essai d’une activité",
-        "ar": "تجربة نشاط"
+        "ar": "جرّب نشاطًا"
       },
       "doing": {
         "en": "Trying it out",
@@ -374,7 +374,7 @@
       "label": {
         "en": "Looked at an activity",
         "fr": "Consultation d’une activité",
-        "ar": "الاطّلاع على نشاط"
+        "ar": "اطّلع على نشاط"
       },
       "description": "Read the code of an activity and what it remembers, to change it, or to see how far the learner got.",
       "input": {

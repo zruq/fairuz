@@ -6,13 +6,13 @@ const text = (en: string, fr: string, ar: string): Translated => ({ en, fr, ar }
 export const today = text('Today', 'Aujourd’hui', 'اليوم');
 export const tomorrow = text('Tomorrow', 'Demain', 'غدًا');
 /** Of a part of the plan. */
-export const done = text('Done', 'Fait', 'أُنجز');
+export const done = text('Done', 'Fait', 'تم');
 export const exam = text('Exam', 'Examen', 'الامتحان');
 /** {day} is a date like “Fri, Jan 1”. */
 export const examOn = text('Exam {day}', 'Examen {day}', 'الامتحان {day}');
 /** A day without study, as the learner wants it. */
 export const keptFree = text('Kept free', 'Jour libre', 'يوم فارغ');
-export const useDay = text('Use this day', 'Utiliser ce jour', 'استخدام هذا اليوم');
+export const useDay = text('Use this day', 'Utiliser ce jour', 'الدراسة في هذا اليوم');
 export const examWas = text(
   'The exam was on {day}.',
   'L’examen a eu lieu le {day}.',
@@ -21,14 +21,14 @@ export const examWas = text(
 export const allDone = text(
   'Everything in this plan is done.',
   'Tout est terminé dans ce programme.',
-  'أُنجز كل ما في هذه الخطة.',
+  'أنهيتَ كل ما في هذه الخطة.',
 );
-export const nothing = text('Nothing planned.', 'Rien de prévu.', 'لا شيء مقرر.');
+export const nothing = text('Nothing planned.', 'Rien de prévu.', 'لا شيء لهذا اليوم.');
 /** Why something has no day, up to `isUseful`. All of the times are like “45 min”. */
 export const tooFar = text(
   'At this pace it is more than a year away.',
   'À ce rythme, ce sera dans plus d’un an.',
-  'بهذه الوتيرة، سيكون ذلك بعد أكثر من سنة.',
+  'بهذه السرعة، لن يأتي دوره إلا بعد أكثر من سنة.',
 );
 export const noDaysLeft = text(
   'There is no day left in the plan before the exam.',
@@ -58,30 +58,34 @@ export const tooLong = text(
 export const repeat = text(
   'It comes back at least two days after the last work on the topic, and no day after that has room.',
   'La révision vient au moins deux jours après la dernière séance sur ce sujet, et aucun jour n’a de place ensuite.',
-  'تأتي المراجعة بعد يومين على الأقل من آخر عمل على الموضوع، ولا يوجد بعدها يوم فيه متسع.',
+  'تكون المراجعة بعد يومين على الأقل من آخر دراسة للموضوع، ولا يوجد بعد ذلك يوم فيه وقت كافٍ.',
 );
 export const order = text(
   'Needs {needed}. The time that is free does not fit its steps in order.',
   'Il faut {needed}. Le temps libre ne permet pas de garder ses étapes dans l’ordre.',
-  'يحتاج إلى {needed}. الوقت المتاح لا يسمح بإبقاء خطواته مرتبة.',
+  'يحتاج إلى {needed}. الأوقات المتاحة لا تكفي لخطواته بالترتيب.',
 );
-export const isExtra = text('It is marked as extra.', 'Noté comme un complément.', 'مصنّف إضافيًا.');
+export const isExtra = text(
+  'It is marked as extra.',
+  'Noté comme un complément.',
+  'هذا جزء إضافي.',
+);
 export const isUseful = text(
   'It is marked as useful, not essential.',
   'Noté comme utile, pas essentiel.',
-  'مصنّف مفيدًا لا أساسيًا.',
+  'هذا مفيد، لكنه ليس أساسيًا.',
 );
 /** Over what is left once the exam has passed. */
-export const notDone = text('Not done', 'Pas fait', 'لم يُنجز');
+export const notDone = text('Not done', 'Pas fait', 'لم ينتهِ بعد');
 export const noRoom = text(
   'Does not fit before the exam',
   'Ne tient pas avant l’examen',
-  'لا يتسع له الوقت قبل الامتحان',
+  'الوقت لا يكفي له قبل الامتحان',
 );
 export const noDay = text('No day yet', 'Pas encore de jour', 'دون يوم محدد');
 /** “Put back” comes after it. */
 export const leftOut = text('Left out: {items}', 'Laissé de côté : {items}', 'مستبعد: {items}');
-export const putBack = text('Put back', 'Remettre', 'إعادة');
+export const putBack = text('Put back', 'Remettre', 'إرجاع');
 export const earlier = text('Earlier days', 'Jours précédents', 'الأيام السابقة');
 export const topics = text('Topics', 'Sujets', 'المواضيع');
 /** Study time a topic still needs. */
@@ -125,7 +129,7 @@ export const goToDay = text('Go to a day', 'Aller à un jour', 'الانتقال
 export const doesNotFit = text(
   'Does not fit before the exam: {topics}',
   'Ne tient pas avant l’examen : {topics}',
-  'لا يتسع له الوقت قبل الامتحان: {topics}',
+  'الوقت لا يكفي قبل الامتحان: {topics}',
 );
 export const seeWhy = text('See why', 'Voir pourquoi', 'معرفة السبب');
 /** What a change did, up to `redone`. */
@@ -154,12 +158,12 @@ export const dayBack = text(
 export const moved = text(
   '“{name}” is now on {day}.',
   '« {name} » est maintenant prévu le {day}.',
-  'أصبح «{name}» في {day}.',
+  'نُقل «{name}» إلى {day}.',
 );
 export const laterMoved = text(
   'The steps after it moved too.',
   'Les étapes suivantes ont aussi été déplacées.',
-  'ونُقلت الخطوات التالية له أيضًا.',
+  'ونُقلت الخطوات التي بعده أيضًا.',
 );
 export const isLeftOut = text(
   '“{name}” is left out.',
@@ -218,12 +222,12 @@ export const redone = text(
 export const noLongerFits = text(
   'No longer fits: {topics}.',
   'Ne tient plus : {topics}.',
-  'لم يعد يتسع له الوقت: {topics}.',
+  'لم يعد الوقت يكفي: {topics}.',
 );
 export const fitsAgain = text(
   'Fits again: {topics}.',
   'Tient de nouveau : {topics}.',
-  'اتسع له الوقت من جديد: {topics}.',
+  'صار الوقت يكفي من جديد: {topics}.',
 );
 export const undo = text('Undo', 'Annuler', 'تراجع');
 export const dismiss = text('Dismiss', 'Fermer', 'إغلاق');
@@ -264,7 +268,7 @@ export const examDate = text('Exam date', 'Date de l’examen', 'تاريخ ال
 export const newDaysBeforeExam = text(
   'What is left to do gets new days, as far as it fits before the exam.',
   'Ce qui reste à faire est réparti sur de nouveaux jours, dans la limite du temps avant l’examen.',
-  'يُوزَّع ما تبقّى على أيام جديدة بقدر ما يتسع له الوقت قبل الامتحان.',
+  'يُوزَّع ما تبقّى على أيام جديدة بقدر ما يسمح الوقت قبل الامتحان.',
 );
 export const newDays = text(
   'What is left to do gets new days.',
@@ -275,7 +279,7 @@ export const newDays = text(
 export const newDaysBeforeIt = text(
   'What is left to do gets new days before it, as far as it fits.',
   'Ce qui reste à faire est réparti sur les jours d’ici là, dans la limite du temps.',
-  'يُوزَّع ما تبقّى على الأيام التي قبله بقدر ما يتسع له الوقت.',
+  'يُوزَّع ما تبقّى على الأيام التي قبله بقدر ما يسمح الوقت.',
 );
 export const notSaved = text(
   'Couldn’t save that. Try again.',
@@ -288,10 +292,10 @@ export const noExam = text('No exam', 'Pas d’examen', 'لا امتحان');
 export const timePerDay = text('Time per day', 'Temps par jour', 'الوقت في اليوم');
 export const days = text('Days', 'Jours', 'الأيام');
 export const startHere = text('Start here', 'Commencer ici', 'البدء من هنا');
-export const again = text('Do it again', 'Refaire', 'إعادة');
+export const again = text('Do it again', 'Refaire', 'مرة أخرى');
 /** Takes the tick off. */
-export const notDoneYet = text('Not done yet', 'Pas encore fait', 'لم يُنجز بعد');
-export const markDone = text('Mark as done', 'Marquer comme fait', 'وضع علامة «تم»');
+export const notDoneYet = text('Not done yet', 'Pas encore fait', 'لم أنتهِ بعد');
+export const markDone = text('Mark as done', 'Marquer comme fait', 'أنهيتُ هذا');
 export const movedFrom = text('Moved from {day}', 'Déplacé depuis {day}', 'نُقل من {day}');
 
 /** Several parts were moved: {name} is the first one, and {count} more. */
@@ -336,8 +340,8 @@ export const isAhead: TranslatedCount = {
 
 /** How well a topic is known. */
 export const states: Record<PlanTopicState, Translated> = {
-  solid: text('Solid', 'Maîtrisé', 'راسخ'),
-  shaky: text('Shaky', 'Fragile', 'هشّ'),
+  solid: text('Solid', 'Maîtrisé', 'مفهوم'),
+  shaky: text('Shaky', 'Fragile', 'للمراجعة'),
   unchecked: text('Not checked', 'Non vérifié', 'لم يُختبر'),
   new: text('Not started', 'Pas commencé', 'لم يبدأ'),
 };
@@ -359,5 +363,5 @@ export const stepKinds: Record<Exclude<PlanStepKind, 'read'>, Translated> = {
 export const solidOf = text(
   '{solid} of {total} solid',
   'Maîtrisés : {solid} sur {total}',
-  'راسخ: {solid} من {total}',
+  'مفهومة: {solid} من {total}',
 );

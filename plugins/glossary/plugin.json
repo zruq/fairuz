@@ -5,7 +5,7 @@
   "name": {
     "en": "Glossary",
     "fr": "Glossaire",
-    "ar": "مسرد المصطلحات"
+    "ar": "قائمة المصطلحات"
   },
   "about": {
     "en": "What the words of a text mean in it, each with the passage it comes from.",
@@ -20,17 +20,17 @@
       "name": {
         "en": "Glossary",
         "fr": "Glossaire",
-        "ar": "مسرد"
+        "ar": "قائمة مصطلحات"
       },
       "plural": {
         "en": "Glossaries",
         "fr": "Glossaires",
-        "ar": "مسارد"
+        "ar": "قوائم مصطلحات"
       },
       "create": {
         "en": "Make a glossary",
         "fr": "Créer un glossaire",
-        "ar": "إعداد مسرد"
+        "ar": "إعداد قائمة مصطلحات"
       },
       "counted": {
         "en": {
@@ -42,19 +42,19 @@
           "other": "{count} glossaires"
         },
         "ar": {
-          "zero": "لا مسارد",
-          "one": "مسرد واحد",
-          "two": "مسردان",
-          "few": "{count} مسارد",
-          "many": "{count} مسردًا",
-          "other": "{count} مسرد"
+          "zero": "لا قوائم مصطلحات",
+          "one": "قائمة مصطلحات واحدة",
+          "two": "قائمتا مصطلحات",
+          "few": "{count} قوائم مصطلحات",
+          "many": "{count} قائمة مصطلحات",
+          "other": "{count} قائمة مصطلحات"
         }
       },
       "askForNew": {
         "message": {
           "en": "Make me a glossary.",
           "fr": "Fais-moi un glossaire.",
-          "ar": "أعدّ لي مسردًا للمصطلحات."
+          "ar": "أعدّ لي قائمة بالمصطلحات."
         },
         "aid": "make"
       },
@@ -67,12 +67,12 @@
       "label": {
         "en": "Glossary",
         "fr": "Glossaire",
-        "ar": "مسرد المصطلحات"
+        "ar": "قائمة المصطلحات"
       },
       "message": {
         "en": "Make me a glossary.",
         "fr": "Fais-moi un glossaire.",
-        "ar": "أعدّ لي مسردًا للمصطلحات."
+        "ar": "أعدّ لي قائمة بالمصطلحات."
       },
       "description": "A glossary: the key terms of a text and how it uses them, each with the passage it comes from. Also for “list the definitions” or “the vocabulary of this chapter”.",
       "recipe": "aids/make.md",
@@ -85,14 +85,14 @@
       "label": {
         "en": "Saved the glossary",
         "fr": "Glossaire enregistré",
-        "ar": "حفظ المسرد"
+        "ar": "كتب قائمة المصطلحات"
       },
       "doing": {
         "en": "Writing the glossary",
         "fr": "Rédige le glossaire",
-        "ar": "يكتب المسرد"
+        "ar": "يكتب قائمة المصطلحات"
       },
-      "description": "Make a glossary of the learner’s files, or change one: add terms, change them or take them out, and leave the others as they are. Get the recipe `glossary/make` first (get_recipe), when this chat does not have it. For a new one pass `title`, and for one that is there its `itemId`; save a long one in parts, the first with `title` and the rest with the `itemId` you get.\n\nA term that is there already is replaced as a whole when it is sent with a `meaning`, so send all of it then: glossary_read gives it as it is. Sent without `meaning`, it keeps all that you do not send, for example to put only its `source` right. A list that you do send, such as `example`, takes the place of the one there, and an empty one takes them out. In `meaning`, `example` and `notThis`, link the other terms you use as [[vector]], or [[vector|vectors]] when they read otherwise there. Fairuz puts the terms in the book’s order, and tells you which passages are not where you said: put those right.\n\nTo the learner it is a glossary: glossaire in French, مسرد in Arabic.",
+      "description": "Make a glossary of the learner’s files, or change one: add terms, change them or take them out, and leave the others as they are. Get the recipe `glossary/make` first (get_recipe), when this chat does not have it. For a new one pass `title`, and for one that is there its `itemId`; save a long one in parts, the first with `title` and the rest with the `itemId` you get.\n\nA term that is there already is replaced as a whole when it is sent with a `meaning`, so send all of it then: glossary_read gives it as it is. Sent without `meaning`, it keeps all that you do not send, for example to put only its `source` right. A list that you do send, such as `example`, takes the place of the one there, and an empty one takes them out. In `meaning`, `example` and `notThis`, link the other terms you use as [[vector]], or [[vector|vectors]] when they read otherwise there. Fairuz puts the terms in the book’s order, and tells you which passages are not where you said: put those right.\n\nTo the learner it is a glossary: glossaire in French, قائمة المصطلحات in Arabic.",
       "input": {
         "type": "object",
         "properties": {
@@ -212,7 +212,7 @@
       "label": {
         "en": "Read the glossary",
         "fr": "Lecture du glossaire",
-        "ar": "قراءة المسرد"
+        "ar": "قرأ قائمة المصطلحات"
       },
       "description": "Read the terms of a glossary with all that is saved of them, as glossary_save takes them: before you change some of them, and to know all that is in a long one. read_plugin_item gives only the beginning of those.",
       "input": {

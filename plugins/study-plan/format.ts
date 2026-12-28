@@ -55,7 +55,10 @@ export function createFormat({ language, date, number }: Words) {
     duration,
     /** "in 3 days", "tomorrow" */
     inDays: (days: number) =>
-      new Intl.RelativeTimeFormat(language, { numeric: 'auto' }).format(days, 'day'),
+      new Intl.RelativeTimeFormat(language, { numeric: 'auto' })
+        .format(days, 'day')
+        // In Arabic it says “within 17 days”, where everybody says “after” them.
+        .replace(/^خلال /, 'بعد '),
     list: (items: readonly string[]) => list(items, { style: 'narrow', type: 'conjunction' }),
     /** What is so about one thing: "Subgroups, Shaky". */
     facts: (items: readonly string[]) => list(items, { style: 'short', type: 'unit' }),

@@ -2,7 +2,16 @@ import { ALL, termsOn } from '../book/arm.ts';
 import { drawMonth } from './calendar.ts';
 import { fill, formatOf, nearFrom, WEEK } from './plan-words.ts';
 import { buttonOf, gaze, isRtl, marks, paintedMark, partsOf, tell } from './scene.ts';
-import { addDays, dayOf, daysOf, move, type Plan, type Planned, schedule } from './schedule.ts';
+import {
+  addDays,
+  dayOf,
+  daysBetween,
+  daysOf,
+  move,
+  type Plan,
+  type Planned,
+  schedule,
+} from './schedule.ts';
 import { hear } from './sound.ts';
 
 /** What `app.plan` in the text of the site says about a change, with places to fill in. */
@@ -114,7 +123,8 @@ function use(room: HTMLElement): void {
   options.ariaLabel = fill(say.options, { title: fill(say.name, onDay) });
   part('offers-exam').textContent = fill(say.examOn, { day: format.fullDay(exam) });
   part('exam-on').textContent = fill(say.examOn, { day: format.day(exam) });
-  part('left').textContent = format.inDays(today, exam);
+  // It is 17 to 20 days, which have the same words in every language.
+  part('left').textContent = part('left').textContent.replace(/\d+/, `${daysBetween(today, exam)}`);
 
   /** The one somebody opened. Else the next thing to do is open. */
   let picked: string | null = null;

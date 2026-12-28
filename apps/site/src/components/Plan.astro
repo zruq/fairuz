@@ -3,7 +3,7 @@ import { MARK_CUTS } from '@fairuz/brand';
 import { ALL, CHOICES, DAYS, type ItemId, termsOn } from '../book/arm.ts';
 import { sizesOf } from '../layout.ts';
 import hand from '../pictures/hand-222.jpg';
-import { addDays, dayOf, schedule } from '../scripts/schedule.ts';
+import { addDays, dayOf, daysBetween, schedule } from '../scripts/schedule.ts';
 import { fill, formatOf, nearFrom, WEEK } from '../scripts/plan-words.ts';
 import { localeOf, textIn } from '../text/index.ts';
 import AppBox from './AppBox.astro';
@@ -33,6 +33,10 @@ const format = formatOf(localeOf(Astro.currentLocale));
 /** The day this was built. The script puts the visitor's own there. */
 const terms = termsOn(dayOf(new Date()));
 const { today, exam, minutes, weekdays } = terms;
+const left = new Intl.RelativeTimeFormat(Astro.currentLocale, { numeric: 'auto' })
+  .format(daysBetween(today, exam), 'day')
+  // As in the app: in Arabic it says “within” so many days, and not “after” them.
+  .replace('خلال', 'بعد');
 const made = schedule({ ...terms, items: ALL });
 const nameOf = (day: string) =>
   day === today ? app.plan.today : day === addDays(today, 1) ? app.plan.tomorrow : format.day(day);
@@ -191,7 +195,7 @@ const minutesOf = (list: { minutes: number }[]) =>
                       <AppIcon name="flag" size={13} />
                       <span>
                         <span data-part="exam-on">{examOn(format.day(exam))}</span>{' '}
-                        <span data-part="left">{format.inDays(today, exam)}</span>
+                        <span data-part="left">{left}</span>
                       </span>
                     </span>
                   </div>

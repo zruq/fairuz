@@ -14,8 +14,8 @@ fr:
   chipLabel: Questions d’entraînement
   message: Donne-moi des questions d’entraînement.
 ar:
-  name: تمرين مركّز
-  description: أسئلة حول المواضيع التي تجدها أصعب من غيرها، مع تلميحات.
+  name: اختبار تدريبي
+  description: أسئلة للتدريب على صفحة أو فصل أو خطأ وقعت فيه، مع تلميحات.
   chipLabel: أسئلة تدريبية
   message: أعطني أسئلة للتدريب.
 ---

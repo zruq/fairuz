@@ -27,17 +27,17 @@ msgstr "تعذّر على إضافة «{name}» حفظ شيء ما."
 #. {name} is something to do
 #: src/components/days/last-change.tsx
 msgid "“{name}” is done."
-msgstr "أُنجز «{name}»."
+msgstr "أنهيتَ «{name}»."
 
 #. {name} is something to do
 #: src/components/days/last-change.tsx
 msgid "“{name}” is no longer done."
-msgstr "لم يعد «{name}» منجزًا."
+msgstr "«{name}» لم ينتهِ بعد."
 
 #. Something to do was moved to a day
 #: src/components/days/last-change.tsx
 msgid "“{name}” is now on {day}."
-msgstr "أصبح «{name}» في {day}."
+msgstr "نُقل «{name}» إلى {day}."
 
 #. {name} is a plugin of the app, e.g. “Whiteboards”
 #: src/plugins/use-plugins.ts
@@ -123,7 +123,7 @@ msgstr "ما زلت مسجّل الدخول إلى {account}. ربما يستخ�
 #. The account of an AI service: its email address, then the name of the plan, such as Max
 #: src/components/settings/provider-row.tsx
 msgid "{address}, {name} plan"
-msgstr "{address}، خطة {name}"
+msgstr "{address}، اشتراك {name}"
 
 #: src/components/notes/use-note-page-session.ts
 msgid "{atEnd, plural, one {You have written in one of the places since, so what stood there before is at the end of the note now.} other {You have written in # of the places since, so what stood there before is at the end of the note now.}}"
@@ -142,7 +142,7 @@ msgstr "{chats, plural, zero {لا محادثات} one {محادثة واحدة}
 #. A confident miss is a wrong answer the learner said they were sure about
 #: src/components/artifacts/quiz/quiz-logic.ts
 msgid "{confidentMisses, plural, one {# confident miss. Start there: it may point to a misconception.} other {# confident misses. Start there: they may point to misconceptions.}}"
-msgstr "{confidentMisses, plural, zero {لا أخطاء كنت على يقين منها.} one {إجابة خاطئة واحدة كنت على يقين منها. ابدأ بها؛ فقد تدل على فهم خاطئ.} two {إجابتان خاطئتان كنت على يقين منهما. ابدأ بهما؛ فقد تدلّان على فهم خاطئ.} few {# إجابات خاطئة كنت على يقين منها. ابدأ بها؛ فقد تدل على مفاهيم خاطئة.} many {# إجابة خاطئة كنت على يقين منها. ابدأ بها؛ فقد تدل على مفاهيم خاطئة.} other {# إجابة خاطئة كنت على يقين منها. ابدأ بها؛ فقد تدل على مفاهيم خاطئة.}}"
+msgstr "{confidentMisses, plural, zero {لا أخطاء فيما أجبت عنه بثقة.} one {أجبت بثقة عن سؤال واحد وأخطأت فيه. ابدأ به؛ فقد يدل على فهم خاطئ.} two {أجبت بثقة عن سؤالين وأخطأت فيهما. ابدأ بهما؛ فقد يدلّان على فهم خاطئ.} few {أجبت بثقة عن # أسئلة وأخطأت فيها. ابدأ بها؛ فقد تدل على فهم خاطئ.} many {أجبت بثقة عن # سؤالًا وأخطأت فيها. ابدأ بها؛ فقد تدل على فهم خاطئ.} other {أجبت بثقة عن # سؤال وأخطأت فيها. ابدأ بها؛ فقد تدل على فهم خاطئ.}}"
 
 #. Things that the tutor had drawn on pages of a file
 #: src/components/drawn/use-drawing-rows.tsx
@@ -300,27 +300,27 @@ msgstr "{hints, plural, zero {لا تلميحات} one {تلميح واحد} two
 
 #: src/components/artifacts/quiz/quiz-logic.ts
 msgid "{hints, plural, one {Guessing · # hint · Asked Fairuz} other {Guessing · # hints · Asked Fairuz}}"
-msgstr "{hints, plural, zero {تخمين · لا تلميحات · سألت فيروز} one {تخمين · تلميح واحد · سألت فيروز} two {تخمين · تلميحان · سألت فيروز} few {تخمين · # تلميحات · سألت فيروز} many {تخمين · # تلميحًا · سألت فيروز} other {تخمين · # تلميح · سألت فيروز}}"
+msgstr "{hints, plural, zero {بالتخمين · لا تلميحات · سألت فيروز} one {بالتخمين · تلميح واحد · سألت فيروز} two {بالتخمين · تلميحان · سألت فيروز} few {بالتخمين · # تلميحات · سألت فيروز} many {بالتخمين · # تلميحًا · سألت فيروز} other {بالتخمين · # تلميح · سألت فيروز}}"
 
 #: src/components/artifacts/quiz/quiz-logic.ts
 msgid "{hints, plural, one {Guessing · # hint} other {Guessing · # hints}}"
-msgstr "{hints, plural, zero {تخمين · لا تلميحات} one {تخمين · تلميح واحد} two {تخمين · تلميحان} few {تخمين · # تلميحات} many {تخمين · # تلميحًا} other {تخمين · # تلميح}}"
+msgstr "{hints, plural, zero {بالتخمين · لا تلميحات} one {بالتخمين · تلميح واحد} two {بالتخمين · تلميحان} few {بالتخمين · # تلميحات} many {بالتخمين · # تلميحًا} other {بالتخمين · # تلميح}}"
 
 #: src/components/artifacts/quiz/quiz-logic.ts
 msgid "{hints, plural, one {Sure · # hint · Asked Fairuz} other {Sure · # hints · Asked Fairuz}}"
-msgstr "{hints, plural, zero {يقين · لا تلميحات · سألت فيروز} one {يقين · تلميح واحد · سألت فيروز} two {يقين · تلميحان · سألت فيروز} few {يقين · # تلميحات · سألت فيروز} many {يقين · # تلميحًا · سألت فيروز} other {يقين · # تلميح · سألت فيروز}}"
+msgstr "{hints, plural, zero {بثقة · لا تلميحات · سألت فيروز} one {بثقة · تلميح واحد · سألت فيروز} two {بثقة · تلميحان · سألت فيروز} few {بثقة · # تلميحات · سألت فيروز} many {بثقة · # تلميحًا · سألت فيروز} other {بثقة · # تلميح · سألت فيروز}}"
 
 #: src/components/artifacts/quiz/quiz-logic.ts
 msgid "{hints, plural, one {Sure · # hint} other {Sure · # hints}}"
-msgstr "{hints, plural, zero {يقين · لا تلميحات} one {يقين · تلميح واحد} two {يقين · تلميحان} few {يقين · # تلميحات} many {يقين · # تلميحًا} other {يقين · # تلميح}}"
+msgstr "{hints, plural, zero {بثقة · لا تلميحات} one {بثقة · تلميح واحد} two {بثقة · تلميحان} few {بثقة · # تلميحات} many {بثقة · # تلميحًا} other {بثقة · # تلميح}}"
 
 #: src/components/artifacts/quiz/quiz-logic.ts
 msgid "{hints, plural, one {Unsure · # hint · Asked Fairuz} other {Unsure · # hints · Asked Fairuz}}"
-msgstr "{hints, plural, zero {تردّد · لا تلميحات · سألت فيروز} one {تردّد · تلميح واحد · سألت فيروز} two {تردّد · تلميحان · سألت فيروز} few {تردّد · # تلميحات · سألت فيروز} many {تردّد · # تلميحًا · سألت فيروز} other {تردّد · # تلميح · سألت فيروز}}"
+msgstr "{hints, plural, zero {بتردّد · لا تلميحات · سألت فيروز} one {بتردّد · تلميح واحد · سألت فيروز} two {بتردّد · تلميحان · سألت فيروز} few {بتردّد · # تلميحات · سألت فيروز} many {بتردّد · # تلميحًا · سألت فيروز} other {بتردّد · # تلميح · سألت فيروز}}"
 
 #: src/components/artifacts/quiz/quiz-logic.ts
 msgid "{hints, plural, one {Unsure · # hint} other {Unsure · # hints}}"
-msgstr "{hints, plural, zero {تردّد · لا تلميحات} one {تردّد · تلميح واحد} two {تردّد · تلميحان} few {تردّد · # تلميحات} many {تردّد · # تلميحًا} other {تردّد · # تلميح}}"
+msgstr "{hints, plural, zero {بتردّد · لا تلميحات} one {بتردّد · تلميح واحد} two {بتردّد · تلميحان} few {بتردّد · # تلميحات} many {بتردّد · # تلميحًا} other {بتردّد · # تلميح}}"
 
 #. Mention chip tooltip: the kind of item, then its name, e.g. “PDF: Calculus”
 #: src/components/notes/extensions/resource-mention.tsx
@@ -376,12 +376,12 @@ msgstr "{missing, plural, zero {لم يكن أي ملف مفقودًا عند إ
 #: src/components/composer/model-picker.tsx
 #: src/components/composer/model-selector.tsx
 msgid "{model}, {effort} effort"
-msgstr "{model}، الجهد: {effort}"
+msgstr "{model}، التفكير: {effort}"
 
 #. Several things to do were moved to a day; {name} is the first one
 #: src/components/days/last-change.tsx
 msgid "{more, plural, one {“{name}” and # other thing are now on {day}.} other {“{name}” and # other things are now on {day}.}}"
-msgstr "{more, plural, zero {أصبح «{name}» في {day}.} one {أصبح «{name}» ومعه شيء آخر في {day}.} two {أصبح «{name}» ومعه شيئان آخران في {day}.} few {أصبح «{name}» ومعه # أشياء أخرى في {day}.} many {أصبح «{name}» ومعه # شيئًا آخر في {day}.} other {أصبح «{name}» ومعه # شيء آخر في {day}.}}"
+msgstr "{more, plural, zero {نُقل «{name}» إلى {day}.} one {نُقل «{name}» ومعه شيء آخر إلى {day}.} two {نُقل «{name}» ومعه شيئان آخران إلى {day}.} few {نُقل «{name}» ومعه # أشياء أخرى إلى {day}.} many {نُقل «{name}» ومعه # شيئًا آخر إلى {day}.} other {نُقل «{name}» ومعه # شيء آخر إلى {day}.}}"
 
 #. After a few things that are listed: how many more there are
 #: src/components/projects/project-parts.tsx
@@ -396,7 +396,7 @@ msgstr "{name} (كما كانت)"
 #. The name of a paid plan of an AI service, such as Max
 #: src/components/settings/provider-row.tsx
 msgid "{name} plan"
-msgstr "خطة {name}"
+msgstr "اشتراك {name}"
 
 #. Where a button is
 #: src/components/settings/plugin-places.tsx
@@ -432,17 +432,17 @@ msgstr "{pageCount, plural, zero {لا صفحات} one {صفحة واحدة} two
 #. Helpers are short separate AI runs that read PDFs for the tutor
 #: src/lib/tool-labels.ts
 msgid "{pages, plural, one {Helpers read # page} other {Helpers read # pages}}"
-msgstr "{pages, plural, zero {لم يقرأ المساعدون أي صفحة} one {قرأ المساعدون صفحة واحدة} two {قرأ المساعدون صفحتين} few {قرأ المساعدون # صفحات} many {قرأ المساعدون # صفحة} other {قرأ المساعدون # صفحة}}"
+msgstr "{pages, plural, zero {لم يقرأ نموذج مساعد أي صفحة} one {قرأ نموذج مساعد صفحة واحدة} two {قرأ نموذج مساعد صفحتين} few {قرأ نموذج مساعد # صفحات} many {قرأ نموذج مساعد # صفحة} other {قرأ نموذج مساعد # صفحة}}"
 
 #. Helpers are short separate AI runs that read PDFs for the tutor; {model} is the model they used, e.g. “Haiku 5.5”
 #: src/lib/tool-labels.ts
 msgid "{pages, plural, one {Helpers read # page} other {Helpers read # pages}} ({model})"
-msgstr "{pages, plural, zero {لم يقرأ المساعدون أي صفحة} one {قرأ المساعدون صفحة واحدة} two {قرأ المساعدون صفحتين} few {قرأ المساعدون # صفحات} many {قرأ المساعدون # صفحة} other {قرأ المساعدون # صفحة}} ({model})"
+msgstr "{pages, plural, zero {لم يقرأ نموذج مساعد أي صفحة} one {قرأ نموذج مساعد صفحة واحدة} two {قرأ نموذج مساعد صفحتين} few {قرأ نموذج مساعد # صفحات} many {قرأ نموذج مساعد # صفحة} other {قرأ نموذج مساعد # صفحة}} ({model})"
 
 #. Search in a scanned PDF: nothing was found so far, and this many pages are still being turned into text
 #: src/components/pdf/find-bar.tsx
 msgid "{pagesLeft, plural, one {Still reading # page} other {Still reading # pages}}"
-msgstr "{pagesLeft, plural, zero {لا صفحات متبقية للقراءة} one {بقيت صفحة واحدة للقراءة} two {بقيت صفحتان للقراءة} few {بقيت # صفحات للقراءة} many {بقيت # صفحة للقراءة} other {بقيت # صفحة للقراءة}}"
+msgstr "{pagesLeft, plural, zero {اكتملت قراءة الصفحات} one {ما زالت صفحة واحدة قيد القراءة} two {ما زالت صفحتان قيد القراءة} few {ما زالت # صفحات قيد القراءة} many {ما زالت # صفحة قيد القراءة} other {ما زالت # صفحة قيد القراءة}}"
 
 #. At the end of a row: the part of a chapter that is read, or the right answers of a quiz, e.g. “3 of 5”
 #. At the end of the row of a chat in which a chapter is read together: the part they are at, e.g. “3 of 5”
@@ -507,12 +507,12 @@ msgstr "{provider} مثبّت لكنه لم يستجب. أعد الفحص أو �
 #. provider is an AI service name such as “Claude”
 #: src/lib/server-messages.ts
 msgid "{provider} isn’t available. Choose another provider in Settings."
-msgstr "{provider} غير متاح. اختر مزوّدًا آخر من الإعدادات."
+msgstr "{provider} غير متاح. اختر خدمة أخرى من الإعدادات."
 
 #. provider is an AI service name such as “Claude”
 #: src/lib/server-messages.ts
 msgid "{provider} isn’t installed yet. Set it up in Settings."
-msgstr "لم يُثبَّت {provider} بعد. أعدّه من الإعدادات."
+msgstr "لم يُثبَّت {provider} بعد. ثبّته من الإعدادات."
 
 #. provider is an AI service name such as “Claude”
 #: src/lib/server-messages.ts
@@ -537,7 +537,7 @@ msgstr "يريد {providerName} تشغيل أداة."
 #. Progress through a retry quiz covering only previously missed questions
 #: src/components/artifacts/quiz/quiz-taking.tsx
 msgid "{questionCount, plural, one {{answeredCount} of # answered (retrying {retried} of {totalQuestions})} other {{answeredCount} of # answered (retrying {retried} of {totalQuestions})}}"
-msgstr "{questionCount, plural, zero {أُجيب عن {answeredCount} من # (إعادة محاولة {retried} من {totalQuestions})} one {أُجيب عن {answeredCount} من # (إعادة محاولة {retried} من {totalQuestions})} two {أُجيب عن {answeredCount} من # (إعادة محاولة {retried} من {totalQuestions})} few {أُجيب عن {answeredCount} من # (إعادة محاولة {retried} من {totalQuestions})} many {أُجيب عن {answeredCount} من # (إعادة محاولة {retried} من {totalQuestions})} other {أُجيب عن {answeredCount} من # (إعادة محاولة {retried} من {totalQuestions})}}"
+msgstr "{questionCount, plural, zero {أجبت عن {answeredCount} من # (إعادة {retried} من {totalQuestions})} one {أجبت عن {answeredCount} من # (إعادة {retried} من {totalQuestions})} two {أجبت عن {answeredCount} من # (إعادة {retried} من {totalQuestions})} few {أجبت عن {answeredCount} من # (إعادة {retried} من {totalQuestions})} many {أجبت عن {answeredCount} من # (إعادة {retried} من {totalQuestions})} other {أجبت عن {answeredCount} من # (إعادة {retried} من {totalQuestions})}}"
 
 #. Progress through a quiz
 #. Progress through a quiz
@@ -545,7 +545,7 @@ msgstr "{questionCount, plural, zero {أُجيب عن {answeredCount} من # (إ
 #: src/components/artifacts/quiz/quiz-taking.tsx
 #: src/components/chat/saved-items.tsx
 msgid "{questionCount, plural, one {{answeredCount} of # answered} other {{answeredCount} of # answered}}"
-msgstr "{questionCount, plural, zero {أُجيب عن {answeredCount} من #} one {أُجيب عن {answeredCount} من #} two {أُجيب عن {answeredCount} من #} few {أُجيب عن {answeredCount} من #} many {أُجيب عن {answeredCount} من #} other {أُجيب عن {answeredCount} من #}}"
+msgstr "{questionCount, plural, zero {أجبت عن {answeredCount} من #} one {أجبت عن {answeredCount} من #} two {أجبت عن {answeredCount} من #} few {أجبت عن {answeredCount} من #} many {أجبت عن {answeredCount} من #} other {أجبت عن {answeredCount} من #}}"
 
 #. The time limit of a timed quiz, as minutes:seconds
 #: src/components/artifacts/quiz/quiz-taking.tsx
@@ -554,7 +554,7 @@ msgstr "{questionCount, plural, zero {لا أسئلة · المدة {time}. يم
 
 #: src/components/artifacts/quiz/quiz-taking.tsx
 msgid "{questionCount, plural, one {Question answered} other {All # questions answered}}"
-msgstr "{questionCount, plural, zero {أُجيب عن جميع الأسئلة} one {أُجيب عن السؤال} two {أُجيب عن السؤالين كليهما} few {أُجيب عن جميع الأسئلة (#)} many {أُجيب عن جميع الأسئلة (#)} other {أُجيب عن جميع الأسئلة (#)}}"
+msgstr "{questionCount, plural, zero {أجبت عن كل الأسئلة} one {أجبت عن السؤال} two {أجبت عن السؤالين} few {أجبت عن كل الأسئلة (#)} many {أجبت عن كل الأسئلة (#)} other {أجبت عن كل الأسئلة (#)}}"
 
 #. Quiz mode, then its number of questions, e.g. “Practice, 5 questions”
 #: src/lib/artifact-summary.ts
@@ -757,7 +757,7 @@ msgstr "<0>{message}</0>، بجانب الصفحات الأولى من ملف"
 #. reason explains why the connection failed (it may be in English)
 #: src/components/workbench-layout.tsx
 msgid "<0>Can’t reach Fairuz’s local server.</0> {reason}. Your data is safe; reconnect before making changes."
-msgstr "<0>تعذّر الوصول إلى خادم فيروز المحلي.</0> {reason}. بياناتك في أمان؛ أعِد الاتصال قبل إجراء أي تغييرات."
+msgstr "<0>فيروز لا يستجيب.</0> {reason}. بياناتك في أمان؛ لا تغيّر شيئًا قبل أن يعود الاتصال."
 
 #. After a study plan item is done; {title} is the next one and {duration} e.g. “20 min”
 #: src/components/guide/part-guide.tsx
@@ -771,7 +771,7 @@ msgstr "<0>التالي:</0> {title} <1>· {pages}</1>"
 
 #: src/components/approval-dialog.tsx
 msgid "<0>Outside project workspace:</0> Files are untrusted input. Only allow if you explicitly expect this action."
-msgstr "<0>خارج مساحة عمل المادة:</0> الملفات مدخلات غير موثوقة. لا تسمح بذلك إلا إذا كنت تتوقع هذا الإجراء صراحةً."
+msgstr "<0>خارج مجلد المادة:</0> قد يكون في أحد الملفات ما يخدع الذكاء الاصطناعي. لا تسمح بهذا إلا إذا كنت تتوقعه."
 
 #. Markdown shortcut: type the characters, then press Space. Translate only the key name.
 #: src/components/notes/note-blocks.ts
@@ -867,7 +867,7 @@ msgstr "إضافة ملف"
 
 #: src/components/chat/tokens/preview.tsx
 msgid "Add a picture of it"
-msgstr "أضِف صورة منه"
+msgstr "إضافة صورة منه"
 
 #: src/components/report/report-form.tsx
 msgid "Add a picture of the window"
@@ -904,7 +904,7 @@ msgstr "إضافة ملفات…"
 #. Adds a plugin
 #: src/components/settings/plugin-shelf.tsx
 msgid "Add from a file…"
-msgstr "أضف من ملف…"
+msgstr "إضافة من ملف…"
 
 #: src/components/add-files/add-files-dialog.tsx
 msgid "Add more…"
@@ -998,7 +998,7 @@ msgstr "أُضيف إلى ملاحظتك."
 
 #: src/lib/tool-labels.ts
 msgid "Added to your notes"
-msgstr "أُضيف إلى ملاحظاتك"
+msgstr "أضاف إلى ملاحظاتك"
 
 #: src/components/add-files/add-files-dialog.tsx
 #: src/components/add-files/opened-files.tsx
@@ -1037,11 +1037,11 @@ msgstr "الذكاء الاصطناعي"
 
 #: src/components/composer/model-picker.tsx
 msgid "AI provider"
-msgstr "مزوّد الذكاء الاصطناعي"
+msgstr "خدمة الذكاء الاصطناعي"
 
 #: src/components/ai/ai-picker.tsx
 msgid "AI providers"
-msgstr "مزوّدو الذكاء الاصطناعي"
+msgstr "خدمات الذكاء الاصطناعي"
 
 #: src/components/pdf/highlight-list.tsx
 msgctxt "PDF highlights filter"
@@ -1063,7 +1063,7 @@ msgstr "كلها صحيحة."
 #. Everything planned is finished
 #: src/components/days/parts.tsx
 msgid "All done"
-msgstr "أُنجز كل شيء"
+msgstr "أنهيتَ كل شيء"
 
 #: src/components/project-sidebar.tsx
 msgid "All files"
@@ -1160,7 +1160,7 @@ msgstr "حفظ الرابط (Enter)"
 
 #: src/components/approval-dialog.tsx
 msgid "Approve action"
-msgstr "الموافقة على الإجراء"
+msgstr "هل تسمح بهذه الخطوة؟"
 
 #: src/components/pdf/pdf-page.tsx
 #: src/components/search-palette.tsx
@@ -1276,7 +1276,7 @@ msgstr "إرفاق صورة"
 
 #: src/components/composer/smart-composer.tsx
 msgid "Attach image (or paste / drop)"
-msgstr "إرفاق صورة (أو لصقها أو إفلاتها)"
+msgstr "إرفاق صورة (أو الصقها أو اسحبها إلى هنا)"
 
 #: src/components/artifacts/quiz/draw-dialog.tsx
 msgid "Attach sketch"
@@ -1332,7 +1332,7 @@ msgstr "متوازن"
 
 #: src/lib/model-groups.ts
 msgid "Barely thinks first"
-msgstr "يفكّر بإيجاز شديد"
+msgstr "يفكّر قليلًا جدًا"
 
 #: src/components/notes/note-before.tsx
 msgid "Before Fairuz changed it"
@@ -1380,11 +1380,11 @@ msgstr "نص مقتبَس"
 #. Toolbar menu button; blockType is the current block, e.g. Heading 1
 #: src/components/notes/note-toolbar.tsx
 msgid "Block type: {blockType}"
-msgstr "نوع الكتلة: {blockType}"
+msgstr "نوع الفقرة: {blockType}"
 
 #: src/components/tutor-pane.tsx
 msgid "Blocked a restricted action"
-msgstr "حُظر إجراء مقيّد"
+msgstr "مُنعت خطوة غير مسموح بها"
 
 #: src/lib/ink/colors.ts
 msgctxt "ink"
@@ -1436,7 +1436,7 @@ msgstr "هل يمكننا مراجعة {question}؟"
 #. Drafted in the chat box; the learner sends it to the tutor as their own message. {question} is the question itself, {answer} a choice letter such as B, or several
 #: src/components/artifacts/quiz/quiz-results.tsx
 msgid "Can we go over {question}? I answered {answer}, and I was sure about it."
-msgstr "هل يمكننا مراجعة {question}؟ كانت إجابتي {answer}، وكنت على يقين منها."
+msgstr "هل يمكننا مراجعة {question}؟ أجبت بثقة، وكانت إجابتي {answer}."
 
 #. Drafted in the chat box; the learner sends it to the tutor as their own message. {question} is the question itself, {answer} a choice letter such as B, or several
 #: src/components/artifacts/quiz/quiz-results.tsx
@@ -1456,7 +1456,7 @@ msgstr "هل يمكننا مراجعة {question}؟ تركته دون إجابة
 #. Drafted in the chat box; the learner sends it to the tutor as their own message. {question} is the question itself
 #: src/components/artifacts/quiz/quiz-results.tsx
 msgid "Can we go over {question}? I was sure about my answer."
-msgstr "هل يمكننا مراجعة {question}؟ كنت على يقين من إجابتي."
+msgstr "هل يمكننا مراجعة {question}؟ أجبت عنه بثقة."
 
 #. Drafted in the chat box; the learner sends it to the tutor as their own message. {question} is the question itself
 #: src/components/artifacts/quiz/quiz-results.tsx
@@ -1525,7 +1525,7 @@ msgstr "تغيير"
 
 #: src/components/notes/note-toolbar.tsx
 msgid "Change block type"
-msgstr "تغيير نوع الكتلة"
+msgstr "تغيير نوع الفقرة"
 
 #: src/components/chat/remember-offer.tsx
 msgid "Change it for every project"
@@ -1549,7 +1549,7 @@ msgstr "عدّل صفحة خطأ"
 
 #: src/lib/tool-labels.ts
 msgid "Changed your notes"
-msgstr "عُدِّلت ملاحظاتك"
+msgstr "عدّل ملاحظاتك"
 
 #: src/lib/labels.ts
 msgctxt "primitive"
@@ -1676,14 +1676,14 @@ msgstr "اختار كيف يقرأ ملفاتك"
 #: src/components/notes/note-citation-popover.tsx
 #: src/components/notes/note-toolbar.tsx
 msgid "Cite a page"
-msgstr "إحالة إلى صفحة"
+msgstr "رابط إلى صفحة"
 
 #. Beside something the learner had wrong and has said right since
 #. Beside something the learner had wrong and has said right since
 #: src/components/artifacts/mistake/mistake-points.tsx
 #: src/components/artifacts/mistake/to-know-by-heart.tsx
 msgid "Cleared up"
-msgstr "اتّضح"
+msgstr "صحّحته"
 
 #: src/components/notes/extensions/plugin-item.tsx
 msgid "Click to edit"
@@ -1750,7 +1750,7 @@ msgstr "أغلق هذه الملاحظة في القارئ لتعديلها هن
 #: src/components/notes/note-blocks.ts
 msgctxt "note block"
 msgid "Code"
-msgstr "شيفرة برمجية"
+msgstr "كود"
 
 #: src/components/notes/extensions/plugin-item.tsx
 msgctxt "sketch"
@@ -1774,16 +1774,16 @@ msgstr "الأوامر"
 
 #: src/components/artifacts/quiz/quiz-results.tsx
 msgid "Confident miss. Worth discussing."
-msgstr "خطأ كنت على يقين منه. يستحق النقاش."
+msgstr "أجبت بثقة، لكن الإجابة خاطئة. تستحق النقاش."
 
 #: src/components/tutor-composer.tsx
 msgid "Connect an AI provider in Settings to chat"
-msgstr "اربط مزوّد ذكاء اصطناعي من الإعدادات لبدء المحادثة"
+msgstr "اربط خدمة ذكاء اصطناعي من الإعدادات لبدء المحادثة"
 
 #: src/components/tutor-composer.tsx
 #: src/plugins/items/use-tutor.tsx
 msgid "Connect an AI provider to start chatting."
-msgstr "اربط مزوّد ذكاء اصطناعي لبدء المحادثة."
+msgstr "اربط خدمة ذكاء اصطناعي لبدء المحادثة."
 
 #: src/components/settings/general-settings.tsx
 #: src/components/tutor-composer.tsx
@@ -1956,7 +1956,7 @@ msgstr "تعذّر فتح هذا العنصر."
 
 #: src/state/use-workbench-data.ts
 msgid "Could not run the turn again"
-msgstr "تعذّرت إعادة توليد الرد"
+msgstr "تعذّر طلب رد جديد"
 
 #: src/components/notes/use-note-page-session.ts
 msgid "Could not save this note."
@@ -2116,7 +2116,7 @@ msgstr "تعذّر تدوين ما عرفه فيروز عن ملفاتك"
 
 #: src/lib/tool-labels.ts
 msgid "Couldn’t write down what this project is for"
-msgstr "تعذّر تدوين الغرض من هذه المادة"
+msgstr "تعذّر تسجيل هدفك من هذه المادة"
 
 #: src/lib/tool-labels.ts
 msgid "Couldn’t write in the note “{title}”"
@@ -2240,7 +2240,7 @@ msgstr "هل تريد حذف ما حفظته «{name}»؟"
 
 #: src/components/settings/backup-settings.tsx
 msgid "Delete what was set aside?"
-msgstr "هل تريد حذف ما وُضع جانبًا؟"
+msgstr "هل تريد حذف ما كان لديك قبل الاستعادة؟"
 
 #: src/components/chat/chat-header.tsx
 #: src/components/notes/note-stage.tsx
@@ -2258,7 +2258,7 @@ msgstr "اختبار محذوف"
 
 #: src/components/artifacts/artifact-menu.tsx
 msgid "Deletes its page and what you wrote there. The chat it came up in is kept."
-msgstr "يؤدي هذا إلى حذف صفحته وما كتبته فيها، مع الإبقاء على المحادثة التي ظهر فيها."
+msgstr "تُحذف صفحته وما كتبته فيها. وتبقى المحادثة التي ظهر فيها."
 
 #: src/components/artifacts/artifact-menu.tsx
 #: src/components/chat/delete-chat-dialog.tsx
@@ -2274,7 +2274,7 @@ msgstr "رفض"
 #: src/lib/labels.ts
 msgctxt "quiz mode"
 msgid "Diagnostic"
-msgstr "تشخيصي"
+msgstr "تحديد المستوى"
 
 #: src/components/notes/extensions/mermaid-block.tsx
 #: src/components/notes/note-blocks.ts
@@ -2351,7 +2351,7 @@ msgstr "تم"
 #: src/components/guide/done-ink.tsx
 msgctxt "study plan item"
 msgid "Done"
-msgstr "أُنجز"
+msgstr "تم"
 
 #. shortcut is a key or keys, such as Enter or Ctrl+Enter
 #: src/components/formula/formula-source.tsx
@@ -2362,7 +2362,7 @@ msgstr "تم ({shortcut})"
 #. Checkbox of a study plan item
 #: src/components/days/parts.tsx
 msgid "Done: {title}"
-msgstr "أُنجز: {title}"
+msgstr "تم: {title}"
 
 #: src/plugins/items/item-stage.tsx
 msgid "Double-click to rename"
@@ -2456,7 +2456,7 @@ msgstr "أُزيل الرسم"
 #. In the toolbar of the reader: the drawings in this chapter are not shown for now
 #: src/components/ink/drawings-aside.tsx
 msgid "Drawings put aside"
-msgstr "الرسوم موضوعة جانبًا"
+msgstr "الرسوم مخفية"
 
 #: src/components/drawn/drawing-row.tsx
 msgid "Drawn by Fairuz"
@@ -2482,7 +2482,7 @@ msgstr "أفلت صورة لإرسالها، أو ملفًا لإضافته إل
 
 #: src/components/add-files/add-files-dialog.tsx
 msgid "Drop files here"
-msgstr "أفلِت الملفات هنا"
+msgstr "اسحب الملفات إلى هنا"
 
 #: src/components/composer/smart-composer.tsx
 msgid "Drop image to attach…"
@@ -2490,7 +2490,7 @@ msgstr "أفلت الصورة لإرفاقها…"
 
 #: src/components/onboarding/onboarding.tsx
 msgid "Drop in what you want to learn from"
-msgstr "أفلت هنا ما تريد أن تتعلّم منه"
+msgstr "اسحب إلى هنا ما تريد أن تتعلّم منه"
 
 #: src/components/add-files/drop-to-add.tsx
 msgid "Drop to add to this project"
@@ -2537,12 +2537,12 @@ msgstr "قيد التعديل في علامة تبويب أخرى · فتح"
 #: src/components/composer/model-picker.tsx
 msgctxt "heading for reasoning effort levels"
 msgid "Effort"
-msgstr "الجهد"
+msgstr "التفكير"
 
 #. How hard the model thinks before answering
 #: src/components/composer/model-picker.tsx
 msgid "Effort for {model}"
-msgstr "مستوى الجهد لنموذج {model}"
+msgstr "مستوى التفكير لنموذج {model}"
 
 #: src/components/report/report-form.tsx
 msgid "Email address, if you want an answer"
@@ -2639,7 +2639,7 @@ msgstr "واسع جدًا"
 
 #: src/lib/rpc-client.ts
 msgid "Failed to connect to local Fairuz server"
-msgstr "تعذّر الاتصال بخادم فيروز المحلي"
+msgstr "تعذّر الاتصال بفيروز على هذا الحاسوب"
 
 #: src/state/query-client.ts
 #: src/state/use-learner-note.ts
@@ -2669,7 +2669,7 @@ msgstr "تعذّر إرسال الرسالة"
 
 #: src/state/workbench-store.ts
 msgid "Failed to submit permission decision"
-msgstr "تعذّر إرسال قرار الإذن"
+msgstr "تعذّر إرسال ردّك على طلب الإذن"
 
 #. Window and taskbar title. Fairuz is the product name: keep it as it is, except in Arabic, which writes فيروز.
 #: src/i18n/i18n.ts
@@ -2778,7 +2778,7 @@ msgstr "اطّلع فيروز على نتيجتك في {name}"
 
 #: src/components/projects/projects-home.tsx
 msgid "Fairuz needs an AI: set up one that you already use."
-msgstr "يحتاج فيروز إلى ذكاء اصطناعي: أعدّ واحدًا تستخدمه بالفعل."
+msgstr "يحتاج فيروز إلى ذكاء اصطناعي: اختر واحدًا تستخدمه واربطه به."
 
 #: src/components/overview/project-page.tsx
 msgid "Fairuz notes here what trips you up, and comes back to it with you."
@@ -2794,7 +2794,7 @@ msgstr "يردّ فيروز باللغة التي تكتب بها."
 
 #: src/state/workbench-store.ts
 msgid "Fairuz runs as a desktop app. Open it from the desktop app to continue."
-msgstr "يعمل فيروز كتطبيق لسطح المكتب. افتحه من تطبيق سطح المكتب للمتابعة."
+msgstr "فيروز تطبيق للحاسوب، ولا يعمل في المتصفح. افتحه من التطبيق للمتابعة."
 
 #. A line in a chat, above a message of the learner’s. The name is that of an item they had in front of them
 #: src/components/chat/result-line.tsx
@@ -2920,12 +2920,12 @@ msgstr "أكمل تسجيل الدخول إلى {account} في متصفحك."
 #. Something the learner finished, and the tutor has not looked at yet
 #: src/components/chat/result-line.tsx
 msgid "Finished"
-msgstr "أُنجز"
+msgstr "أنهيتَه"
 
 #. What the learner finished, and the tutor has not looked at yet: above the message box, or in a chat where no reply came. What follows is the name of a quiz, an activity or an item of a study plan
 #: src/components/chat/result-line.tsx
 msgid "Finished: {name}"
-msgstr "أُنجز: {name}"
+msgstr "أنهيتَ: {name}"
 
 #: src/components/center-stage.tsx
 msgid "First tab group"
@@ -2935,21 +2935,21 @@ msgstr "مجموعة علامات التبويب الأولى"
 #. PDF zoom: the page is as wide as the reader
 #: src/components/pdf/reader-toolbar.tsx
 msgid "Fit width"
-msgstr "ملاءمة العرض"
+msgstr "بعرض النافذة"
 
 #. What is moved to a day fits in the study time its plan still has on it
 #: src/components/days/parts.tsx
 msgid "Fits"
-msgstr "يتسع له الوقت"
+msgstr "الوقت يكفي"
 
 #. {topics} is a list of topic names
 #: src/components/days/last-change.tsx
 msgid "Fits again: {topics}."
-msgstr "اتسع له الوقت من جديد: {topics}."
+msgstr "صار الوقت يكفي من جديد: {topics}."
 
 #: src/lib/tool-labels.ts
 msgid "Flagged a mistake"
-msgstr "تسجيل خطأ"
+msgstr "سجّل خطأً"
 
 #. Font of the text of an e-book
 #: src/components/reading/text-controls.tsx
@@ -3158,11 +3158,11 @@ msgstr "تخمين صحيح. تأكّد من قدرتك على تعليل الإ
 #: src/components/artifacts/quiz/quiz-logic.ts
 msgctxt "quiz confidence"
 msgid "Guessing"
-msgstr "تخمين"
+msgstr "بالتخمين"
 
 #: src/components/artifacts/quiz/quiz-logic.ts
 msgid "Guessing · Asked Fairuz"
-msgstr "تخمين · سألت فيروز"
+msgstr "بالتخمين · سألت فيروز"
 
 #: src/state/use-study-aids.ts
 msgctxt "study aid"
@@ -3207,12 +3207,12 @@ msgstr "الارتفاع"
 #. Message sent to the tutor for the learner
 #: src/components/overview/about-page.tsx
 msgid "Help me write what this project is for, and how you should work here."
-msgstr "ساعدني على كتابة الغرض من هذه المادة، وكيف ينبغي لك أن تعمل هنا."
+msgstr "ساعدني في كتابة هدفي من هذه المادة، وكيف أريدك أن تعمل هنا."
 
 #. Helpers are short separate AI runs that read PDFs for the tutor
 #: src/lib/tool-labels.ts
 msgid "Helpers couldn’t read the pages"
-msgstr "لم يتمكّن المساعدون من قراءة الصفحات"
+msgstr "تعذّر على النموذج المساعد قراءة الصفحات"
 
 #. Hides the bar above the page
 #: src/components/guided/reading-bar.tsx
@@ -3302,7 +3302,7 @@ msgstr "كيف يمكنني تذكّر هذا؟"
 
 #: src/components/overview/about-page.tsx
 msgid "How Fairuz should work here"
-msgstr "كيف ينبغي لفيروز أن يعمل هنا"
+msgstr "كيف تريد أن يعمل فيروز هنا"
 
 #. Placeholder: what a learner can tell the tutor about one of their files
 #: src/components/sidebar/about-file-dialog.tsx
@@ -3311,12 +3311,12 @@ msgstr "كيف رُتِّب، وما الذي ينقصه، وكيف رُقِّم
 
 #: src/components/artifacts/quiz/quiz-question.tsx
 msgid "How sure are you?"
-msgstr "ما مدى ثقتك؟"
+msgstr "كيف أجبت؟"
 
 #. Followed by the choices Sure, Unsure, Guessing
 #: src/components/artifacts/quiz/quiz-question.tsx
 msgid "How sure?"
-msgstr "ما مدى ثقتك؟"
+msgstr "كيف أجبت؟"
 
 #. How Fairuz should work in a project
 #: src/components/chat/setup-card.tsx
@@ -3365,7 +3365,7 @@ msgstr "لم أعرف كيف أكمل"
 
 #: src/components/settings/setup-parts.tsx
 msgid "If the page shows a code, paste it here"
-msgstr "إن عرضت الصفحة رمزًا، فالصقه هنا"
+msgstr "إن عرضت الصفحة رمزًا، فألصقه هنا"
 
 #: src/components/notes/extensions/note-image.tsx
 #: src/lib/rich-text.ts
@@ -3497,7 +3497,7 @@ msgstr "غير صحيحة. الإجابة الصحيحة هي {rightLetter}."
 #: src/components/notes/note-toolbar.tsx
 #: src/components/rich-field/rich-field-editor.tsx
 msgid "Inline code"
-msgstr "شيفرة ضمن السطر"
+msgstr "كود ضمن السطر"
 
 #: src/components/notes/note-bubble-menu.tsx
 #: src/components/notes/note-toolbar.tsx
@@ -3531,11 +3531,11 @@ msgstr "إدراج"
 
 #: src/components/notes/note-slash-menu.tsx
 msgid "Insert a block"
-msgstr "إدراج كتلة"
+msgstr "إدراج عنصر"
 
 #: src/components/notes/note-toolbar.tsx
 msgid "Insert block (/)"
-msgstr "إدراج كتلة (/)"
+msgstr "إدراج عنصر (/)"
 
 #: src/lib/tool-labels.ts
 msgid "Inspected a page region"
@@ -3592,7 +3592,7 @@ msgstr "يُفترض أنه تجدّد الآن، فحاول مرة أخرى."
 
 #: src/components/backup/restore-dialog.tsx
 msgid "It takes the place of everything in Fairuz. What you have now is set aside: you can go back to it in Settings."
-msgstr "تحل محل كل ما في فيروز. وما لديك الآن يوضع جانبًا، ويمكنك العودة إليه من الإعدادات."
+msgstr "تحل محل كل ما في فيروز. وما لديك الآن يُحفظ على حدة، ويمكنك العودة إليه من الإعدادات."
 
 #. downloadMb is a number of megabytes
 #: src/lib/server-messages.ts
@@ -3691,7 +3691,7 @@ msgstr "إبقاء علامة التبويب مفتوحة"
 
 #: src/components/pdf/reader-frame.tsx
 msgid "Keep the attached note in Notes, or remove both?"
-msgstr "هل تريد إبقاء الملاحظة المرفقة في «الملاحظات»، أم إزالتهما معًا؟"
+msgstr "هل تريد إبقاء الملاحظة المرفقة في «الملاحظات»، أم إزالتها أيضًا؟"
 
 #: src/components/notes/note-change-line.tsx
 msgid "Keep the change"
@@ -3750,7 +3750,7 @@ msgstr "معادلة LaTeX داخل جملة"
 
 #: src/plugins/items/tutor-change.tsx
 msgid "Leave it as it is"
-msgstr "اتركه كما هو"
+msgstr "تركه كما هو"
 
 #. Button: goes on without the slides and Word files
 #: src/components/onboarding/office-step.tsx
@@ -3786,15 +3786,15 @@ msgstr "فاتح"
 
 #: src/lib/labels.ts
 msgid "Likely cause: careless slip"
-msgstr "السبب المحتمل: خطأ سهو"
+msgstr "السبب المحتمل: سهو"
 
 #: src/lib/labels.ts
 msgid "Likely cause: forgot a fact or rule"
-msgstr "السبب المحتمل: نسيان حقيقة أو قاعدة"
+msgstr "السبب المحتمل: نسيان معلومة أو قاعدة"
 
 #: src/lib/labels.ts
 msgid "Likely cause: missing prerequisite"
-msgstr "السبب المحتمل: نقص في متطلب سابق"
+msgstr "السبب المحتمل: نقص في الأساسيات"
 
 #: src/lib/labels.ts
 msgid "Likely cause: mixed up concepts"
@@ -3802,7 +3802,7 @@ msgstr "السبب المحتمل: خلط بين المفاهيم"
 
 #: src/lib/labels.ts
 msgid "Likely cause: wrong approach"
-msgstr "السبب المحتمل: نهج خاطئ"
+msgstr "السبب المحتمل: طريقة غير مناسبة"
 
 #. Name of a list of ready-made sentences the learner can add to their note
 #: src/components/note-field.tsx
@@ -3826,7 +3826,7 @@ msgstr "عنوان الرابط"
 
 #: src/components/notes/note-blocks.ts
 msgid "Link to a page of a file"
-msgstr "رابط إلى صفحة من ملف"
+msgstr "يفتح صفحة من أحد ملفاتك"
 
 #: src/components/add-files/link-field.tsx
 msgid "Link to a web page"
@@ -3930,11 +3930,11 @@ msgstr "ظلّل مقطعًا في ملف لتجده هنا."
 
 #: src/components/days/popups.tsx
 msgid "Mark as done"
-msgstr "وضع علامة «تم»"
+msgstr "أنهيتُ هذا"
 
 #: src/components/days/popups.tsx
 msgid "Mark as not done"
-msgstr "إزالة علامة «تم»"
+msgstr "لم أنتهِ بعد"
 
 #. A passage the tutor marked in a file
 #. A passage the tutor marked in a file
@@ -3960,7 +3960,7 @@ msgstr "حسب النظام"
 
 #: src/components/notes/note-slash-menu.tsx
 msgid "Matching blocks"
-msgstr "الكتل المطابقة"
+msgstr "الخيارات المطابقة"
 
 #: src/components/notes/note-blocks.ts
 msgctxt "block menu section"
@@ -4015,7 +4015,7 @@ msgstr "رسالة"
 #: src/components/artifacts/quiz/worksheet.tsx
 msgctxt "rubric criterion"
 msgid "Met:"
-msgstr "مستوفى:"
+msgstr "موجود:"
 
 #: src/lib/model-groups.ts
 msgctxt "reasoning effort"
@@ -4031,7 +4031,7 @@ msgstr "فاتتك"
 #: src/components/artifacts/quiz/worksheet.tsx
 msgctxt "rubric criterion"
 msgid "Missed:"
-msgstr "غير مستوفى:"
+msgstr "غير موجود:"
 
 #: src/state/query-options.ts
 msgid "Missing file"
@@ -4063,7 +4063,7 @@ msgstr "النماذج"
 
 #: src/components/notes/note-blocks.ts
 msgid "Monospace block"
-msgstr "كتلة بخط ثابت العرض"
+msgstr "نص بخط البرمجة"
 
 #. Menu of the pen that draws on pages
 #: src/components/ink/pen-tools.tsx
@@ -4220,11 +4220,11 @@ msgstr "الليل"
 
 #: src/lib/server-messages.ts
 msgid "No AI provider is set up yet. Choose one in Settings."
-msgstr "لم يُعدّ أي مزوّد ذكاء اصطناعي بعد. اختر مزوّدًا من الإعدادات."
+msgstr "لا توجد خدمة ذكاء اصطناعي جاهزة بعد. اختر واحدة من الإعدادات."
 
 #: src/state/use-workbench-data.ts
 msgid "No AI provider is set up yet. Open Settings to choose one."
-msgstr "لم يُعدّ أي مزوّد ذكاء اصطناعي بعد. افتح الإعدادات لاختيار مزوّد."
+msgstr "لا توجد خدمة ذكاء اصطناعي جاهزة بعد. افتح الإعدادات لاختيار واحدة."
 
 #: src/components/artifacts/quiz/worksheet.tsx
 msgctxt "quiz outcome"
@@ -4242,7 +4242,7 @@ msgstr "لا موعد بعد"
 
 #: src/components/composer/model-picker.tsx
 msgid "No effort levels"
-msgstr "لا توجد مستويات للجهد"
+msgstr "لا توجد مستويات للتفكير"
 
 #: src/components/composer/model-picker.tsx
 msgid "No favorites yet"
@@ -4260,7 +4260,7 @@ msgstr "لم يعد متاحًا"
 #. {project} is a project or something in it, and {topics} what has no day there any more
 #: src/components/days/last-change.tsx
 msgid "No longer fits in {project}: {topics}."
-msgstr "لم يعد يتسع له الوقت في {project}: {topics}."
+msgstr "لم يعد الوقت يكفي في {project}: {topics}."
 
 #. Search in a PDF found nothing
 #: src/components/pdf/find-bar.tsx
@@ -4277,7 +4277,7 @@ msgstr "لم يُعثر على نماذج"
 
 #: src/components/approval-dialog.tsx
 msgid "No one-time approval option was offered. Fairuz blocks persistent permissions."
-msgstr "لم يُعرَض خيار للموافقة لمرة واحدة. يمنع فيروز الأذونات الدائمة."
+msgstr "لا يمكن السماح بهذا مرة واحدة فقط، وفيروز لا يقبل الأذونات الدائمة."
 
 #: src/lib/server-messages.ts
 msgid "No reply was written. Try again."
@@ -4340,7 +4340,7 @@ msgstr "غير متصل"
 
 #: src/state/use-workbench-data.ts
 msgid "Not connected to the local server."
-msgstr "غير متصل بالخادم المحلي."
+msgstr "لا يوجد اتصال بفيروز."
 
 #. reason explains why the connection failed (it may be in English)
 #: src/components/settings/general-settings.tsx
@@ -4482,7 +4482,7 @@ msgstr "لا شيء هنا بعد"
 
 #: src/components/days/parts.tsx
 msgid "Nothing planned."
-msgstr "لا شيء مقرر."
+msgstr "لا شيء لهذا اليوم."
 
 #. Title on the page of a project without files
 #: src/components/overview/project-page.tsx
@@ -4545,16 +4545,16 @@ msgstr "سؤال واحد قبل المتابعة"
 
 #: src/lib/server-messages.ts
 msgid "Only a practice quiz lets you check answers before submitting."
-msgstr "لا يمكن الاطّلاع على نتيجة الإجابات قبل التسليم إلا في اختبار تدريبي."
+msgstr "لا تظهر النتائج قبل التسليم إلا في الاختبار التدريبي."
 
 #: src/lib/server-messages.ts
 msgid "Only a reply from Fairuz can be regenerated."
-msgstr "لا يمكن إعادة توليد إلا ردود فيروز."
+msgstr "يمكن طلب رد جديد بدل ردود فيروز فقط."
 
 #. names is one or more names of folders
 #: src/components/add-files/opened-files.tsx
 msgid "Only files can be opened, not folders: {names}. To add what is in a folder, drop it on a project."
-msgstr "يمكن فتح الملفات فقط، لا المجلدات: {names}. لإضافة ما في مجلد، أفلِته على مادة."
+msgstr "يمكن فتح الملفات فقط، لا المجلدات: {names}. لإضافة ما في مجلد، اسحبه إلى مادة."
 
 #. Where the tutor should remember something
 #: src/components/chat/remember-offer.tsx
@@ -4568,7 +4568,7 @@ msgstr "الصور المدعومة هي PNG وJPEG وWebP فقط."
 
 #: src/lib/server-messages.ts
 msgid "Only the latest reply can be regenerated."
-msgstr "لا يمكن إعادة توليد إلا الرد الأخير."
+msgstr "يمكن طلب رد جديد بدل الرد الأخير فقط."
 
 #. Button that opens a project
 #: src/components/days/item-source.tsx
@@ -4610,7 +4610,7 @@ msgstr "فتح"
 #. Button after a quiz: what the tutor made with its result, such as a study plan
 #: src/components/artifacts/quiz/use-quiz-return.ts
 msgid "Open “{title}”"
-msgstr "افتح «{title}»"
+msgstr "فتح «{title}»"
 
 #: src/components/tutor-composer.tsx
 msgid "Open a project to ask…"
@@ -4741,7 +4741,7 @@ msgstr "النموذج {model} غير متاح في OpenCode الآن. اختر 
 
 #: src/lib/server-messages.ts
 msgid "OpenCode has no model yet. Connect a service in a terminal, or start a model in Ollama or LM Studio."
-msgstr "لا يوجد في OpenCode أي نموذج بعد. اربط خدمة من الطرفية، أو شغّل نموذجًا في Ollama أو LM Studio."
+msgstr "لا يوجد في OpenCode أي نموذج بعد. اربط خدمة من الطرفية (Terminal)، أو شغّل نموذجًا في Ollama أو LM Studio."
 
 #. The tutor opened something in the project by its name, such as a note, a saved item or a chat
 #: src/lib/tool-labels.ts
@@ -4834,12 +4834,12 @@ msgstr "أو بكلماتك أنت"
 #: src/components/ai/ai-picker.tsx
 #: src/components/settings/provider-row.tsx
 msgid "Or run the official installer in a terminal:"
-msgstr "أو شغّل برنامج التثبيت الرسمي في الطرفية:"
+msgstr "أو شغّل برنامج التثبيت الرسمي في الطرفية (Terminal):"
 
 #. Placeholder of a field under what the tutor proposes for a new project
 #: src/components/onboarding/setup-step.tsx
 msgid "Or say what to change"
-msgstr "أو قل ما الذي ينبغي تغييره"
+msgstr "أو قل ما تريد تغييره"
 
 #. “me” is the one person who makes Fairuz. X is the network that was Twitter, and the link is their name there
 #: src/components/report/report-dialog.tsx
@@ -4928,7 +4928,7 @@ msgstr "الصفحة {page} من {total}"
 #: src/components/notes/note-blocks.ts
 msgctxt "note block"
 msgid "Page citation"
-msgstr "إحالة إلى صفحة"
+msgstr "رابط إلى صفحة"
 
 #: src/components/pdf/reader-panel.tsx
 msgid "Page navigation"
@@ -4973,7 +4973,7 @@ msgstr "صحيحة جزئيًا."
 #: src/components/artifacts/quiz/worksheet.tsx
 msgctxt "rubric criterion"
 msgid "Partly met:"
-msgstr "مستوفى جزئيًا:"
+msgstr "موجود جزئيًا:"
 
 #: src/components/ui/text-menu.tsx
 msgid "Paste"
@@ -4985,7 +4985,7 @@ msgstr "ألصق رابط صفحة ويب"
 
 #: src/components/notes/note-bubble-menu.tsx
 msgid "Paste or type a link"
-msgstr "الصق رابطًا أو اكتبه"
+msgstr "ألصق رابطًا أو اكتبه"
 
 #: src/components/artifacts/quiz/quiz-taking.tsx
 msgid "Pause"
@@ -5022,7 +5022,7 @@ msgstr "تُحذف تظليلاته وملاحظاتها نهائيًا."
 
 #: src/components/chat/delete-chat-dialog.tsx
 msgid "Permanently deletes these messages. Highlights, notes, saved work, and side chats are kept."
-msgstr "يؤدي هذا إلى حذف هذه الرسائل نهائيًا، مع الإبقاء على التظليلات والملاحظات والأعمال المحفوظة والمحادثات الجانبية."
+msgstr "تُحذف هذه الرسائل نهائيًا. وتبقى التظليلات والملاحظات والأعمال المحفوظة والمحادثات الجانبية."
 
 #: src/components/delete-with-contents.tsx
 msgid "Permanently deletes this project and everything in it."
@@ -5030,7 +5030,7 @@ msgstr "تُحذف هذه المادة نهائيًا بكل ما فيها."
 
 #: src/components/artifacts/artifact-menu.tsx
 msgid "Permanently deletes this quiz. Related chats and logged mistakes are kept."
-msgstr "يؤدي هذا إلى حذف هذا الاختبار نهائيًا، مع الإبقاء على المحادثات المرتبطة به والأخطاء المسجّلة."
+msgstr "يُحذف هذا الاختبار نهائيًا. وتبقى المحادثات المرتبطة به والأخطاء المسجّلة."
 
 #. number is its place in order
 #: src/components/add-files/picture-strip.tsx
@@ -5109,7 +5109,7 @@ msgstr "تدريبي"
 
 #: src/components/artifacts/quiz/quiz-taking.tsx
 msgid "Practice: check answers and use hints as you go."
-msgstr "تدريبي: اطّلع على نتيجة كل إجابة أولًا بأول، واستعن بالتلميحات."
+msgstr "للتدريب: اعرف نتيجة كل إجابة فورًا، واستعن بالتلميحات متى أردت."
 
 #: src/components/notes/extensions/mermaid-block.tsx
 msgctxt "diagram"
@@ -5176,25 +5176,25 @@ msgstr "اقترح إعدادًا للمادة"
 #. What a project is for
 #: src/components/chat/setup-card.tsx
 msgid "Purpose"
-msgstr "الغرض"
+msgstr "الهدف"
 
 #: src/lib/tool-labels.ts
 msgid "Put a mistake away"
-msgstr "طوى خطأً"
+msgstr "نقل خطأً إلى «أعرفه الآن»"
 
 #. Leaves a study plan item to go on with later
 #. Leaves a study plan item to go on with later
 #: src/components/guide/part-guide.tsx
 #: src/components/guided/reading-bar.tsx
 msgid "Put aside for now"
-msgstr "اتركه جانبًا الآن"
+msgstr "سأكمله لاحقًا"
 
 #. A mistake the learner no longer makes
 #. Mistakes the learner no longer makes
 #: src/components/artifacts/mistake/mistake-view.tsx
 #: src/components/overview/lists.tsx
 msgid "Put away"
-msgstr "طُوي"
+msgstr "أعرفه الآن"
 
 #. Moves a chat out of its tab, to stand beside the page or note that is open
 #: src/components/chat/chat-header.tsx
@@ -5207,11 +5207,11 @@ msgstr "السؤال {number}"
 
 #: src/components/artifacts/quiz/quiz-taking.tsx
 msgid "Question {number}, answered"
-msgstr "السؤال {number}، مُجاب عنه"
+msgstr "السؤال {number}، أجبت عنه"
 
 #: src/components/artifacts/quiz/quiz-taking.tsx
 msgid "Question {number}, no answer yet"
-msgstr "السؤال {number}، لم يُجَب عنه بعد"
+msgstr "السؤال {number}، لم تُجب عنه بعد"
 
 #. Screen-reader label of a quiz question; the outcome is e.g. "Correct"
 #. Screen-reader label of a quiz question; the outcome is e.g. "Correct"
@@ -5310,7 +5310,7 @@ msgstr "قرأ محادثة أخرى"
 #. Button: puts the drawings of this chapter aside, so that its text can get larger
 #: src/components/ink/drawings-aside.tsx
 msgid "Read it larger without the drawings"
-msgstr "اقرأه أكبر دون الرسوم"
+msgstr "تكبير النص بدون الرسوم"
 
 #: src/lib/tool-labels.ts
 msgid "Read page {page}"
@@ -5402,7 +5402,7 @@ msgstr "استعادة تعديل فيروز؟"
 
 #: src/components/chat/reply-actions.tsx
 msgid "Regenerate reply"
-msgstr "إعادة توليد الرد"
+msgstr "طلب رد جديد"
 
 #: src/components/settings/provider-row.tsx
 msgid "Reinstall"
@@ -5568,7 +5568,7 @@ msgstr "إعادة فتح علامة التبويب المغلقة"
 
 #: src/components/settings/plugin-dialogs.tsx
 msgid "Replace"
-msgstr "استبدل"
+msgstr "استبدال"
 
 #: src/components/settings/plugin-dialogs.tsx
 msgid "Replace “{name}”?"
@@ -5695,16 +5695,16 @@ msgstr "صحيح"
 
 #: src/lib/rpc-client.ts
 msgid "RPC client is not connected"
-msgstr "عميل RPC غير متصل"
+msgstr "فيروز غير متصل"
 
 #: src/state/query-options.ts
 msgid "RPC client is not ready"
-msgstr "عميل RPC غير جاهز"
+msgstr "لم يجهز فيروز بعد"
 
 #. method is an internal request name; timeoutMs is in milliseconds
 #: src/lib/rpc-client.ts
 msgid "RPC request “{method}” timed out after {timeoutMs}ms"
-msgstr "انتهت مهلة طلب RPC «{method}» بعد {timeoutMs} مللي ثانية"
+msgstr "لم يستجب فيروز في الوقت المحدّد (RPC «{method}»، {timeoutMs} مللي ثانية)"
 
 #. How long an install has been running, e.g. “Running for 2:05”
 #: src/components/settings/provider-row.tsx
@@ -5790,7 +5790,7 @@ msgstr "حُفظ في تظليل الصفحة {notePage}"
 
 #: src/lib/tool-labels.ts
 msgid "Saved to project"
-msgstr "حُفظ في المادة"
+msgstr "حفظه في المادة"
 
 #: src/components/rich-field/rich-field-editor.tsx
 msgctxt "mention menu section"
@@ -6033,16 +6033,16 @@ msgstr "خط بزوائد"
 
 #: src/components/tutor-composer.tsx
 msgid "Server disconnected"
-msgstr "انقطع الاتصال بالخادم"
+msgstr "انقطع الاتصال بفيروز"
 
 #. What was in Fairuz until a backup took its place
 #: src/components/settings/backup-settings.tsx
 msgid "Set aside on {date}"
-msgstr "وُضع جانبًا في {date}"
+msgstr "ما كان لديك حتى {date}"
 
 #: src/components/settings/provider-list.tsx
 msgid "Set one of these up to start. If you already pay for one, sign in to that one."
-msgstr "أعدّ إحدى هذه الخدمات للبدء. إن كان لديك اشتراك في إحداها، فسجّل الدخول إليها."
+msgstr "اختر إحدى هذه الخدمات لتبدأ. إن كان لديك اشتراك في إحداها، فسجّل الدخول إليها."
 
 #. Context length is a setting of the app Ollama: how much a model can take in at once. 64k is a number of tokens
 #: src/components/settings/setup-parts.tsx
@@ -6090,7 +6090,7 @@ msgstr "الإعدادات ({shortcut})"
 
 #: src/components/project-sidebar.tsx
 msgid "Settings: connect an AI provider"
-msgstr "الإعدادات: ربط مزوّد ذكاء اصطناعي"
+msgstr "الإعدادات: ربط خدمة ذكاء اصطناعي"
 
 #. The tutor asks; {subjects} is a list of what they said they know
 #: src/plugins/api/remember-known.tsx
@@ -6284,7 +6284,7 @@ msgstr "رسم للسؤال {number}"
 #: src/components/onboarding/onboarding.tsx
 #: src/components/onboarding/setup-step.tsx
 msgid "Skip"
-msgstr "تخطٍّ"
+msgstr "تخطّي"
 
 #: src/components/onboarding/office-step.tsx
 msgid "Slides and Word files need LibreOffice"
@@ -6318,21 +6318,21 @@ msgstr "بعض الإجابات كانت صحيحة جزئيًا. انظر إل�
 
 #: src/components/artifacts/quiz/quiz-logic.ts
 msgid "Some correct answers were guesses. Treat them as not yet learned."
-msgstr "بعض الإجابات الصحيحة كانت تخمينًا. اعتبرها غير مكتسَبة بعد."
+msgstr "بعض الإجابات الصحيحة كانت تخمينًا. راجعها كأنك لم تتعلمها بعد."
 
 #: src/lib/tool-labels.ts
 msgid "Something didn’t work"
-msgstr "شيء ما لم ينجح"
+msgstr "حدث خطأ ما"
 
 #. {plugin} is the name of a plugin, such as “Study plans” or “Whiteboards”
 #: src/lib/tool-labels.ts
 msgid "Something didn’t work in “{plugin}”"
-msgstr "شيء ما لم ينجح في «{plugin}»"
+msgstr "حدث خطأ في «{plugin}»"
 
 #. The tutor could not make, change or read a map, a glossary, a study plan or the like
 #: src/lib/tool-labels.ts
 msgid "Something didn’t work with “{title}”"
-msgstr "شيء ما لم ينجح في «{title}»"
+msgstr "حدث خطأ في «{title}»"
 
 #: src/components/broken-screen.tsx
 #: src/lib/server-messages.ts
@@ -6347,7 +6347,7 @@ msgstr "حدث خطأ ما. حاول مرة أخرى."
 
 #: src/plugins/added/restart.ts
 msgid "Something you changed could not be saved yet. Try again in a moment."
-msgstr "تعذّر حفظ شيء مما غيّرته حتى الآن. حاول مرة أخرى بعد قليل."
+msgstr "بعض ما غيّرته لم يُحفظ بعد. حاول مرة أخرى بعد قليل."
 
 #: src/lib/server-messages.ts
 msgid "Something you wrote isn’t saved yet. Wait a moment, then try again."
@@ -6375,7 +6375,7 @@ msgstr "التدقيق الإملائي: {languages}"
 #. Begins to read the next chapter together
 #: src/components/guided/use-guided-reading.ts
 msgid "Start"
-msgstr "ابدأ"
+msgstr "بدء"
 
 #: src/components/guide/step-parts.tsx
 #: src/components/guide/use-way-on.ts
@@ -6385,7 +6385,7 @@ msgstr "بدء"
 
 #: src/plugins/added/start.tsx
 msgid "Start as usual"
-msgstr "ابدأ كالمعتاد"
+msgstr "فتح فيروز كالمعتاد"
 
 #: src/components/artifacts/quiz/quiz-taking.tsx
 msgid "Start quiz"
@@ -6396,7 +6396,7 @@ msgstr "بدء الاختبار"
 #: src/components/overview/go-on.tsx
 #: src/components/projects/last-project.tsx
 msgid "Start reading"
-msgstr "ابدأ القراءة"
+msgstr "بدء القراءة"
 
 #. A line the learner can add to their note to the tutor; written to the tutor
 #: src/components/settings/tutor-note.tsx
@@ -6411,11 +6411,11 @@ msgstr "البدء بلا ملف"
 #: src/components/settings/shortcuts-page.tsx
 #: src/plugins/added/start.tsx
 msgid "Start without added plugins"
-msgstr "ابدأ دون الإضافات التي أضفتها"
+msgstr "فتح فيروز بدون الإضافات التي أضفتها"
 
 #: src/components/notes/note-editor.tsx
 msgid "Start writing, or type / for blocks…"
-msgstr "ابدأ الكتابة، أو اكتب / لإدراج الكتل…"
+msgstr "ابدأ الكتابة، أو اكتب / لإضافة جدول أو صورة…"
 
 #. Begins to read the next chapter together
 #. Starts a study plan item
@@ -6476,7 +6476,7 @@ msgstr "تم الإيقاف."
 
 #: src/components/chat/delete-chat-dialog.tsx
 msgid "Stops the active reply and permanently deletes these messages. Highlights, notes, saved work, and side chats are kept."
-msgstr "يوقف الرد الجاري ويحذف هذه الرسائل نهائيًا، مع الإبقاء على التظليلات والملاحظات والأعمال المحفوظة والمحادثات الجانبية."
+msgstr "يتوقف الرد الجاري وتُحذف هذه الرسائل نهائيًا. وتبقى التظليلات والملاحظات والأعمال المحفوظة والمحادثات الجانبية."
 
 #: src/components/notes/note-bubble-menu.tsx
 #: src/components/notes/note-toolbar.tsx
@@ -6526,11 +6526,11 @@ msgstr "اقترح ما يمكنك فعله بعد ذلك"
 #: src/components/artifacts/quiz/quiz-logic.ts
 msgctxt "quiz confidence"
 msgid "Sure"
-msgstr "يقين"
+msgstr "بثقة"
 
 #: src/components/artifacts/quiz/quiz-logic.ts
 msgid "Sure · Asked Fairuz"
-msgstr "يقين · سألت فيروز"
+msgstr "بثقة · سألت فيروز"
 
 #: src/components/chat/chat-switcher.tsx
 msgid "Switch chat"
@@ -6565,11 +6565,11 @@ msgstr "إزالة"
 #: src/components/artifacts/mistake/mistake-menu.tsx
 #: src/components/sidebar/rows.tsx
 msgid "Take it up again"
-msgstr "العودة إليه"
+msgstr "إعادته إلى القائمة"
 
 #: src/plugins/items/item-stage.tsx
 msgid "Take over"
-msgstr "تولّي التعديل"
+msgstr "التعديل هنا"
 
 #: src/components/chat/saved-items.tsx
 msgid "Take quiz"
@@ -6589,7 +6589,7 @@ msgstr "ناقش ذلك مع فيروز"
 
 #: src/components/approval-dialog.tsx
 msgid "Target path"
-msgstr "المسار المستهدف"
+msgstr "المكان على الحاسوب"
 
 #: src/components/notes/note-blocks.ts
 msgid "Task list"
@@ -6625,7 +6625,7 @@ msgstr "لم ينجح ذلك. لم يتغير شيء."
 
 #: src/lib/server-messages.ts
 msgid "That is no longer finished, or no longer there, so Fairuz can’t go on from it."
-msgstr "لم يعد هذا مُنجزًا أو لم يعد موجودًا، فلا يستطيع فيروز المتابعة انطلاقًا منه."
+msgstr "لم يعد هذا مكتملًا، أو لم يعد موجودًا، فلا يستطيع فيروز أن يكمل منه."
 
 #: src/lib/server-messages.ts
 msgid "The {tool} installer couldn’t be started."
@@ -6654,7 +6654,7 @@ msgstr "الإجابة"
 
 #: src/components/workbench-header.tsx
 msgid "The app can’t reach its local server. Your data is safe."
-msgstr "يتعذّر على التطبيق الوصول إلى خادمه المحلي. بياناتك في أمان."
+msgstr "توقّف فيروز عن الاستجابة. بياناتك في أمان."
 
 #: src/components/backup/restore-dialog.tsx
 msgid "The backup wasn’t saved. {reason}"
@@ -6727,7 +6727,7 @@ msgstr "تعذّر بدء الاختبار."
 
 #: src/lib/server-messages.ts
 msgid "The reply stopped because an action that isn’t allowed was blocked."
-msgstr "توقّف الرد لأن إجراءً غير مسموح به قد مُنع."
+msgstr "توقّف الرد لأن فيه خطوة غير مسموح بها."
 
 #: src/lib/server-messages.ts
 msgid "The service of this model didn’t accept your sign-in or key. Connect it again in OpenCode, then try again."
@@ -6758,7 +6758,7 @@ msgstr "تعذّر حفظ الرسم."
 #. Follows “X is now on Friday, January 1.”: later work on the same topic
 #: src/components/days/last-change.tsx
 msgid "The steps after it moved too."
-msgstr "ونُقلت الخطوات التالية له أيضًا."
+msgstr "ونُقلت الخطوات التي بعده أيضًا."
 
 #. In the menu with the font and spacing of an e-book, while the reader is in a chapter with drawings
 #: src/components/reading/text-controls.tsx
@@ -6784,7 +6784,7 @@ msgstr "تعود النسخة التي فيها التعديل كما كانت،
 
 #: src/components/settings/general-settings.tsx
 msgid "Theme"
-msgstr "السمة"
+msgstr "المظهر"
 
 #. The next chapter or section; use your language’s quotation marks
 #: src/components/overview/go-on.tsx
@@ -6811,11 +6811,11 @@ msgstr "لا توجد صفحة على هذا الرابط."
 
 #: src/lib/server-messages.ts
 msgid "There is no room left in what you told Fairuz about this project. Shorten it, then try again."
-msgstr "لم يبقَ متّسع فيما أخبرتَ به فيروز عن هذه المادة. اختصره ثم أعد المحاولة."
+msgstr "ما كتبته لفيروز عن هذه المادة بلغ أقصى طول. اختصره ثم أعد المحاولة."
 
 #: src/lib/server-messages.ts
 msgid "There is no room left in what you told Fairuz about yourself. Shorten it in Settings, then try again."
-msgstr "لم يبقَ متّسع فيما أخبرتَ به فيروز عن نفسك. اختصره في الإعدادات ثم أعد المحاولة."
+msgstr "ما كتبته لفيروز عن نفسك بلغ أقصى طول. اختصره في الإعدادات ثم أعد المحاولة."
 
 #: src/lib/server-messages.ts
 msgid "There is no unanswered message to retry in this chat."
@@ -6934,7 +6934,7 @@ msgstr "تعذّر إجراء هذا التغيير. ربما تغيّر شيء 
 
 #: src/plugins/items/finish-part.ts
 msgid "This could not be ticked off."
-msgstr "تعذّر وضع علامة «تم»."
+msgstr "تعذّر تسجيل أنك أنهيت هذا."
 
 #: src/lib/server-messages.ts
 msgid "This couldn’t be accepted. Check what you entered and try again."
@@ -6971,7 +6971,7 @@ msgstr "هذا الملف مقفل بكلمة مرور. احفظ نسخة منه
 
 #: src/components/pdf-stage.tsx
 msgid "This file is missing or damaged. Remove it from the project and add it again."
-msgstr "هذا الملف مفقود أو تالف. أزله من المشروع ثم أضفه من جديد."
+msgstr "هذا الملف مفقود أو تالف. أزله من المادة ثم أضفه من جديد."
 
 #: src/components/pdf-stage.tsx
 #: src/lib/server-messages.ts
@@ -7207,7 +7207,7 @@ msgstr "أُزيل هذا العنصر من المادة."
 #. At the end of a chat in which something was worked on, such as an exercise
 #: src/components/guide/chat-offers.tsx
 msgid "Ticked off"
-msgstr "وُضعت علامة «تم»"
+msgstr "أنهيتَ هذا"
 
 #: src/components/chat/questions/study-time-field.tsx
 msgid "Time per day"
@@ -7215,7 +7215,7 @@ msgstr "الوقت في اليوم"
 
 #: src/lib/labels.ts
 msgid "Timed exam"
-msgstr "امتحان مؤقّت"
+msgstr "امتحان بوقت محدّد"
 
 #: src/components/notes/extensions/callout.tsx
 msgid "Tip (switch to warning)"
@@ -7286,7 +7286,7 @@ msgstr "حاول مرة أخرى حينها، أو اختر نموذجًا آخ�
 
 #: src/lib/server-messages.ts
 msgid "Try again then, or switch provider."
-msgstr "حاول مرة أخرى حينها، أو غيّر المزوّد."
+msgstr "حاول مرة أخرى حينها، أو اختر خدمة أخرى."
 
 #: src/components/artifacts/quiz/quiz-taking.tsx
 msgid "Try again."
@@ -7304,7 +7304,7 @@ msgstr "إيقاف الإضافة"
 
 #: src/components/settings/plugin-dialogs.tsx
 msgid "Turn on"
-msgstr "شغّل"
+msgstr "تشغيل"
 
 #: src/components/settings/plugin-dialogs.tsx
 msgid "Turn on “{name}”?"
@@ -7312,7 +7312,7 @@ msgstr "هل تريد تشغيل «{name}»؟"
 
 #: src/components/settings/plugin-changes.tsx
 msgid "Turn on again"
-msgstr "شغّلها من جديد"
+msgstr "تشغيلها من جديد"
 
 #: src/components/add-files/picture-strip.tsx
 msgid "Turn photo {number}"
@@ -7334,7 +7334,7 @@ msgstr "اكتب / ثم اختر <0>{label}</0>"
 
 #: src/components/notes/note-editor.tsx
 msgid "Type / for blocks"
-msgstr "اكتب / لإدراج الكتل"
+msgstr "اكتب / لإضافة جدول أو صورة"
 
 #: src/components/chat/questions/answer-rows.tsx
 #: src/components/onboarding/setup-step.tsx
@@ -7352,7 +7352,7 @@ msgstr "تعذّر تحميل هذا الملف ({status})"
 
 #: src/state/workbench-store.ts
 msgid "Unable to reach local server"
-msgstr "تعذّر الوصول إلى الخادم المحلي"
+msgstr "تعذّر الاتصال بفيروز على هذا الحاسوب"
 
 #: src/components/notes/extensions/mermaid-block.tsx
 #: src/components/rich-markdown.tsx
@@ -7408,11 +7408,11 @@ msgstr "إلغاء التثبيت من الشريط الجانبي"
 #: src/components/artifacts/quiz/quiz-logic.ts
 msgctxt "quiz confidence"
 msgid "Unsure"
-msgstr "تردّد"
+msgstr "بتردّد"
 
 #: src/components/artifacts/quiz/quiz-logic.ts
 msgid "Unsure · Asked Fairuz"
-msgstr "تردّد · سألت فيروز"
+msgstr "بتردّد · سألت فيروز"
 
 #: src/components/notes/note-stage.tsx
 #: src/components/notes/note-title.tsx
@@ -7440,7 +7440,7 @@ msgstr "حُدِّث ما يعرفه فيروز عن «{title}»"
 
 #: src/components/chat/purpose-row.tsx
 msgid "Updated what this project is for"
-msgstr "حُدِّث الغرض من هذه المادة"
+msgstr "تغيّر هدفك من هذه المادة"
 
 #: src/components/settings/general-settings.tsx
 msgid "Updates"
@@ -7549,7 +7549,7 @@ msgstr "تحذير (التبديل إلى ملاحظة)"
 
 #: src/lib/rpc-client.ts
 msgid "WebSocket connection closed"
-msgstr "أُغلق اتصال WebSocket"
+msgstr "انقطع الاتصال بفيروز (WebSocket)"
 
 #: src/lib/tool-labels.ts
 msgid "Went over what Fairuz knows about your files"
@@ -7557,11 +7557,11 @@ msgstr "راجع ما يعرفه فيروز عن ملفاتك"
 
 #: src/lib/tool-labels.ts
 msgid "Went over what this project is for"
-msgstr "راجع الغرض من هذه المادة"
+msgstr "راجع هدفك من هذه المادة"
 
 #: src/components/settings/tutor-note.tsx
 msgid "What are you learning, and what for? What do you already know well, and what trips you up?"
-msgstr "ماذا تتعلّم، ولأي غرض؟ ما الذي تتقنه بالفعل، وما الذي يصعب عليك؟"
+msgstr "ماذا تتعلّم، ولماذا؟ ما الذي تعرفه جيدًا، وما الذي يصعب عليك؟"
 
 #. After a quiz that shows where to begin with something, such as a study plan
 #: src/components/artifacts/quiz/quiz-results.tsx
@@ -7588,11 +7588,11 @@ msgstr "عاد ما يعرفه فيروز عن «{title}» كما كان."
 
 #: src/components/sidebar/about-file-dialog.tsx
 msgid "What Fairuz should know about it"
-msgstr "ما ينبغي لفيروز أن يعرفه عنه"
+msgstr "ما تريد أن يعرفه فيروز عنه"
 
 #: src/components/settings/backup-settings.tsx
 msgid "What is in Fairuz now is set aside in its place, so nothing is lost."
-msgstr "يوضع ما في فيروز الآن جانبًا مكانه، فلا يضيع شيء."
+msgstr "يُحفظ ما في فيروز الآن على حدة، فلا يضيع شيء."
 
 #: src/lib/openers.ts
 msgid "What is this about?"
@@ -7601,11 +7601,11 @@ msgstr "عمّ يتحدّث هذا؟"
 #. Under “How Fairuz should work here”. “About you” is the name of a card in Settings
 #: src/components/overview/about-page.tsx
 msgid "What it should do or leave out, and when. Only you change this. For every project, use <0>About you</0>."
-msgstr "ما ينبغي أن يفعله أو يتجنبه، ومتى. لا يغيّر هذا النص أحد سواك. ولكل المواد، استعمل <0>نبذة عنك</0>."
+msgstr "ما تريد أن يفعله أو يتجنبه، ومتى. أنت وحدك من يغيّر هذا النص. وما تريده في كل المواد، اكتبه في <0>نبذة عنك</0>."
 
 #: src/components/overview/about-page.tsx
 msgid "What it’s for"
-msgstr "الغرض منه"
+msgstr "هدفك منها"
 
 #: src/lib/openers.ts
 msgid "What should I do today?"
@@ -7631,7 +7631,7 @@ msgstr "ماذا أقرأ من جديد؟"
 #. After Undo: what is written about the purpose of a project
 #: src/components/chat/purpose-row.tsx
 msgid "What this project is for is as it was."
-msgstr "عاد الغرض من هذه المادة كما كان."
+msgstr "عاد هدفك من هذه المادة كما كان."
 
 #. Over a list of mistakes, each with what they said and what holds
 #: src/components/overview/lists.tsx
@@ -7708,7 +7708,7 @@ msgstr "أين تجدها"
 #: src/components/onboarding/tutor-step.tsx
 #: src/components/tutor-pane.tsx
 msgid "Which AI do you already use?"
-msgstr "أي ذكاء اصطناعي تستخدمه بالفعل؟"
+msgstr "أي ذكاء اصطناعي تستخدمه الآن؟"
 
 #: src/components/onboarding/tutor-step.tsx
 msgid "Which AI should Fairuz use?"
@@ -7769,7 +7769,7 @@ msgstr "العمل عليه"
 
 #: src/state/use-workbench-data.ts
 msgid "Workbench client is still initializing"
-msgstr "ما زال عميل منصة العمل قيد التهيئة"
+msgstr "لم يجهز فيروز بعد. انتظر لحظة."
 
 #: src/components/composer/smart-composer.tsx
 msgid "Write a message…"
@@ -7777,7 +7777,7 @@ msgstr "اكتب رسالة…"
 
 #: src/components/notes/note-editor.tsx
 msgid "Write a note… (/ for blocks)"
-msgstr "اكتب ملاحظة… (/ لإدراج الكتل)"
+msgstr "اكتب ملاحظة… (أو / لإضافة جدول أو صورة)"
 
 #: src/lib/server-messages.ts
 msgid "Write an answer first."
@@ -7785,7 +7785,7 @@ msgstr "اكتب إجابة أولًا."
 
 #: src/components/overview/project-page.tsx
 msgid "Write notes with math, diagrams, tables, and citations."
-msgstr "اكتب ملاحظات تضمّ المعادلات والمخططات والجداول والإحالات."
+msgstr "اكتب ملاحظات فيها معادلات ومخططات وجداول وروابط إلى الصفحات."
 
 #: src/components/artifacts/quiz/quiz-question.tsx
 msgid "Write your answer, or type / for more"
@@ -7867,7 +7867,7 @@ msgstr "ما قلته"
 #. The learner remembered something on a later day, so the mistake leaves the list
 #: src/components/artifacts/mistake/to-know-by-heart.tsx
 msgid "You still knew it on another day, so this one is put away."
-msgstr "ما زلت تعرفه في يوم آخر، لذا طُوي هذا الخطأ."
+msgstr "تذكّرته في يوم آخر أيضًا، فانتقل هذا الخطأ إلى «أعرفه الآن»."
 
 #: src/components/artifacts/mistake/to-know-by-heart.tsx
 msgid "You wrote"
@@ -7876,7 +7876,7 @@ msgstr "كتبتَ"
 #. tool is the app behind the account, such as Claude Code
 #: src/components/settings/provider-row.tsx
 msgid "You’ll also be signed out of {tool} in the terminal."
-msgstr "سيُسجَّل خروجك أيضًا من {tool} في الطرفية."
+msgstr "سيُسجَّل خروجك أيضًا من {tool} في الطرفية (Terminal)."
 
 #. provider is an AI service name such as “Claude”
 #: src/lib/server-messages.ts
@@ -7886,19 +7886,19 @@ msgstr "بلغت حد الاستخدام في {provider}."
 #. provider is an AI service name such as “Claude”
 #: src/lib/server-messages.ts
 msgid "You’ve reached your {provider} usage limit. Try again after it resets, or switch provider."
-msgstr "بلغت حد الاستخدام في {provider}. حاول مرة أخرى بعد تجدّده، أو غيّر المزوّد."
+msgstr "بلغت حد الاستخدام في {provider}. حاول مرة أخرى بعد تجدّده، أو اختر خدمة أخرى."
 
 #: src/lib/server-messages.ts
 msgid "You’ve used up your limit at the service of this model."
-msgstr "استنفدت حدّك لدى خدمة هذا النموذج."
+msgstr "بلغت حد الاستخدام لدى خدمة هذا النموذج."
 
 #: src/lib/server-messages.ts
 msgid "You’ve used up your limit or credit at the service of this model. Choose another one, or try again later."
-msgstr "استنفدت حدّك أو رصيدك لدى خدمة هذا النموذج. اختر نموذجًا آخر، أو حاول مرة أخرى لاحقًا."
+msgstr "بلغت حد الاستخدام أو نفد رصيدك لدى خدمة هذا النموذج. اختر نموذجًا آخر، أو حاول مرة أخرى لاحقًا."
 
 #: src/components/settings/provider-list.tsx
 msgid "Your AI providers appear here once Fairuz is connected."
-msgstr "سيظهر مزوّدو الذكاء الاصطناعي هنا عند اتصال فيروز."
+msgstr "ستظهر خدمات الذكاء الاصطناعي هنا حين يتصل فيروز."
 
 #: src/components/artifacts/mistake/to-know-by-heart.tsx
 msgid "Your answer"

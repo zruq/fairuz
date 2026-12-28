@@ -77,7 +77,7 @@ This one works as it is, and is [in the repository](https://github.com/zruq/fair
   },
   "selection": {
     "add": {
-      "label": { "en": "Add to list", "fr": "Ajouter à la liste", "ar": "أضف إلى القائمة" },
+      "label": { "en": "Add to list", "fr": "Ajouter à la liste", "ar": "إضافة إلى القائمة" },
       "done": { "en": "Added", "fr": "Ajouté", "ar": "أُضيف" },
       "icon": "icon.svg"
     }
@@ -88,7 +88,7 @@ This one works as it is, and is [in the repository](https://github.com/zruq/fair
       "label": {
         "en": "Added to your list",
         "fr": "Ajouté à votre liste",
-        "ar": "أُضيف إلى قائمتك"
+        "ar": "أضاف إلى قائمتك"
       },
       "description": "Add lines to a list of the learner's, when they ask for that. Say which with title. Without one they go to the list changed last, or to a new one when there is none.",
       "input": {

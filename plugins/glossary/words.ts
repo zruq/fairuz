@@ -54,7 +54,7 @@ export const askToAdd = text(
 export const pleaseAdd = text(
   'Add “{term}” to the glossary “{glossary}”.',
   'Ajoute « {term} » au glossaire « {glossary} ».',
-  'أضف «{term}» إلى المسرد «{glossary}».',
+  'أضف «{term}» إلى قائمة المصطلحات «{glossary}».',
 );
 
 export const editTerm = text('Edit term', 'Modifier le terme', 'تعديل المصطلح');
@@ -62,9 +62,9 @@ export const term = text('Term', 'Terme', 'المصطلح');
 export const otherNames = text('Other names', 'Autres noms', 'أسماء أخرى');
 export const meaning = text('Meaning', 'Définition', 'المعنى');
 export const examples = text('Examples', 'Exemples', 'أمثلة');
-export const addExample = text('Add an example', 'Ajouter un exemple', 'أضف مثالًا');
+export const addExample = text('Add an example', 'Ajouter un exemple', 'إضافة مثال');
 /** One more thing to watch out for with a term. */
-export const addWarning = text('Add another', 'En ajouter un autre', 'أضف تنبيهًا آخر');
+export const addWarning = text('Add another', 'En ajouter un autre', 'إضافة تنبيه آخر');
 /** Asks once more before it is gone. */
 export const deleteTermFirst = text('Delete term…', 'Supprimer le terme…', 'حذف المصطلح…');
 export const deleteTerm = text('Delete term', 'Supprimer le terme', 'حذف المصطلح');
