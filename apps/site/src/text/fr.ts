@@ -369,59 +369,59 @@ export const fr: SiteText = {
 
     asks: {
       title: 'Je crois que j’ai compris.',
-      body: 'Fairuz vous interroge sur vos propres pages. Si vous bloquez, elle vous souffle un indice, pas la réponse.',
+      body: 'Fairuz vous pose des questions tirées de vos propres pages. Si vous bloquez, elle vous souffle un indice, pas la réponse. Et ce qui vous a échappé revient plus tard, dans une autre question.',
       painting:
         'Une peinture persane : une école pleine de monde. Des élèves sont assis sur des tapis avec des livres, autour d’un maître à la barbe blanche, et l’un d’eux lui tend un livre. Un garçon a les yeux fermés et la tête sur son bras. Le logo de Fairuz se tient par terre, entre les élèves.',
       label:
         'Shaykh Zada, <cite>Laylâ et Majnûn à l’école</cite>, Hérat, 1524 ou 1525, détail. L’un d’eux dort.',
       app: 'Un quiz dans Fairuz avec deux questions, chacune avec trois choix et deux indices.',
-      project: 'Économie',
+      project: 'Histoire du livre',
       quiz: {
-        title: 'L’offre et la demande',
+        title: 'Dans une librairie de Bagdad',
         questions: [
           {
             right: 0,
-            ask: 'Le prix du café double. Que se passe-t-il sur le marché du thé ?',
+            ask: 'Al-Jâhiz, un écrivain célèbre du IXe siècle, louait des librairies pour la nuit. Pourquoi, à votre avis ?',
             choices: [
-              ['La courbe de demande de thé se déplace vers la droite'],
+              ['Pour lire tout ce qui s’y trouvait'],
               [
-                'On descend le long de la courbe de demande de thé',
-                'C’est ce qui arrive quand le thé lui-même change de prix.',
+                'Pour vendre ses propres livres le matin',
+                'Des livres, il en a écrit beaucoup. Mais ce n’est pas pour les vendre qu’il louait la boutique.',
               ],
               [
-                'Rien, le thé a son propre prix',
-                'C’est vrai, mais une partie de ses acheteurs buvait du café.',
+                'Parce qu’il habitait trop loin',
+                'Toute une librairie, juste pour dormir ? Il y avait sûrement des lits moins chers.',
               ],
             ],
             hints: [
-              'Que commande-t-on quand le café devient trop cher ?',
-              'Est-ce le prix du thé qui a changé, ou le nombre de gens qui en veulent ?',
+              'Qu’est-ce qu’on trouve dans une librairie ?',
+              'La nuit, plus de clients, plus personne pour vous déranger. À sa place, que feriez-vous ?',
             ],
-            why: 'Beaucoup de gens boivent du thé à la place : à chaque prix, on en demande davantage. C’est toute la courbe qui se déplace.',
+            why: 'Son biographe Yâqût raconte que dès qu’un livre lui tombait entre les mains, il le lisait en entier. Avec une librairie pour la nuit, il avait de quoi faire.',
           },
           {
             right: 1,
-            ask: 'On boit donc moins de café. Que se passe-t-il sur le marché du sucre ?',
+            ask: 'Vous poussez la porte d’une librairie de Bagdad, en l’an 850. Quel livre n’y trouverez-vous pas, même en cherchant bien ?',
             choices: [
               [
-                'La courbe d’offre de sucre se déplace vers la gauche',
-                'Rien n’a changé pour ceux qui produisent le sucre. Ce sont les acheteurs qui en veulent moins.',
+                'Les fables de Kalîla et Dimna',
+                'Si, si, elles y sont ! On les lit en arabe depuis une centaine d’années.',
               ],
-              ['La courbe de demande de sucre se déplace vers la gauche'],
+              ['Les voyages d’Ibn Battûta'],
               [
-                'Le sucre devient moins cher, donc on en achète plus',
-                'Il peut devenir moins cher, mais seulement parce qu’on en demande moins.',
+                'Les poèmes d’Imru’ al-Qays',
+                'En 850, ces poèmes ont déjà trois siècles, ou à peu près. Le libraire les connaît par cœur.',
               ],
             ],
             hints: [
-              'Que met-on dans son café ?',
-              'Chez qui cela a-t-il changé : ceux qui achètent le sucre, ou ceux qui le produisent ?',
+              'L’un des trois n’est pas encore écrit.',
+              'Lequel des trois est le plus récent ? L’un d’eux apparaît plus haut sur cette page, avec une date.',
             ],
-            why: 'Moins de tasses, moins de cuillerées. À chaque prix, on demande moins de sucre : toute la courbe se déplace.',
+            why: 'Ibn Battûta n’a quitté Tanger qu’en 1325, et il n’a raconté son voyage que trente ans plus tard. Il aurait fallu patienter cinq siècles.',
           },
         ],
       },
-      turn: 'À vous pour la deuxième.',
+      turn: 'La deuxième est pour vous.',
     },
 
     quiet: {
@@ -1350,7 +1350,7 @@ export const fr: SiteText = {
         others: {
           astronomy: 'Hier',
           anatomy: 'Mardi',
-          economics: 'La semaine dernière',
+          bookshop: 'La semaine dernière',
           rihla: 'Il y a deux semaines',
         },
       },

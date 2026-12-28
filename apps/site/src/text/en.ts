@@ -402,56 +402,50 @@ export const en = {
 
     asks: {
       title: 'Fairuz asks you questions.',
-      body: 'The questions come from your own pages. When you are stuck, you get a hint before the answer.',
+      body: 'The questions come from your own pages. When you are stuck, you get a hint before the answer. What you get wrong comes back later, in a new question.',
       painting:
         'A Persian painting of a busy school. Pupils sit on carpets with books around a white-bearded teacher, and one holds a book up to him. One boy has his eyes closed and his head on his arm. The logo of Fairuz stands between the pupils on the floor.',
       label:
         'Shaikh Zada, <cite>Laila and Majnun in School</cite>, Herat, 1524 or 1525, detail. One of them is asleep.',
       app: 'A quiz in Fairuz with two questions, each with three choices and two hints.',
-      project: 'Economics',
+      project: 'History of the book',
       quiz: {
-        title: 'Supply and demand',
+        title: 'In a Baghdad bookshop',
         /** `right` is the place of the right choice. Why another one is wrong stands under it. */
         questions: [
           {
             right: 0,
-            ask: 'The price of coffee doubles. What happens in the market for tea?',
+            ask: 'Al-Jahiz, a famous writer of the ninth century, used to rent bookshops and spend the night in them. Why?',
             choices: [
-              ['The demand curve for tea shifts to the right'],
+              ['To read the books in them'],
               [
-                'Tea moves down along its demand curve',
-                'That is what happens when tea itself changes its price.',
+                'To sell his own books in the morning',
+                'He wrote many, but that is not why he rented the shop.',
               ],
-              [
-                'Nothing, tea has a price of its own',
-                'It does, but some of the people who pay it used to drink coffee.',
-              ],
+              ['Because his house was far away', 'And who rents a bookshop to sleep in?'],
             ],
             hints: [
-              'What do people order when coffee gets too expensive?',
-              'Did the price of tea change, or how many people want it?',
+              'What is there in a bookshop?',
+              'At night there are no customers, and nobody disturbs him.',
             ],
-            why: 'Many people drink tea instead, so more of it is wanted at every price. The whole curve moves.',
+            why: 'Yaqut, who wrote about his life, says that he never got hold of a book, whatever it was, without reading all of it.',
           },
           {
             right: 1,
-            ask: 'People drink less coffee now. What happens in the market for sugar?',
+            ask: 'You walk into a bookshop in Baghdad in the year 850. Which book will you not find, however long you look?',
             choices: [
               [
-                'The supply curve of sugar shifts to the left',
-                'Nothing has changed for those who make sugar. It is the buyers who want less.',
+                'The fables of Kalila and Dimna',
+                'You will. They were put into Arabic about a hundred years before.',
               ],
-              ['The demand curve for sugar shifts to the left'],
-              [
-                'Sugar gets cheaper, so people buy more of it',
-                'It may get cheaper, but only because less of it is wanted.',
-              ],
+              ['The travels of Ibn Battuta'],
+              ['The poems of Imru’ al-Qais', 'You will. They are about three centuries older.'],
             ],
             hints: [
-              'What do people put in their coffee?',
-              'Who wants something else than before, those who buy sugar or those who make it?',
+              'One of the three is not written yet.',
+              'Which of the three is the most recent? One of them is further up on this page, with a date.',
             ],
-            why: 'Fewer cups, fewer spoons. Less sugar is wanted at every price, so the whole curve moves.',
+            why: 'Ibn Battuta left Tangier in 1325, and told of his travels only thirty years later. You would have waited in that shop for five centuries.',
           },
         ],
       },
@@ -1375,7 +1369,7 @@ export const en = {
         others: {
           astronomy: 'Yesterday',
           anatomy: 'Tuesday',
-          economics: 'Last week',
+          bookshop: 'Last week',
           rihla: 'Two weeks ago',
         },
       },
