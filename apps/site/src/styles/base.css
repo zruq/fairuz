@@ -80,7 +80,21 @@ h2 {
 }
 p {
   max-width: 32em;
+  /* No last line with a single word. Firefox has only `balance`. */
   text-wrap: pretty;
+}
+@supports not (text-wrap: pretty) {
+  p {
+    text-wrap: balance;
+  }
+}
+/* These are short, and look better with lines of the same length. */
+.words p,
+.label,
+.place > p,
+.ideas small,
+td {
+  text-wrap: balance;
 }
 ul {
   list-style: none;
