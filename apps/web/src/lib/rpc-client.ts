@@ -1300,6 +1300,11 @@ export class FairuzRpcClient {
       .state;
   }
 
+  /** Those that Fairuz installed. Ends with an error when one of them is still there. */
+  async uninstallProviders(): Promise<void> {
+    await this.call('providers.uninstallAll', {}, 60_000);
+  }
+
   async submitProviderSignInCode(
     providerId: SetupProviderId,
     code: string,

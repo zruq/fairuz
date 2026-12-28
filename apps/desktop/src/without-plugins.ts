@@ -8,7 +8,7 @@ import type { App, Input, Menu, MenuItemConstructorOptions } from 'electron';
  */
 export const NO_PLUGINS_SWITCH = 'no-plugins';
 
-/** In the language of the app. Nothing else in the shell is translated: Electron names the rest. */
+/** In the language of the app, as the words in `delete-everything.ts`. Electron names the rest. */
 const WORDS: Record<UiLocale, string> = {
   en: 'Start Again Without Added Plugins',
   fr: 'Redémarrer sans les extensions ajoutées',

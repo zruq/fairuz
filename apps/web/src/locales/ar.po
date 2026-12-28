@@ -1093,6 +1093,10 @@ msgstr "كل المواد"
 msgid "All steps"
 msgstr "كل الخطوات"
 
+#: src/components/settings/delete-everything.tsx
+msgid "All you have in Fairuz, and the AI apps that it installed."
+msgstr "كل ما لديك في فيروز، وتطبيقات الذكاء الاصطناعي التي ثبّتها."
+
 #: src/components/settings/plugin-page.tsx
 msgid "Allow changes to its files"
 msgstr "السماح بتغيير ملفاتها"
@@ -1329,6 +1333,10 @@ msgstr "جارٍ إنشاء نسخة احتياطية من بياناتك…"
 #: src/components/settings/backup-settings.tsx
 msgid "Backup"
 msgstr "النسخ الاحتياطي"
+
+#: src/components/settings/delete-everything.tsx
+msgid "Backups that you saved stay where they are, and your AI keeps its own copies of the chats."
+msgstr "أما النسخ الاحتياطية التي حفظتها فتبقى في مكانها، ويحتفظ الذكاء الاصطناعي بنسخه من المحادثات."
 
 #: src/lib/model-groups.ts
 msgctxt "reasoning effort"
@@ -2207,6 +2215,15 @@ msgstr "حذف المحادثة"
 msgid "Delete column"
 msgstr "حذف العمود"
 
+#. A setting: deletes all there is in Fairuz
+#: src/components/settings/delete-everything.tsx
+msgid "Delete everything"
+msgstr "حذف كل شيء"
+
+#: src/components/settings/delete-everything.tsx
+msgid "Delete everything?"
+msgstr "هل تريد حذف كل شيء؟"
+
 #. In the dialog that deletes a quiz; they are kept otherwise
 #: src/components/artifacts/artifact-menu.tsx
 msgid "Delete my answers too"
@@ -2255,6 +2272,7 @@ msgstr "هل تريد حذف ما كان لديك قبل الاستعادة؟"
 #: src/components/notes/note-stage.tsx
 #: src/components/projects/project-name.tsx
 #: src/components/settings/backup-settings.tsx
+#: src/components/settings/delete-everything.tsx
 #: src/components/settings/plugin-shelf.tsx
 #: src/components/sidebar/rows.tsx
 #: src/plugins/items/item-stage.tsx
@@ -4498,6 +4516,10 @@ msgstr "لا شيء لهذا اليوم."
 msgid "Nothing to read yet"
 msgstr "لا شيء للقراءة بعد"
 
+#: src/components/settings/delete-everything.tsx
+msgid "Nothing was deleted. The disk may be full."
+msgstr "لم يُحذف أي شيء. ربما امتلأ القرص."
+
 #: src/components/settings/plugin-dialogs.tsx
 msgid "Now"
 msgstr "الآن"
@@ -5029,6 +5051,10 @@ msgstr "القلم"
 #: src/components/delete-with-contents.tsx
 msgid "Permanently deletes {list}."
 msgstr "سيُحذف نهائيًا: {list}."
+
+#: src/components/settings/delete-everything.tsx
+msgid "Permanently deletes all your projects, with their files, notes and chats."
+msgstr "تُحذف نهائيًا كل موادك، بما فيها من ملفات وملاحظات ومحادثات."
 
 #: src/components/delete-with-contents.tsx
 msgid "Permanently deletes its highlights and their notes."
@@ -6805,6 +6831,10 @@ msgstr "المظهر"
 msgid "Then comes “{title}”."
 msgstr "يليه «{title}»."
 
+#: src/components/settings/delete-everything.tsx
+msgid "Then Fairuz closes."
+msgstr "ثم يُغلق فيروز."
+
 #: src/lib/server-messages.ts
 msgid "There is no answer to grade."
 msgstr "لا توجد إجابة لتصحيحها."
@@ -7417,6 +7447,11 @@ msgstr "التراجع عمّا رسمته أو إعادته"
 msgid "Uninstall"
 msgstr "إزالة التطبيق"
 
+#. apps are AI apps that Fairuz installed, e.g. “Codex and Claude Code”
+#: src/components/settings/delete-everything.tsx
+msgid "Uninstall {apps} too"
+msgstr "إزالة {apps} أيضًا"
+
 #: src/components/settings/provider-row.tsx
 msgid "Uninstall {tool}"
 msgstr "إزالة {tool}"
@@ -8018,6 +8053,7 @@ msgstr "ملاحظاتك ومحادثاتك"
 
 #: src/components/delete-with-contents.tsx
 #: src/components/onboarding/give-up-dialog.tsx
+#: src/components/settings/delete-everything.tsx
 msgid "Your original files on this computer are kept."
 msgstr "تبقى ملفاتك الأصلية على هذا الحاسوب."
 

@@ -19,6 +19,7 @@ import { MenuCheckboxItem, MenuPopup, MenuRoot, MenuTrigger } from '../ui/menu.t
 import { Select } from '../ui/select.tsx';
 import { UpdateButton, UpdateStatus } from '../updates/update-control.tsx';
 import { BackupSettings } from './backup-settings.tsx';
+import { DeleteEverything } from './delete-everything.tsx';
 import { Segmented, SettingRow, SettingsCard } from './settings-section.tsx';
 import { ThemeChoice } from './theme-choice.tsx';
 
@@ -87,6 +88,7 @@ export function GeneralSettings() {
                 </SettingRow>
               ) : null}
               <BackupSettings />
+              <DeleteEverything />
             </div>
           </SettingsCard>
         ) : null}

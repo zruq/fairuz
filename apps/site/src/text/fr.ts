@@ -1109,43 +1109,51 @@ export const fr: SiteText = {
       windows: [
         [
           'Désinstaller Fairuz',
-          'Dans les paramètres de Windows, sous <strong>Applications</strong>.',
-        ],
-        [
-          'Supprimer son dossier',
-          'Collez ceci dans la barre d’adresse d’un dossier. Vous voyez alors un dossier qui s’appelle <strong>Fairuz</strong>. Vos fichiers, vos notes et vos discussions sont tous dedans.',
-          FOLDERS.windows,
+          'Dans les paramètres de Windows, sous <strong>Applications</strong>. On vous demande si vous voulez supprimer aussi vos fichiers, vos notes et vos discussions : choisissez <strong>Oui</strong>. Si c’est Fairuz qui a installé l’application de votre IA, on vous pose aussi la question pour elle.',
         ],
         [
           'Supprimer aussi du côté de votre IA',
           'Son programme garde une copie de chaque discussion dans un dossier à lui, sur votre ordinateur. Et l’entreprise qui est derrière garde ce qu’elle a reçu aussi longtemps que le disent ses conditions, sauf si vous le faites supprimer chez elle.',
+        ],
+        [
+          'Fairuz n’est déjà plus là ?',
+          'Son dossier est peut-être resté. Collez ceci dans la barre d’adresse d’un dossier, et supprimez tout ce que vous y trouvez. Si rien ne s’ouvre, il ne reste rien.',
+          FOLDERS.windows,
         ],
       ],
       mac: [
-        ['Désinstaller Fairuz', 'Faites-la glisser d’Applications vers la corbeille.'],
         [
-          'Supprimer son dossier',
-          'Dans le Finder, ouvrez le menu <strong>Aller</strong>, choisissez <strong>Aller au dossier</strong> et collez ceci. Vous voyez alors un dossier qui s’appelle <strong>Fairuz</strong>. Vos fichiers, vos notes et vos discussions sont tous dedans.',
-          FOLDERS.mac,
+          'Supprimer ce qu’il y a dans Fairuz',
+          'Ouvrez les paramètres de Fairuz, page <strong>Général</strong>, et choisissez <strong>Tout supprimer</strong>. Vos fichiers, vos notes et vos discussions disparaissent, et l’application de votre IA aussi, si c’est Fairuz qui l’a installée.',
         ],
+        ['Désinstaller Fairuz', 'Faites-la glisser d’Applications vers la corbeille.'],
         [
           'Supprimer aussi du côté de votre IA',
           'Son programme garde une copie de chaque discussion dans un dossier à lui, sur votre ordinateur. Et l’entreprise qui est derrière garde ce qu’elle a reçu aussi longtemps que le disent ses conditions, sauf si vous le faites supprimer chez elle.',
         ],
+        [
+          'Fairuz n’est déjà plus là ?',
+          'Son dossier est peut-être resté. Dans le Finder, ouvrez le menu <strong>Aller</strong>, choisissez <strong>Aller au dossier</strong> et collez ceci. Supprimez tout ce que vous y trouvez. Si rien ne s’ouvre, il ne reste rien.',
+          FOLDERS.mac,
+        ],
       ],
       linux: [
+        [
+          'Supprimer ce qu’il y a dans Fairuz',
+          'Ouvrez les paramètres de Fairuz, page <strong>Général</strong>, et choisissez <strong>Tout supprimer</strong>. Vos fichiers, vos notes et vos discussions disparaissent, et l’application de votre IA aussi, si c’est Fairuz qui l’a installée.',
+        ],
         [
           'Désinstaller Fairuz',
           'Supprimez l’AppImage. Si vous avez installé le .deb, tapez <code>sudo apt remove fairuz</code> dans un terminal.',
         ],
         [
-          'Supprimer son dossier',
-          'Dans la plupart des gestionnaires de fichiers, appuyez sur Ctrl et L et collez ceci. Vous voyez alors un dossier qui s’appelle <strong>Fairuz</strong>. Vos fichiers, vos notes et vos discussions sont tous dedans.',
-          FOLDERS.linux,
-        ],
-        [
           'Supprimer aussi du côté de votre IA',
           'Son programme garde une copie de chaque discussion dans un dossier à lui, sur votre ordinateur. Et l’entreprise qui est derrière garde ce qu’elle a reçu aussi longtemps que le disent ses conditions, sauf si vous le faites supprimer chez elle.',
+        ],
+        [
+          'Fairuz n’est déjà plus là ?',
+          'Son dossier est peut-être resté. Appuyez sur Ctrl et L dans votre gestionnaire de fichiers, collez ceci, et supprimez tout ce que vous y trouvez. Si rien ne s’ouvre, il ne reste rien.',
+          FOLDERS.linux,
         ],
       ],
     },

@@ -49,10 +49,17 @@ import {
   resolveAllowedUserDataDirectory,
   resolveAppProtocolFile,
   resolveDesktopPaths,
-  resolveUserDataDir,
 } from './bootstrap.ts';
 import { detectPackaging, runsReplacedFile } from './install-update.ts';
 import { chooseBackupPlace, followRestarts } from './backups.ts';
+import { CAN_DELETE_ARGUMENT } from './can-delete.ts';
+import {
+  DELETING_SWITCH,
+  deleteMost,
+  noteDeletion,
+  OF_THE_BROWSER,
+  prepareNote,
+} from './delete-everything.ts';
 import { fileGiver, type GiveFile } from './give-files.ts';
 import { LastLook } from './last-look.ts';
 import { LocalServer, type ServerChild } from './local-server.ts';
@@ -101,20 +108,8 @@ const PAGE_GONE_WITHIN_MS = 50;
 process.stdout.on('error', () => undefined);
 process.stderr.on('error', () => undefined);
 
-// Before anything reads it: the single-instance lock is kept in this folder. Chromium already
-// follows an explicit `--user-data-dir`.
-if (!app.commandLine.hasSwitch('user-data-dir')) {
-  const userDataDir = resolveUserDataDir({
-    packaged: app.isPackaged,
-    platform: process.platform,
-    appDataDir: app.getPath('appData'),
-    localAppDataDir: process.env.LOCALAPPDATA,
-  });
-  mkdirSync(userDataDir, { recursive: true, mode: 0o700 });
-  app.setPath('userData', userDataDir);
-}
 // The browser has a few dozen files of its own. In a folder apart, they don't hide the learner's.
-const browserDir = join(app.getPath('userData'), 'browser');
+const browserDir = join(app.getPath('userData'), OF_THE_BROWSER);
 mkdirSync(browserDir, { recursive: true, mode: 0o700 });
 app.setPath('sessionData', browserDir);
 app.setPath('crashDumps', join(browserDir, 'Crashpad'));
@@ -236,6 +231,12 @@ process.on('exit', () => runMarker.end());
 const appImage = ownAppImage(process.env, process.execPath);
 /** This run ends with a restart into a new version. */
 let updating = false;
+/** This run ends with a restart that deletes all there is (`delete-everything.ts`). */
+let deleting = false;
+/** A folder that Fairuz was pointed to can have other things in it. */
+const canDeleteEverything = !app.commandLine.hasSwitch('user-data-dir');
+/** Of the app. */
+let language: UiLocale = 'en';
 let mainWindow: BrowserWindow | null = null;
 /** To the server that is running now. */
 let giveFile: GiveFile | null = null;
@@ -395,7 +396,8 @@ function forgetPictures(): void {
 }
 
 /** The menu and the icon are in the language of the app, which the page knows. */
-function speak(language: UiLocale): void {
+function speak(spoken: UiLocale): void {
+  language = spoken;
   const { platform } = process;
   const item = withoutPluginsItem(language, startWithoutPlugins);
   Menu.setApplicationMenu(
@@ -489,7 +491,10 @@ function openWindow(size?: BrowserWindowConstructorOptions): void {
       nodeIntegration: false,
       sandbox: true,
       // The renderer picks its UI language from the OS list when the setting is `system`.
-      additionalArguments: [systemLanguagesArgument(app.getPreferredSystemLanguages())],
+      additionalArguments: [
+        systemLanguagesArgument(app.getPreferredSystemLanguages()),
+        ...(canDeleteEverything ? [CAN_DELETE_ARGUMENT] : []),
+      ],
     },
   });
   mainWindow = window;
@@ -672,21 +677,35 @@ function stopApp(): Promise<void> {
     if (mainWindow) await closeWindow(mainWindow);
     await server.stop();
     serverOutput.flush();
-    await updates.installOnQuit();
+    if (!deleting) await updates.installOnQuit();
     // While an update is being put in place, nothing may start from its files. On Windows the
     // installer starts the new version, possibly before this process has ended.
     runMarker.end();
-    if (!updating || process.platform === 'win32') app.releaseSingleInstanceLock();
+    // Nor may anything while this process deletes what it can.
+    if (!deleting && (!updating || process.platform === 'win32')) app.releaseSingleInstanceLock();
     stopped = true;
   });
   return stopping;
 }
 
 /** Starts Fairuz again once this process has ended. Files still to open wait for it (`keep`). */
-function relaunch(): void {
-  const args = started.others;
+function relaunch(...more: string[]): void {
+  const args = [...started.others, ...more];
   if (process.platform !== 'linux') app.relaunch({ args });
   else startAfterExit(appImage ?? process.execPath, args);
+}
+
+/** The note is there: from here on, whatever happens, the next start deletes what is left. */
+async function deleteEverything(): Promise<void> {
+  deleting = true;
+  const stop = stopApp();
+  // Without its last edits, which would go as well.
+  mainWindow?.destroy();
+  await stop;
+  // Most of it at once, in case nobody starts Fairuz again and this can't.
+  await deleteMost(app.getPath('userData'));
+  relaunch(`--${DELETING_SWITCH}`);
+  app.exit(0);
 }
 
 /** The version the last run was about to install, unless this is it. */
@@ -903,6 +922,20 @@ ipcMain.handle('fairuz:choose-backup-place', async (event) => {
   if (!mainWindow || !giveFile) return null;
   const path = await chooseBackupPlace(mainWindow, app.getPath('documents'));
   return path === null ? null : giveFile(path, 'save');
+});
+
+ipcMain.handle('fairuz:prepare-deletion', (event) => {
+  assertAuthorizedMainFrame(event);
+  if (!canDeleteEverything) throw new Error('Refusing to delete a folder that may not be ours');
+  prepareNote(app.getPath('userData'), language);
+});
+
+/** Fails without the one before. */
+ipcMain.handle('fairuz:delete-everything', (event) => {
+  assertAuthorizedMainFrame(event);
+  if (stopping) return;
+  noteDeletion(app.getPath('userData'));
+  void deleteEverything();
 });
 
 ipcMain.handle('fairuz:open-folder', async (event, requestedPath?: unknown) => {

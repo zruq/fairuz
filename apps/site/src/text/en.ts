@@ -1122,42 +1122,53 @@ export const en = {
       title: 'Delete everything',
       body: 'There is no account to close, and no server that has your files. If you made a backup, it is where you put it, and no password protects it.',
       windows: [
-        ['Remove Fairuz', 'In the settings of Windows, under <strong>Apps</strong>.'],
         [
-          'Delete its folder',
-          'Paste this into the address bar of a folder. You then see one that is called <strong>Fairuz</strong>. Your files, notes and chats are all in it.',
-          FOLDERS.windows,
+          'Remove Fairuz',
+          'In the settings of Windows, under <strong>Apps</strong>. You are asked whether to delete your files, notes and chats too: choose <strong>Yes</strong>. If Fairuz installed the app of your AI, you are asked about that as well.',
         ],
         [
           'Delete it at your AI',
           'Its program has a copy of each chat in a folder of its own on your computer. And the company behind it keeps what it got for as long as its terms say, unless you have it deleted there.',
+        ],
+        [
+          'Did you remove Fairuz before?',
+          'Its folder may still be there. Paste this into the address bar of any folder, and delete everything you find. If nothing opens, nothing is left.',
+          FOLDERS.windows,
         ],
       ] as Step[],
       mac: [
-        ['Remove Fairuz', 'Drag it from Applications to the Trash.'],
         [
-          'Delete its folder',
-          'In the Finder, open the menu <strong>Go</strong>, choose <strong>Go to Folder</strong> and paste this. You then see a folder that is called <strong>Fairuz</strong>. Your files, notes and chats are all in it.',
-          FOLDERS.mac,
+          'Delete what is in Fairuz',
+          'Open the settings of Fairuz, then <strong>General</strong>, and choose <strong>Delete everything</strong>. Your files, notes and chats go, and so does the app of your AI, if Fairuz installed it.',
         ],
+        ['Remove Fairuz', 'Drag it from Applications to the Trash.'],
         [
           'Delete it at your AI',
           'Its program has a copy of each chat in a folder of its own on your computer. And the company behind it keeps what it got for as long as its terms say, unless you have it deleted there.',
         ],
+        [
+          'Did you remove Fairuz before?',
+          'Its folder may still be there. In the Finder, open the menu <strong>Go</strong>, choose <strong>Go to Folder</strong> and paste this. Delete everything you find. If nothing opens, nothing is left.',
+          FOLDERS.mac,
+        ],
       ] as Step[],
       linux: [
+        [
+          'Delete what is in Fairuz',
+          'Open the settings of Fairuz, then <strong>General</strong>, and choose <strong>Delete everything</strong>. Your files, notes and chats go, and so does the app of your AI, if Fairuz installed it.',
+        ],
         [
           'Remove Fairuz',
           'Delete the AppImage. If you installed the .deb, type <code>sudo apt remove fairuz</code> into a terminal.',
         ],
         [
-          'Delete its folder',
-          'In most file managers, press Ctrl and L and paste this. You then see a folder that is called <strong>Fairuz</strong>. Your files, notes and chats are all in it.',
-          FOLDERS.linux,
-        ],
-        [
           'Delete it at your AI',
           'Its program has a copy of each chat in a folder of its own on your computer. And the company behind it keeps what it got for as long as its terms say, unless you have it deleted there.',
+        ],
+        [
+          'Did you remove Fairuz before?',
+          'Its folder may still be there. Press Ctrl and L in your file manager, paste this, and delete everything you find. If nothing opens, nothing is left.',
+          FOLDERS.linux,
         ],
       ] as Step[],
     },

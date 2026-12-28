@@ -1205,6 +1205,11 @@ async function dispatchRpcRequest(
       const result = ProviderSetupStatusResultSchema.parse({ states: ctx.setup.list() });
       return RpcResponseSchema.parse({ type: 'response', id: request.id, ok: true, result });
     }
+    case 'providers.uninstallAll': {
+      await ctx.setup.uninstallAll();
+      const result = ProviderSetupStatusResultSchema.parse({ states: ctx.setup.list() });
+      return RpcResponseSchema.parse({ type: 'response', id: request.id, ok: true, result });
+    }
     case 'providers.install':
     case 'providers.signIn':
     case 'providers.signOut':

@@ -294,6 +294,8 @@ interface RunningOperation {
   /** Null while an install still checks for an existing CLI (the slot is already reserved). */
   child: ChildProcess | null;
   cancelled: boolean;
+  /** Over, whatever came of it. */
+  ended?: Promise<unknown>;
   /** Forgets the output read so far, so an answered code prompt doesn't count as a new one. */
   forgetOutput?: () => void;
 }
@@ -362,11 +364,8 @@ export class ProviderSetupService {
 
     // Reserve the slot before the first await, so a second click while the existing-CLI check
     // runs joins this operation instead of starting another installer.
-    const op: RunningOperation = {
-      operation: 'install',
-      child: null,
-      cancelled: false,
-    };
+    const { promise: ended, resolve: end } = Promise.withResolvers<void>();
+    const op: RunningOperation = { operation: 'install', child: null, cancelled: false, ended };
     this.running.set(providerId, op);
     this.update(providerId, {
       operation: 'install',
@@ -378,6 +377,7 @@ export class ProviderSetupService {
     });
     const release = () => {
       if (this.running.get(providerId) === op) this.running.delete(providerId);
+      end();
       this.options.onProvidersChanged?.();
     };
 
@@ -580,7 +580,7 @@ export class ProviderSetupService {
       startedAt: new Date().toISOString(),
     });
 
-    void this.awaitExit(child, this.options.signInTimeoutMs ?? SIGN_IN_TIMEOUT_MS, providerId)
+    op.ended = this.awaitExit(child, this.options.signInTimeoutMs ?? SIGN_IN_TIMEOUT_MS, providerId)
       .then((outcome) => {
         if (op.cancelled) {
           return this.update(providerId, {
@@ -649,7 +649,7 @@ export class ProviderSetupService {
       acceptsCode: false,
       startedAt: new Date().toISOString(),
     });
-    void this.awaitExit(child, SIGN_OUT_TIMEOUT_MS, providerId)
+    op.ended = this.awaitExit(child, SIGN_OUT_TIMEOUT_MS, providerId)
       .then((outcome) =>
         // What it says once it worked is that it offers to sign in again.
         outcome.kind === 'exit' && outcome.code === 0
@@ -693,7 +693,7 @@ export class ProviderSetupService {
       startedAt: new Date().toISOString(),
     });
     const remove = () => uninstallCli(cli);
-    void (this.options.whileClosed?.(providerId, remove) ?? remove())
+    op.ended = (this.options.whileClosed?.(providerId, remove) ?? remove())
       .then(() => {
         rmSync(this.noteOf(cli), { force: true });
         // What it says once it worked is that it offers to install it again.
@@ -715,6 +715,23 @@ export class ProviderSetupService {
         this.options.onProvidersChanged?.();
       });
     return state;
+  }
+
+  /**
+   * All that Fairuz installed, before everything else is deleted. What is under way is stopped first: an
+   * install can leave a tool behind as well.
+   */
+  async uninstallAll(): Promise<void> {
+    for (const providerId of Object.keys(VENDORS) as SetupProviderId[]) {
+      const { cli, toolName: tool } = VENDORS[providerId];
+      this.cancel(providerId);
+      await this.running.get(providerId)?.ended;
+      this.uninstall(providerId);
+      await this.running.get(providerId)?.ended;
+      if (this.isOurs(cli)) {
+        throw userError('uninstall_failed', { tool }, `Fairuz could not uninstall ${tool}.`);
+      }
+    }
   }
 
   /** Passes a one-time code from the vendor's page to the waiting sign-in command. */

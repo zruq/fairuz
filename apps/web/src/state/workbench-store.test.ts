@@ -140,6 +140,7 @@ function makeMockRpcClient(overrides: Partial<RpcClientLike> = {}): RpcClientLik
     signInProvider: vi.fn(),
     signOutProvider: vi.fn(),
     uninstallProvider: vi.fn(),
+    uninstallProviders: vi.fn(),
     submitProviderSignInCode: vi.fn(),
     cancelProviderSetup: vi.fn(),
     backupState: vi.fn(),

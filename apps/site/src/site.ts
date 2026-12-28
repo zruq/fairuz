@@ -28,11 +28,11 @@ export const LINES = {
   install: 'cd fairuz; pnpm install',
   start: 'pnpm dev --user-data-dir="$HOME/fairuz-try"',
 };
-/** Where the folder `Fairuz` is, with all that somebody has in it (`docs/architecture.md`). */
+/** All that somebody has in Fairuz (`docs/architecture.md`), for whoever has removed the app already. */
 export const FOLDERS = {
-  windows: '%LOCALAPPDATA%',
-  mac: '~/Library/Application Support',
-  linux: '~/.config',
+  windows: '%LOCALAPPDATA%\\Fairuz',
+  mac: '~/Library/Application Support/Fairuz',
+  linux: '~/.config/Fairuz',
 };
 /**
  * Straight to the file, so that nobody has to find it at GitHub. It is that of the newest release;

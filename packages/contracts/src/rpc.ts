@@ -1454,6 +1454,11 @@ export const RpcRequestSchema = z.discriminatedUnion('method', [
   }),
   z.object({
     id: z.string().min(1),
+    method: z.literal('providers.uninstallAll'),
+    params: z.object({}).default({}),
+  }),
+  z.object({
+    id: z.string().min(1),
     method: z.literal('providers.submitSignInCode'),
     params: z.object({
       providerId: SetupProviderIdSchema,

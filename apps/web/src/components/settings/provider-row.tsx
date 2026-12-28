@@ -51,7 +51,7 @@ const TAGLINES: Record<ProviderId, MessageDescriptor> = {
 };
 
 /** The app of each account, which signs out with it and can be uninstalled. */
-const TOOLS: Record<SetupProviderId, string> = {
+export const TOOLS: Record<SetupProviderId, string> = {
   antigravity_cli: 'Antigravity',
   claude_code: 'Claude Code',
   codex_cli: 'Codex',

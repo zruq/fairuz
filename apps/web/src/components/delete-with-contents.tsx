@@ -131,6 +131,7 @@ export function DeleteDialog({
   error,
   confirm,
   keep,
+  children,
   onConfirm,
   onClose,
 }: {
@@ -143,6 +144,8 @@ export function DeleteDialog({
   confirm: ReactNode;
   /** The button that leaves everything as it is, where “Cancel” says something else. */
   keep?: ReactNode;
+  /** What else they can choose. */
+  children?: ReactNode;
   onConfirm: () => void;
   onClose: () => void;
 }) {
@@ -158,6 +161,7 @@ export function DeleteDialog({
         title={title}
         description={isReady ? description.filter((part) => part !== null).join(' ') : ''}
       >
+        {children}
         {error ? (
           <p className="text-xs text-red-700" role="alert">
             {error.message || t`Could not delete item. Try again.`}

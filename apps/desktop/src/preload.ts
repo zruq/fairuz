@@ -14,6 +14,7 @@ import type {
   TextMenu,
   UpdateState,
 } from '@fairuz/contracts';
+import { CAN_DELETE_ARGUMENT } from './can-delete.ts';
 import { coverWith, passLook } from './cover.ts';
 import type { Look } from './last-look.ts';
 import { parseSystemLanguagesArgument } from './system-languages.ts';
@@ -136,6 +137,13 @@ contextBridge.exposeInMainWorld('fairuz', {
     // Asked for at once: the page would have drawn something before a later answer.
     uncover: coverWith(() => ipcRenderer.sendSync('fairuz:take-look') as Look | null),
   },
+  /** Not there when the data folder may have other things in it. */
+  deletion: process.argv.includes(CAN_DELETE_ARGUMENT)
+    ? {
+        prepare: (): Promise<void> => ipcRenderer.invoke('fairuz:prepare-deletion'),
+        deleteEverything: (): Promise<void> => ipcRenderer.invoke('fairuz:delete-everything'),
+      }
+    : undefined,
   openFolder: (subpath?: string) => ipcRenderer.invoke('fairuz:open-folder', subpath),
   setLanguage: (language: string) => ipcRenderer.invoke('fairuz:set-language', language),
   setTitleBarColors: (colors: { color: string; symbolColor: string }) =>

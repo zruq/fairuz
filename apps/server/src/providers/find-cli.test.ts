@@ -267,6 +267,18 @@ printf %s '${tools}:/usr/bin:/bin' > '${home}/profile'`;
 
     running.setup.uninstall('claude_code');
     expect(running.setup.get('claude_code').phase).toBe('idle');
+
+    // Before everything is deleted, all of them at once.
+    await install(running, 'codex_cli');
+    chmodSync(vendorFolder(), 0o500);
+    try {
+      await expect(callRpc(running, 'providers.uninstallAll', {})).rejects.toThrow();
+    } finally {
+      chmodSync(vendorFolder(), 0o700);
+    }
+    expect(canUninstall('codex_cli')).toBe(true);
+    await callRpc(running, 'providers.uninstallAll', {});
+    expect([existsSync(codex!), canUninstall('codex_cli')]).toEqual([false, false]);
     expect(existsSync(claude!)).toBe(true);
 
     // Gone for a moment, as when it updates itself, it is still the one from Fairuz.
@@ -287,7 +299,7 @@ printf %s '${tools}:/usr/bin:/bin' > '${home}/profile'`;
     installer = `mkdir -p '${dirname(program)}'; cp '${home}/download/codex' '${program}'; exit 1`;
     expect(await install(running, 'codex_cli')).toMatchObject({ phase: 'failed' });
     expect(canUninstall('codex_cli')).toBe(true);
-    await uninstall('codex_cli');
+    await callRpc(running, 'providers.uninstallAll', {});
     expect(existsSync(program)).toBe(false);
   }, 20_000);
 

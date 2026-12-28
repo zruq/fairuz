@@ -137,6 +137,7 @@ export type RpcClientLike = Pick<
   | 'signInProvider'
   | 'signOutProvider'
   | 'uninstallProvider'
+  | 'uninstallProviders'
   | 'submitProviderSignInCode'
   | 'cancelProviderSetup'
   | 'officeState'

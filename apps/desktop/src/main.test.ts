@@ -1,5 +1,5 @@
 import { EventEmitter } from 'node:events';
-import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import type {
@@ -8,6 +8,7 @@ import type {
   Rectangle,
 } from 'electron';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vite-plus/test';
+import { isDeletionNoted } from './delete-everything.ts';
 
 /** What `main.ts` did, in order. */
 let log: string[] = [];
@@ -45,7 +46,7 @@ class FakeApp extends EventEmitter {
   isPackaged = false;
   hasLock = true;
   commandLine = {
-    hasSwitch: () => true,
+    hasSwitch: (name: string) => name !== 'user-data-dir',
     getSwitchValue: () => 'Given',
     appendSwitch: (name: string, value: string) => void switches.set(name, value),
   };
@@ -305,6 +306,35 @@ describe('desktop main process', () => {
     serverStopped();
     await settled();
     expect(log.slice(3)).toEqual(['install on quit', 'release lock', 'exit 0']);
+  });
+
+  it('deletes everything: notes it, stops, deletes what it can, and starts again for the rest', async () => {
+    await openApp({ loaded: true });
+    for (const name of ['fairuz.sqlite', 'browser/Cookies', 'SingletonLock'])
+      writeFileSync(join(userData, name), '');
+    const { mainFrame } = lastWindow().webContents;
+    const ask = ipc.get('fairuz:delete-everything')!;
+    expect(() => ask({ senderFrame: { url: 'https://example.com' } })).toThrow('Unauthorized');
+    expect(isDeletionNoted(userData)).toBe(false);
+
+    expect(() => ask({ senderFrame: mainFrame })).toThrow('ENOENT');
+    ipc.get('fairuz:prepare-deletion')!({ senderFrame: mainFrame });
+    expect(isDeletionNoted(userData)).toBe(false);
+    ask({ senderFrame: mainFrame });
+    expect(isDeletionNoted(userData)).toBe(true);
+    await settled();
+    // Nothing is saved any more, nor is an update put in place.
+    expect(log).toEqual(['window closed', 'stop server']);
+    expect(existsSync(join(userData, 'fairuz.sqlite'))).toBe(true);
+    serverStopped();
+    await vi.waitFor(() => expect(log.at(-1)).toBe('exit 0'));
+    // Opened once more meanwhile, Fairuz finds the lock taken, and leaves the rest to the next start.
+    expect(log.slice(2)).toEqual(['relaunch', 'exit 0']);
+    expect(readdirSync(userData).toSorted()).toEqual([
+      'SingletonLock',
+      'browser',
+      'delete-everything',
+    ]);
   });
 
   it('quits without an error when the page had not loaded yet', async () => {

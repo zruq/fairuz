@@ -121,7 +121,7 @@ let running: App | null = null;
 function findApp(): { binary: string; args: string[] } {
   const folder = process.argv[2];
   if (folder) return { binary: join(resolve(folder), 'fairuz'), args: [] };
-  if (!existsSync(join(desktopDir, 'dist/main.mjs'))) throw new Error('Run `pnpm build` first.');
+  if (!existsSync(join(desktopDir, 'dist/start.mjs'))) throw new Error('Run `pnpm build` first.');
   // Outside Electron, the `electron` package exports the path of its binary.
   return { binary: createRequire(import.meta.url)('electron') as string, args: [desktopDir] };
 }

@@ -98,6 +98,13 @@ export interface FairuzDesktopBridge {
   openedFiles?: OpenedFilesShell;
   /** Asks where to save a backup, and gives an id for that place. Null when they cancel. */
   chooseBackupPlace?: () => Promise<string | null>;
+  /** Not there when the data folder may have other things in it. */
+  deletion?: {
+    /** First, and before anything else goes. Fails when the disk is full. */
+    prepare: () => Promise<void>;
+    /** Ends Fairuz, and deletes all there is in its folder. */
+    deleteEverything: () => Promise<void>;
+  };
   openFolder?: (subpath?: string) => Promise<{ ok: boolean; path: string; error: string | null }>;
   /** Recolours the OS window buttons drawn over the header (Windows/Linux). */
   /** The language of the menu, which is the shell's own. */
