@@ -10,7 +10,7 @@ export const flood = text(
 );
 export const keyboard = text(
   'It kept taking the keyboard.',
-  'Elle prenait sans cesse le clavier.',
+  'Elle bloquait sans cesse le clavier.',
   'كان يستولي على لوحة المفاتيح باستمرار.',
 );
 export const left = text(
@@ -42,7 +42,7 @@ export const closed = text(
 export const startAgain = text('Start again', 'Recommencer', 'البدء من جديد');
 export const forget = text(
   'Start again and forget what I did',
-  'Recommencer et oublier ce que j’ai fait',
+  'Recommencer et effacer ce que vous avez fait',
   'البدء من جديد ونسيان ما فعلته',
 );
 /** The same word as above the results of a quiz. */

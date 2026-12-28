@@ -12,7 +12,7 @@ export const know = text('I know this', 'Je connais', 'أعرف هذا');
 /** The same read aloud. */
 export const knowThis = text(
   'I know this: {subject}',
-  'Je connais : {subject}',
+  'Je connais : {subject}',
   'أعرف هذا: {subject}',
 );
 /** Asks the tutor to teach it in the chat. */
@@ -20,10 +20,10 @@ export const goOver = text('Go over it with me', 'Regardons ça ensemble', 'لن
 /** Goes to the tutor as the learner’s message. {item} is the name of the list, which leads to it. */
 export const pleaseGoOver = text(
   'Go over “{subject}” with me, as I need it for {item}.',
-  'Regarde « {subject} » avec moi, autant que j’en ai besoin pour {item}.',
+  'Regarde « {subject} » avec moi, juste ce qu’il me faut pour {item}.',
   'لندرس «{subject}» معًا، بقدر ما أحتاج إليه في {item}.',
 );
-export const plan = text('Make a plan', 'Faire un programme', 'إعداد خطة');
+export const plan = text('Make a plan', 'Créer un programme', 'إعداد خطة');
 /** Goes to the tutor as the learner’s message. */
 export const pleasePlan = text(
   'Make me a plan from {item}.',

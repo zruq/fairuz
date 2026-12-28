@@ -339,7 +339,7 @@ it('reads in their language, as it stands today', () => {
 
       45 min, lundi – mercredi
 
-      Examen samedi 16 janvier
+      Examen le samedi 16 janvier
 
       **mar. 15 déc. · 45 min**
       - [x] Un (45 min · Sous-groupes)
@@ -350,7 +350,7 @@ it('reads in their language, as it stands today', () => {
       Laissé de côté : Trois
 
       **Sujets**
-      - Sous-groupes: Non vérifié (Les reconnaître · Qu’est-ce qu’un noyau ?)"
+      - Sous-groupes: Non testé (Les reconnaître · Qu’est-ce qu’un noyau ?)"
     `);
   } finally {
     i18n.activate(before);

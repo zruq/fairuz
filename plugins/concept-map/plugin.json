@@ -9,7 +9,7 @@
   },
   "about": {
     "en": "What a text is made of and how it hangs together, drawn, with a way into its pages.",
-    "fr": "De quoi un texte est fait et comment tout se tient, dessiné, avec un accès à ses pages.",
+    "fr": "Les idées d’un texte et leurs liens, dessinés, avec un accès direct aux pages.",
     "ar": "ما يتكوّن منه النص وكيف يترابط، مرسومًا، ومنه إلى صفحاته."
   },
   "picture": "picture.svg",
@@ -125,7 +125,7 @@
       "name": "concept_map_make",
       "label": {
         "en": "Made the map",
-        "fr": "Carte créée",
+        "fr": "Création de la carte",
         "ar": "أعدّ الخريطة"
       },
       "doing": {
@@ -293,7 +293,7 @@
       "name": "concept_map_update",
       "label": {
         "en": "Updated the map",
-        "fr": "Carte mise à jour",
+        "fr": "Mise à jour de la carte",
         "ar": "حدّث الخريطة"
       },
       "doing": {
@@ -487,7 +487,7 @@
       "name": "concept_map_show",
       "label": {
         "en": "Showed it on the map",
-        "fr": "Montré sur la carte",
+        "fr": "Affichage sur la carte",
         "ar": "عرضه على الخريطة"
       },
       "description": "Decide what the learner sees of a map of theirs: go through it with them, one idea after the other, or show only the part that a question is about. The map itself stays as it is and every idea keeps its place, so nothing is lost, and they can bring back all of it themselves.\n\nTo go through a map, get the recipe `concept-map/walk` first (get_recipe), when this chat does not have it. To show a part, such as one chapter or what they got wrong, send its ideas in `only`. Do it when they ask, and otherwise leave the map as they have it. Read it first with read_plugin_item, when this chat does not have it.\n\nCall it before you write the reply that goes with it. The answer says what is on screen now and what is still hidden: never speak of something hidden as if they saw it. Links show by themselves once both of their ideas do. With nothing but `itemId`, the words of a link that you covered show. When they left in the middle, `add` goes on from there.",

@@ -9,7 +9,7 @@ message: Guide me through this chapter.
 schemaVersion: 1
 fr:
   name: Lire ensemble
-  description: Lit un chapitre avec l’apprenant, partie par partie, avec ce qu’il faut y chercher et des notes en marge.
+  description: Lit un chapitre avec vous, partie par partie, vous dit à quoi faire attention et laisse des notes dans la marge.
   chipLabel: Lire ensemble
   message: Guide-moi dans ce chapitre.
 ar:

@@ -32,7 +32,7 @@ msgstr "« {name} » est fait."
 #. {name} is something to do
 #: src/components/days/last-change.tsx
 msgid "“{name}” is no longer done."
-msgstr "« {name} » n’est plus fait."
+msgstr "« {name} » n’est plus marqué comme fait."
 
 #. Something to do was moved to a day
 #: src/components/days/last-change.tsx
@@ -56,12 +56,12 @@ msgstr "« {name} » s’ouvrira quand cette fenêtre sera fermée."
 #: src/plugins/plugin-part.tsx
 #: src/plugins/plugins-in-header.tsx
 msgid "“{name}” stopped working."
-msgstr "L’extension « {name} » a cessé de fonctionner."
+msgstr "L’extension « {name} » a cessé de fonctionner."
 
 #. {name} is a plugin
 #: src/components/settings/plugin-changes.tsx
 msgid "“{name}” was removed, but still runs."
-msgstr "L’extension « {name} » a été retirée, mais fonctionne encore."
+msgstr "L’extension « {name} » a été retirée, mais fonctionne encore."
 
 #: src/plugins/added/turned-off.tsx
 msgid "“{name}” was turned off because its files changed."
@@ -70,12 +70,12 @@ msgstr "L’extension « {name} » a été désactivée, car ses fichiers on
 #. After Undo: the two names of a topic count apart again
 #: src/components/chat/merged-topics.tsx
 msgid "“<0>{name}</0>” is a topic of its own again."
-msgstr "« <0>{name}</0> » est de nouveau un sujet à part."
+msgstr "« <0>{name}</0> » est de nouveau un sujet à part."
 
 #. The tutor found two names for one topic of the quizzes
 #: src/components/chat/merged-topics.tsx
 msgid "“<0>{name}</0>” now counts as “<1>{into}</1>”."
-msgstr "« <0>{name}</0> » compte désormais comme « <1>{into}</1> »."
+msgstr "« <0>{name}</0> » compte désormais comme « <1>{into}</1> »."
 
 #. After a box with the page number printed in the book: the page’s place in the PDF file, e.g. “(42 of 120)”
 #: src/components/pdf/reader-toolbar.tsx
@@ -118,16 +118,16 @@ msgstr "{0, plural, one {# fichier s’ouvrira quand cette fenêtre sera fermée
 #. After signing out changed nothing. account is an AI service, such as Claude
 #: src/components/settings/provider-row.tsx
 msgid "{account} is still signed in. It may be using a key that is set on this computer."
-msgstr "{account} est toujours connecté. Une clé définie sur cet ordinateur est peut-être utilisée."
+msgstr "{account} est toujours connecté. Il utilise peut-être une clé enregistrée sur cet ordinateur."
 
 #. The account of an AI service: its email address, then the name of the plan, such as Max
 #: src/components/settings/provider-row.tsx
 msgid "{address}, {name} plan"
-msgstr "{address}, forfait {name}"
+msgstr "{address}, abonnement {name}"
 
 #: src/components/notes/use-note-page-session.ts
 msgid "{atEnd, plural, one {You have written in one of the places since, so what stood there before is at the end of the note now.} other {You have written in # of the places since, so what stood there before is at the end of the note now.}}"
-msgstr "{atEnd, plural, one {Vous avez écrit dans l’un des passages depuis : ce qui s’y trouvait avant est maintenant à la fin de la note.} other {Vous avez écrit dans # des passages depuis : ce qui s’y trouvait avant est maintenant à la fin de la note.}}"
+msgstr "{atEnd, plural, one {Vous avez écrit dans l’un des passages depuis : ce qui s’y trouvait avant est maintenant à la fin de la note.} other {Vous avez écrit dans # des passages depuis : ce qui s’y trouvait avant est maintenant à la fin de la note.}}"
 
 #. Followed by the numbers of the unanswered questions
 #: src/components/artifacts/quiz/quiz-taking.tsx
@@ -396,7 +396,7 @@ msgstr "{name} (telle qu’elle était)"
 #. The name of a paid plan of an AI service, such as Max
 #: src/components/settings/provider-row.tsx
 msgid "{name} plan"
-msgstr "Forfait {name}"
+msgstr "Abonnement {name}"
 
 #. Where a button is
 #: src/components/settings/plugin-places.tsx
@@ -406,7 +406,7 @@ msgstr "{name}, en haut"
 #. Where a page is opened from
 #: src/components/settings/plugin-places.tsx
 msgid "{name}, in the menu ⋯ of anything with days"
-msgstr "{name}, dans le menu ⋯ de tout ce qui a des jours"
+msgstr "{name}, dans le menu ⋯ de tout ce qui est réparti sur plusieurs jours"
 
 #: src/components/delete-with-contents.tsx
 msgid "{notes, plural, one {# note} other {# notes}}"
@@ -432,17 +432,17 @@ msgstr "{pageCount, plural, one {# page} other {# pages}}"
 #. Helpers are short separate AI runs that read PDFs for the tutor
 #: src/lib/tool-labels.ts
 msgid "{pages, plural, one {Helpers read # page} other {Helpers read # pages}}"
-msgstr "{pages, plural, one {Lecture de # page par des assistants} other {Lecture de # pages par des assistants}}"
+msgstr "{pages, plural, one {Lecture de # page par des assistants IA} other {Lecture de # pages par des assistants IA}}"
 
 #. Helpers are short separate AI runs that read PDFs for the tutor; {model} is the model they used, e.g. “Haiku 5.5”
 #: src/lib/tool-labels.ts
 msgid "{pages, plural, one {Helpers read # page} other {Helpers read # pages}} ({model})"
-msgstr "{pages, plural, one {Lecture de # page par des assistants} other {Lecture de # pages par des assistants}} ({model})"
+msgstr "{pages, plural, one {Lecture de # page par des assistants IA} other {Lecture de # pages par des assistants IA}} ({model})"
 
 #. Search in a scanned PDF: nothing was found so far, and this many pages are still being turned into text
 #: src/components/pdf/find-bar.tsx
 msgid "{pagesLeft, plural, one {Still reading # page} other {Still reading # pages}}"
-msgstr "{pagesLeft, plural, one {Encore # page à lire} other {Encore # pages à lire}}"
+msgstr "{pagesLeft, plural, one {# page en cours de lecture} other {# pages en cours de lecture}}"
 
 #. At the end of a row: the part of a chapter that is read, or the right answers of a quiz, e.g. “3 of 5”
 #. At the end of the row of a chat in which a chapter is read together: the part they are at, e.g. “3 of 5”
@@ -472,7 +472,7 @@ msgstr "{projects, plural, one {Elle date du {date} et contient # projet.} other
 
 #: src/components/settings/backup-settings.tsx
 msgid "{projects, plural, one {The # project from then, with its files and chats, can’t be brought back.} other {The # projects from then, with their files and chats, can’t be brought back.}}"
-msgstr "{projects, plural, one {Le # projet d’alors, avec ses fichiers et ses discussions, ne pourra pas être récupéré.} other {Les # projets d’alors, avec leurs fichiers et leurs discussions, ne pourront pas être récupérés.}}"
+msgstr "{projects, plural, one {Le projet mis de côté, avec ses fichiers et ses discussions, ne pourra pas être récupéré.} other {Les # projets mis de côté, avec leurs fichiers et leurs discussions, ne pourront pas être récupérés.}}"
 
 #. Tooltip on the model button: the AI service, then the model
 #: src/components/composer/model-selector.tsx
@@ -492,7 +492,7 @@ msgstr "{provider} a refusé de répondre. Reformulez, ou choisissez un autre mo
 #. provider is an AI service name such as “Claude”
 #: src/lib/server-messages.ts
 msgid "{provider} didn’t accept your sign-in. Check it in Settings, then try again."
-msgstr "{provider} a refusé votre connexion. Vérifiez-la dans les Paramètres, puis réessayez."
+msgstr "{provider} a refusé votre connexion. Vérifiez-la dans les paramètres, puis réessayez."
 
 #. provider is an AI service name such as “Claude”
 #: src/lib/server-messages.ts
@@ -507,12 +507,12 @@ msgstr "{provider} est installé mais n’a pas répondu. Relancez la vérificat
 #. provider is an AI service name such as “Claude”
 #: src/lib/server-messages.ts
 msgid "{provider} isn’t available. Choose another provider in Settings."
-msgstr "{provider} n’est pas disponible. Choisissez un autre fournisseur dans les Paramètres."
+msgstr "{provider} n’est pas disponible. Choisissez une autre IA dans les paramètres."
 
 #. provider is an AI service name such as “Claude”
 #: src/lib/server-messages.ts
 msgid "{provider} isn’t installed yet. Set it up in Settings."
-msgstr "{provider} n’est pas encore installé. Configurez-le dans les Paramètres."
+msgstr "{provider} n’est pas encore installé. Configurez-le dans les paramètres."
 
 #. provider is an AI service name such as “Claude”
 #: src/lib/server-messages.ts
@@ -527,12 +527,12 @@ msgstr "{provider} a mis trop de temps à répondre. Réessayez."
 #. providerName is an AI provider name such as “Claude”; chatTitle is the title of a chat
 #: src/components/approval-dialog.tsx
 msgid "{providerName} wants to run a tool in “{chatTitle}”."
-msgstr "{providerName} souhaite exécuter un outil dans « {chatTitle} »."
+msgstr "{providerName} souhaite utiliser un outil dans « {chatTitle} »."
 
 #. providerName is an AI provider name such as “Claude”
 #: src/components/approval-dialog.tsx
 msgid "{providerName} wants to run a tool."
-msgstr "{providerName} souhaite exécuter un outil."
+msgstr "{providerName} souhaite utiliser un outil."
 
 #. Progress through a retry quiz covering only previously missed questions
 #: src/components/artifacts/quiz/quiz-taking.tsx
@@ -550,7 +550,7 @@ msgstr "{questionCount, plural, one {Réponses : {answeredCount} sur #} other 
 #. The time limit of a timed quiz, as minutes:seconds
 #: src/components/artifacts/quiz/quiz-taking.tsx
 msgid "{questionCount, plural, one {# question · {time} limit. You can pause anytime; answers auto-submit when time expires.} other {# questions · {time} limit. You can pause anytime; answers auto-submit when time expires.}}"
-msgstr "{questionCount, plural, one {# question · durée de {time}. Vous pouvez mettre en pause à tout moment ; vos réponses sont validées automatiquement une fois le temps écoulé.} other {# questions · durée de {time}. Vous pouvez mettre en pause à tout moment ; vos réponses sont validées automatiquement une fois le temps écoulé.}}"
+msgstr "{questionCount, plural, one {# question · durée de {time}. Vous pouvez faire une pause à tout moment ; votre réponse est validée automatiquement une fois le temps écoulé.} other {# questions · durée de {time}. Vous pouvez faire une pause à tout moment ; vos réponses sont validées automatiquement une fois le temps écoulé.}}"
 
 #: src/components/artifacts/quiz/quiz-taking.tsx
 msgid "{questionCount, plural, one {Question answered} other {All # questions answered}}"
@@ -564,7 +564,7 @@ msgstr "{questions, plural, one {{mode}, # question} other {{mode}, # questions}
 #. How a quiz went, e.g. “9 of 12 right”
 #: src/components/overview/thing-parts.tsx
 msgid "{right} of {total} right"
-msgstr "{right} sur {total} justes"
+msgstr "Justes : {right} sur {total}"
 
 #. Two parts of one answer, e.g. “45 min, every day”
 #: src/components/chat/questions/use-answer-text.ts
@@ -583,7 +583,7 @@ msgstr "{scanned, plural, one {# page est numérisée : la recherche ne peut p
 #. Under search results; {title} is the name of a PDF
 #: src/components/search-palette.tsx
 msgid "{scanned, plural, one {# page of {title} is a scan and can’t be searched.} other {# pages of {title} are scans and can’t be searched.}}"
-msgstr "{scanned, plural, one {# page de {title} est numérisée : la recherche ne peut pas la lire.} other {# pages de {title} sont numérisées : la recherche ne peut pas les lire.}}"
+msgstr "{scanned, plural, one {# page de « {title} » est numérisée : la recherche ne peut pas la lire.} other {# pages de « {title} » sont numérisées : la recherche ne peut pas les lire.}}"
 
 #: src/components/notes/use-note-page-session.ts
 msgid "{sectionCount, plural, one {Added # section to your note.} other {Added # sections to your note.}}"
@@ -618,7 +618,7 @@ msgstr "{title}, p. {page}"
 
 #: src/lib/server-messages.ts
 msgid "{tool} can’t be installed on this system."
-msgstr "{tool} ne peut pas être installé sur ce système."
+msgstr "{tool} ne peut pas être installé sur cet ordinateur."
 
 #: src/lib/server-messages.ts
 msgid "{tool} is already installed (v{version})."
@@ -677,7 +677,7 @@ msgstr "{unreadable, plural, one {# page n’a pas pu être lue : elle est abs
 #. Under search results: the file of the PDF called {title} is missing, changed or damaged
 #: src/components/search-palette.tsx
 msgid "{unreadable, plural, one {# page of {title} couldn’t be read and can’t be searched.} other {# pages of {title} couldn’t be read and can’t be searched.}}"
-msgstr "{unreadable, plural, one {# page de {title} n’a pas pu être lue : elle est absente de la recherche.} other {# pages de {title} n’ont pas pu être lues : elles sont absentes de la recherche.}}"
+msgstr "{unreadable, plural, one {# page de « {title} » n’a pas pu être lue : elle est absente de la recherche.} other {# pages de « {title} » n’ont pas pu être lues : elles sont absentes de la recherche.}}"
 
 #. Under search results: pages of a PDF just added, not searchable yet
 #: src/components/search-palette.tsx
@@ -713,12 +713,12 @@ msgstr "``` Espace"
 #. placeholder {0}: t(label)
 #: src/components/settings/plugin-places.tsx
 msgid "<0>{0}</0>, once you select it"
-msgstr "<0>{0}</0>, une fois sélectionné"
+msgstr "<0>{0}</0>, quand vous sélectionnez un passage"
 
 #. placeholder {0}: t(label)
 #: src/components/settings/plugin-places.tsx
 msgid "<0>{0}</0>, once you select words of a reply"
-msgstr "<0>{0}</0>, une fois des mots d’une réponse sélectionnés"
+msgstr "<0>{0}</0>, quand vous sélectionnez des mots dans une réponse"
 
 #. The file and the page that a saved item is about, such as “Contract law, p. 63”
 #. placeholder {0}: file.title
@@ -747,7 +747,7 @@ msgstr "<0>{0}</0>, avec vos aides à l’étude"
 #. Where a study aid is: “Flashcards, once you select it, in…”
 #: src/components/settings/plugin-places.tsx
 msgid "<0>{label}</0>, once you select it, in the menu ⋯"
-msgstr "<0>{label}</0>, une fois sélectionné, dans le menu ⋯"
+msgstr "<0>{label}</0>, quand vous sélectionnez un passage, dans le menu ⋯"
 
 #. Where a message to the tutor is offered
 #: src/components/settings/plugin-places.tsx
@@ -757,7 +757,7 @@ msgstr "<0>{message}</0>, à côté des premières pages d’un fichier"
 #. reason explains why the connection failed (it may be in English)
 #: src/components/workbench-layout.tsx
 msgid "<0>Can’t reach Fairuz’s local server.</0> {reason}. Your data is safe; reconnect before making changes."
-msgstr "<0>Impossible de joindre le serveur local de Fairuz.</0> {reason}. Vos données sont intactes ; rétablissez la connexion avant toute modification."
+msgstr "<0>Fairuz ne répond pas.</0> {reason}. Vos données sont intactes ; réessayez avant de modifier quoi que ce soit."
 
 #. After a study plan item is done; {title} is the next one and {duration} e.g. “20 min”
 #: src/components/guide/part-guide.tsx
@@ -767,11 +767,11 @@ msgstr "<0>Ensuite :</0> {title} <1>· {duration}</1>"
 #. What comes after a part, or a chapter, that was read; {pages} is e.g. “p. 98”
 #: src/components/guided/reading-bar.tsx
 msgid "<0>Next:</0> {title} <1>· {pages}</1>"
-msgstr "<0>Ensuite :</0> {title} <1>· {pages}</1>"
+msgstr "<0>Ensuite :</0> {title} <1>· {pages}</1>"
 
 #: src/components/approval-dialog.tsx
 msgid "<0>Outside project workspace:</0> Files are untrusted input. Only allow if you explicitly expect this action."
-msgstr "<0>Hors de l’espace de travail du projet :</0> les fichiers sont des contenus non fiables. N’autorisez cette action que si vous vous y attendiez."
+msgstr "<0>Hors du dossier du projet :</0> le contenu de ces fichiers peut être trompeur. N’autorisez cette action que si vous vous y attendiez."
 
 #. Markdown shortcut: type the characters, then press Space. Translate only the key name.
 #: src/components/notes/note-blocks.ts
@@ -842,7 +842,7 @@ msgstr "À propos de vous"
 
 #: src/state/query-client.ts
 msgid "Action failed"
-msgstr "Échec de l’action"
+msgstr "L’action n’a pas abouti"
 
 #: src/components/settings/provider-row.tsx
 msgid "Action failed. Try again."
@@ -924,7 +924,7 @@ msgstr "Ajouter un croquis"
 
 #: src/components/artifacts/quiz/quiz-question.tsx
 msgid "Add something (or type /)"
-msgstr "Ajouter (ou tapez /)"
+msgstr "Ajouter (ou taper /)"
 
 #. Placeholder of the message box while answers to a question are ticked
 #: src/components/onboarding/setup-step.tsx
@@ -973,7 +973,7 @@ msgstr "Note ajoutée."
 
 #: src/components/pdf/use-highlight-actions.ts
 msgid "Added highlight from p. {page}."
-msgstr "Surlignage ajouté depuis la p. {page}."
+msgstr "Surlignage de la p. {page} ajouté."
 
 #: src/components/settings/plugin-changes.tsx
 msgid "Added plugins are off until Fairuz starts again."
@@ -986,7 +986,7 @@ msgstr "Ajouté à « {title} »"
 
 #: src/components/tutor-pane.tsx
 msgid "Added to “{title}”."
-msgstr "Ajouté à « {title} »."
+msgstr "Ajouté à « {title} »."
 
 #: src/components/chat/use-quotes.ts
 msgid "Added to the note."
@@ -1037,11 +1037,11 @@ msgstr "IA"
 
 #: src/components/composer/model-picker.tsx
 msgid "AI provider"
-msgstr "Fournisseur d’IA"
+msgstr "Choix de l’IA"
 
 #: src/components/ai/ai-picker.tsx
 msgid "AI providers"
-msgstr "Fournisseurs d’IA"
+msgstr "Choix de l’IA"
 
 #: src/components/pdf/highlight-list.tsx
 msgctxt "PDF highlights filter"
@@ -1100,7 +1100,7 @@ msgstr "Autoriser une fois"
 #. What a plugin saved, as it calls it: “Also delete 2 decks”
 #: src/components/settings/plugin-dialogs.tsx
 msgid "Also delete <0>{what}</0>"
-msgstr "Supprimer aussi : <0>{what}</0>"
+msgstr "Supprimer aussi : <0>{what}</0>"
 
 #: src/components/report/report-form.tsx
 msgid "Also sent: version, system, AI, plugins and the last errors"
@@ -1116,12 +1116,12 @@ msgstr "Une autre sauvegarde est encore en cours."
 
 #: src/lib/server-messages.ts
 msgid "Another program, or another copy of Fairuz, is using your data. Close it, then try again."
-msgstr "Un autre programme, ou une autre instance de Fairuz, utilise vos données. Fermez-le, puis réessayez."
+msgstr "Vos données sont déjà utilisées par une autre application ou une autre fenêtre de Fairuz. Fermez-la, puis réessayez."
 
 #. In a list of things to do about a mistake: starts a quiz on it
 #: src/components/artifacts/mistake/mistake-to-do.tsx
 msgid "Answer a few questions on it, in new cases"
-msgstr "Répondez à quelques questions, sur de nouveaux cas"
+msgstr "Répondre à quelques questions sur de nouveaux cas"
 
 #. Opens the chat where the tutor asked something that has no answer yet
 #: src/components/overview/today.tsx
@@ -1202,7 +1202,7 @@ msgstr "Posez une question sur un passage, ou démarrez une discussion sur tout 
 #. In the menu of a file, a note or the like: a new chat with it open beside
 #: src/components/sidebar/rows.tsx
 msgid "Ask about it"
-msgstr "Poser une question dessus"
+msgstr "Poser une question à ce sujet"
 
 #: src/components/artifacts/quiz/quiz-question.tsx
 msgid "Ask Fairuz what this question means"
@@ -1222,7 +1222,7 @@ msgstr "Demander une note"
 
 #: src/components/tutor-composer.tsx
 msgid "Ask for or add something (or type /)"
-msgstr "Demander ou ajouter (ou tapez /)"
+msgstr "Demander ou ajouter quelque chose (ou taper /)"
 
 #: src/components/settings/shortcuts-page.tsx
 msgid "Ask for something, or add it"
@@ -1252,7 +1252,7 @@ msgstr "Demander : « {question} »"
 #. Screen-reader label of a passage the learner asked about in a chat; the text is from the file
 #: src/components/pdf/passage-labels.ts
 msgid "Asked about: {text}"
-msgstr "Question posée sur : {text}"
+msgstr "Question posée sur : {text}"
 
 #: src/components/artifacts/quiz/quiz-logic.ts
 msgid "Asked Fairuz"
@@ -1260,7 +1260,7 @@ msgstr "Fairuz consultée"
 
 #: src/lib/tool-labels.ts
 msgid "Asked you a question"
-msgstr "Vous a posé une question"
+msgstr "Question posée"
 
 #: src/components/settings/plugin-places.tsx
 msgid "At the top of the window"
@@ -1384,7 +1384,7 @@ msgstr "Type de bloc : {blockType}"
 
 #: src/components/tutor-pane.tsx
 msgid "Blocked a restricted action"
-msgstr "Action restreinte bloquée"
+msgstr "Fairuz a bloqué cette étape"
 
 #: src/lib/ink/colors.ts
 msgctxt "ink"
@@ -1431,42 +1431,42 @@ msgstr "Encadré"
 #. Drafted in the chat box; the learner sends it to the tutor as their own message. {question} is the question itself
 #: src/components/artifacts/quiz/quiz-results.tsx
 msgid "Can we go over {question}?"
-msgstr "Pouvons-nous revoir {question} ?"
+msgstr "On peut revoir {question} ?"
 
 #. Drafted in the chat box; the learner sends it to the tutor as their own message. {question} is the question itself, {answer} a choice letter such as B, or several
 #: src/components/artifacts/quiz/quiz-results.tsx
 msgid "Can we go over {question}? I answered {answer}, and I was sure about it."
-msgstr "Pouvons-nous revoir {question} ? J’ai répondu {answer}, et je n’avais aucun doute."
+msgstr "On peut revoir {question} ? J’ai répondu {answer}, et je n’avais aucun doute."
 
 #. Drafted in the chat box; the learner sends it to the tutor as their own message. {question} is the question itself, {answer} a choice letter such as B, or several
 #: src/components/artifacts/quiz/quiz-results.tsx
 msgid "Can we go over {question}? I answered {answer}, though it was a guess."
-msgstr "Pouvons-nous revoir {question} ? J’ai répondu {answer}, mais c’était au hasard."
+msgstr "On peut revoir {question} ? J’ai répondu {answer}, mais c’était au hasard."
 
 #. Drafted in the chat box; the learner sends it to the tutor as their own message. {question} is the question itself, {answer} a choice letter such as B, or several
 #: src/components/artifacts/quiz/quiz-results.tsx
 msgid "Can we go over {question}? I answered {answer}."
-msgstr "Pouvons-nous revoir {question} ? J’ai répondu {answer}."
+msgstr "On peut revoir {question} ? J’ai répondu {answer}."
 
 #. Drafted in the chat box; the learner sends it to the tutor as their own message. {question} is the question itself
 #: src/components/artifacts/quiz/quiz-results.tsx
 msgid "Can we go over {question}? I left it blank."
-msgstr "Pouvons-nous revoir {question} ? Je n’ai pas répondu."
+msgstr "On peut revoir {question} ? Je n’ai pas répondu."
 
 #. Drafted in the chat box; the learner sends it to the tutor as their own message. {question} is the question itself
 #: src/components/artifacts/quiz/quiz-results.tsx
 msgid "Can we go over {question}? I was sure about my answer."
-msgstr "Pouvons-nous revoir {question} ? Je n’avais aucun doute sur ma réponse."
+msgstr "On peut revoir {question} ? Je n’avais aucun doute sur ma réponse."
 
 #. Drafted in the chat box; the learner sends it to the tutor as their own message. {question} is the question itself
 #: src/components/artifacts/quiz/quiz-results.tsx
 msgid "Can we go over {question}? My answer was a guess."
-msgstr "Pouvons-nous revoir {question} ? J’ai répondu au hasard."
+msgstr "On peut revoir {question} ? J’ai répondu au hasard."
 
 #. Drafted in the chat box; the learner sends it to the tutor as their own message. {quiz} is the quiz’s title
 #: src/components/artifacts/quiz/quiz-results.tsx
 msgid "Can we go over my results on {quiz}?"
-msgstr "Pouvons-nous revoir mes résultats à {quiz} ?"
+msgstr "On peut revoir mes résultats pour {quiz} ?"
 
 #. What the learner asks the tutor, about the list of mistakes of their project
 #: src/components/overview/project-page.tsx
@@ -1476,17 +1476,17 @@ msgstr "On peut revoir mes erreurs ?"
 #. Message sent to the tutor for the learner
 #: src/components/overview/about-page.tsx
 msgid "Can we go through what I wrote about this project?"
-msgstr "On peut revoir ce que j’ai écrit sur ce projet ?"
+msgstr "On peut revoir ce que j’ai écrit sur ce projet ?"
 
 #. Drafted in the chat box; the learner sends it to the tutor as their own message. {mistake} is what the mistake is about
 #: src/components/artifacts/mistake/use-mistake.ts
 msgid "Can we talk about {mistake}?"
-msgstr "On peut parler de {mistake} ?"
+msgstr "On peut parler de {mistake} ?"
 
 #. Drafted in the chat box; the learner sends it to the tutor as their own message. {question} is the question itself
 #: src/components/artifacts/assessment-view.tsx
 msgid "Can you help me understand {question}?"
-msgstr "Pouvez-vous m’aider à comprendre {question} ?"
+msgstr "Peux-tu m’aider à comprendre {question} ?"
 
 #. path is a file location on the learner’s computer
 #: src/lib/server-messages.ts
@@ -1529,11 +1529,11 @@ msgstr "Changer le type de bloc"
 
 #: src/components/chat/remember-offer.tsx
 msgid "Change it for every project"
-msgstr "La modifier pour tous les projets"
+msgstr "Modifier pour tous les projets"
 
 #: src/components/chat/remember-offer.tsx
 msgid "Change it for this project"
-msgstr "La modifier pour ce projet"
+msgstr "Modifier pour ce projet"
 
 #: src/components/chat/replies.tsx
 msgid "Change this answer"
@@ -1545,7 +1545,7 @@ msgstr "Modifier votre réponse"
 
 #: src/lib/tool-labels.ts
 msgid "Changed the page of a mistake"
-msgstr "Page d’une erreur modifiée"
+msgstr "Modification de la page d’une erreur"
 
 #: src/lib/tool-labels.ts
 msgid "Changed your notes"
@@ -1612,7 +1612,7 @@ msgstr "Rechercher des mises à jour"
 #: src/components/guide/use-way-on.ts
 #: src/components/guide/use-work.ts
 msgid "Check my answer"
-msgstr "Vérifiez ma réponse"
+msgstr "Vérifie ma réponse"
 
 #: src/lib/openers.ts
 msgid "Check what I already know"
@@ -1645,7 +1645,7 @@ msgstr "Vérification…"
 #: src/components/notes/note-blocks.ts
 msgctxt "note block"
 msgid "Checklist"
-msgstr "Liste de tâches"
+msgstr "Liste à cocher"
 
 #: src/components/settings/backup-settings.tsx
 msgid "Choose a backup…"
@@ -1693,7 +1693,7 @@ msgstr "Cliquer pour modifier"
 #. Tooltip on a saved PDF highlight
 #: src/components/pdf/action-bar.tsx
 msgid "Click to remove"
-msgstr "Cliquez pour supprimer"
+msgstr "Cliquer pour supprimer"
 
 #: src/components/add-files/opened-files.tsx
 #: src/components/backup/restore-dialog.tsx
@@ -1720,7 +1720,7 @@ msgstr "Fermer"
 #. Close button on a tab; title is the tab title
 #: src/components/center-stage.tsx
 msgid "Close {title}"
-msgstr "Fermer {title}"
+msgstr "Fermer « {title} »"
 
 #: src/components/center-stage.tsx
 msgid "Close others"
@@ -1745,7 +1745,7 @@ msgstr "Fermer la fenêtre"
 
 #: src/components/notes/note-stage.tsx
 msgid "Close this note in the reader to edit it here."
-msgstr "Fermez cette note dans le lecteur pour la modifier ici."
+msgstr "Fermez cette note dans le fichier pour la modifier ici."
 
 #: src/components/notes/note-blocks.ts
 msgctxt "note block"
@@ -1774,16 +1774,16 @@ msgstr "Commandes"
 
 #: src/components/artifacts/quiz/quiz-results.tsx
 msgid "Confident miss. Worth discussing."
-msgstr "Erreur malgré votre certitude. Mérite d’en discuter."
+msgstr "Erreur malgré votre certitude. Elle mérite qu’on en parle."
 
 #: src/components/tutor-composer.tsx
 msgid "Connect an AI provider in Settings to chat"
-msgstr "Connectez un fournisseur d’IA dans les Paramètres pour discuter"
+msgstr "Connectez une IA dans les paramètres pour discuter"
 
 #: src/components/tutor-composer.tsx
 #: src/plugins/items/use-tutor.tsx
 msgid "Connect an AI provider to start chatting."
-msgstr "Connectez un fournisseur d’IA pour commencer à discuter."
+msgstr "Connectez une IA pour commencer à discuter."
 
 #: src/components/settings/general-settings.tsx
 #: src/components/tutor-composer.tsx
@@ -1807,7 +1807,7 @@ msgstr "Sommaire et surlignages"
 #. Shows the chapters of a file; {title} is its name
 #: src/components/overview/lists.tsx
 msgid "Contents of {title}"
-msgstr "Sommaire de {title}"
+msgstr "Sommaire de « {title} »"
 
 #. Asks the tutor to finish a reply that was cut off
 #. Goes on with something to do
@@ -1825,7 +1825,7 @@ msgstr "Continuer"
 #. Message sent to the tutor for the learner
 #: src/components/tutor-pane.tsx
 msgid "Continue from where you stopped."
-msgstr "Reprends là où tu t’es arrêté."
+msgstr "Reprends là où tu t’es arrêtée."
 
 #. Button after a quiz: takes the result back to the chat the quiz was made in
 #: src/components/artifacts/quiz/use-quiz-return.ts
@@ -1862,13 +1862,13 @@ msgstr "Copier"
 #: src/components/chat/reply-actions.tsx
 #: src/components/chat/user-message-actions.tsx
 msgid "Copy (as Markdown)"
-msgstr "Copier (en Markdown)"
+msgstr "Copier le texte (Markdown)"
 
 #: src/components/notes/note-before.tsx
 #: src/components/notes/note-stage.tsx
 #: src/plugins/items/item-stage.tsx
 msgid "Copy as Markdown"
-msgstr "Copier en Markdown"
+msgstr "Copier le texte (Markdown)"
 
 #: src/components/ui/text-menu.tsx
 msgid "Copy link"
@@ -1894,7 +1894,7 @@ msgstr "Copier dans une note"
 #. Heading of a list of note pages to copy something to
 #: src/components/notes/note-target-items.tsx
 msgid "Copy to a note page"
-msgstr "Copier dans une page de notes"
+msgstr "Copier dans une note"
 
 #: src/components/notes/extensions/plugin-item.tsx
 #: src/plugins/items/item-stage.tsx
@@ -1904,7 +1904,7 @@ msgstr "Copier dans la barre latérale"
 #. names is one or more names of e-books
 #: src/components/add-files/left-out.tsx
 msgid "Copy-protected, so only the store’s own app can open it: {names}"
-msgstr "Protégé contre la copie, donc lisible uniquement dans l’application du magasin : {names}"
+msgstr "Protection contre la copie : seule l’application de la boutique peut ouvrir {names}"
 
 #: src/components/artifacts/mistake/to-know-by-heart.tsx
 #: src/components/artifacts/quiz/worksheet.tsx
@@ -1981,12 +1981,12 @@ msgstr "Impossible de modifier la page d’une erreur"
 #. provider is an AI service name such as “Claude”
 #: src/lib/server-messages.ts
 msgid "Couldn’t check {provider}."
-msgstr "Impossible de vérifier l’état du fournisseur {provider}."
+msgstr "Impossible de savoir si {provider} est disponible."
 
 #. provider is an AI service name such as “Claude”
 #: src/lib/server-messages.ts
 msgid "Couldn’t check whether you’re signed in to {provider}. Check again in a moment."
-msgstr "Impossible de vérifier si vous êtes connecté à {provider}. Relancez la vérification dans un instant."
+msgstr "Impossible de vérifier votre connexion à {provider}. Relancez la vérification dans un instant."
 
 #: src/components/onboarding/use-new-project-flow.ts
 msgid "Couldn’t create the project. Try again."
@@ -1998,7 +1998,7 @@ msgstr "Impossible de télécharger le programme d’installation pour {tool}. V
 
 #: src/components/composer/model-picker.tsx
 msgid "Couldn’t load models"
-msgstr "Échec du chargement"
+msgstr "Impossible de charger les modèles"
 
 #. provider is an AI service name such as “ChatGPT”
 #: src/lib/server-messages.ts
@@ -2031,14 +2031,14 @@ msgstr "Impossible de fusionner deux sujets"
 
 #: src/lib/tool-labels.ts
 msgid "Couldn’t open “{title}”"
-msgstr "Impossible d’ouvrir « {title} »"
+msgstr "Impossible d’ouvrir « {title} »"
 
 #. names is one or more names of zips, folders or files
 #. names is one or more names of zips, folders or files
 #: src/components/add-files/add-files-dialog.tsx
 #: src/components/add-files/left-out.tsx
 msgid "Couldn’t open {names}. It may be damaged, locked with a password, or no longer there."
-msgstr "Impossible d’ouvrir {names}. L’élément est peut-être endommagé, protégé par un mot de passe ou introuvable."
+msgstr "Impossible d’ouvrir {names}. Cause possible : fichier endommagé, protégé par un mot de passe ou introuvable."
 
 #: src/lib/tool-labels.ts
 msgid "Couldn’t open an item"
@@ -2046,11 +2046,11 @@ msgstr "Impossible d’ouvrir un élément"
 
 #: src/lib/tool-labels.ts
 msgid "Couldn’t propose a setup"
-msgstr "Impossible de proposer une configuration"
+msgstr "Impossible de proposer une organisation"
 
 #: src/components/updates/update-control.tsx
 msgid "Couldn’t reach GitHub. Check your internet connection and try again."
-msgstr "Impossible de joindre GitHub. Vérifiez votre connexion Internet et réessayez."
+msgstr "Impossible de joindre le site des mises à jour (GitHub). Vérifiez votre connexion Internet et réessayez."
 
 #: src/lib/tool-labels.ts
 msgid "Couldn’t read a page"
@@ -2079,11 +2079,11 @@ msgstr "Impossible d’enregistrer ce choix. Réessayez."
 
 #: src/lib/tool-labels.ts
 msgid "Couldn’t save the mistake “{title}”"
-msgstr "Impossible d’enregistrer l’erreur « {title} »"
+msgstr "Impossible d’enregistrer l’erreur « {title} »"
 
 #: src/lib/tool-labels.ts
 msgid "Couldn’t save the quiz “{title}”"
-msgstr "Impossible d’enregistrer le quiz « {title} »"
+msgstr "Impossible d’enregistrer le quiz « {title} »"
 
 #: src/lib/tool-labels.ts
 msgid "Couldn’t search the web"
@@ -2092,7 +2092,7 @@ msgstr "Impossible de chercher sur le web"
 #. The tag holds an email address
 #: src/components/report/report-form.tsx
 msgid "Couldn’t send it. Check your internet connection and try again, or copy it and send it to <0>{address}</0>."
-msgstr "L’envoi a échoué. Vérifiez votre connexion à Internet et réessayez, ou copiez le texte et envoyez-le à <0>{address}</0>."
+msgstr "L’envoi a échoué. Vérifiez votre connexion Internet et réessayez, ou copiez le texte et envoyez-le à <0>{address}</0>."
 
 #: src/lib/server-messages.ts
 msgid "Couldn’t sign out of {account}. Try again."
@@ -2120,7 +2120,7 @@ msgstr "Impossible de noter à quoi sert ce projet"
 
 #: src/lib/tool-labels.ts
 msgid "Couldn’t write in the note “{title}”"
-msgstr "Impossible d’écrire dans la note « {title} »"
+msgstr "Impossible d’écrire dans la note « {title} »"
 
 #: src/lib/tool-labels.ts
 msgid "Couldn’t write in your notes"
@@ -2141,7 +2141,7 @@ msgstr "Sombre"
 
 #: src/components/settings/general-settings.tsx
 msgid "Data folder"
-msgstr "Dossier des données"
+msgstr "Dossier de données"
 
 #. A weekday the study plan does not use; not one the learner asked to keep free
 #: src/components/days/parts.tsx
@@ -2201,7 +2201,7 @@ msgstr "Supprimer la colonne"
 #. In the dialog that deletes a quiz; they are kept otherwise
 #: src/components/artifacts/artifact-menu.tsx
 msgid "Delete my answers too"
-msgstr "Supprimer aussi mes réponses"
+msgstr "Supprimer aussi vos réponses"
 
 #: src/components/notes/delete-note-dialog.tsx
 #: src/components/pdf/highlight-note.tsx
@@ -2236,11 +2236,11 @@ msgstr "Supprimer le tableau"
 #. {name} is a plugin that was removed
 #: src/components/settings/plugin-dialogs.tsx
 msgid "Delete what “{name}” saved?"
-msgstr "Supprimer ce que « {name} » a enregistré ?"
+msgstr "Supprimer ce que « {name} » a enregistré ?"
 
 #: src/components/settings/backup-settings.tsx
 msgid "Delete what was set aside?"
-msgstr "Supprimer ce qui a été mis de côté ?"
+msgstr "Supprimer ce qui a été mis de côté ?"
 
 #: src/components/chat/chat-header.tsx
 #: src/components/notes/note-stage.tsx
@@ -2316,7 +2316,7 @@ msgstr "Fermer la notification"
 
 #: src/components/notes/note-blocks.ts
 msgid "Display LaTeX on its own line"
-msgstr "Afficher le LaTeX sur sa propre ligne"
+msgstr "Sur sa propre ligne, en LaTeX"
 
 #: src/components/notes/note-blocks.ts
 msgctxt "note block"
@@ -2362,7 +2362,7 @@ msgstr "Terminé ({shortcut})"
 #. Checkbox of a study plan item
 #: src/components/days/parts.tsx
 msgid "Done: {title}"
-msgstr "Terminé : {title}"
+msgstr "Fait : {title}"
 
 #: src/plugins/items/item-stage.tsx
 msgid "Double-click to rename"
@@ -2383,7 +2383,7 @@ msgstr "Télécharger et ajouter"
 
 #: src/state/use-export-project.ts
 msgid "Downloaded .md export"
-msgstr "Export .md téléchargé"
+msgstr "Projet exporté et téléchargé"
 
 #: src/components/updates/update-control.tsx
 msgid "Downloading Fairuz {version}…"
@@ -2441,12 +2441,12 @@ msgstr "Dessin"
 
 #: src/lib/tool-labels.ts
 msgid "Drawing on a page"
-msgstr "Dessin sur une page…"
+msgstr "Dessine sur une page…"
 
 #. What the tutor is doing right now, on a page of a file
 #: src/lib/tool-labels.ts
 msgid "Drawing on page {page}"
-msgstr "Dessin sur la page {page}…"
+msgstr "Dessine sur la page {page}…"
 
 #. Something that the tutor had drawn on a page
 #: src/components/chat/drawn-rows.tsx
@@ -2490,7 +2490,7 @@ msgstr "Déposez l’image pour la joindre…"
 
 #: src/components/onboarding/onboarding.tsx
 msgid "Drop in what you want to learn from"
-msgstr "Déposez ce avec quoi vous voulez apprendre"
+msgstr "Déposez ce que vous voulez lire ou étudier"
 
 #: src/components/add-files/drop-to-add.tsx
 msgid "Drop to add to this project"
@@ -2532,7 +2532,7 @@ msgstr "Modifier votre message"
 
 #: src/components/pdf/highlight-note.tsx
 msgid "Editing in another tab · Open"
-msgstr "En cours d’édition dans un autre onglet · Ouvrir"
+msgstr "En cours de modification dans un autre onglet · Ouvrir"
 
 #: src/components/composer/model-picker.tsx
 msgctxt "heading for reasoning effort levels"
@@ -2570,7 +2570,7 @@ msgstr "Équation"
 #. Erases all that the learner drew on the page being read
 #: src/components/ink/pen-tools.tsx
 msgid "Erase this page"
-msgstr "Effacer cette page"
+msgstr "Effacer les dessins de la page"
 
 #: src/components/ink/pen-tools.tsx
 msgid "Eraser"
@@ -2624,7 +2624,7 @@ msgstr "Explique-moi cette page"
 #: src/components/projects/project-name.tsx
 #: src/components/sidebar/project-header.tsx
 msgid "Export project as Markdown"
-msgstr "Exporter le projet en Markdown"
+msgstr "Exporter le projet en texte (Markdown)"
 
 #. One step above High, below Max; keep it short
 #: src/lib/model-groups.ts
@@ -2639,16 +2639,16 @@ msgstr "Très large"
 
 #: src/lib/rpc-client.ts
 msgid "Failed to connect to local Fairuz server"
-msgstr "Échec de la connexion au serveur local de Fairuz"
+msgstr "La connexion interne a échoué"
 
 #: src/state/query-client.ts
 #: src/state/use-learner-note.ts
 msgid "Failed to load data"
-msgstr "Échec du chargement des données"
+msgstr "Impossible de charger les données"
 
 #: src/state/use-workbench-data.ts
 msgid "Failed to load this file"
-msgstr "Échec du chargement de ce fichier"
+msgstr "Impossible de charger ce fichier"
 
 #: src/components/pdf/use-pdf-document.ts
 msgid "Failed to open this file"
@@ -2656,20 +2656,20 @@ msgstr "Impossible d’ouvrir ce fichier"
 
 #: src/components/composer/image-utils.ts
 msgid "Failed to read image file"
-msgstr "Échec de la lecture du fichier image"
+msgstr "Impossible de lire cette image."
 
 #: src/components/pdf/pdf-page.tsx
 #: src/components/reading/text-reader.tsx
 msgid "Failed to render this page"
-msgstr "Échec du rendu de cette page"
+msgstr "Impossible d’afficher cette page"
 
 #: src/state/use-workbench-data.ts
 msgid "Failed to send message"
-msgstr "Échec de l’envoi du message"
+msgstr "Impossible d’envoyer le message"
 
 #: src/state/workbench-store.ts
 msgid "Failed to submit permission decision"
-msgstr "Échec de l’envoi de la décision d’autorisation"
+msgstr "Impossible d’envoyer votre décision"
 
 #. Window and taskbar title. Fairuz is the product name: keep it as it is, except in Arabic, which writes فيروز.
 #: src/i18n/i18n.ts
@@ -2701,7 +2701,7 @@ msgstr "Fairuz {version} est prête à être installée."
 
 #: src/components/overview/about-page.tsx
 msgid "Fairuz asks about what is missing or unclear, and helps you put it into words. If nothing is, it says so."
-msgstr "Fairuz demande ce qui manque ou n’est pas clair, et vous aide à le formuler. S’il n’y a rien à changer, il le dit."
+msgstr "Fairuz demande ce qui manque ou n’est pas clair, et vous aide à le formuler. S’il n’y a rien à changer, elle le dit."
 
 #: src/components/overview/about-page.tsx
 msgid "Fairuz asks you a few questions, and helps you put it into words."
@@ -2714,7 +2714,7 @@ msgstr "Fairuz peut s’en servir"
 #. Above a note; change says in a few words what is different
 #: src/components/notes/note-change-line.tsx
 msgid "Fairuz changed this note: {change}"
-msgstr "Fairuz a modifié cette note : {change}"
+msgstr "Fairuz a modifié cette note : {change}"
 
 #: src/components/notes/note-change-line.tsx
 msgid "Fairuz changed this note."
@@ -2726,7 +2726,7 @@ msgstr "La dernière fois, Fairuz s’est fermée de façon inattendue."
 
 #: src/lib/server-messages.ts
 msgid "Fairuz couldn’t find out which model OpenCode starts with. Choose one, then try again."
-msgstr "Fairuz n’a pas pu savoir avec quel modèle OpenCode commence. Choisissez-en un, puis réessayez."
+msgstr "Fairuz n’a pas pu savoir quel modèle OpenCode utilise par défaut. Choisissez-en un, puis réessayez."
 
 #: src/lib/server-messages.ts
 msgid "Fairuz couldn’t finish reading this. Try again."
@@ -2744,7 +2744,7 @@ msgstr "Fairuz a dessiné sur cette page"
 #. Read out by screen readers when the tutor drew on a page. {words} are its labels, or the words it drew on
 #: src/components/drawn/drawing-status.tsx
 msgid "Fairuz drew on this page: {words}"
-msgstr "Fairuz a dessiné sur cette page : {words}"
+msgstr "Fairuz a dessiné sur cette page : {words}"
 
 #: src/lib/server-messages.ts
 msgid "Fairuz is closing. Open it again to continue."
@@ -2778,7 +2778,7 @@ msgstr "Fairuz a regardé votre résultat dans {name}"
 
 #: src/components/projects/projects-home.tsx
 msgid "Fairuz needs an AI: set up one that you already use."
-msgstr "Fairuz a besoin d’une IA : configurez-en une que vous utilisez déjà."
+msgstr "Fairuz a besoin d’une IA : configurez-en une que vous utilisez déjà."
 
 #: src/components/overview/project-page.tsx
 msgid "Fairuz notes here what trips you up, and comes back to it with you."
@@ -2794,7 +2794,7 @@ msgstr "Fairuz répond dans la langue où vous écrivez."
 
 #: src/state/workbench-store.ts
 msgid "Fairuz runs as a desktop app. Open it from the desktop app to continue."
-msgstr "Fairuz fonctionne comme une application de bureau. Lancez-la pour continuer."
+msgstr "Fairuz est une application pour ordinateur. Ouvrez l’application pour continuer."
 
 #. A line in a chat, above a message of the learner’s. The name is that of an item they had in front of them
 #: src/components/chat/result-line.tsx
@@ -2804,12 +2804,12 @@ msgstr "Fairuz a vu {name} sur votre écran"
 #. A line in a chat, before the tutor’s reply. What follows is the name of something they worked on with the tutor, such as an exercise
 #: src/components/chat/result-line.tsx
 msgid "Fairuz saw that you finished {name}"
-msgstr "Fairuz a vu que vous avez terminé {name}"
+msgstr "Fairuz a vu que vous aviez terminé {name}"
 
 #. A line in a chat, before the tutor’s reply. What they worked on with the tutor, such as an exercise, is gone
 #: src/components/chat/result-line.tsx
 msgid "Fairuz saw that you finished it"
-msgstr "Fairuz a vu que vous l’avez terminé"
+msgstr "Fairuz a vu que vous l’aviez terminé"
 
 #. A line in a chat, above a message of the learner’s. What follows is the name of an activity
 #: src/components/chat/result-line.tsx
@@ -2830,11 +2830,11 @@ msgstr "Fairuz a cessé de fonctionner. Votre travail enregistré est en sécuri
 
 #: src/lib/server-messages.ts
 msgid "Fairuz was closed before the backup was done, so it wasn’t saved."
-msgstr "Fairuz a été fermé avant la fin de la sauvegarde : elle n’a pas été enregistrée."
+msgstr "Fairuz a été fermée avant la fin de la sauvegarde, qui n’a donc pas été enregistrée."
 
 #: src/plugins/added/start.tsx
 msgid "Fairuz wasn’t closed properly last time. A plugin may be the reason."
-msgstr "La dernière fois, Fairuz ne s’est pas fermé correctement. Une extension en est peut-être la cause."
+msgstr "La dernière fois, Fairuz ne s’est pas fermée correctement. Une extension en est peut-être la cause."
 
 #: src/components/composer/model-picker.tsx
 msgid "Favorites"
@@ -2875,15 +2875,15 @@ msgstr "Fichiers"
 
 #: src/plugins/added/restart.ts
 msgid "Files are still being added. Try again when they are in."
-msgstr "Des fichiers sont encore en cours d’ajout. Réessayez une fois qu’ils sont là."
+msgstr "Des fichiers sont encore en cours d’ajout. Réessayez une fois l’ajout terminé."
 
 #: src/components/search-palette.tsx
 msgid "Find a project"
-msgstr "Trouver un projet"
+msgstr "Rechercher un projet"
 
 #: src/components/workbench-header.tsx
 msgid "Find a project…"
-msgstr "Trouver un projet…"
+msgstr "Rechercher un projet…"
 
 #: src/components/settings/shortcuts-page.tsx
 msgid "Find in the file or note"
@@ -2945,7 +2945,7 @@ msgstr "Ça tient"
 #. {topics} is a list of topic names
 #: src/components/days/last-change.tsx
 msgid "Fits again: {topics}."
-msgstr "Tient de nouveau : {topics}."
+msgstr "Il y a de nouveau de la place pour : {topics}."
 
 #: src/lib/tool-labels.ts
 msgid "Flagged a mistake"
@@ -2964,7 +2964,7 @@ msgstr "Note de bas de page"
 #. Under “New project” in the list of projects
 #: src/components/projects/project-list.tsx
 msgid "For a course, a book or a question of your own"
-msgstr "Pour un cours, un livre ou une question à vous"
+msgstr "Pour un cours, un livre ou une question à creuser"
 
 #: src/components/notes/note-toolbar.tsx
 #: src/components/rich-field/rich-field-editor.tsx
@@ -2979,7 +2979,7 @@ msgstr "Réponse libre"
 #. Top of a side chat; {parentName} is the name of the chat it branched from
 #: src/components/chat/side-chat-origin.tsx
 msgid "From {parentName}"
-msgstr "Depuis {parentName}"
+msgstr "À partir de « {parentName} »"
 
 #: src/components/chat/side-chat-origin.tsx
 msgid "From a deleted chat"
@@ -3040,7 +3040,7 @@ msgstr "Y revenir…"
 
 #: src/components/settings/backup-settings.tsx
 msgid "Go back to what you had on {date}?"
-msgstr "Revenir à ce que vous aviez le {date} ?"
+msgstr "Revenir à ce que vous aviez le {date} ?"
 
 #. Goes on with what is read together, after a while
 #: src/components/guided/use-guided-reading.ts
@@ -3127,7 +3127,7 @@ msgstr "Faire corriger cette réponse selon le barème ({shortcut})"
 #: src/components/artifacts/quiz/worksheet.tsx
 msgctxt "quiz outcome"
 msgid "Grading failed"
-msgstr "Échec de la correction"
+msgstr "La correction n’a pas abouti"
 
 #: src/components/artifacts/quiz/worksheet.tsx
 msgid "Grading rubric"
@@ -3174,11 +3174,11 @@ msgstr "Guide"
 #: src/components/guided/use-guided-reading.ts
 #: src/lib/openers.ts
 msgid "Guide me through “{section}”"
-msgstr "Guide-moi dans « {section} »"
+msgstr "Guide-moi dans « {section} »"
 
 #: src/components/settings/backup-settings.tsx
 msgid "Has all your work and files. Anyone who opens it can read it."
-msgstr "Contient tout votre travail et vos fichiers. Toute personne qui l’ouvre peut le lire."
+msgstr "Contient tout votre travail et vos fichiers. Toute personne qui l’ouvre peut tout lire."
 
 #. Placeholder in an empty heading; level is 1, 2 or 3
 #: src/components/notes/note-editor.tsx
@@ -3212,7 +3212,7 @@ msgstr "Aide-moi à écrire à quoi sert ce projet, et comment tu dois travaille
 #. Helpers are short separate AI runs that read PDFs for the tutor
 #: src/lib/tool-labels.ts
 msgid "Helpers couldn’t read the pages"
-msgstr "Les assistants n’ont pas pu lire les pages"
+msgstr "Les assistants IA n’ont pas pu lire les pages"
 
 #. Hides the bar above the page
 #: src/components/guided/reading-bar.tsx
@@ -3298,7 +3298,7 @@ msgstr "Indices"
 
 #: src/lib/openers.ts
 msgid "How can I remember this?"
-msgstr "Comment m’en souvenir ?"
+msgstr "Comment m’en souvenir ?"
 
 #: src/components/overview/about-page.tsx
 msgid "How Fairuz should work here"
@@ -3316,7 +3316,7 @@ msgstr "Quel est votre degré de certitude ?"
 #. Followed by the choices Sure, Unsure, Guessing
 #: src/components/artifacts/quiz/quiz-question.tsx
 msgid "How sure?"
-msgstr "Confiance ?"
+msgstr "C’est sûr ?"
 
 #. How Fairuz should work in a project
 #: src/components/chat/setup-card.tsx
@@ -3344,7 +3344,7 @@ msgstr "Je ne sais pas encore"
 #. A line in the learner’s note about themselves; {subjects} is a list
 #: src/plugins/api/remember-known.tsx
 msgid "I have already learned: {subjects}."
-msgstr "J’ai déjà appris : {subjects}."
+msgstr "J’ai déjà appris : {subjects}."
 
 #. Placeholder: an example of what a learner can write about what a project is for
 #: src/components/overview/about-page.tsx
@@ -3433,7 +3433,7 @@ msgstr "Dans un quiz"
 
 #: src/components/settings/plugin-places.tsx
 msgid "In a written answer, type / and choose <0>{sketch}</0>"
-msgstr "Dans une réponse écrite, tapez / et choisissez <0>{sketch}</0>"
+msgstr "Dans une réponse rédigée, tapez / et choisissez <0>{sketch}</0>"
 
 #. Where the tutor should remember something
 #: src/components/chat/remember-offer.tsx
@@ -3471,7 +3471,7 @@ msgstr "Avec vos propres mots"
 
 #: src/components/chat/side-chat-origin.tsx
 msgid "Includes context from the parent chat up to this reply."
-msgstr "Inclut le contexte de la discussion d’origine jusqu’à cette réponse."
+msgstr "Fairuz connaît la discussion d’origine jusqu’à cette réponse."
 
 #. The tutor's text was cut off before its end
 #: src/components/incomplete-badge.tsx
@@ -3497,22 +3497,22 @@ msgstr "Faux. La réponse est {rightLetter}."
 #: src/components/notes/note-toolbar.tsx
 #: src/components/rich-field/rich-field-editor.tsx
 msgid "Inline code"
-msgstr "Code en ligne"
+msgstr "Code dans le texte"
 
 #: src/components/notes/note-bubble-menu.tsx
 #: src/components/notes/note-toolbar.tsx
 #: src/components/rich-field/rich-field-editor.tsx
 msgid "Inline equation"
-msgstr "Équation en ligne"
+msgstr "Équation dans le texte"
 
 #: src/components/notes/note-blocks.ts
 msgctxt "note block"
 msgid "Inline equation"
-msgstr "Équation en ligne"
+msgstr "Équation dans le texte"
 
 #: src/components/formula/formula-editor.tsx
 msgid "Inline LaTeX equation"
-msgstr "Équation LaTeX en ligne"
+msgstr "Équation LaTeX dans le texte"
 
 #: src/components/notes/note-blocks.ts
 msgctxt "block menu section"
@@ -3539,11 +3539,11 @@ msgstr "Insérer un bloc (/)"
 
 #: src/lib/tool-labels.ts
 msgid "Inspected a page region"
-msgstr "Examen d’une zone d’une page"
+msgstr "Consultation d’une zone de page"
 
 #: src/lib/tool-labels.ts
 msgid "Inspected region on page {page}"
-msgstr "Examen d’une zone de la page {page}"
+msgstr "Consultation d’une zone de la page {page}"
 
 #: src/components/settings/provider-row.tsx
 msgctxt "provider setup button"
@@ -3565,7 +3565,7 @@ msgstr "Installation en cours : {tool}."
 
 #: src/components/settings/general-settings.tsx
 msgid "Interface size"
-msgstr "Taille de l’interface"
+msgstr "Taille de l’affichage"
 
 #: src/components/settings/plugin-dialogs.tsx
 msgid "It can read, change and delete everything you have in Fairuz, such as your notes, highlights and mistakes, and send it anywhere. Turn it on only if you trust who made it."
@@ -3578,21 +3578,21 @@ msgstr "Elle ne dit pas qui l’a créée."
 #. “It” is the usage limit of an AI service, named in the sentence before; time is such as 14:05
 #: src/lib/server-messages.ts
 msgid "It resets at {time}."
-msgstr "Elle sera réinitialisée à {time}."
+msgstr "Elle sera levée à {time}."
 
 #. “It” is the usage limit of an AI service, named in the sentence before; day is such as “Friday, January 1 at 14:05”
 #: src/lib/server-messages.ts
 msgid "It resets on {day}."
-msgstr "Elle sera réinitialisée le {day}."
+msgstr "Elle sera levée le {day}."
 
 #. “It” is the usage limit of an AI service, named in the sentence before
 #: src/lib/server-messages.ts
 msgid "It should have reset by now, so try again."
-msgstr "Elle devrait déjà être réinitialisée. Réessayez."
+msgstr "Elle devrait déjà être levée. Réessayez."
 
 #: src/components/backup/restore-dialog.tsx
 msgid "It takes the place of everything in Fairuz. What you have now is set aside: you can go back to it in Settings."
-msgstr "Elle remplace tout ce qui est dans Fairuz. Ce que vous avez maintenant est mis de côté : vous pourrez y revenir dans les Paramètres."
+msgstr "Elle remplace tout ce qui est dans Fairuz. Ce que vous avez maintenant est mis de côté : vous pourrez y revenir dans les paramètres."
 
 #. downloadMb is a number of megabytes
 #: src/lib/server-messages.ts
@@ -3645,7 +3645,7 @@ msgstr "Aller au dernier message"
 #. Button: keeps the name and purpose the tutor proposes for a project, without starting on anything yet
 #: src/components/chat/setup-card.tsx
 msgid "Just keep this setup"
-msgstr "Garder simplement cette configuration"
+msgstr "Garder et commencer plus tard"
 
 #: src/lib/use-ago.ts
 msgid "Just now"
@@ -3691,7 +3691,7 @@ msgstr "Garder ouvert"
 
 #: src/components/pdf/reader-frame.tsx
 msgid "Keep the attached note in Notes, or remove both?"
-msgstr "Garder la note liée dans les notes, ou supprimer les deux ?"
+msgstr "Garder sa note parmi vos notes, ou supprimer les deux ?"
 
 #: src/components/notes/note-change-line.tsx
 msgid "Keep the change"
@@ -3719,7 +3719,7 @@ msgstr "Texte plus grand"
 #. The last backup
 #: src/components/settings/backup-settings.tsx
 msgid "Last one: {date}"
-msgstr "Dernière : {date}"
+msgstr "Dernière : {date}"
 
 #. Column of a table of projects: when
 #. Column of a table of projects: when
@@ -3733,7 +3733,7 @@ msgstr "Dernier accès"
 #. How the last quiz about a mistake went, e.g. “Last quiz: 3/4”
 #: src/components/artifacts/mistake/mistake-to-do.tsx
 msgid "Last quiz: {correct}/{total}"
-msgstr "Dernier quiz : {correct}/{total}"
+msgstr "Dernier quiz : {correct}/{total}"
 
 #. The score on the previous attempt at this quiz, e.g. "Last time 3/5."
 #: src/components/artifacts/quiz/quiz-results.tsx
@@ -3746,7 +3746,7 @@ msgstr "Les messages suivants seront remplacés"
 
 #: src/components/notes/note-blocks.ts
 msgid "LaTeX inside a sentence"
-msgstr "LaTeX dans une phrase"
+msgstr "Dans une phrase, en LaTeX"
 
 #: src/plugins/items/tutor-change.tsx
 msgid "Leave it as it is"
@@ -3755,12 +3755,12 @@ msgstr "Laisser tel quel"
 #. Button: goes on without the slides and Word files
 #: src/components/onboarding/office-step.tsx
 msgid "Leave them out"
-msgstr "Continuer sans eux"
+msgstr "Les laisser de côté"
 
 #. A line the learner can add to their note to the tutor; written to the tutor
 #: src/components/settings/tutor-note.tsx
 msgid "Let me try to answer before you explain."
-msgstr "Laisse-moi essayer de répondre avant d’expliquer."
+msgstr "Laisse-moi d’abord essayer de répondre, puis explique."
 
 #: src/lib/server-messages.ts
 msgid "LibreOffice couldn’t be downloaded. Check your internet connection, then try again."
@@ -3866,11 +3866,11 @@ msgstr "Lecture du sommaire d’un fichier"
 
 #: src/lib/tool-labels.ts
 msgid "Looked at what is in the project"
-msgstr "Lecture du contenu du projet"
+msgstr "Inventaire du projet"
 
 #: src/lib/tool-labels.ts
 msgid "Looked at which pages you had open"
-msgstr "Consultation des pages que vous aviez ouvertes"
+msgstr "Liste des pages que vous aviez ouvertes"
 
 #. The tutor is looking in a file, or found none of them
 #: src/lib/tool-labels.ts
@@ -3899,7 +3899,7 @@ msgstr "Parcours de votre projet"
 
 #: src/lib/tool-labels.ts
 msgid "Looked up where you left off"
-msgstr "Reprise de votre dernière activité"
+msgstr "Retour sur votre dernière séance"
 
 #: src/components/ai/ai-picker.tsx
 #: src/components/settings/provider-list.tsx
@@ -3914,7 +3914,7 @@ msgstr "Faible"
 #. Message sent to the tutor for the learner. {mistake} is what the mistake is about; {what} is something to do about it in the tutor’s words, such as “Flatten the plane, and watch which vectors end up at 0”
 #: src/components/artifacts/mistake/use-mistake.ts
 msgid "Make me this for {mistake}: {what}"
-msgstr "Prépare-moi ceci pour {mistake} : {what}"
+msgstr "Prépare-moi ceci pour {mistake} : {what}"
 
 #: src/lib/server-messages.ts
 msgid "Making sure {tool} starts…"
@@ -3947,7 +3947,7 @@ msgstr "Marqué par Fairuz"
 #. Screen-reader label of a passage the tutor marked; the text is from the file
 #: src/components/pdf/passage-labels.ts
 msgid "Marked by Fairuz: {text}"
-msgstr "Marqué par Fairuz : {text}"
+msgstr "Marqué par Fairuz : {text}"
 
 #: src/components/artifacts/quiz/quiz-taking.tsx
 msgid "Marks and help from Fairuz come once you submit."
@@ -3956,7 +3956,7 @@ msgstr "La correction et l’aide de Fairuz viennent après la validation."
 #. Follow the operating system setting
 #: src/components/settings/general-settings.tsx
 msgid "Match system"
-msgstr "Suivre le système"
+msgstr "Comme l’ordinateur"
 
 #: src/components/notes/note-slash-menu.tsx
 msgid "Matching blocks"
@@ -4006,7 +4006,7 @@ msgstr "Organigramme ou diagramme de séquence Mermaid"
 #. error is a technical message from the Mermaid renderer
 #: src/components/notes/extensions/mermaid-block.tsx
 msgid "Mermaid preview unavailable ({error})"
-msgstr "Aperçu Mermaid indisponible ({error})"
+msgstr "Aperçu du diagramme indisponible ({error})"
 
 #: src/components/onboarding/own-words.tsx
 msgid "Message"
@@ -4063,7 +4063,7 @@ msgstr "Modèles"
 
 #: src/components/notes/note-blocks.ts
 msgid "Monospace block"
-msgstr "Bloc à chasse fixe"
+msgstr "Texte à largeur fixe"
 
 #. Menu of the pen that draws on pages
 #: src/components/ink/pen-tools.tsx
@@ -4220,11 +4220,11 @@ msgstr "Nuit"
 
 #: src/lib/server-messages.ts
 msgid "No AI provider is set up yet. Choose one in Settings."
-msgstr "Aucun fournisseur d’IA n’est configuré. Choisissez-en un dans les Paramètres."
+msgstr "Aucune IA n’est configurée. Choisissez-en une dans les paramètres."
 
 #: src/state/use-workbench-data.ts
 msgid "No AI provider is set up yet. Open Settings to choose one."
-msgstr "Aucun fournisseur d’IA n’est configuré. Ouvrez les Paramètres pour en choisir un."
+msgstr "Aucune IA n’est configurée. Ouvrez les paramètres pour en choisir une."
 
 #: src/components/artifacts/quiz/worksheet.tsx
 msgctxt "quiz outcome"
@@ -4260,7 +4260,7 @@ msgstr "N’est plus disponible"
 #. {project} is a project or something in it, and {topics} what has no day there any more
 #: src/components/days/last-change.tsx
 msgid "No longer fits in {project}: {topics}."
-msgstr "Ne tient plus dans {project} : {topics}."
+msgstr "Il n’y a plus de place dans {project} pour : {topics}."
 
 #. Search in a PDF found nothing
 #: src/components/pdf/find-bar.tsx
@@ -4277,7 +4277,7 @@ msgstr "Aucun modèle trouvé"
 
 #: src/components/approval-dialog.tsx
 msgid "No one-time approval option was offered. Fairuz blocks persistent permissions."
-msgstr "Aucune option d’autorisation ponctuelle n’a été proposée. Fairuz bloque les autorisations permanentes."
+msgstr "Cette action ne peut pas être autorisée pour une seule fois, et Fairuz n’accepte pas d’autorisation permanente. Vous pouvez seulement la refuser."
 
 #: src/lib/server-messages.ts
 msgid "No reply was written. Try again."
@@ -4336,16 +4336,16 @@ msgstr "Pas encore vérifiée"
 
 #: src/components/workbench-header.tsx
 msgid "Not connected"
-msgstr "Non connecté"
+msgstr "Fairuz ne répond pas"
 
 #: src/state/use-workbench-data.ts
 msgid "Not connected to the local server."
-msgstr "Non connecté au serveur local."
+msgstr "Fairuz ne répond pas."
 
 #. reason explains why the connection failed (it may be in English)
 #: src/components/settings/general-settings.tsx
 msgid "Not connected: {reason}"
-msgstr "Non connecté : {reason}"
+msgstr "Fairuz ne répond pas : {reason}"
 
 #. Heading over what they began and did not finish: a quiz, a chapter, a question to answer
 #: src/components/overview/today.tsx
@@ -4356,7 +4356,7 @@ msgstr "Pas encore terminé"
 #: src/components/artifacts/quiz/worksheet.tsx
 msgctxt "quiz outcome"
 msgid "Not graded"
-msgstr "Non corrigé"
+msgstr "Non corrigée"
 
 #: src/lib/labels.ts
 msgid "Not installed"
@@ -4376,16 +4376,16 @@ msgstr "Pas encore ouvert"
 #. provider is an AI service name such as “Claude”
 #: src/lib/server-messages.ts
 msgid "Not signed in to {provider} yet."
-msgstr "Vous n’êtes pas encore connecté à {provider}."
+msgstr "Votre compte {provider} n’est pas encore connecté."
 
 #. Over a button that has Fairuz go through what the learner wrote about a project
 #: src/components/overview/about-page.tsx
 msgid "Not sure it says what you mean?"
-msgstr "Pas sûr que ce soit bien ce que vous voulez dire ?"
+msgstr "Ce n’est pas tout à fait ce que vous voulez dire ?"
 
 #: src/components/overview/about-page.tsx
 msgid "Not sure what to write?"
-msgstr "Vous ne savez pas quoi écrire ?"
+msgstr "Vous ne savez pas quoi écrire ?"
 
 #: src/components/chat/chat-field-options.ts
 #: src/lib/labels.ts
@@ -4423,12 +4423,12 @@ msgstr "Nom de la note"
 #. A note in the margin of a page; {plugin} is a plugin, such as “Glossary”
 #: src/components/pdf/passage-labels.ts
 msgid "Note of “{plugin}”"
-msgstr "Note de « {plugin} »"
+msgstr "Note de « {plugin} »"
 
 #. Screen-reader label of a passage with a note; {plugin} is a plugin, such as “Glossary”, and the text is from the file
 #: src/components/pdf/passage-labels.ts
 msgid "Note of “{plugin}”: {text}"
-msgstr "Note de « {plugin} » : {text}"
+msgstr "Note de « {plugin} » : {text}"
 
 #: src/components/notes/note-stage.tsx
 msgid "Note options"
@@ -4440,7 +4440,7 @@ msgstr "Note à Fairuz"
 
 #: src/components/notes/note-blocks.ts
 msgid "Note, tip or warning box"
-msgstr "Encadré note, astuce ou avertissement"
+msgstr "Encadré : note, astuce ou avertissement"
 
 #: src/components/rich-field/rich-field-editor.tsx
 msgctxt "mention menu section"
@@ -4549,7 +4549,7 @@ msgstr "Seul un quiz d’entraînement permet de vérifier les réponses avant d
 
 #: src/lib/server-messages.ts
 msgid "Only a reply from Fairuz can be regenerated."
-msgstr "Seule une réponse de Fairuz peut être régénérée."
+msgstr "Seule une réponse de Fairuz peut être refaite."
 
 #. names is one or more names of folders
 #: src/components/add-files/opened-files.tsx
@@ -4568,7 +4568,7 @@ msgstr "Seules les images PNG, JPEG ou WebP sont prises en charge."
 
 #: src/lib/server-messages.ts
 msgid "Only the latest reply can be regenerated."
-msgstr "Seule la dernière réponse peut être régénérée."
+msgstr "Seule la dernière réponse peut être refaite."
 
 #. Button that opens a project
 #: src/components/days/item-source.tsx
@@ -4610,7 +4610,7 @@ msgstr "Ouvrir"
 #. Button after a quiz: what the tutor made with its result, such as a study plan
 #: src/components/artifacts/quiz/use-quiz-return.ts
 msgid "Open “{title}”"
-msgstr "Ouvrir « {title} »"
+msgstr "Ouvrir « {title} »"
 
 #: src/components/tutor-composer.tsx
 msgid "Open a project to ask…"
@@ -4834,7 +4834,7 @@ msgstr "Ou avec vos propres mots"
 #: src/components/ai/ai-picker.tsx
 #: src/components/settings/provider-row.tsx
 msgid "Or run the official installer in a terminal:"
-msgstr "Ou lancez le programme d’installation officiel dans un terminal :"
+msgstr "Ou, si vous connaissez le terminal, lancez-y le programme d’installation officiel :"
 
 #. Placeholder of a field under what the tutor proposes for a new project
 #: src/components/onboarding/setup-step.tsx
@@ -5122,7 +5122,7 @@ msgstr "L’aperçu n’est peut-être pas à jour"
 
 #: src/components/center-stage.tsx
 msgid "Preview tab. Double-click to keep open."
-msgstr "Onglet d’aperçu. Double-cliquez pour le garder ouvert."
+msgstr "Onglet d’aperçu. Double-cliquer pour le garder ouvert."
 
 #: src/components/pdf/find-bar.tsx
 msgid "Previous match"
@@ -5171,7 +5171,7 @@ msgstr "Projets"
 
 #: src/lib/tool-labels.ts
 msgid "Proposed a setup"
-msgstr "Configuration proposée"
+msgstr "Proposition d’organisation"
 
 #. What a project is for
 #: src/components/chat/setup-card.tsx
@@ -5180,7 +5180,7 @@ msgstr "But"
 
 #: src/lib/tool-labels.ts
 msgid "Put a mistake away"
-msgstr "Erreur rangée"
+msgstr "Erreur réglée"
 
 #. Leaves a study plan item to go on with later
 #. Leaves a study plan item to go on with later
@@ -5194,7 +5194,7 @@ msgstr "Mettre de côté pour l’instant"
 #: src/components/artifacts/mistake/mistake-view.tsx
 #: src/components/overview/lists.tsx
 msgid "Put away"
-msgstr "Rangée"
+msgstr "C’est réglé"
 
 #. Moves a chat out of its tab, to stand beside the page or note that is open
 #: src/components/chat/chat-header.tsx
@@ -5243,7 +5243,7 @@ msgstr "Quiz"
 #. Message to the tutor. {section} is the title of a chapter or section
 #: src/lib/openers.ts
 msgid "Quiz me on “{section}”"
-msgstr "Interroge-moi sur « {section} »"
+msgstr "Interroge-moi sur « {section} »"
 
 #. Message sent to the tutor for the learner. {mistake} is what the mistake is about
 #: src/components/artifacts/mistake/use-mistake.ts
@@ -5342,7 +5342,7 @@ msgstr "Lecture"
 #. Shown while the tutor looks into a file
 #: src/components/onboarding/reading-status.tsx
 msgid "Reading “{title}”…"
-msgstr "Lecture de « {title} »…"
+msgstr "Lecture de « {title} »…"
 
 #: src/components/add-files/add-files-dialog.tsx
 msgid "Reading files…"
@@ -5402,7 +5402,7 @@ msgstr "Rétablir la modification de Fairuz ?"
 
 #: src/components/chat/reply-actions.tsx
 msgid "Regenerate reply"
-msgstr "Régénérer la réponse"
+msgstr "Refaire la réponse"
 
 #: src/components/settings/provider-row.tsx
 msgid "Reinstall"
@@ -5415,7 +5415,7 @@ msgstr "Recharger"
 #. {name} is a plugin whose files were changed
 #: src/plugins/plugins-in-header.tsx
 msgid "Reload “{name}”"
-msgstr "Recharger « {name} »"
+msgstr "Recharger « {name} »"
 
 #: src/plugins/plugins-in-header.tsx
 msgid "Reload plugins"
@@ -5441,7 +5441,7 @@ msgstr "Retenu dans tous les projets"
 #. {subjects} is a list of what the learner knows
 #: src/plugins/api/remember-known.tsx
 msgid "Remembered in every project: {subjects}"
-msgstr "Retenu dans tous les projets : {subjects}"
+msgstr "Retenu dans tous les projets : {subjects}"
 
 #: src/components/chat/remember-offer.tsx
 msgid "Remembered in this project"
@@ -5462,7 +5462,7 @@ msgstr "Retirer"
 
 #: src/components/settings/plugin-dialogs.tsx
 msgid "Remove “{name}”?"
-msgstr "Retirer « {name} » ?"
+msgstr "Retirer « {name} » ?"
 
 #. The name of a file in a project
 #: src/components/delete-with-contents.tsx
@@ -5474,11 +5474,11 @@ msgstr "Retirer « {title} » ?"
 #: src/components/chat/tokens/preview.tsx
 #: src/components/composer/smart-composer.tsx
 msgid "Remove {attachment}"
-msgstr "Retirer {attachment}"
+msgstr "Retirer : {attachment}"
 
 #: src/components/add-files/add-files-dialog.tsx
 msgid "Remove {title}"
-msgstr "Retirer {title}"
+msgstr "Retirer « {title} »"
 
 #. Takes all the marks and drawings that the tutor made in a file off
 #: src/components/pdf/highlight-list.tsx
@@ -5496,7 +5496,7 @@ msgstr "Retirer le dessin"
 #. Takes something that the tutor drew off a page; the words are from it
 #: src/components/drawn/drawing-row.tsx
 msgid "Remove drawing: {words}"
-msgstr "Retirer le dessin : {words}"
+msgstr "Retirer le dessin : {words}"
 
 #: src/components/delete-with-contents.tsx
 msgid "Remove file"
@@ -5555,12 +5555,12 @@ msgstr "Renommer"
 #. After a click that gave a file another name, {title}
 #: src/components/chat/title-offer.tsx
 msgid "Renamed to “{title}”"
-msgstr "Renommé en « {title} »"
+msgstr "Renommé en « {title} »"
 
 #: src/components/notes/extensions/mermaid-block.tsx
 #: src/components/rich-markdown.tsx
 msgid "Rendering diagram…"
-msgstr "Rendu du diagramme…"
+msgstr "Affichage du diagramme…"
 
 #: src/components/settings/shortcuts-page.tsx
 msgid "Reopen closed tab"
@@ -5572,7 +5572,7 @@ msgstr "Remplacer"
 
 #: src/components/settings/plugin-dialogs.tsx
 msgid "Replace “{name}”?"
-msgstr "Remplacer « {name} » ?"
+msgstr "Remplacer « {name} » ?"
 
 #: src/components/tutor-composer.tsx
 msgctxt "composer placeholder"
@@ -5646,7 +5646,7 @@ msgstr "Restaurer une sauvegarde"
 
 #: src/components/backup/restore-dialog.tsx
 msgid "Restore this backup?"
-msgstr "Restaurer cette sauvegarde ?"
+msgstr "Restaurer cette sauvegarde ?"
 
 #: src/components/backup/restore-dialog.tsx
 msgid "Restoring…"
@@ -5695,16 +5695,16 @@ msgstr "Juste"
 
 #: src/lib/rpc-client.ts
 msgid "RPC client is not connected"
-msgstr "Le client RPC n’est pas connecté"
+msgstr "Pas de connexion interne"
 
 #: src/state/query-options.ts
 msgid "RPC client is not ready"
-msgstr "Le client RPC n’est pas prêt"
+msgstr "Fairuz n’est pas encore prête"
 
 #. method is an internal request name; timeoutMs is in milliseconds
 #: src/lib/rpc-client.ts
 msgid "RPC request “{method}” timed out after {timeoutMs}ms"
-msgstr "La requête RPC « {method} » a expiré après {timeoutMs} ms"
+msgstr "Fairuz a mis trop de temps à répondre (« {method} », {timeoutMs} ms)"
 
 #. How long an install has been running, e.g. “Running for 2:05”
 #: src/components/settings/provider-row.tsx
@@ -5714,7 +5714,7 @@ msgstr "En cours depuis <0>{elapsed}</0>"
 #. Font of an e-book: plain letters, without small strokes at their ends
 #: src/components/reading/text-controls.tsx
 msgid "Sans-serif"
-msgstr "Sans empattement"
+msgstr "Simple"
 
 #: src/components/sidebar/about-dialog.tsx
 msgid "Save"
@@ -5765,7 +5765,7 @@ msgstr "Enregistré par des extensions retirées"
 #. folder is the name of a folder in the data directory
 #: src/state/use-export-project.ts
 msgid "Saved export to {folder}"
-msgstr "Export enregistré dans {folder}"
+msgstr "Projet exporté dans {folder}"
 
 #: src/components/center-stage.tsx
 #: src/lib/labels.ts
@@ -5871,31 +5871,31 @@ msgstr "Recherche de « {query} » sur le web"
 #. What the tutor searched for in the other chats of the project
 #: src/lib/tool-labels.ts
 msgid "Searched your chats for “{query}”"
-msgstr "Recherche de « {query} » dans vos discussions"
+msgstr "Recherche de « {query} » dans vos discussions"
 
 #. What the tutor searched for in the highlights of the project
 #: src/lib/tool-labels.ts
 msgid "Searched your highlights for “{query}”"
-msgstr "Recherche de « {query} » dans vos surlignages"
+msgstr "Recherche de « {query} » dans vos surlignages"
 
 #. What the tutor searched for in the notes of the project
 #: src/lib/tool-labels.ts
 msgid "Searched your notes for “{query}”"
-msgstr "Recherche de « {query} » dans vos notes"
+msgstr "Recherche de « {query} » dans vos notes"
 
 #. What the tutor searched for in the notes, highlights, chats and saved work of the project
 #: src/lib/tool-labels.ts
 msgid "Searched your project for “{query}”"
-msgstr "Recherche de « {query} » dans votre projet"
+msgstr "Recherche de « {query} » dans votre projet"
 
 #: src/lib/tool-labels.ts
 msgid "Searched your sources"
-msgstr "Recherche dans vos sources"
+msgstr "Recherche dans vos fichiers"
 
 #. What the tutor searched for in the learner’s PDFs
 #: src/lib/tool-labels.ts
 msgid "Searched your sources for “{query}”"
-msgstr "Recherche de « {query} » dans vos sources"
+msgstr "Recherche de « {query} » dans vos fichiers"
 
 #: src/components/pdf/find-bar.tsx
 msgid "Searching…"
@@ -5948,7 +5948,7 @@ msgstr "Sélectionner une zone"
 
 #: src/components/pdf/reader-toolbar.tsx
 msgid "Select an area (or hold Alt while dragging)"
-msgstr "Sélectionner une zone (ou maintenez Alt en faisant glisser)"
+msgstr "Sélectionner une zone (ou glisser en maintenant Alt)"
 
 #: src/components/settings/shortcuts-page.tsx
 msgid "Select an area over text"
@@ -6016,7 +6016,7 @@ msgstr "Envoi…"
 #. Under a message written while the tutor replies
 #: src/components/chat/queued-messages.tsx
 msgid "Sends after this reply"
-msgstr "Envoyé après cette réponse"
+msgstr "Sera envoyé après cette réponse"
 
 #: src/components/report/report-form.tsx
 msgid "Sent. Thank you."
@@ -6029,11 +6029,11 @@ msgstr "Séparer des sections"
 #. Font of an e-book: letters with small strokes at their ends, as in most printed books
 #: src/components/reading/text-controls.tsx
 msgid "Serif"
-msgstr "Avec empattement"
+msgstr "Classique"
 
 #: src/components/tutor-composer.tsx
 msgid "Server disconnected"
-msgstr "Serveur déconnecté"
+msgstr "Discussion impossible pour l’instant"
 
 #. What was in Fairuz until a backup took its place
 #: src/components/settings/backup-settings.tsx
@@ -6042,12 +6042,12 @@ msgstr "Mis de côté le {date}"
 
 #: src/components/settings/provider-list.tsx
 msgid "Set one of these up to start. If you already pay for one, sign in to that one."
-msgstr "Configurez l’un de ces services pour commencer. Si vous êtes déjà abonné à l’un d’eux, connectez-vous à celui-là."
+msgstr "Configurez l’un de ces services pour commencer. Si vous avez déjà un abonnement à l’un d’eux, connectez-vous à celui-là."
 
 #. Context length is a setting of the app Ollama: how much a model can take in at once. 64k is a number of tokens
 #: src/components/settings/setup-parts.tsx
 msgid "Set the context length in Ollama to 64k or more. With less, the model misses most of what Fairuz sends it."
-msgstr "Réglez la longueur de contexte d’Ollama (« Context length ») sur 64k ou plus. En dessous, le modèle perd l’essentiel de ce que Fairuz lui envoie."
+msgstr "Réglez la longueur de contexte d’Ollama (« Context length ») sur 64k ou plus. En dessous, le modèle perd l’essentiel de ce que Fairuz lui envoie."
 
 #: src/components/chat/openers.tsx
 msgid "Set this project up with me"
@@ -6066,7 +6066,7 @@ msgstr "Installation, une seule fois"
 #. While an AI app is installed; size is a number of megabytes
 #: src/components/ai/ai-picker.tsx
 msgid "Setting it up, only this once: about {size} MB"
-msgstr "Installation, une seule fois : environ {size} Mo"
+msgstr "Installation, une seule fois : environ {size} Mo"
 
 #: src/components/office-progress.tsx
 msgid "Setting up LibreOffice…"
@@ -6090,12 +6090,12 @@ msgstr "Paramètres ({shortcut})"
 
 #: src/components/project-sidebar.tsx
 msgid "Settings: connect an AI provider"
-msgstr "Paramètres : connecter un fournisseur d’IA"
+msgstr "Paramètres : connecter une IA"
 
 #. The tutor asks; {subjects} is a list of what they said they know
 #: src/plugins/api/remember-known.tsx
 msgid "Shall I remember in every project that you know this: {subjects}?"
-msgstr "Dois-je retenir dans tous les projets que vous connaissez ceci : {subjects} ?"
+msgstr "Vous connaissez ceci : {subjects}. Dois-je le retenir dans tous les projets ?"
 
 #: src/lib/labels.ts
 msgid "Short answer"
@@ -6227,7 +6227,7 @@ msgstr "Se déconnecter de {account}"
 
 #: src/components/settings/provider-row.tsx
 msgid "Sign out of {account}?"
-msgstr "Se déconnecter de {account} ?"
+msgstr "Se déconnecter de {account} ?"
 
 #: src/components/settings/setup-parts.tsx
 msgid "Sign-in code"
@@ -6247,11 +6247,11 @@ msgstr "La connexion à {account} n’a pas abouti."
 
 #: src/lib/server-messages.ts
 msgid "Signed in and ready."
-msgstr "Connecté et prêt."
+msgstr "Compte connecté, tout est prêt."
 
 #: src/lib/server-messages.ts
 msgid "Signed in to {account}."
-msgstr "Vous êtes connecté à {account}."
+msgstr "Votre compte {account} est connecté."
 
 #: src/lib/server-messages.ts
 msgid "Signing out of {account}…"
@@ -6327,12 +6327,12 @@ msgstr "Quelque chose n’a pas fonctionné"
 #. {plugin} is the name of a plugin, such as “Study plans” or “Whiteboards”
 #: src/lib/tool-labels.ts
 msgid "Something didn’t work in “{plugin}”"
-msgstr "Quelque chose n’a pas fonctionné dans « {plugin} »"
+msgstr "Quelque chose n’a pas fonctionné dans « {plugin} »"
 
 #. The tutor could not make, change or read a map, a glossary, a study plan or the like
 #: src/lib/tool-labels.ts
 msgid "Something didn’t work with “{title}”"
-msgstr "Quelque chose n’a pas fonctionné avec « {title} »"
+msgstr "Quelque chose n’a pas fonctionné avec « {title} »"
 
 #: src/components/broken-screen.tsx
 #: src/lib/server-messages.ts
@@ -6370,7 +6370,7 @@ msgstr "Orthographe"
 #. Button that opens a list of languages; languages are those that are on
 #: src/components/settings/general-settings.tsx
 msgid "Spelling: {languages}"
-msgstr "Orthographe : {languages}"
+msgstr "Orthographe : {languages}"
 
 #. Begins to read the next chapter together
 #: src/components/guided/use-guided-reading.ts
@@ -6415,7 +6415,7 @@ msgstr "Démarrer sans les extensions ajoutées"
 
 #: src/components/notes/note-editor.tsx
 msgid "Start writing, or type / for blocks…"
-msgstr "Commencez à écrire ou tapez / pour insérer un bloc…"
+msgstr "Commencez à écrire, ou tapez / pour un titre, une image…"
 
 #. Begins to read the next chapter together
 #. Starts a study plan item
@@ -6513,7 +6513,7 @@ msgstr "Proposer une idée"
 
 #: src/lib/tool-labels.ts
 msgid "Suggested names for your files"
-msgstr "Noms proposés pour vos fichiers"
+msgstr "Proposition de noms pour vos fichiers"
 
 #: src/lib/tool-labels.ts
 msgid "Suggested something to remember"
@@ -6521,7 +6521,7 @@ msgstr "Proposition de quelque chose à retenir"
 
 #: src/lib/tool-labels.ts
 msgid "Suggested what to do next"
-msgstr "Suite proposée"
+msgstr "Proposition pour la suite"
 
 #: src/components/artifacts/quiz/quiz-logic.ts
 msgctxt "quiz confidence"
@@ -6553,7 +6553,7 @@ msgstr "Tableau"
 #. The title is what a mistake is about
 #: src/components/artifacts/artifact-menu.tsx
 msgid "Take “{title}” off your list?"
-msgstr "Retirer « {title} » de votre liste ?"
+msgstr "Retirer « {title} » de votre liste ?"
 
 #. Button: deletes the page of a mistake
 #: src/lib/labels.ts
@@ -6565,7 +6565,7 @@ msgstr "Retirer"
 #: src/components/artifacts/mistake/mistake-menu.tsx
 #: src/components/sidebar/rows.tsx
 msgid "Take it up again"
-msgstr "La reprendre"
+msgstr "Remettre dans la liste"
 
 #: src/plugins/items/item-stage.tsx
 msgid "Take over"
@@ -6589,7 +6589,7 @@ msgstr "En parler avec Fairuz"
 
 #: src/components/approval-dialog.tsx
 msgid "Target path"
-msgstr "Chemin cible"
+msgstr "Emplacement"
 
 #: src/components/notes/note-blocks.ts
 msgid "Task list"
@@ -6625,7 +6625,7 @@ msgstr "Cela n’a pas fonctionné. Rien n’a été modifié."
 
 #: src/lib/server-messages.ts
 msgid "That is no longer finished, or no longer there, so Fairuz can’t go on from it."
-msgstr "Ce n’est plus terminé, ou n’existe plus : Fairuz ne peut pas continuer à partir de là."
+msgstr "Cet élément n’est plus marqué comme terminé ou n’existe plus : Fairuz ne peut pas continuer à partir de là."
 
 #: src/lib/server-messages.ts
 msgid "The {tool} installer couldn’t be started."
@@ -6654,7 +6654,7 @@ msgstr "La réponse"
 
 #: src/components/workbench-header.tsx
 msgid "The app can’t reach its local server. Your data is safe."
-msgstr "L’application ne parvient pas à joindre son serveur local. Vos données sont intactes."
+msgstr "Une partie de l’application ne répond pas. Vos données sont intactes."
 
 #: src/components/backup/restore-dialog.tsx
 msgid "The backup wasn’t saved. {reason}"
@@ -6663,7 +6663,7 @@ msgstr "La sauvegarde n’a pas été enregistrée. {reason}"
 #. {name} is something a plugin of the app has saved, with its project
 #: src/components/projects/day-work.tsx
 msgid "The days of “{name}” could not be read."
-msgstr "Impossible de lire les jours de « {name} »."
+msgstr "Impossible de lire les jours de « {name} »."
 
 #: src/components/updates/update-control.tsx
 msgid "The download didn’t finish. Check your internet connection and try again."
@@ -6679,7 +6679,7 @@ msgstr "La correction n’a pas pu être lue. Réessayez."
 
 #: src/state/use-learner-note.ts
 msgid "The last changes to your note aren’t saved. They are still there in Settings."
-msgstr "Les dernières modifications de votre note ne sont pas enregistrées. Vous les retrouverez dans les Paramètres."
+msgstr "Les dernières modifications de votre note ne sont pas enregistrées. Vous les retrouverez dans les paramètres."
 
 #. Of a chapter or section
 #: src/components/overview/go-on.tsx
@@ -6693,11 +6693,11 @@ msgstr "Dernière page."
 
 #: src/lib/server-messages.ts
 msgid "The note came back empty. Try again."
-msgstr "La note est revenue vide. Réessayez."
+msgstr "Fairuz a rendu une note vide. Réessayez."
 
 #: src/lib/server-messages.ts
 msgid "The old folder couldn’t be moved to the trash, so nothing was changed."
-msgstr "L’ancien dossier n’a pas pu être mis à la corbeille : rien n’a été modifié."
+msgstr "L’ancien dossier n’a pas pu être mis à la corbeille : rien n’a été modifié."
 
 #. Above the text as it was changed somewhere else
 #: src/components/overview/about-page.tsx
@@ -6707,7 +6707,7 @@ msgstr "L’autre version"
 #. Link to a sign-in page that should have opened in the browser
 #: src/components/ai/ai-picker.tsx
 msgid "The page didn’t open?"
-msgstr "La page ne s’est pas ouverte ?"
+msgstr "La page ne s’est pas ouverte ?"
 
 #: src/components/report/report-form.tsx
 msgid "The picture isn’t copied."
@@ -6715,7 +6715,7 @@ msgstr "L’image n’est pas copiée."
 
 #: src/components/report/report-form.tsx
 msgid "The picture that goes along"
-msgstr "L’image envoyée avec"
+msgstr "L’image jointe"
 
 #: src/lib/rpc-client.ts
 msgid "The quiz could not be saved."
@@ -6815,7 +6815,7 @@ msgstr "Il n’y a plus de place dans ce que vous avez dit à Fairuz sur ce proj
 
 #: src/lib/server-messages.ts
 msgid "There is no room left in what you told Fairuz about yourself. Shorten it in Settings, then try again."
-msgstr "Il n’y a plus de place dans ce que vous avez dit à Fairuz sur vous. Raccourcissez-le dans les Paramètres, puis réessayez."
+msgstr "Il n’y a plus de place dans ce que vous avez dit à Fairuz sur vous. Raccourcissez-le dans les paramètres, puis réessayez."
 
 #: src/lib/server-messages.ts
 msgid "There is no unanswered message to retry in this chat."
@@ -6869,7 +6869,7 @@ msgstr "Réfléchit plus longtemps"
 
 #: src/lib/model-groups.ts
 msgid "Thinks much longer"
-msgstr "Réfléchit bien plus"
+msgstr "Réfléchit bien plus longtemps"
 
 #. In a LaTeX formula; text is a closing brace
 #: src/components/formula/formula-source.tsx
@@ -6891,7 +6891,7 @@ msgstr "Cette réponse n’existe plus."
 
 #: src/lib/server-messages.ts
 msgid "This backup is damaged, so nothing was changed. Try another copy of it."
-msgstr "Cette sauvegarde est endommagée : rien n’a été modifié. Essayez-en une autre copie."
+msgstr "Cette sauvegarde est endommagée : rien n’a été modifié. Essayez avec une autre copie."
 
 #: src/lib/server-messages.ts
 msgid "This backup is from a newer version of Fairuz. Update Fairuz, then try again."
@@ -6899,7 +6899,7 @@ msgstr "Cette sauvegarde vient d’une version plus récente de Fairuz. Mettez F
 
 #: src/lib/server-messages.ts
 msgid "This book is copy-protected, so only the store’s own app can open it."
-msgstr "Ce livre est protégé contre la copie : seule l’application du magasin peut l’ouvrir."
+msgstr "Ce livre est protégé contre la copie : seule l’application de la boutique peut l’ouvrir."
 
 #: src/lib/server-messages.ts
 msgid "This can take a few minutes on a slow connection."
@@ -6934,7 +6934,7 @@ msgstr "Cela n’a pas pu être modifié. Il y a peut-être eu un changement ent
 
 #: src/plugins/items/finish-part.ts
 msgid "This could not be ticked off."
-msgstr "Cela n’a pas pu être coché."
+msgstr "Impossible de cocher cet élément."
 
 #: src/lib/server-messages.ts
 msgid "This couldn’t be accepted. Check what you entered and try again."
@@ -6954,7 +6954,7 @@ msgstr "Ce fichier n’a pas pu être lu. Réessayez."
 
 #: src/lib/server-messages.ts
 msgid "This file couldn’t be turned into pages. Try again."
-msgstr "Ce fichier n’a pas pu être mis en pages. Réessayez."
+msgstr "Ce fichier n’a pas pu être converti en pages. Réessayez."
 
 #: src/lib/server-messages.ts
 msgid "This file has no page {pageNum}. Its last page is {pageCount}."
@@ -6963,7 +6963,7 @@ msgstr "Ce fichier n’a pas de page {pageNum}. Sa dernière page est la {pageCo
 #. Search in a scanned PDF, which has only pictures of pages
 #: src/components/pdf/find-bar.tsx
 msgid "This file has no text to search"
-msgstr "Ce fichier ne contient pas de texte à rechercher"
+msgstr "Recherche impossible : ce fichier ne contient pas de texte"
 
 #: src/lib/server-messages.ts
 msgid "This file is locked with a password. Save a copy without one and add that instead."
@@ -6986,7 +6986,7 @@ msgstr "Ce fichier est trop volumineux. La limite est de {maxMb} Mo."
 
 #: src/lib/labels.ts
 msgid "This file was removed from the project."
-msgstr "Ce fichier a été supprimé du projet."
+msgstr "Ce fichier a été retiré du projet."
 
 #: src/lib/server-messages.ts
 msgid "This highlight no longer exists."
@@ -7004,15 +7004,15 @@ msgstr "Cette image est trop volumineuse. La limite est de {maxMb} Mo."
 #. limit is a number, e.g. 2,000
 #: src/components/note-field.tsx
 msgid "This is a long note: only the first {limit} characters are read."
-msgstr "Cette note est longue : seuls les {limit} premiers caractères sont lus."
+msgstr "Cette note est longue : Fairuz n’en lit que les {limit} premiers caractères."
 
 #: src/components/notes/note-before.tsx
 msgid "This is how the note was before the change. It stays here for a week after that, whatever you write in the note."
-msgstr "Voici la note telle qu’elle était avant la modification. Elle reste ici une semaine après celle-ci, quoi que vous écriviez dans la note."
+msgstr "Voici la note telle qu’elle était avant la modification. Elle reste ici pendant une semaine, quoi que vous écriviez entre-temps."
 
 #: src/lib/server-messages.ts
 msgid "This is more than the model can take in at once. Choose another one, or give a model on this computer a longer context."
-msgstr "C’est plus que ce que le modèle peut traiter en une fois. Choisissez-en un autre ou, pour un modèle sur cet ordinateur, augmentez son contexte."
+msgstr "C’est plus que ce que le modèle peut traiter en une fois. Choisissez-en un autre ou, pour un modèle sur cet ordinateur, augmentez sa longueur de contexte."
 
 #: src/lib/server-messages.ts
 msgid "This is not a plugin."
@@ -7041,7 +7041,7 @@ msgstr "Ce lien mène à un type de fichier qui ne peut pas être ajouté."
 
 #: src/state/add-item.ts
 msgid "This makes more than {max} pages. Split the photos in two."
-msgstr "Cela fait plus de {max} pages. Répartissez les photos en deux."
+msgstr "Cela fait plus de {max} pages. Répartissez les photos en plusieurs lots."
 
 #: src/lib/server-messages.ts
 msgid "This message is no longer in the chat."
@@ -7053,11 +7053,11 @@ msgstr "Cette erreur n’est plus dans votre liste."
 
 #: src/lib/server-messages.ts
 msgid "This model can’t be reached. Check your connection or, for a model on this computer, that its app is running."
-msgstr "Ce modèle est injoignable. Vérifiez votre connexion ou, pour un modèle sur cet ordinateur, que son application est lancée."
+msgstr "Ce modèle est injoignable. Vérifiez votre connexion ou, pour un modèle sur cet ordinateur, vérifiez que son application est lancée."
 
 #: src/lib/server-messages.ts
 msgid "This model can’t look into your files, because it doesn’t support tools. Choose another one."
-msgstr "Ce modèle ne peut pas consulter vos fichiers, car il ne prend pas en charge les outils. Choisissez-en un autre."
+msgstr "Ce modèle ne sait pas consulter vos fichiers. Choisissez-en un autre."
 
 #: src/lib/server-messages.ts
 msgid "This no longer exists."
@@ -7153,7 +7153,7 @@ msgstr "Ce quiz n’existe plus."
 
 #: src/lib/server-messages.ts
 msgid "This reply has no question to ask again."
-msgstr "Cette réponse n’a pas de question à reposer."
+msgstr "Cette réponse ne suit aucune question : elle ne peut pas être refaite."
 
 #: src/lib/server-messages.ts
 msgid "This saved item no longer exists."
@@ -7169,7 +7169,7 @@ msgstr "Cet élément enregistré a été supprimé du projet."
 
 #: src/lib/server-messages.ts
 msgid "This setup can no longer be accepted. The project or the chat has changed since."
-msgstr "Cette configuration ne peut plus être acceptée. Le projet ou la discussion a changé depuis."
+msgstr "Cette proposition ne peut plus être acceptée. Le projet ou la discussion a changé depuis."
 
 #: src/components/artifacts/quiz/quiz-taking.tsx
 msgid "This shows what you know without help. Marks and help from Fairuz come once you submit."
@@ -7190,7 +7190,7 @@ msgstr "Cet élément a déjà été envoyé dans la discussion et ne peut donc 
 #. About a text that the learner is writing, which the tutor or another window changed at the same time
 #: src/components/overview/about-page.tsx
 msgid "This was also changed somewhere else, such as in a chat. Which one do you want to keep?"
-msgstr "Ce texte a aussi été modifié ailleurs, par exemple dans une discussion. Quelle version voulez-vous garder ?"
+msgstr "Ce texte a aussi été modifié ailleurs, par exemple dans une discussion. Quelle version voulez-vous garder ?"
 
 #: src/lib/server-messages.ts
 msgid "This was also changed somewhere else."
@@ -7239,7 +7239,7 @@ msgstr "Aujourd’hui"
 
 #: src/components/notes/note-toolbar.tsx
 msgid "Toggle header row"
-msgstr "Afficher/masquer la ligne d’en-tête"
+msgstr "Activer/désactiver la ligne d’en-tête"
 
 #: src/components/projects/day-work.tsx
 msgid "Tomorrow"
@@ -7256,7 +7256,7 @@ msgstr "Durée : {duration}."
 
 #: src/lib/tool-labels.ts
 msgid "Took a mistake up again"
-msgstr "Erreur reprise"
+msgstr "Erreur remise dans la liste"
 
 #: src/components/approval-dialog.tsx
 msgctxt "permission request"
@@ -7286,7 +7286,7 @@ msgstr "Réessayez à ce moment-là ou choisissez un autre modèle."
 
 #: src/lib/server-messages.ts
 msgid "Try again then, or switch provider."
-msgstr "Réessayez à ce moment-là ou changez de fournisseur."
+msgstr "Réessayez à ce moment-là ou choisissez une autre IA."
 
 #: src/components/artifacts/quiz/quiz-taking.tsx
 msgid "Try again."
@@ -7295,7 +7295,7 @@ msgstr "Réessayez."
 #. Turbo mode is an Antigravity setting; path is a settings file
 #: src/lib/server-messages.ts
 msgid "Turbo mode is on in your Antigravity settings. Fairuz doesn’t use it, but you may want to review {path}."
-msgstr "Le mode Turbo est activé dans vos paramètres Antigravity. Fairuz ne l’utilise pas, mais vous pouvez consulter {path}."
+msgstr "Le mode Turbo est activé dans vos paramètres Antigravity. Fairuz ne l’utilise pas. Pour vérifier ce réglage, ouvrez {path}."
 
 #. A plugin of the app
 #: src/plugins/plugin-part.tsx
@@ -7308,7 +7308,7 @@ msgstr "Activer"
 
 #: src/components/settings/plugin-dialogs.tsx
 msgid "Turn on “{name}”?"
-msgstr "Activer « {name} » ?"
+msgstr "Activer « {name} » ?"
 
 #: src/components/settings/plugin-changes.tsx
 msgid "Turn on again"
@@ -7334,7 +7334,7 @@ msgstr "Tapez / et choisissez <0>{label}</0>"
 
 #: src/components/notes/note-editor.tsx
 msgid "Type / for blocks"
-msgstr "Tapez / pour insérer un bloc"
+msgstr "Tapez / pour un titre, une image…"
 
 #: src/components/chat/questions/answer-rows.tsx
 #: src/components/onboarding/setup-step.tsx
@@ -7352,12 +7352,12 @@ msgstr "Impossible de charger ce fichier ({status})"
 
 #: src/state/workbench-store.ts
 msgid "Unable to reach local server"
-msgstr "Impossible de joindre le serveur local"
+msgstr "Connexion interne impossible"
 
 #: src/components/notes/extensions/mermaid-block.tsx
 #: src/components/rich-markdown.tsx
 msgid "Unable to render Mermaid diagram"
-msgstr "Impossible d’afficher le diagramme Mermaid"
+msgstr "Impossible d’afficher le diagramme"
 
 #: src/components/chat/about-file-rows.tsx
 #: src/components/chat/drawn-rows.tsx
@@ -7436,7 +7436,7 @@ msgstr "Mettez Fairuz à jour pour modifier cet élément. Il a été créé ave
 #. {title} is the name of a file
 #: src/components/chat/about-file-rows.tsx
 msgid "Updated what Fairuz knows about “{title}”"
-msgstr "Ce que Fairuz sait de « {title} » a changé"
+msgstr "Ce que Fairuz sait de « {title} » a changé"
 
 #: src/components/chat/purpose-row.tsx
 msgid "Updated what this project is for"
@@ -7453,7 +7453,7 @@ msgstr "Mise à jour de vos données pour cette version…"
 #. requiredMb and availableMb are numbers of megabytes
 #: src/lib/server-messages.ts
 msgid "Updating your data needs {requiredMb} MB of free disk space, and only {availableMb} MB is free. Free up some space and try again."
-msgstr "La mise à jour de vos données nécessite {requiredMb} Mo d’espace disque libre, et seulement {availableMb} Mo sont disponibles. Libérez de l’espace, puis réessayez."
+msgstr "La mise à jour de vos données nécessite {requiredMb} Mo d’espace disque libre, et il ne reste que {availableMb} Mo. Libérez de l’espace, puis réessayez."
 
 #: src/components/notes/note-blocks.ts
 msgid "Upload or paste an image"
@@ -7549,15 +7549,15 @@ msgstr "Avertissement (passer en note)"
 
 #: src/lib/rpc-client.ts
 msgid "WebSocket connection closed"
-msgstr "Connexion WebSocket fermée"
+msgstr "La connexion interne a été coupée"
 
 #: src/lib/tool-labels.ts
 msgid "Went over what Fairuz knows about your files"
-msgstr "Révision de ce que Fairuz sait de vos fichiers"
+msgstr "Relecture de ce que Fairuz sait de vos fichiers"
 
 #: src/lib/tool-labels.ts
 msgid "Went over what this project is for"
-msgstr "But du projet revu"
+msgstr "Relecture du but du projet"
 
 #: src/components/settings/tutor-note.tsx
 msgid "What are you learning, and what for? What do you already know well, and what trips you up?"
@@ -7566,7 +7566,7 @@ msgstr "Qu’apprenez-vous, et dans quel but ? Que maîtrisez-vous déjà, et 
 #. After a quiz that shows where to begin with something, such as a study plan
 #: src/components/artifacts/quiz/quiz-results.tsx
 msgid "What comes next starts from here."
-msgstr "La suite part d’ici."
+msgstr "La suite partira de ce résultat."
 
 #: src/components/report/report-form.tsx
 msgid "What did you do, and what happened?"
@@ -7584,7 +7584,7 @@ msgstr "Ce qu’a fait Fairuz"
 #. After Undo; {title} is the name of a file
 #: src/components/chat/about-file-rows.tsx
 msgid "What Fairuz knows about “{title}” is as it was."
-msgstr "Ce que Fairuz sait de « {title} » est de nouveau comme avant."
+msgstr "Ce que Fairuz sait de « {title} » est de nouveau comme avant."
 
 #: src/components/sidebar/about-file-dialog.tsx
 msgid "What Fairuz should know about it"
@@ -7592,16 +7592,16 @@ msgstr "Ce que Fairuz doit en savoir"
 
 #: src/components/settings/backup-settings.tsx
 msgid "What is in Fairuz now is set aside in its place, so nothing is lost."
-msgstr "Ce qui est dans Fairuz maintenant est mis de côté à sa place : rien n’est perdu."
+msgstr "Ce qui est dans Fairuz maintenant est mis de côté : rien n’est perdu."
 
 #: src/lib/openers.ts
 msgid "What is this about?"
-msgstr "De quoi ça parle ?"
+msgstr "De quoi ça parle ?"
 
 #. Under “How Fairuz should work here”. “About you” is the name of a card in Settings
 #: src/components/overview/about-page.tsx
 msgid "What it should do or leave out, and when. Only you change this. For every project, use <0>About you</0>."
-msgstr "Ce qu’il doit faire ou éviter, et à quel moment. Vous seul modifiez ce texte. Pour tous les projets, utilisez <0>À propos de vous</0>."
+msgstr "Ce qu’elle doit faire ou éviter, et à quel moment. Ce texte n’est modifié que par vous. Pour tous les projets, utilisez <0>À propos de vous</0>."
 
 #: src/components/overview/about-page.tsx
 msgid "What it’s for"
@@ -7609,15 +7609,15 @@ msgstr "À quoi il sert"
 
 #: src/lib/openers.ts
 msgid "What should I do today?"
-msgstr "Que dois-je faire aujourd’hui ?"
+msgstr "Que dois-je faire aujourd’hui ?"
 
 #: src/lib/openers.ts
 msgid "What should I go over first?"
-msgstr "Que dois-je revoir avant ?"
+msgstr "Que dois-je revoir en premier ?"
 
 #: src/lib/openers.ts
 msgid "What should I learn next?"
-msgstr "Que devrais-je apprendre ensuite ?"
+msgstr "Que devrais-je apprendre ensuite ?"
 
 #. Message to the tutor, while reading
 #: src/components/guide/chat-offers.tsx
@@ -7626,7 +7626,7 @@ msgstr "À quoi dois-je faire attention ?"
 
 #: src/lib/openers.ts
 msgid "What should I read again?"
-msgstr "Que devrais-je relire ?"
+msgstr "Que devrais-je relire ?"
 
 #. After Undo: what is written about the purpose of a project
 #: src/components/chat/purpose-row.tsx
@@ -7659,7 +7659,7 @@ msgstr "Votre dernier surlignage"
 
 #: src/components/settings/plugin-page.tsx
 msgid "What you made with it is kept, and comes back when you turn it on."
-msgstr "Ce que vous avez fait avec est conservé, et revient quand vous l’activez."
+msgstr "Ce que vous avez créé avec elle est conservé, et revient quand vous la réactivez."
 
 #: src/components/overview/project-page.tsx
 msgid "What you read, mark and make appears here, day by day."
@@ -7681,7 +7681,7 @@ msgstr "Ce que vous travaillez"
 
 #: src/lib/openers.ts
 msgid "What’s missing?"
-msgstr "Que manque-t-il ?"
+msgstr "Que manque-t-il ?"
 
 #: src/components/updates/update-control.tsx
 msgid "What’s new"
@@ -7690,15 +7690,15 @@ msgstr "Nouveautés"
 #. After the learner said that they have an exam, or something else on a day
 #: src/components/chat/replies.tsx
 msgid "When is it?"
-msgstr "C’est quand ?"
+msgstr "C’est quand ?"
 
 #: src/components/chat/replies.tsx
 msgid "Where do you want to start?"
-msgstr "Par où voulez-vous commencer ?"
+msgstr "Par où voulez-vous commencer ?"
 
 #: src/lib/openers.ts
 msgid "Where should I start?"
-msgstr "Par où commencer ?"
+msgstr "Par où commencer ?"
 
 #. Heading: the places in the app where a plugin is
 #: src/components/settings/plugin-places.tsx
@@ -7708,7 +7708,7 @@ msgstr "Où la trouver"
 #: src/components/onboarding/tutor-step.tsx
 #: src/components/tutor-pane.tsx
 msgid "Which AI do you already use?"
-msgstr "Quelle IA utilisez-vous déjà ?"
+msgstr "Quelle IA utilisez-vous déjà ?"
 
 #: src/components/onboarding/tutor-step.tsx
 msgid "Which AI should Fairuz use?"
@@ -7734,7 +7734,7 @@ msgstr "Pourquoi"
 
 #: src/lib/openers.ts
 msgid "Why is this easy to get wrong?"
-msgstr "Pourquoi se trompe-t-on facilement là-dessus ?"
+msgstr "Pourquoi se trompe-t-on facilement là-dessus ?"
 
 #: src/lib/openers.ts
 msgid "Why is this true?"
@@ -7769,7 +7769,7 @@ msgstr "Y travailler"
 
 #: src/state/use-workbench-data.ts
 msgid "Workbench client is still initializing"
-msgstr "Fairuz est encore en cours d’initialisation"
+msgstr "Fairuz est encore en train de démarrer"
 
 #: src/components/composer/smart-composer.tsx
 msgid "Write a message…"
@@ -7777,7 +7777,7 @@ msgstr "Écrire un message…"
 
 #: src/components/notes/note-editor.tsx
 msgid "Write a note… (/ for blocks)"
-msgstr "Écrivez une note… (/ pour insérer un bloc)"
+msgstr "Écrivez une note… (/ pour un titre, une image…)"
 
 #: src/lib/server-messages.ts
 msgid "Write an answer first."
@@ -7797,7 +7797,7 @@ msgstr "Rédaction de la note…"
 
 #: src/components/artifacts/quiz/quiz-taking.tsx
 msgid "Written answers are graded by Fairuz against the rubric."
-msgstr "Les réponses rédigées sont évaluées par Fairuz selon le barème."
+msgstr "Les réponses rédigées sont corrigées par Fairuz selon le barème."
 
 #: src/lib/ink/colors.ts
 msgctxt "ink"
@@ -7867,7 +7867,7 @@ msgstr "Vous avez dit"
 #. The learner remembered something on a later day, so the mistake leaves the list
 #: src/components/artifacts/mistake/to-know-by-heart.tsx
 msgid "You still knew it on another day, so this one is put away."
-msgstr "Vous le saviez encore un autre jour : cette erreur est donc rangée."
+msgstr "Un autre jour, vous le saviez encore : cette erreur est réglée."
 
 #: src/components/artifacts/mistake/to-know-by-heart.tsx
 msgid "You wrote"
@@ -7876,7 +7876,7 @@ msgstr "Vous avez écrit"
 #. tool is the app behind the account, such as Claude Code
 #: src/components/settings/provider-row.tsx
 msgid "You’ll also be signed out of {tool} in the terminal."
-msgstr "Cela vous déconnecte aussi de {tool} dans le terminal."
+msgstr "Cela vous déconnecte aussi de l’outil {tool}, si vous l’utilisez ailleurs sur cet ordinateur."
 
 #. provider is an AI service name such as “Claude”
 #: src/lib/server-messages.ts
@@ -7886,19 +7886,19 @@ msgstr "Vous avez atteint votre limite d’utilisation {provider}."
 #. provider is an AI service name such as “Claude”
 #: src/lib/server-messages.ts
 msgid "You’ve reached your {provider} usage limit. Try again after it resets, or switch provider."
-msgstr "Vous avez atteint votre limite d’utilisation {provider}. Réessayez après sa réinitialisation ou changez de fournisseur."
+msgstr "Vous avez atteint votre limite d’utilisation {provider}. Réessayez plus tard ou choisissez une autre IA."
 
 #: src/lib/server-messages.ts
 msgid "You’ve used up your limit at the service of this model."
-msgstr "Vous avez épuisé votre limite auprès du service de ce modèle."
+msgstr "Vous avez atteint votre limite auprès du service de ce modèle."
 
 #: src/lib/server-messages.ts
 msgid "You’ve used up your limit or credit at the service of this model. Choose another one, or try again later."
-msgstr "Vous avez épuisé votre limite ou votre crédit auprès du service de ce modèle. Choisissez-en un autre, ou réessayez plus tard."
+msgstr "Vous avez atteint votre limite ou épuisé votre crédit auprès du service de ce modèle. Choisissez-en un autre, ou réessayez plus tard."
 
 #: src/components/settings/provider-list.tsx
 msgid "Your AI providers appear here once Fairuz is connected."
-msgstr "Vos fournisseurs d’IA apparaîtront ici une fois Fairuz connectée."
+msgstr "Les IA que vous pouvez utiliser apparaîtront ici dès que Fairuz sera prête."
 
 #: src/components/artifacts/mistake/to-know-by-heart.tsx
 msgid "Your answer"
@@ -7907,7 +7907,7 @@ msgstr "Votre réponse"
 #: src/components/chat/tokens/preview.tsx
 msgctxt "quiz choice"
 msgid "Your answer, incorrect"
-msgstr "Votre réponse, incorrecte"
+msgstr "Votre réponse, fausse"
 
 #. Screen-reader label before the learner's written answer
 #: src/components/artifacts/quiz/worksheet.tsx
@@ -7916,7 +7916,7 @@ msgstr "Votre réponse :"
 
 #: src/lib/server-messages.ts
 msgid "Your Antigravity settings allow access to files outside the project. Fairuz still asks before any such access."
-msgstr "Vos paramètres Antigravity autorisent l’accès à des fichiers en dehors du projet. Fairuz vous demande tout de même avant chaque accès."
+msgstr "Vos paramètres Antigravity autorisent l’accès à des fichiers en dehors du projet. Fairuz vous demande tout de même votre accord avant chaque accès."
 
 #. What the app OpenCode uses to reach an AI. Local models run on this computer
 #: src/components/ai/ai-picker.tsx
@@ -7943,7 +7943,7 @@ msgstr "Vos données ne peuvent pas être lues. Le fichier est peut-être endomm
 
 #: src/lib/server-messages.ts
 msgid "Your data couldn’t be backed up first, so the plugin was not turned on."
-msgstr "Vos données n’ont pas pu être sauvegardées avant : l’extension n’a pas été activée."
+msgstr "L’extension n’a pas été activée, car vos données n’ont pas pu être sauvegardées avant."
 
 #: src/lib/server-messages.ts
 msgid "Your data couldn’t be updated for this version. Your work is safe: nothing was changed, and there is a copy in the “backups” folder."
@@ -7964,7 +7964,7 @@ msgstr "Votre compte Google"
 #. project is the name of a project, and “About this project” that of a page of it
 #: src/state/project-notes.ts
 msgid "Your last changes about “{project}” aren’t saved. They are still there in About this project."
-msgstr "Vos dernières modifications sur « {project} » ne sont pas enregistrées. Vous les retrouverez dans « À propos de ce projet »."
+msgstr "Vos dernières modifications sur « {project} » ne sont pas enregistrées. Vous les retrouverez dans « À propos de ce projet »."
 
 #: src/components/note-field.tsx
 msgid "Your last changes aren’t saved."

@@ -122,7 +122,7 @@ describe('when a limit resets', () => {
   it('is told in the time and the language of the learner', () => {
     const today = [at(28, 14, 5), at(28, 11, 0)] as const;
     expect(said('turn_quota_exceeded', ...today)).toBe(
-      'Vous avez atteint votre limite d’utilisation Claude. Elle sera réinitialisée à 14:05. Réessayez à ce moment-là ou changez de fournisseur.',
+      'Vous avez atteint votre limite d’utilisation Claude. Elle sera levée à 14:05. Réessayez à ce moment-là ou choisissez une autre IA.',
     );
     expect(said('turn_quota_exceeded', ...today, 'en').replace(/\s/gu, ' ')).toBe(
       'You’ve reached your Claude usage limit. It resets at 2:05 PM. Try again then, or switch provider.',
@@ -141,8 +141,8 @@ describe('when a limit resets', () => {
   it('is told with the day when that is another one', () => {
     const tomorrow = [at(29, 0, 15), at(28, 23, 50)] as const;
     const day = 'mardi 29 décembre à 0:15';
-    expect(said('turn_quota_exceeded', ...tomorrow)).toContain(`réinitialisée le ${day}.`);
-    expect(said('opencode_quota_exceeded', ...tomorrow)).toContain(`réinitialisée le ${day}.`);
+    expect(said('turn_quota_exceeded', ...tomorrow)).toContain(`levée le ${day}.`);
+    expect(said('opencode_quota_exceeded', ...tomorrow)).toContain(`levée le ${day}.`);
     expect(said('opencode_rate_limited', ...tomorrow)).toContain(`Réessayez le ${day}.`);
     expect(said('turn_quota_exceeded', ...tomorrow, 'en')).toContain('Tuesday, December 29');
     expect(said('turn_quota_exceeded', ...tomorrow, 'ar')).toContain('الثلاثاء');
@@ -159,9 +159,9 @@ describe('when a limit resets', () => {
   it('is not told as if it were to come once it is over', () => {
     const over = [at(28, 14, 5), at(28, 14, 5)] as const;
     expect(said('turn_quota_exceeded', ...over)).toBe(
-      'Vous avez atteint votre limite d’utilisation Claude. Elle devrait déjà être réinitialisée. Réessayez.',
+      'Vous avez atteint votre limite d’utilisation Claude. Elle devrait déjà être levée. Réessayez.',
     );
-    expect(said('opencode_quota_exceeded', ...over)).toMatch(/réinitialisée\. Réessayez\.$/u);
+    expect(said('opencode_quota_exceeded', ...over)).toMatch(/levée\. Réessayez\.$/u);
     expect(said('opencode_rate_limited', ...over)).toMatch(/Réessayez dans un instant\.$/u);
   });
 });

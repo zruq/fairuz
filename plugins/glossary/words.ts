@@ -23,7 +23,7 @@ export const examplesOf: TranslatedCount = {
 /** Before what readers get wrong about a term. */
 export const watchOut = text('Watch out', 'Attention', 'انتبه');
 
-export const findTerm = text('Find a term', 'Chercher un terme', 'ابحث عن مصطلح');
+export const findTerm = text('Find a term', 'Rechercher un terme', 'ابحث عن مصطلح');
 export const clearSearch = text('Clear search', 'Effacer la recherche', 'مسح البحث');
 export const noTerm = text('No term like that.', 'Aucun terme de ce nom.', 'لا يوجد مصطلح كهذا.');
 export const noTerms = text(
@@ -44,7 +44,7 @@ export const here = text(
   'أنت في الصفحة {page}',
 );
 
-export const askAbout = text('Ask about this', 'Demander à ce sujet', 'اسأل عن هذا');
+export const askAbout = text('Ask about this', 'Poser une question à ce sujet', 'اسأل عن هذا');
 export const askToAdd = text(
   'Ask Fairuz to add it',
   'Demander à Fairuz de l’ajouter',
@@ -64,7 +64,7 @@ export const meaning = text('Meaning', 'Définition', 'المعنى');
 export const examples = text('Examples', 'Exemples', 'أمثلة');
 export const addExample = text('Add an example', 'Ajouter un exemple', 'إضافة مثال');
 /** One more thing to watch out for with a term. */
-export const addWarning = text('Add another', 'En ajouter un autre', 'إضافة تنبيه آخر');
+export const addWarning = text('Add another', 'Ajouter une mise en garde', 'إضافة تنبيه آخر');
 /** Asks once more before it is gone. */
 export const deleteTermFirst = text('Delete term…', 'Supprimer le terme…', 'حذف المصطلح…');
 export const deleteTerm = text('Delete term', 'Supprimer le terme', 'حذف المصطلح');

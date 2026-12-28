@@ -8,7 +8,7 @@ chipLabel: About this project
 schemaVersion: 1
 fr:
   name: À propos de ce projet
-  description: Parcourt ce que l’apprenant a écrit sur un projet, demande ce qui manque ou n’est pas clair et l’aide à le formuler.
+  description: Parcourt ce que vous avez écrit sur un projet, demande ce qui manque ou n’est pas clair, et vous aide à le formuler.
   chipLabel: À propos de ce projet
 ar:
   name: عن هذه المادة

@@ -65,11 +65,11 @@ export const daysLeft: TranslatedCount = {
 export const done = text('Done', 'Fait', 'تم');
 /** A whole day. */
 export const dayDone = text('Done', 'Terminé', 'تم');
-export const doneTitle = text('Done: {title}', 'Terminé : {title}', 'تم: {title}');
+export const doneTitle = text('Done: {title}', 'Fait : {title}', 'تم: {title}');
 export const allDone = text('All done', 'Tout est fait', 'أنهيتَ كل شيء');
 export const nothingPlanned = text('Nothing planned.', 'Rien de prévu.', 'لا شيء لهذا اليوم.');
 export const moveTo = text('Move to', 'Déplacer vers', 'نقل إلى');
-export const moveItem = text('Move {title}', 'Déplacer {title}', 'نقل {title}');
+export const moveItem = text('Move {title}', 'Déplacer « {title} »', 'نقل {title}');
 /** Things on a day there is no room to list. */
 export const more = text('{count} more', '{count} de plus', '{count} أخرى');
 export const toGo = text('{duration} to go', 'Encore {duration}', 'بقي {duration}');
@@ -93,7 +93,7 @@ export const dayOff = text('Day off', 'Jour de repos', 'يوم راحة');
 export const fits = text('Fits', 'Ça tient', 'الوقت يكفي');
 export const full = text('Full', 'Complet', 'ممتلئ');
 export const over = text('{duration} over', '{duration} en trop', '{duration} زيادة');
-export const room = text('{duration} free', '{duration} libre', 'متاح: {duration}');
+export const room = text('{duration} free', '{duration} de libre', 'متاح: {duration}');
 export const keepFree = text('Keep free', 'Garder libre', 'تركه فارغًا');
 export const keepThisDayFree = text(
   'Keep this day free',

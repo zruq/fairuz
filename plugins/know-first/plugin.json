@@ -9,7 +9,7 @@
   },
   "about": {
     "en": "What a book takes for granted, by the chapter that needs it.",
-    "fr": "Ce qu’un livre suppose connu, au chapitre qui en a besoin.",
+    "fr": "Ce qu’un livre suppose connu, chapitre par chapitre.",
     "ar": "ما يفترض الكتاب أنك تعرفه، عند الفصل الذي يحتاج إليه."
   },
   "picture": "picture.svg",
@@ -111,7 +111,7 @@
       "name": "know_first_save",
       "label": {
         "en": "Saved what to know first",
-        "fr": "Enregistré ce qu’il faut savoir avant",
+        "fr": "Enregistrement de ce qu’il faut savoir avant",
         "ar": "كتب ما يجب معرفته أولًا"
       },
       "doing": {

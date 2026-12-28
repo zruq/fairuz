@@ -9,8 +9,8 @@ chipLabel: Practice questions
 message: Give me practice questions.
 schemaVersion: 1
 fr:
-  name: Exercices ciblés
-  description: Des questions sur les sujets qui vous posent le plus de problèmes, avec des indices.
+  name: Questions d’entraînement
+  description: Des questions d’entraînement sur une page, un chapitre ou une erreur, avec des indices.
   chipLabel: Questions d’entraînement
   message: Donne-moi des questions d’entraînement.
 ar:

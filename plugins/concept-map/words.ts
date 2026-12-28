@@ -3,7 +3,7 @@ import type { Translated, TranslatedCount } from 'fairuz';
 const text = (en: string, fr: string, ar: string): Translated => ({ en, fr, ar });
 
 /** Above the list of links, where a map is copied as text. */
-export const connections = text('How they connect', 'Comment tout se relie', 'كيف تترابط');
+export const connections = text('How they connect', 'Comment tout est relié', 'كيف تترابط');
 
 /** Above the text of a story’s map. `page` is a link such as “p. 180”. */
 export const nothingAfter = text(
@@ -82,7 +82,7 @@ export const quizMe = text('Quiz me', 'Interroge-moi', 'اختبرني');
 /** Sent as the learner’s message. */
 export const quizMeOn = text(
   'Quiz me on “{idea}” with a few short questions, also on how it connects to what is around it on the map.',
-  'Interroge-moi sur « {idea} » avec quelques questions courtes, aussi sur ses liens avec ce qui l’entoure sur la carte.',
+  'Interroge-moi sur « {idea} » avec quelques questions courtes, y compris sur ses liens avec ce qui l’entoure sur la carte.',
   'اختبرني في «{idea}» ببعض الأسئلة القصيرة، وأيضًا في صلته بما حوله على الخريطة.',
 );
 /** What the tutor is told is open on the map. The learner can read it too. */
@@ -129,7 +129,7 @@ export const shown = text(
 /** The same while the tutor goes through it with them, and when they left that in the middle. */
 export const walking = text(
   'Going through the map step by step, {count} of {all} shown: {ideas}',
-  'Parcours de la carte pas à pas, {count} sur {all} affichés : {ideas}',
+  'Parcours de la carte pas à pas ({count} sur {all}) : {ideas}',
   'شرح الخريطة خطوة بخطوة، الظاهر {count} من {all}: {ideas}',
 );
 export const leftAt = text(

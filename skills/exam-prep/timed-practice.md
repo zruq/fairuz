@@ -10,7 +10,7 @@ message: Make me a practice exam.
 schemaVersion: 1
 fr:
   name: Examen blanc chronométré
-  description: Une série de questions chronométrée, comme à l’examen. Chaque réponse est expliquée à la fin.
+  description: Une série de questions chronométrée et sans aide, comme à l’examen. Chaque réponse est expliquée à la fin.
   chipLabel: Examen blanc
   message: Fais-moi un examen blanc.
 ar:

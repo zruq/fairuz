@@ -8,7 +8,7 @@ chipLabel: Work on it together
 schemaVersion: 1
 fr:
   name: Travailler pas à pas
-  description: S’installe avec l’apprenant pour travailler une chose, pas à pas.
+  description: Avance avec vous sur un seul sujet, pas à pas.
   chipLabel: Travailler ensemble
 ar:
   name: العمل خطوة بخطوة

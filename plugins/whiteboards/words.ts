@@ -30,6 +30,6 @@ export const drawFirst = text(
 );
 export const couldNotSend = text(
   'Could not send this to the chat.',
-  'Impossible d’envoyer ceci dans la discussion.',
+  'Impossible de l’envoyer dans la discussion.',
   'تعذّر إرسال هذا إلى المحادثة.',
 );

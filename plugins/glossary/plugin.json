@@ -9,7 +9,7 @@
   },
   "about": {
     "en": "What the words of a text mean in it, each with the passage it comes from.",
-    "fr": "Ce que les mots d’un texte y veulent dire, chacun avec le passage d’où il vient.",
+    "fr": "Le sens des mots d’un texte, chacun avec le passage d’où il vient.",
     "ar": "ما تعنيه كلمات النص فيه، ومع كل كلمة المقطع الذي جاءت منه."
   },
   "picture": "picture.svg",
@@ -84,7 +84,7 @@
       "name": "glossary_save",
       "label": {
         "en": "Saved the glossary",
-        "fr": "Glossaire enregistré",
+        "fr": "Enregistrement du glossaire",
         "ar": "كتب قائمة المصطلحات"
       },
       "doing": {

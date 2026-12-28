@@ -8,7 +8,7 @@ chipLabel: Set up project
 schemaVersion: 1
 fr:
   name: Préparer le projet
-  description: Regarde les fichiers d’un nouveau projet, demande ce qu’ils ne disent pas et propose comment l’organiser.
+  description: Regarde les fichiers d’un nouveau projet, demande ce qu’ils ne disent pas et propose une façon de l’organiser.
   chipLabel: Préparer le projet
 ar:
   name: إعداد المادة
