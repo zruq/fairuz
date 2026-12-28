@@ -11,8 +11,8 @@ export default {
     name: 'fairuz-site',
     compatibilityDate: '2026-12-25',
     domains: ['fairuz.app'],
-    // `main` has no fixed address at `workers.dev`. The branch `staging` gets one, and so does every
-    // single version, under a number. Search engines are asked to leave them out.
+    // Only `main` is built there, and nothing has a fixed address at `workers.dev`. A version put there
+    // by hand (`deploy:preview`) gets one, and search engines are asked to leave it out.
     workersDev: false,
     previewUrls: true,
     assets: {
