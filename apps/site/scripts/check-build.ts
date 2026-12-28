@@ -159,7 +159,10 @@ for (const file of files) {
   }
 
   const scripts = tags('script').map((tag) => attribute(tag, 'src'));
-  const inline = [...html.matchAll(/<script[^>]*>([\s\S]*?)<\/script>/g)].map(([, code]) => code!);
+  // Facts for search engines stand in such a tag too, but nothing runs there.
+  const inline = [...html.matchAll(/<script(?![^>]*ld\+json)[^>]*>([\s\S]*?)<\/script>/g)].map(
+    ([, code]) => code!,
+  );
   const sizeOf = (all: Iterable<Buffer>) =>
     [...all].reduce((sum, code) => sum + gzipSync(code).length, 0);
   const asked = { now: new Set<string>(), later: new Set<string>() };

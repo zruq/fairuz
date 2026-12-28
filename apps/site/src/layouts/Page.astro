@@ -1,6 +1,7 @@
 ---
 import type { ImageMetadata } from 'astro';
 import { Font, getImage } from 'astro:assets';
+import { WORDMARKS } from '@fairuz/brand';
 import favicon from '../../../web/public/favicon.svg?url&no-inline';
 import icon from '../../../../design/brand/icon-1024.png';
 import OwnLanguage from '../components/OwnLanguage.astro';
@@ -27,6 +28,15 @@ const locale = localeOf(Astro.currentLocale);
 const { dir, region, script, shared } = TEXTS[locale];
 
 const absolute = (path: string) => new URL(path, Astro.site).href;
+
+const SITE = {
+  '@context': 'https://schema.org',
+  '@type': 'WebSite',
+  name: 'Fairuz',
+  // Should Google keep the first for the singer.
+  alternateName: ['fairuz.app', WORDMARKS.arabic.name],
+  url: absolute('/'),
+};
 
 const cards = import.meta.glob<{ default: ImageMetadata }>('../pictures/card-*.jpg', {
   eager: true,
@@ -73,7 +83,12 @@ const [shown, touchIcon] = await Promise.all([
     ) : (
       <meta name="robots" content="noindex" />
     )}
+    {/* What Google calls the site in its results. It reads that only here, at the root of the domain. */}
+    {page === 'home' && locale === FIRST && (
+      <script is:inline type="application/ld+json" set:html={JSON.stringify(SITE)} />
+    )}
     <meta name="theme-color" content={wall} />
+    <link rel="icon" sizes="96x96" href="/favicon.ico" />
     <link rel="icon" type="image/svg+xml" href={favicon} />
     <link rel="apple-touch-icon" href={touchIcon.src} />
     {/* Before anything is drawn, so that the button does not change its words. See `Download.astro`. An iPad says that it is a Mac. */}
