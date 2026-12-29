@@ -142,6 +142,7 @@ const IN_NEXT: Record<keyof NextOfItemKind, true> = {
   DayView: true,
   work: true,
   standing: true,
+  Look: true,
 };
 const IN_WORK: Record<keyof Work, true> = {
   parts: true,
@@ -250,7 +251,7 @@ function problemsOfNext(what: string, next: unknown): string[] {
         ? []
         : [`\`${name}\` of ${what} has to be a function.`],
     ),
-    ...(['NoteView', 'DayView'] as const).flatMap((name) =>
+    ...(['NoteView', 'DayView', 'Look'] as const).flatMap((name) =>
       given[name] === undefined || isComponent(given[name])
         ? []
         : [`\`${name}\` of ${what} has to be a component.`],

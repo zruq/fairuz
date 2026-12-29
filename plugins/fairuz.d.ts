@@ -905,6 +905,23 @@ declare module 'fairuz/next' {
      * Where a project has several items, Fairuz puts the title of each before it.
      */
     standing?: (data: Data, now: Now) => Standing | null;
+    /**
+     * Draws an item small, as somebody would know it again: its first words, or its shape. It is the
+     * picture over the name of the item on the pages of its project. Without it there is a sheet with
+     * the name and the icon, the same for each item of the kind. One with a `toImage` has that picture
+     * and needs no `Look`.
+     *
+     * It fills a place that is 140 to 330 pixels wide and 134 or 172 high, with a ground of its own.
+     * What is too much for that is cut off, so begin at the top. It is only looked at: nothing in it can
+     * be clicked, and it is not read aloud. The name stands under it, so don't say that again. Like all
+     * that Fairuz shows of a question before it is answered, it gives no answer away.
+     */
+    Look?: ComponentType<LookProps<Data>>;
+  }
+  export interface LookProps<Data extends object = ItemData> {
+    item: Item;
+    /** What is saved. There is no picture of an item with nothing in it. */
+    data: Data;
   }
   /** Of what a view gives to `onReady`. */
   export interface NextOfItemViewHandle {

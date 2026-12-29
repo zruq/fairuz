@@ -1,0 +1,50 @@
+/* An activity from further away: dark, like its picture in Settings, as it is no page to read. */
+.interactive-look {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  overflow: hidden;
+  padding: 18px 20px 42px;
+  background: #17414e;
+  color: #cfe3e8;
+  font-size: 10.5px;
+  line-height: 1.5;
+}
+[data-theme='dark'] .interactive-look {
+  background: #0f262e;
+}
+.interactive-look > :is(b, span) {
+  display: -webkit-box;
+  overflow: hidden;
+  flex-shrink: 0;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+}
+.interactive-look > b {
+  -webkit-line-clamp: 2;
+  color: #fff;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.3;
+}
+/* A slider. */
+.interactive-look > i {
+  position: absolute;
+  height: 3px;
+  border-radius: 2px;
+  background: #3b6b7a;
+  inset-block-end: 24px;
+  inset-inline: 20px;
+}
+.interactive-look > i::after {
+  position: absolute;
+  width: 13px;
+  height: 13px;
+  border-radius: 50%;
+  background: #f3ead3;
+  content: '';
+  inset-block-start: -5px;
+  inset-inline-start: 38%;
+}

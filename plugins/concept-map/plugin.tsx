@@ -1,4 +1,5 @@
 import { definePlugin } from 'fairuz';
+import { MapLook } from './look';
 import { carryOver, type ConceptMap, mapIn, mapMarkdown, topicOf } from './map';
 import { MapView } from './map-view';
 import { showOnMap } from './show';
@@ -19,6 +20,7 @@ export default definePlugin({
       isEmpty: (map: ConceptMap) => mapIn(map).ideas.length === 0,
       hasCover: true,
       carryOver,
+      next: { Look: MapLook },
     },
   },
   tools: {

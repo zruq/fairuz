@@ -1,0 +1,65 @@
+/* What to know first, from further away. Its colours are those of its picture in Settings. */
+.know-first-look {
+  --know-first-look-paper: #fff;
+  --know-first-look-box: #f3dfb8;
+  --know-first-look-word: #6b480d;
+  position: absolute;
+  inset: 0;
+  display: grid;
+  justify-items: center;
+  padding-top: 16px;
+  background: #f2ece1;
+}
+[data-theme='dark'] .know-first-look {
+  --know-first-look-paper: #3a342a;
+  --know-first-look-box: #5c4519;
+  --know-first-look-word: #ecc778;
+  background: #2a261e;
+}
+.know-first-look-page {
+  width: calc(100% - 60px);
+  max-width: 230px;
+  height: 230px;
+  border-radius: 7px 7px 0 0;
+  padding-top: 8px;
+  background: var(--know-first-look-paper);
+}
+/* Wider than the page, as if it were put there. */
+.know-first-look-needs {
+  display: block;
+  border-radius: 7px;
+  margin: 0 -9px 5px;
+  padding: 7px 14px;
+  background: var(--know-first-look-box);
+  color: var(--know-first-look-word);
+  font-size: 10.5px;
+  font-weight: 600;
+  line-height: 1.55;
+}
+.know-first-look-needs > span {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.know-first-look-needs > [data-known] {
+  opacity: 0.55;
+}
+.know-first-look-part {
+  display: flex;
+  gap: 8px;
+  padding: 4px 13px;
+  color: var(--fairuz-text-soft);
+  font-family: var(--fairuz-font-reading);
+  font-size: 9.5px;
+  line-height: 1.4;
+}
+.know-first-look-part > i {
+  min-width: 9px;
+  font-style: normal;
+}
+.know-first-look-part > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

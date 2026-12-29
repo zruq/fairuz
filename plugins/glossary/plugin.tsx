@@ -1,6 +1,7 @@
 import { definePlugin } from 'fairuz';
 import { carryOver } from './carry-over';
 import { GlossaryView } from './glossary-view';
+import { GlossaryLook } from './look';
 import { type Glossary, glossaryMarkdown, termsIn } from './term';
 import { readTerms, saveTerms } from './tools';
 
@@ -18,6 +19,7 @@ export default definePlugin({
       hasCover: true,
       scrolls: true,
       carryOver,
+      next: { Look: GlossaryLook },
     },
   },
   tools: {

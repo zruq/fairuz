@@ -1,5 +1,14 @@
 // @vitest-environment jsdom
-import type { Artifact, Crop, Mistake, ProjectOverview, Resource, Thread } from '@fairuz/contracts';
+import type {
+  Artifact,
+  Crop,
+  Mistake,
+  PluginItem,
+  PluginItemDetail,
+  ProjectOverview,
+  Resource,
+  Thread,
+} from '@fairuz/contracts';
 import { I18nProvider } from '@lingui/react';
 import { QueryClientProvider } from '@tanstack/react-query';
 import {
@@ -10,11 +19,13 @@ import {
   RouterProvider,
   useSearch,
 } from '@tanstack/react-router';
-import { act } from 'react';
+import { act, type ReactNode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vite-plus/test';
 import { i18n } from '../../i18n/i18n.ts';
 import { TAB_PATHS, WorkbenchSearchSchema } from '../../lib/workbench-search.ts';
+import type { Plugin } from '../../plugins/plugin.ts';
+import { replacePlugins } from '../../plugins/plugins.ts';
 import { createAppQueryClient } from '../../state/query-client.ts';
 import { queryKeys } from '../../state/query-keys.ts';
 import { workbenchStore } from '../../state/workbench-store.ts';
@@ -107,6 +118,9 @@ interface Contents {
   chats?: Thread[];
   crops?: Crop[];
   artifacts?: Artifact[];
+  items?: PluginItem[];
+  /** What is in them, by the plugin they are from. */
+  inItems?: Record<string, PluginItemDetail[]>;
   mistakes?: Mistake[];
   overview?: Partial<ProjectOverview>;
 }
@@ -124,7 +138,16 @@ function PageInTab() {
 }
 
 async function show(
-  { files, chats = [], crops = [], artifacts = [], mistakes = [], overview = {} }: Contents,
+  {
+    files,
+    chats = [],
+    crops = [],
+    artifacts = [],
+    items = [],
+    inItems = {},
+    mistakes = [],
+    overview = {},
+  }: Contents,
   address = '/overview?projectId=p',
 ) {
   const queryClient = createAppQueryClient();
@@ -132,7 +155,9 @@ async function show(
   has(queryKeys.resources('p'), files);
   has(queryKeys.threads('p'), chats);
   has(queryKeys.artifacts('p'), artifacts);
-  has(queryKeys.pluginItems('p'), []);
+  has(queryKeys.pluginItems('p'), items);
+  for (const [id, details] of Object.entries(inItems))
+    has(queryKeys.itemsOfPlugin(id, true), details);
   has(queryKeys.notePages('p'), []);
   has(queryKeys.mistakes('p'), mistakes);
   has(queryKeys.crops('p', undefined), crops);
@@ -205,6 +230,32 @@ const FULL: Contents = {
   artifacts: [QUIZ],
   overview: { chats: [{ threadId: 'c1', lastWords: 'Because it fills first', question: null }] },
 };
+
+const MAP = {
+  id: 'm',
+  pluginId: 'maps',
+  kind: 'map',
+  projectId: 'p',
+  title: 'How it hangs together',
+  signs: [],
+  createdAt: '2026-12-24T09:00:00.000Z',
+} as unknown as PluginItem;
+
+/** With a plugin that has maps. Gives the way back. */
+function withMaps(next?: object) {
+  const map = {
+    version: 1,
+    icon: () => null,
+    name: { id: 'Map' },
+    plural: { id: 'Maps' },
+    askForNew: { message: { id: 'Draw a map' } },
+    displayTitle: (one: PluginItem) => one.title,
+    next,
+  };
+  return replacePlugins([
+    { id: 'maps', name: { id: 'Maps' }, items: { map } } as unknown as Plugin,
+  ]);
+}
 
 const at = (section: string) => `/overview?projectId=p&section=${section}`;
 
@@ -281,6 +332,51 @@ describe('a page with all of one kind', () => {
     const days = await show(FULL, at('days'));
     expect(days.words()).toContain('The cardiac cycle');
     expect(days.words()).not.toContain('71');
+  });
+
+  it('shows an item as its plugin draws it, and its name when that does not work', async () => {
+    const logged = vi.spyOn(console, 'error').mockImplementation(() => {});
+    const detail = { item: MAP, data: '{"ideas":["Preload"]}' } as unknown as PluginItemDetail;
+    const lookOf = async (Look: (props: { data: { ideas: string[] } }) => ReactNode) => {
+      const putBack = withMaps({ Look });
+      try {
+        await show({ files: [HEART], items: [MAP], inItems: { maps: [detail] } }, at('aids'));
+        return document.querySelector('.ov-tile-ground')!.textContent;
+      } finally {
+        close();
+        putBack();
+      }
+    };
+    expect(await lookOf(({ data }) => data.ideas.join())).toBe('Preload');
+    expect(logged).not.toHaveBeenCalled();
+    const failing = await lookOf(() => {
+      throw new Error('no such idea');
+    });
+    expect(failing).toBe('How it hangs together');
+    logged.mockRestore();
+  });
+
+  it('shows what an exam asks only once it was begun', async () => {
+    const quiz = (mode: string) =>
+      ({
+        ...QUIZ,
+        payload: {
+          mode,
+          items: [
+            { id: 'q', prompt: 'What closes first?', choices: [{ id: 'a', text: 'The mitral' }] },
+          ],
+        },
+      }) as unknown as Artifact;
+    const looks = async (mode: string, marks: 'answered'[] | null) => {
+      const quizzes = marks ? [{ artifactId: 'quiz', marks, isSubmitted: false }] : [];
+      await show({ files: [HEART], artifacts: [quiz(mode)], overview: { quizzes } }, at('aids'));
+      const text = document.querySelector('.ov-tile-ground')!.textContent;
+      close();
+      return text;
+    };
+    expect(await looks('timed', null)).toBe('1');
+    expect(await looks('timed', ['answered'])).toContain('What closes first?');
+    expect(await looks('practice', null)).toBe('What closes first?The mitral');
   });
 
   it('says how things come there while it has none', async () => {

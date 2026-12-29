@@ -45,6 +45,8 @@ export function createFormat({ language, date, number }: Words) {
   return {
     /** "Fri, Jan 1" */
     day: (day: string) => inUtc(day, { weekday: 'short', day: 'numeric', month: 'short' }),
+    /** "Jan 1" */
+    shortDay: (day: string) => inUtc(day, { day: 'numeric', month: 'short' }),
     /** "Friday, January 1" */
     longDay: (day: string) => inUtc(day, { weekday: 'long', day: 'numeric', month: 'long' }),
     /** "January 2027" */

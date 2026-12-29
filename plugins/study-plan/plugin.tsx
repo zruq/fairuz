@@ -3,6 +3,7 @@ import type { TakenQuiz } from 'fairuz/next';
 import { DayView } from './day-view';
 import type { Now } from './days';
 import { editPlan, planNow } from './edit-plan';
+import { PlanLook } from './look';
 import { planMarkdown } from './markdown';
 import { daysOf, standingOf, withDay } from './on-days';
 import { partOfItem, type Plan } from './plan';
@@ -27,6 +28,7 @@ export default definePlugin({
         changeDay: withDay,
         DayView,
         standing: standingOf,
+        Look: PlanLook,
         work: {
           // What is left out of a plan is no work of theirs, until it is put back.
           parts: (plan: Plan) =>

@@ -16,7 +16,7 @@ import {
   useQuery,
   useQueryClient,
 } from '@tanstack/react-query';
-import { useMemo } from 'react';
+import { useCallback, useMemo } from 'react';
 import { itemDisplayTitle } from '../lib/default-titles.ts';
 import { pictureFile } from '../lib/pictures.ts';
 import type { ItemServer } from '../plugins/items/item-saver.ts';
@@ -97,6 +97,15 @@ export function useItemsOfPlugins(pluginIds: readonly string[]) {
     /** They came, or could not be read. */
     isSettled: queries.every(({ isPending }) => !isPending),
   };
+}
+
+/** An item of a list with what is in it, as it is saved now. Null when it is gone. */
+export function useItemWithData({ id, pluginId }: Pick<PluginItem, 'id' | 'pluginId'>) {
+  const { data, isPending } = useQuery({
+    ...itemsOfPluginQueryOptions(pluginId, true, useRpcReady()),
+    select: useCallback((all: PluginItemDetail[]) => all.find(({ item }) => item.id === id), [id]),
+  });
+  return { detail: data ?? null, isPending };
 }
 
 /** One of those that are loaded, whatever plugin it is from. */

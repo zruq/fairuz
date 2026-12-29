@@ -2,6 +2,7 @@ import { definePlugin } from 'fairuz';
 import { carriedOver } from './carry-over';
 import { type List, listIn } from './list';
 import { ListView } from './list-view';
+import { ListLook } from './look';
 import { marginNotesOf } from './margin-notes';
 import { listMarkdown } from './markdown';
 import { NoteView } from './note-view';
@@ -22,7 +23,7 @@ export default definePlugin({
       scrolls: true,
       carryOver: (now: List, from: List | null, to: List | null) =>
         carriedOver(listIn(now), listIn(from), listIn(to)),
-      next: { marginNotes: marginNotesOf, NoteView },
+      next: { marginNotes: marginNotesOf, NoteView, Look: ListLook },
     },
   },
   tools: {

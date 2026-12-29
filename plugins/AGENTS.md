@@ -679,6 +679,7 @@ In `plugin.json`, an aid can have `next` beside the rest:
 ### Other things that may still change
 
 - `standing` of a kind of item says in a few words how they stand with one, for its project on Projects Home and wherever the project lists it: `{ of: say(words.cards), text: count(words.due, n), dots }`. Return null when there is nothing to say. Never call something known or learned only since an AI says so.
+- `Look` of a kind of item draws one small, for the pages of its project: `Look: ({ data }) => …`. Show what this one is known by, such as its first words or its shape, and not its name, which stands under it. Give it a ground up to the edges with `position: absolute; inset: 0`, and begin at the top, since the rest is cut off. Without it every item has the same sheet with a name on it. One with `toImage` has its picture there already.
 - `PickDay` is a month to pick a day from. Put it into a `Dialog`.
 - `WorkSheets` shows small what a part is worked on in. Give it the part as `work.parts` makes it.
 - `onReady({ next: { handlesTutorChange: true } })` is for a view that says what the tutor changed and has its own **Undo**. Then take back all of it, such as days that came with it, and keep what they did since. Go on saying `true` once they took it back or were fine with it, and keep in the data that they did: with `false` Fairuz offers its own Undo of that change, and what they did since goes. Most views need none of this: Fairuz has an Undo, and shows it again when your view stops.

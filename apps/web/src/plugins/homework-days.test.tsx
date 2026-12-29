@@ -188,6 +188,7 @@ it('is told what is wrong with days before anything runs', () => {
   expect(problem({ days: () => [], DayView: 'x' })).toContain('has to be a component');
   expect(problem({ changeDay: () => ({}) })).toContain('there is nothing to change');
   expect(problem({ DayView: () => null })).toContain('there is nothing to draw');
+  expect(problem({ Look: 'x' })).toContain('has to be a component');
 });
 
 describe('homework among study plans', () => {

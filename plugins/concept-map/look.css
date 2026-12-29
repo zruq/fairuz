@@ -1,0 +1,36 @@
+/* A map from further away. Its colours are those of its picture in Settings. */
+.concept-map-look {
+  --concept-map-look-paper: #fff;
+  --concept-map-look-line: #8fb0ba;
+  --concept-map-look-word: #0b3844;
+  position: absolute;
+  inset: 0;
+  background: #dfeaee;
+}
+[data-theme='dark'] .concept-map-look {
+  --concept-map-look-paper: #2d3b40;
+  --concept-map-look-line: #5b7781;
+  --concept-map-look-word: #c7eef7;
+  background: #1e292d;
+}
+.concept-map-look > svg {
+  width: 100%;
+  height: 100%;
+}
+.concept-map-look path {
+  fill: none;
+  stroke: var(--concept-map-look-line);
+  stroke-width: 1.5;
+  stroke-linecap: round;
+}
+.concept-map-look rect {
+  fill: var(--concept-map-look-paper);
+}
+.concept-map-look text {
+  dominant-baseline: central;
+  fill: var(--concept-map-look-word);
+  font-family: var(--fairuz-font-reading);
+  font-size: 14px;
+  font-weight: 500;
+  text-anchor: middle;
+}

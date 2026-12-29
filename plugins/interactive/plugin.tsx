@@ -1,4 +1,5 @@
 import { definePlugin } from 'fairuz';
+import { PageLook } from './look';
 import { describePage, keepWhatWasSaved, readPage } from './page-data';
 import { change, make, read, tryIt } from './page-tools';
 import { PageView } from './page-view';
@@ -21,6 +22,7 @@ export default definePlugin({
           const { about } = readPage(data) ?? {};
           return about ? [{ id: 'about', ...about, place: about.passage }] : [];
         },
+        Look: PageLook,
       },
       hasCover: true,
       carryOver: keepWhatWasSaved,
