@@ -2,6 +2,8 @@
 
 Checked on 2026-12-25. The logo is drawn by the page (`components/Mark.astro`) and is not in the picture files, except in `card-*.jpg`.
 
+The page `/pictures/` shows all of these paintings and the museums that have them, and a page of each book. The build stops when a painting is missing there.
+
 `scripts/cut-pictures.ts` cuts the files here out of larger originals, which are not in the repository. It holds the exact cut of each; to make them again, download the originals below under the names it uses.
 
 ## Paintings
@@ -24,6 +26,7 @@ Checked on 2026-12-25. The logo is drawn by the page (`components/Mark.astro`) a
 | `schoolmistress` | Jean Siméon Chardin, _The Little Schoolmistress_, after 1740. Edges trimmed                                                                                            | National Gallery of Art, Washington, 1937.1.91                        | <https://commons.wikimedia.org/wiki/File:Jean_Siméon_Chardin,_The_Little_Schoolmistress,_after_1740,_NGA_98.jpg>                                                                                              | CC0                                  |
 | `letter`         | Mary Cassatt, _The Letter_, 1890–91. The paper around the print trimmed                                                                                                | The Art Institute of Chicago, 1932.1282                               | <https://www.artic.edu/artworks/13508>, 2068 by 3000, the largest they give out                                                                                                                               | CC0                                  |
 | `curiosity`      | Gerard ter Borch the Younger, _Curiosity_, about 1660–62. Cropped to the table and those around it, **made lighter (gamma 1.18)**, because it is very dark on a screen | The Metropolitan Museum of Art, 49.7.38                               | <https://www.metmuseum.org/art/collection/search/435714>, looked up on 2026-12-27                                                                                                                             | CC0                                  |
+| `visitor`        | Edgar Degas, _Mary Cassatt at the Louvre: The Paintings Gallery_, 1885. Pastel over a print. The whole sheet                                                           | The Art Institute of Chicago, 1949.515                                | <https://commons.wikimedia.org/wiki/File:Degas_-_Mary_Cassatt_at_the_Louvre_The_Paintings_Gallery,_1949.515.jpg>, 930 by 2250, from <https://www.artic.edu/artworks/111902>                                   | Public domain, checked on 2026-12-29 |
 
 `card-*.jpg`, the pictures for shared links in each language, are drawn by `scripts/draw-card.ts` from the Fragonard, the logo and the headline.
 

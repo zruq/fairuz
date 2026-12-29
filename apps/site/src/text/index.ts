@@ -18,16 +18,16 @@ export const FIRST: Locale = 'en';
 export const localeOf = (locale: string | undefined) => (locale ?? FIRST) as Locale;
 export const textIn = (locale: string | undefined): SiteText => TEXTS[localeOf(locale)];
 
-/** Pages of nothing but words, all made by `[page].astro`. */
-export type PlainPage = keyof SiteText['pages'];
-export const PLAIN_PAGES = Object.keys(en.pages) as PlainPage[];
+/** Each is also the id of its room on the page of the pictures. */
+export type MuseumId = keyof SiteText['pictures']['museums'];
+export type { Label } from './en.ts';
 
 /** Each is also the address of the page, except the first. */
 export type PageName =
   | 'home'
   | 'get-started'
+  | 'pictures'
   | 'plugins'
   | 'privacy'
   | 'questions'
-  | 'take-part'
-  | PlainPage;
+  | 'take-part';

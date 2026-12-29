@@ -9,14 +9,20 @@ import emirPhone from './emir-phone.jpg';
 import emir from './emir.jpg';
 import euclid from './euclid.jpg';
 import fragonard from './fragonard.jpg';
+import hand from './hand-222.jpg';
+import ladder from './ladder.jpg';
 import letter from './letter.jpg';
 import nobleman from './nobleman.jpg';
+import quixote from './quixote-7.jpg';
+import rihla from './rihla-12.jpg';
 import school from './school.jpg';
 import schoolmistress from './schoolmistress.jpg';
 import scroll from './scroll.jpg';
 import shelvesPhone from './shelves-phone.jpg';
 import shelves from './shelves.jpg';
 import student from './student.jpg';
+import visitor from './visitor.jpg';
+import young from './young-317.jpg';
 
 export interface Painting {
   src: ImageMetadata;
@@ -24,7 +30,7 @@ export interface Painting {
   phone?: ImageMetadata;
   /** Its average color, which is there before the picture is. */
   ground: string;
-  /** At the museum that has it, or where the file is from. */
+  /** Its page at the museum that has it. */
   href?: string;
 }
 
@@ -52,7 +58,7 @@ export const PAINTINGS = {
   astronomer: {
     src: astronomer,
     ground: '#3d3a24',
-    href: 'https://commons.wikimedia.org/wiki/File:Johannes_Vermeer_-_The_Astronomer_-_1668.jpg',
+    href: 'https://collections.louvre.fr/en/ark:/53355/cl010064324',
   },
   babel: {
     src: babel,
@@ -89,7 +95,7 @@ export const PAINTINGS = {
   student: {
     src: student,
     ground: '#1b1a14',
-    href: 'https://commons.wikimedia.org/wiki/File:The_Sleeping_Student_(Constantin_Verhout)_-_Nationalmuseum_-_17680.tif',
+    href: 'https://collection.nationalmuseum.se/en/collection/item/17680/',
   },
   nobleman: {
     src: nobleman,
@@ -99,7 +105,7 @@ export const PAINTINGS = {
   schoolmistress: {
     src: schoolmistress,
     ground: '#5e5039',
-    href: 'https://purl.org/nga/collection/artobject/98',
+    href: 'https://www.nga.gov/artworks/98-little-schoolmistress',
   },
   curiosity: {
     src: curiosity,
@@ -111,5 +117,37 @@ export const PAINTINGS = {
     ground: '#8d8983',
     href: 'https://www.artic.edu/artworks/13508',
   },
+  visitor: {
+    src: visitor,
+    ground: '#8b755e',
+    href: 'https://www.artic.edu/artworks/111902',
+  },
 } satisfies Record<string, Painting>;
 export type PaintingName = keyof typeof PAINTINGS;
+
+/** What is open in the windows of the app: one page of each, and where all of it can be read. */
+export const BOOKS = {
+  rihla: {
+    src: rihla,
+    ground: '#fdfdfb',
+    href: 'https://archive.org/details/voyagestextearab01ibnb',
+  },
+  quixote: {
+    src: quixote,
+    ground: '#fbfaf6',
+    href: 'https://archive.org/details/ingeniousgentlem01cerv',
+  },
+  young: {
+    src: young,
+    ground: '#fbfaf6',
+    href: 'https://archive.org/details/manualofastronom00younrich',
+  },
+  gray: {
+    src: hand,
+    ground: '#ece6cf',
+    href: 'https://archive.org/details/anatomyofhumanbo1918gray',
+  },
+  /** No book, and made for the site. */
+  ladder: { src: ladder, ground: '#f7f8f6' },
+} satisfies Record<string, Painting>;
+export type BookName = keyof typeof BOOKS;

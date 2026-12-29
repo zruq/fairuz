@@ -1,0 +1,131 @@
+---
+import Foot from '../../components/Foot.astro';
+import Header from '../../components/Header.astro';
+import Hung from '../../components/Hung.astro';
+import Painting from '../../components/Painting.astro';
+import Page from '../../layouts/Page.astro';
+import { languagePaths } from '../../paths.ts';
+import { type BookName, BOOKS, PAINTINGS, type PaintingName } from '../../pictures/index.ts';
+import { type MuseumId, textIn } from '../../text/index.ts';
+import '../../styles/pictures.css';
+
+/** All paintings of the site, in a room for each museum that has some, and the books after them. */
+export const getStaticPaths = () => languagePaths();
+
+/** The rooms that are beside each other, from the left in a language that is read from there. */
+const ROWS: Partial<Record<MuseumId, PaintingName[]>>[] = [
+  { 'new-york': ['scroll', 'buffalo', 'curiosity', 'school', 'clock', 'nobleman'] },
+  { washington: ['fragonard', 'schoolmistress'] },
+  { chicago: ['letter', 'visitor'], cleveland: ['shelves'] },
+  { paris: ['astronomer'], amsterdam: ['chair'], stockholm: ['student'] },
+  { vienna: ['babel'], vatican: ['euclid'] },
+  { 'abu-dhabi': ['emir'] },
+];
+
+const hung = ROWS.flatMap((row) => Object.values(row).flat());
+const missing = Object.keys(PAINTINGS).filter((name) => !hung.includes(name as PaintingName));
+if (missing.length > 0) throw new Error(`Not on the page of the pictures: ${missing.join(', ')}`);
+
+const { pictures } = textIn(Astro.currentLocale);
+const { museums, works, books } = pictures;
+const rows = ROWS.map((row) => Object.entries(row) as [MuseumId, PaintingName[]][]);
+const pages = Object.keys(BOOKS) as BookName[];
+const allBooks: { src: ImageMetadata }[] = Object.values(BOOKS);
+
+const ratioOf = ({ src }: { src: ImageMetadata }) => src.width / src.height;
+const ratioOfAll = (all: { src: ImageMetadata }[]) =>
+  all.reduce((sum, each) => sum + ratioOf(each), 0);
+
+/**
+ * All in a line are equally high, see `pictures.css`. What is in one long line on a wide screen is in
+ * shorter ones on a smaller one, and a phone has two in a line, unless they are wide.
+ */
+function sizesIn(row: { src: ImageMetadata }[], room: { src: ImageMetadata }[], lines = 1) {
+  const line = ratioOfAll(row) / lines;
+  const share = (of: number) => (each: { src: ImageMetadata }) =>
+    `${Math.min(90, Math.ceil((ratioOf(each) / of) * 88))}vw`;
+  const [wide, middle] = [share(line), share(line > 3 ? Math.min(ratioOfAll(room), 2) : line)];
+  const small = ratioOfAll(room) / room.length > 1 || room.length === 1 ? () => '90vw' : share(1.1);
+  return (each: { src: ImageMetadata }) =>
+    `(max-width: 719px) ${small(each)}, (max-width: 1099px) ${middle(each)}, ${wide(each)}`;
+}
+---
+
+<Page
+  title={pictures.title}
+  description={pictures.description}
+  page="pictures"
+  wall="#bce2e6"
+  class="pictures"
+>
+  <main>
+    <section class="room entrance">
+      <div class="entrance-words">
+        <Header />
+        <h1>{pictures.heading}</h1>
+        <p class="lead">{pictures.lead}</p>
+        <nav aria-label={pictures.rooms}>
+          {rows.flat().map(([id]) => (
+            <a href={`#${id}`}>{museums[id][0]}</a>
+          ))}
+          <a href="#books">{books.name}</a>
+        </nav>
+      </div>
+      <Painting
+        painting={PAINTINGS.visitor}
+        sizes="(max-width: 719px) 100vw, min(41.4vh, 38vw)"
+        alt={pictures.painting}
+        label={pictures.label}
+        isSigned
+        isFirst
+      />
+    </section>
+
+    {rows.map((row) => {
+      const inRow = row.flatMap(([, names]) => names.map((name) => PAINTINGS[name]));
+      return (
+        <div class="rooms">
+          {row.map(([id, names]) => {
+            const inRoom = names.map((name) => PAINTINGS[name]);
+            const sizes = sizesIn(inRow, inRoom, names.length > 3 ? 2 : 1);
+            const [city, museum] = museums[id];
+            return (
+              <section
+                class="room"
+                id={id}
+                style={`--sum:${ratioOfAll(inRoom).toFixed(4)};--gaps:${names.length - 1}`}
+              >
+                <h2>{city}</h2>
+                <p>{museum}</p>
+                <div class="hang">
+                  {names.map((name) => (
+                    <Hung
+                      picture={PAINTINGS[name]}
+                      label={works[name]}
+                      sizes={sizes(PAINTINGS[name])}
+                    />
+                  ))}
+                </div>
+              </section>
+            );
+          })}
+        </div>
+      );
+    })}
+
+    <section class="room books" id="books">
+      <h2>{books.title}</h2>
+      <p>{books.body}</p>
+      <div class="hang">
+        {pages.map((name) => (
+          <Hung
+            picture={BOOKS[name]}
+            label={books.list[name]}
+            sizes={sizesIn(allBooks, allBooks)(BOOKS[name])}
+          />
+        ))}
+      </div>
+    </section>
+  </main>
+  <Foot page="pictures" />
+</Page>

@@ -1,5 +1,5 @@
 import type { ItemId } from '../book/arm.ts';
-import type { PaintingName } from '../pictures/index.ts';
+import type { BookName, PaintingName } from '../pictures/index.ts';
 import {
   CONTACT,
   download,
@@ -22,6 +22,8 @@ export interface Way {
   steps: Step[];
 }
 export type Part = [title: string, words: string];
+/** What stands under a picture on the page where all of them hang, and what is read out for it. */
+export type Label = [maker: string, title: string, when: string, shows: string];
 /** A word in a glossary. `[[month|months]]` leads to another one. */
 export interface Word {
   name: string;
@@ -1580,40 +1582,175 @@ export const en = {
     },
   },
 
-  /**
-   * Pages of nothing but words: a heading, and parts with one each. An id is for a link to that part.
-   * Links inside the site are written `page:get-started`, and get the address for their language.
-   */
-  pages: {
-    pictures: {
-      title: 'Where the pictures hang',
-      description: 'The paintings on this website, and the museums that have them.',
-      heading: 'Where the pictures hang',
-      parts: {},
+  /** The page where all paintings hang, sorted by the museum that has them. */
+  pictures: {
+    title: 'Where the pictures hang',
+    description:
+      'All paintings on this website, with the museums that have them, from New York to Abu Dhabi. And the old books that are open in it.',
+    heading: 'Where the pictures hang',
+    lead: 'All the paintings on this site are real. These are the museums that have them.',
+    /** Read out for the list of all cities. */
+    rooms: 'Rooms',
+    painting:
+      'A pastel, seen through a door with a frame of marble. A woman in brown has her back to us. She leans on her umbrella and looks at paintings in golden frames. In front of her sits another woman with an open guidebook.',
+    label:
+      'Edgar Degas, <cite>Mary Cassatt at the Louvre: The Paintings Gallery</cite>, 1885. One looks at the pictures, the other looks them up.',
+    museums: {
+      'new-york': ['New York', 'The Metropolitan Museum of Art'],
+      washington: ['Washington', 'National Gallery of Art'],
+      chicago: ['Chicago', 'The Art Institute of Chicago'],
+      cleveland: ['Cleveland', 'The Cleveland Museum of Art'],
+      paris: ['Paris', 'Musée du Louvre'],
+      amsterdam: ['Amsterdam', 'Van Gogh Museum'],
+      stockholm: ['Stockholm', 'Nationalmuseum'],
+      vienna: ['Vienna', 'Kunsthistorisches Museum'],
+      vatican: ['Vatican City', 'Vatican Museums'],
+      'abu-dhabi': ['Abu Dhabi', 'Louvre Abu Dhabi'],
+    } satisfies Record<string, [city: string, museum: string]>,
+    /** Without Fairuz in them, so what is read out for them differs from the other pages. */
+    works: {
+      fragonard: [
+        'Jean-Honoré Fragonard',
+        'Young Girl Reading',
+        'About 1769',
+        'A girl in a yellow dress, seen from the side, reads a small book that she holds in one hand.',
+      ],
+      scroll: [
+        'Unknown artist',
+        'Reading a Sutra by Moonlight',
+        'China, about 1332',
+        'A tall scroll in gray ink. Far below five short columns of writing, an old monk sits bent over a sheet that he holds close to his face.',
+      ],
+      euclid: [
+        'Raphael',
+        'The School of Athens',
+        'About 1510, detail',
+        'A bald man bends down and draws with compasses on a small slate, and his pupils lean over to see.',
+      ],
+      buffalo: [
+        'Totoya Hokkei',
+        'Chinese Sage Reading While Riding on a Buffalo',
+        'About 1820',
+        'An old man in a blue hat smiles at his book while he sits sideways on a dark buffalo.',
+      ],
+      astronomer: [
+        'Johannes Vermeer',
+        'The Astronomer',
+        '1668',
+        'A man at a table by a window leans forward to put his hand on a globe of the stars.',
+      ],
+      babel: [
+        'Pieter Bruegel',
+        'The Tower of Babel',
+        '1563',
+        'A huge round tower, higher than the clouds and still being built, between a city and a harbor.',
+      ],
+      clock: [
+        'Farrukh ibn Abd al-Latif',
+        'The Elephant Clock',
+        '1315',
+        'A tall clock on the back of an elephant, with a bird on top, a man, a falcon, two dragons, and a driver with an axe.',
+      ],
+      shelves: [
+        'Yi Taek-gyun',
+        'Books and Scholars’ Accoutrements',
+        'Korea, late 1800s, detail',
+        'Tall bookshelves, filled with stacks of books and here and there a vase or a teapot.',
+      ],
+      school: [
+        'Shaikh Zada',
+        'Laila and Majnun in School',
+        'Herat, 1524 or 1525, detail',
+        'A busy school. Pupils sit on carpets with books around a white-bearded teacher, and one of them is asleep.',
+      ],
+      emir: [
+        'Osman Hamdi Bey',
+        'A Young Emir Studying',
+        '1878',
+        'A young man in a bright green robe and a turban lies on his front on a carpet and reads a large book, with his chin on his hand.',
+      ],
+      chair: [
+        'Vincent van Gogh',
+        'Gauguin’s Chair',
+        '1888',
+        'An empty armchair at night. On the seat are two books and a lit candle.',
+      ],
+      student: [
+        'Constantin Verhout',
+        'The Sleeping Student',
+        '1663',
+        'A student in a hat, asleep in his chair behind a tower of old books.',
+      ],
+      nobleman: [
+        'Unknown artist',
+        'A Nobleman Reading',
+        'India, about 1750 to 1775',
+        'A man with a mustache and a white turban sits upright and holds up an open book.',
+      ],
+      schoolmistress: [
+        'Jean Siméon Chardin',
+        'The Little Schoolmistress',
+        'After 1740',
+        'A girl in a blue dress points at a line in a book with a long pin. A small child beside her has a finger on the same page.',
+      ],
+      letter: [
+        'Mary Cassatt',
+        'The Letter',
+        '1890–91',
+        'A woman in a dark blue dress sits at an open desk and holds an envelope to her lips to seal it.',
+      ],
+      curiosity: [
+        'Gerard ter Borch',
+        'Curiosity',
+        'About 1660, detail',
+        'A young woman writes a letter at a table. Another one leans on her chair and reads along, a third looks at us, and a small dog on a stool watches.',
+      ],
+      visitor: [
+        'Edgar Degas',
+        'Mary Cassatt at the Louvre: The Paintings Gallery',
+        '1885',
+        'Seen through a door, a woman from behind, who leans on her umbrella and looks at paintings. Another one sits in front of her with an open guidebook.',
+      ],
+    } satisfies Record<PaintingName, Label>,
+    books: {
+      /** In the list of all rooms. */
+      name: 'The books',
+      title: 'The books are real too.',
+      body: 'What is open in the app on this site was printed between 1853 and 1918. You can read all of it at the Internet Archive, for free.',
+      list: {
+        rihla: [
+          'Ibn Battuta',
+          'Voyages d’Ibn Batoutah',
+          'Volume 1, Paris, 1853',
+          'A printed page in Arabic, with the number 12.',
+        ],
+        quixote: [
+          'Miguel de Cervantes',
+          'Don Quixote',
+          'Volume 1, translated by John Ormsby, 1896',
+          'The printed page on which chapter 2 begins.',
+        ],
+        young: [
+          'Charles A. Young',
+          'Manual of Astronomy',
+          '1902',
+          'A printed page about the planets, with a drawing of the loops that Jupiter makes in the sky.',
+        ],
+        gray: [
+          'Henry Gray',
+          'Anatomy of the Human Body',
+          '1918',
+          'A printed page with a large drawing of the bones of a hand.',
+        ],
+        ladder: [
+          'A pupil who doesn’t exist',
+          'How high does the ladder reach?',
+          'Made for this site, mistake included',
+          'A sheet of squared paper with a ladder against a wall, and a calculation beside it.',
+        ],
+      } satisfies Record<BookName, Label>,
     },
   },
-  /** The work, and who has it. */
-  owners: {
-    fragonard: ['Young Girl Reading', 'National Gallery of Art, Washington'],
-    scroll: ['Reading a Sutra by Moonlight', 'The Metropolitan Museum of Art, New York'],
-    euclid: ['The School of Athens', 'Vatican Museums'],
-    buffalo: [
-      'Chinese Sage Reading While Riding on a Buffalo',
-      'The Metropolitan Museum of Art, New York',
-    ],
-    astronomer: ['The Astronomer', 'Musée du Louvre, Paris'],
-    babel: ['The Tower of Babel', 'Kunsthistorisches Museum, Vienna'],
-    clock: ['The Elephant Clock', 'The Metropolitan Museum of Art, New York'],
-    shelves: ['Books and Scholars’ Accoutrements', 'The Cleveland Museum of Art'],
-    school: ['Laila and Majnun in School', 'The Metropolitan Museum of Art, New York'],
-    emir: ['A Young Emir Studying', 'Louvre Abu Dhabi'],
-    chair: ['Gauguin’s Chair', 'Van Gogh Museum, Amsterdam'],
-    student: ['The Sleeping Student', 'Nationalmuseum, Stockholm'],
-    nobleman: ['A Nobleman Reading', 'The Metropolitan Museum of Art, New York'],
-    schoolmistress: ['The Little Schoolmistress', 'National Gallery of Art, Washington'],
-    letter: ['The Letter', 'The Art Institute of Chicago'],
-    curiosity: ['Curiosity', 'The Metropolitan Museum of Art, New York'],
-  } satisfies Record<PaintingName, [work: string, owner: string]>,
   notFound: {
     title: 'Nothing on this page',
     description: 'There is no page at this address.',

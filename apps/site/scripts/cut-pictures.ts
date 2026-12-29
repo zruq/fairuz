@@ -78,6 +78,7 @@ const PAINTINGS: Record<string, Cut> = {
     width: 2600,
   },
   letter: { from: 'cassatt-the-letter.jpg', box: [358, 338, 1450, 2230] },
+  visitor: { from: 'degas-mary-cassatt-at-the-louvre.jpg' },
 };
 
 const [folder, ...only] = process.argv.slice(2);

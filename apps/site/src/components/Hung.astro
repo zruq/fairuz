@@ -1,0 +1,35 @@
+---
+import type { Painting } from '../pictures/index.ts';
+import type { Label } from '../text/index.ts';
+import Picture from './Picture.astro';
+
+/** A picture as it hangs in a museum: nothing in it that is not its own, and a label under it. */
+interface Props {
+  picture: Painting;
+  label: Label;
+  sizes: string;
+}
+
+const { picture, label, sizes } = Astro.props;
+const { src, ground, href } = picture;
+const [maker, title, when, shows] = label;
+---
+
+<figure class="hung" style={`--ratio:${(src.width / src.height).toFixed(4)}`}>
+  <div class="wall-space" style={`--ground:${ground}`}>
+    <Picture {src} {sizes} alt={shows} />
+  </div>
+  <figcaption>
+    <b>{maker}</b>
+    {href ? (
+      <a href={href}>
+        <cite>{title}</cite>
+      </a>
+    ) : (
+      <span>
+        <cite>{title}</cite>
+      </span>
+    )}
+    <small set:html={when} />
+  </figcaption>
+</figure>

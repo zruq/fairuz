@@ -1,0 +1,272 @@
+/* The page of the pictures: a door into a museum, a room for each museum, and the books after them. */
+.pictures {
+  --wall: #bce2e6;
+  --ink: #0b3844;
+  --tall: max(100svh, 640px);
+  /* The painting at the entrance is 930 by 2250, and as high as the screen where there is room. */
+  --door: min(var(--tall) * 0.4133, 38vw);
+  /* How long the longer line of the headline is in that language, in `em`, and a little. */
+  --long: 6.3;
+  /* Between two pictures, and between a picture and the wall of the next room. */
+  --gap: clamp(20px, 2.6vw, 52px);
+}
+.pictures:lang(fr) {
+  --long: 5.3;
+}
+.pictures:lang(ar) {
+  --long: 6;
+}
+/* As on the first page: the blank before large letters, so that they stand at the edge of the text. */
+.pictures :is(h1, h2) {
+  margin-inline-start: -0.04em;
+}
+.pictures:lang(ar) h1 {
+  margin-inline-start: -0.055em;
+}
+.pictures:lang(ar) h2 {
+  margin-inline-start: -0.035em;
+}
+
+/* The entrance ----------------------------------------------------------------------------------- */
+.entrance {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) var(--door);
+}
+.entrance-words {
+  container-type: inline-size;
+  display: flex;
+  flex-direction: column;
+  padding-block: clamp(18px, 3vh, 32px) clamp(20px, 3.4vh, 40px);
+  padding-inline: var(--pad) clamp(28px, 4vw, 80px);
+}
+.entrance h1 {
+  max-width: calc(var(--long) * 1em);
+  margin-top: auto;
+  padding-top: 0.2em;
+  font-size: min(100cqi / var(--long), var(--tall) * 0.24);
+}
+.entrance .lead {
+  max-width: 27em;
+  margin-top: 1.3em;
+  font-size: clamp(1.125rem, 1.5vw, 1.75rem);
+  line-height: calc(1.38 * var(--leading));
+  text-wrap: balance;
+}
+.entrance nav {
+  flex-wrap: wrap;
+  gap: 0.4rem 1.5rem;
+  max-width: 44rem;
+  margin-top: auto;
+  padding-top: clamp(28px, 4vh, 56px);
+  font-size: 1.0625rem;
+}
+
+/* The rooms -------------------------------------------------------------------------------------- */
+.rooms {
+  display: flex;
+}
+/* What pictures leave of a row is shared by how wide they are for their height, which `--sum` and
+   `--ratio` say. So all in a row are equally high, also in rooms that are beside each other. */
+.rooms > .room {
+  --from: var(--gap);
+  --to: var(--gap);
+
+  flex: var(--sum) 1 calc(var(--from) + var(--to) + var(--gaps) * var(--gap));
+  min-width: 0;
+  padding-inline: var(--from) var(--to);
+}
+.rooms > :first-child {
+  --from: var(--pad);
+}
+.rooms > :last-child {
+  --to: var(--pad);
+}
+.rooms > .room,
+.books {
+  padding-block: clamp(48px, 5vw, 96px) clamp(52px, 5.4vw, 104px);
+}
+.rooms h2 {
+  font-size: clamp(2.125rem, 4vw, 5rem);
+}
+.rooms h2 + p {
+  margin-top: 0.35em;
+}
+.hang {
+  display: flex;
+  flex-wrap: wrap;
+  gap: clamp(36px, 3.6vw, 64px) var(--gap);
+  margin-top: clamp(24px, 2.6vw, 48px);
+}
+/* No row is higher than the screen. */
+.rooms .hang {
+  max-width: calc(var(--sum) * 86svh + var(--gaps) * var(--gap));
+}
+.hung {
+  position: relative;
+  /* A line has as many as fit at this height, and grows until it is full. Below 1, one that is alone
+     would leave a part of it empty. */
+  flex: calc(var(--ratio) * 100) 1 calc(var(--ratio) * var(--low, 0px));
+  min-width: 0;
+}
+.hung figcaption {
+  display: grid;
+  justify-items: start;
+  gap: 0.15rem;
+  margin-top: 0.9rem;
+  font-size: 1rem;
+  line-height: calc(1.35 * var(--leading));
+  text-wrap: balance;
+}
+.hung b {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 1.125rem;
+  line-height: calc(1.15 * var(--leading));
+}
+.hung small {
+  color: color-mix(in srgb, var(--ink) 84%, var(--wall));
+  font-size: 1em;
+}
+/* The picture leads there too. */
+.hung a::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+}
+.hung a:focus-visible {
+  outline: none;
+}
+.hung a:focus-visible::after {
+  outline: 3px solid var(--ink);
+  outline-offset: 6px;
+}
+
+#new-york {
+  --wall: #22315f;
+  --ink: #f6ead2;
+}
+/* Three in a line, and two lines of nearly the same height. */
+#new-york .hang {
+  --low: 30vw;
+
+  max-width: calc(var(--sum) / 2 * 86svh + 2 * var(--gap));
+}
+#washington {
+  --wall: #cbbfe3;
+  --ink: #2a1a3a;
+}
+#chicago {
+  --wall: #9dc7e9;
+  --ink: #10264b;
+}
+#cleveland {
+  --wall: #c3d79a;
+  --ink: #1d2c17;
+}
+#paris {
+  --wall: #f1ca4e;
+  --ink: #2b1b12;
+}
+#amsterdam {
+  --wall: #2c4a37;
+  --ink: #f6e9b4;
+}
+#stockholm {
+  --wall: #1b1a14;
+  --ink: #efe6c8;
+}
+#vienna {
+  --wall: #e8704a;
+  --ink: #2c0f10;
+}
+#vatican {
+  --wall: #9cc6dc;
+  --ink: #15283a;
+}
+#abu-dhabi {
+  --wall: #f0cfd0;
+  --ink: #2a1a2c;
+}
+
+/* The books -------------------------------------------------------------------------------------- */
+.books {
+  --wall: #221d2b;
+  --ink: #e9ddc9;
+
+  padding-inline: var(--pad);
+}
+.books h2 {
+  font-size: clamp(2.25rem, 5vw, 6rem);
+}
+.books h2 + p {
+  max-width: 30em;
+  margin-top: 1em;
+  text-wrap: balance;
+}
+
+.pictures > .foot {
+  padding-inline: var(--pad);
+}
+
+@media (min-width: 1800px) {
+  .hung figcaption {
+    font-size: 1.125rem;
+  }
+  .hung b {
+    font-size: 1.3125rem;
+  }
+}
+/* Two pictures beside a wide one would be too small there, and so would all books in one line. The page
+   has the same width for its `sizes`. */
+@media (max-width: 1099.98px) {
+  .rooms:has(> #chicago) {
+    display: block;
+  }
+  .rooms > :is(#chicago, #cleveland) {
+    --from: var(--pad);
+    --to: var(--pad);
+  }
+  .books .hang {
+    --low: 33vw;
+  }
+}
+/* One room under the other, with two pictures in a line. */
+@media (max-width: 719.98px) {
+  .entrance {
+    display: block;
+  }
+  .entrance-words {
+    padding: 18px var(--pad) 32px;
+  }
+  .entrance h1 {
+    margin-top: clamp(28px, 8vw, 60px);
+    padding-top: 0;
+  }
+  .entrance nav {
+    margin-top: 0;
+    gap: 0.6rem 1.3rem;
+  }
+  /* From above her hat to the book of the other one. */
+  .entrance .painting {
+    grid-template-rows: 100%;
+    height: 148vw;
+    overflow: hidden;
+  }
+  .rooms {
+    display: block;
+  }
+  .rooms > .room {
+    --from: var(--pad);
+    --to: var(--pad);
+  }
+  .rooms .hang,
+  .books .hang,
+  #new-york .hang {
+    --low: 46vw;
+
+    max-width: none;
+  }
+  .hung figcaption {
+    font-size: 0.9375rem;
+  }
+}
