@@ -49,12 +49,14 @@ function readPackage(dir: string): LicensedPackage & { version: string } {
 }
 
 const byLicense = JSON.parse(
-  execSync('pnpm licenses list --prod --json', {
+  // Without `--recursive`, pnpm looks only at the root, which has nothing for production.
+  execSync('pnpm licenses list --recursive --prod --json', {
     cwd: repoRoot,
     encoding: 'utf8',
     maxBuffer: 64 * 1024 * 1024,
   }),
 ) as Record<string, LicensedPackage[]>;
+if (Object.keys(byLicense).length === 0) throw new Error('pnpm listed no licenses');
 
 const packages = [
   ...Object.values(byLicense).flat(),

@@ -1337,7 +1337,7 @@ export const ar: SiteText = {
         ['خذ الكود.', 'تحتاج هنا إلى <a href="https://git-scm.com">Git</a>.', LINES.clone],
         [
           'ثبّت ما تحتاج إليه.',
-          'باستخدام <a href="https://nodejs.org">Node.js</a> 26.15.1 أو أحدث، و<a href="https://pnpm.io">pnpm</a> 10.',
+          'باستخدام <a href="https://nodejs.org">Node.js</a> 26.15.1 أو أحدث، و<a href="https://pnpm.io">pnpm</a> 12.',
           LINES.install,
         ],
         [

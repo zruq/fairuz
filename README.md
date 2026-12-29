@@ -59,7 +59,7 @@ You can save the notes and chats of a project as Markdown, or everything you hav
 
 ## Build it yourself
 
-You need [Node.js](https://nodejs.org) 26.15.1 or later and [pnpm](https://pnpm.io) 10.
+You need [Node.js](https://nodejs.org) 26.15.1 or later and [pnpm](https://pnpm.io) 12.
 
 ```sh
 git clone https://github.com/zruq/fairuz.git

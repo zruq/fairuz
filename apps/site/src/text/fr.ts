@@ -1491,7 +1491,7 @@ export const fr: SiteText = {
         ],
         [
           'Installez ce qu’il lui faut.',
-          'Avec <a href="https://nodejs.org">Node.js</a> 26.15.1 ou plus récent, et <a href="https://pnpm.io">pnpm</a> 10.',
+          'Avec <a href="https://nodejs.org">Node.js</a> 26.15.1 ou plus récent, et <a href="https://pnpm.io">pnpm</a> 12.',
           LINES.install,
         ],
         [

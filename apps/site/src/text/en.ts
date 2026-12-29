@@ -1543,7 +1543,7 @@ export const en = {
         ['Get the code.', 'You need <a href="https://git-scm.com">Git</a> for this.', LINES.clone],
         [
           'Get what it’s made with.',
-          'With <a href="https://nodejs.org">Node.js</a> 26.15.1 or later, and <a href="https://pnpm.io">pnpm</a> 10.',
+          'With <a href="https://nodejs.org">Node.js</a> 26.15.1 or later, and <a href="https://pnpm.io">pnpm</a> 12.',
           LINES.install,
         ],
         [

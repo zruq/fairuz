@@ -16,7 +16,7 @@ You may write code with an AI. Let it read [`AGENTS.md`](AGENTS.md) first, and r
 
 ## Run it
 
-You need [Node.js](https://nodejs.org) 26.15.1 or later and [pnpm](https://pnpm.io) 10.
+You need [Node.js](https://nodejs.org) 26.15.1 or later and [pnpm](https://pnpm.io) 12.
 
 ```sh
 git clone https://github.com/zruq/fairuz.git

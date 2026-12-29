@@ -26,6 +26,11 @@ overrides:
   svgo>css-select: ^7.0.0
   svgo>css-what: ^8.1.0
 
+# pnpm stops at a script of a package that is not named here.
+allowBuilds:
+  # For Squirrel installers, which Fairuz does not make.
+  electron-winstaller: false
+
 patchedDependencies:
   # It has the names that a later Excalidraw gives the ends of lines in ER diagrams. 0.18.1 draws a
   # plain arrow for those, so “one to many” would be lost.
