@@ -256,6 +256,10 @@ export const inSection = (things: readonly Thing[], section: ThingSection): Thin
     (thing) => sectionOf(thing) === section && !(thing.kind === 'mistake' && thing.isOver),
   );
 
+/** What type of thing it is: one of a plugin goes by the plugin too, as two can have a kind of the same name. */
+export const typeOf = (thing: Thing): string =>
+  thing.kind === 'item' ? `${thing.item.pluginId}/${thing.item.kind}` : thing.kind;
+
 export interface Begun {
   question: ChatThing | null;
   others: Array<ChatThing | QuizThing>;

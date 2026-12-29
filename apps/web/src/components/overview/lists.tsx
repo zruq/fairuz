@@ -13,6 +13,7 @@ import { ChevronDownIcon } from '../ui/icons.tsx';
 import { Card } from './card.tsx';
 import { ChapterList, FileCover, GoOver } from './cards.tsx';
 import { Progress } from './go-on.tsx';
+import { useOnlyType } from './only-type.tsx';
 import { Passage } from './passage.tsx';
 import { usePageOfFile, usePageText, useShortFact, useWhen } from './thing-parts.tsx';
 import {
@@ -23,6 +24,7 @@ import {
   type MistakeThing,
   pageOf,
   type Thing,
+  typeOf,
 } from './things.ts';
 import { Tile } from './tile.tsx';
 
@@ -276,12 +278,15 @@ const topOf = ({ crop: { spot } }: HighlightThing) =>
   spot.in === 'page' ? spot.bbox.y : spot.start;
 
 export function TileList({ things, onOpen }: { things: readonly Thing[]; onOpen: Open }) {
+  const { only } = useOnlyType(things);
   return (
     <section className="ov-card ov-all-tiles">
       <div className="ov-tiles">
-        {things.map((thing) => (
-          <Tile key={thing.key} thing={thing} onOpen={onOpen} />
-        ))}
+        {things
+          .filter((thing) => !only || typeOf(thing) === only.type)
+          .map((thing) => (
+            <Tile key={thing.key} thing={thing} onOpen={onOpen} />
+          ))}
       </div>
     </section>
   );

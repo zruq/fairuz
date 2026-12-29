@@ -66,9 +66,10 @@ type ListingPage = Exclude<OverviewSection, 'about'>;
 
 function PageOf({ projectId, page }: { projectId: string; page: ListingPage }) {
   const onlyFile = useSearch({ from: '__root__', select: (s) => s.onlyFile });
+  const onlyType = useSearch({ from: '__root__', select: (s) => s.onlyType });
   const { isSettled, files, things, reading } = useOverviewData(projectId);
   const scroller = useRef<HTMLDivElement>(null);
-  const place = `${projectId} ${page} ${onlyFile ?? ''}`;
+  const place = [projectId, page, onlyFile, onlyType].join(' ');
 
   const scrollBack = useCallback(() => {
     if (scroller.current) scroller.current.scrollTop = scrolls.get(place) ?? 0;

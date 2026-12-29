@@ -59,6 +59,8 @@ export const WorkbenchSearchSchema = z.object({
   section: z.enum(OVERVIEW_SECTIONS).optional().catch(undefined),
   /** The one file that the pages of the project are about, for as long as they are. */
   onlyFile: OptionalEntityIdSchema,
+  /** The one type of thing shown on a page that has several, such as quizzes among the study aids. */
+  onlyType: OptionalEntityIdSchema,
 });
 
 export type WorkbenchSearch = z.infer<typeof WorkbenchSearchSchema>;

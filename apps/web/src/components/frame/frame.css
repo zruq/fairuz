@@ -125,6 +125,24 @@
   min-width: 0;
   flex-shrink: 1;
 }
+/* Where there are two menus and no room for the words of both, one that narrows nothing is its icon. */
+.frame-end > :is(.is-type, .is-file) > svg:first-child {
+  display: none;
+}
+@container strip (max-width: 680px) {
+  .frame-end:has(> .is-type) {
+    max-width: 56%;
+  }
+  .frame-end:has(> .is-type) > .is-idle {
+    flex-shrink: 0;
+  }
+  .frame-end:has(> .is-type) > .is-idle > svg:first-child {
+    display: block;
+  }
+  .frame-end:has(> .is-type) > .is-idle > span {
+    display: none;
+  }
+}
 /* In the half of a small window the tabs need the room more than a menu that narrows nothing now. */
 @container strip (max-width: 440px) {
   .frame-end > .fairuz-btn.is-idle {

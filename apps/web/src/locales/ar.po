@@ -1093,6 +1093,11 @@ msgstr "كل المواد"
 msgid "All steps"
 msgstr "كل الخطوات"
 
+#. Choice in a menu: shows every type of study aid (quizzes, maps, …) or of note, and not one alone. Also on its button
+#: src/components/overview/only-type.tsx
+msgid "All types"
+msgstr "كل الأنواع"
+
 #: src/components/settings/delete-everything.tsx
 msgid "All you have in Fairuz, and the AI apps that it installed."
 msgstr "كل ما لديك في فيروز، وتطبيقات الذكاء الاصطناعي التي ثبّتها."
@@ -4474,6 +4479,11 @@ msgstr "ملاحظة إلى فيروز"
 msgid "Note, tip or warning box"
 msgstr "مربّع ملاحظة أو نصيحة أو تحذير"
 
+#. Filter: shows only the notes, and no whiteboards
+#: src/components/overview/only-type.tsx
+msgid "Notes"
+msgstr "الملاحظات"
+
 #: src/components/rich-field/rich-field-editor.tsx
 msgctxt "mention menu section"
 msgid "Notes"
@@ -5304,6 +5314,11 @@ msgstr "خيارات الاختبار"
 #: src/components/artifacts/quiz/quiz-results.tsx
 msgid "Quiz results"
 msgstr "نتائج الاختبار"
+
+#. Filter: shows only the quizzes among the study aids
+#: src/components/overview/only-type.tsx
+msgid "Quizzes"
+msgstr "الاختبارات"
 
 #: src/components/chat/tokens/chat-items.tsx
 msgctxt "attachment"

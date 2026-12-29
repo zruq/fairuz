@@ -49,6 +49,7 @@ import { CreateMenu } from './create-menu.tsx';
 import { resourceIcon } from './resource-icon.tsx';
 import { DropToAdd } from './add-files/drop-to-add.tsx';
 import { OnlyFile } from './overview/only-file.tsx';
+import { OnlyType } from './overview/only-type.tsx';
 import { ProjectPage } from './overview/project-page.tsx';
 import { PROJECT_PAGES, projectPage } from './overview/project-pages.ts';
 import './frame/frame.css';
@@ -548,7 +549,10 @@ function TabStrip({
 
       <div className="frame-end">
         {active?.kind === 'page' && projectId ? (
-          <OnlyFile projectId={projectId} page={projectPage(active)} />
+          <>
+            <OnlyType projectId={projectId} page={projectPage(active)} />
+            <OnlyFile projectId={projectId} page={projectPage(active)} />
+          </>
         ) : null}
         {active?.kind === 'chat' ? (
           <ChatTabTools

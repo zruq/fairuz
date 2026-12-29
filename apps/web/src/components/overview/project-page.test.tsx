@@ -32,6 +32,7 @@ import { workbenchStore } from '../../state/workbench-store.ts';
 import { useWorkbenchTabs } from '../../state/workbench-tabs.ts';
 import { WorkbenchDialogsProvider } from '../workbench-dialogs-context.tsx';
 import { OnlyFile } from './only-file.tsx';
+import { OnlyType } from './only-type.tsx';
 import { ProjectPage } from './project-page.tsx';
 import { projectPage } from './project-pages.ts';
 
@@ -125,12 +126,13 @@ interface Contents {
   overview?: Partial<ProjectOverview>;
 }
 
-/** The page that the address names, with the menu that the tabs have at their end. */
+/** The page that the address names, with the menus that the tabs have at their end. */
 function PageInTab() {
   const { section } = useSearch({ from: '__root__' });
   const page = projectPage({ id: section ?? 'overview' });
   return (
     <>
+      <OnlyType projectId="p" page={page} />
       <OnlyFile projectId="p" page={page} />
       <ProjectPage page={page} />
     </>
@@ -332,6 +334,34 @@ describe('a page with all of one kind', () => {
     const days = await show(FULL, at('days'));
     expect(days.words()).toContain('The cardiac cycle');
     expect(days.words()).not.toContain('71');
+  });
+
+  it('says what type each study aid is, and shows only one type when asked', async () => {
+    const putBack = withMaps();
+    try {
+      const page = await show({ ...FULL, items: [MAP] }, at('aids'));
+      const types = () => [...document.querySelectorAll('.ov-tile-type')].map((e) => e.textContent);
+      expect(types()).toEqual(['Quiz', 'Map']);
+      await page.choose('All types', 'Maps1');
+      expect(types()).toEqual(['Map']);
+      expect(page.location().search).toMatchObject({ onlyType: 'maps/map' });
+      await page.click('How it hangs');
+      await page.back();
+      expect(types()).toEqual(['Map']);
+      await page.choose('Maps', 'All types');
+      expect(types()).toEqual(['Quiz', 'Map']);
+      // Both hold: there is no map about this file.
+      await page.choose('From all files', 'The Living Heart');
+      expect(types()).toEqual(['Quiz']);
+    } finally {
+      putBack();
+    }
+  });
+
+  it('has no choice of types where there is one', async () => {
+    await show(FULL, `${at('aids')}&onlyType=maps%2Fmap`);
+    expect(document.querySelector('[aria-label="All types"]')).toBeNull();
+    expect(document.querySelectorAll('.ov-tile')).toHaveLength(1);
   });
 
   it('shows an item as its plugin draws it, and its name when that does not work', async () => {

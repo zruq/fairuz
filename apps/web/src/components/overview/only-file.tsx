@@ -34,12 +34,14 @@ export function OnlyFile({ projectId, page }: { projectId: string; page: Overvie
   return (
     <MenuRoot>
       <MenuTrigger
-        aria-label={only ? `${filesName}: ${only.title}` : undefined}
+        aria-label={only ? `${filesName}: ${only.title}` : all}
+        title={only ? undefined : all}
         render={
           <Button
             variant="ghost"
+            icon={<FilesIcon size={15} />}
             more={<ChevronDownIcon size={12} />}
-            className={only ? '' : 'is-idle'}
+            className={only ? 'is-file' : 'is-file is-idle'}
           />
         }
       >
