@@ -19,6 +19,63 @@
   box-shadow: inset 0 0 0 1.25px var(--color-stone-400);
 }
 
+/* High contrast takes the colors of a ground away. */
+@media (forced-colors: active) {
+  .step-nuqta {
+    forced-color-adjust: none;
+    background: CanvasText;
+  }
+  .step-nuqta[data-at='here'] {
+    background: Highlight;
+  }
+  .step-nuqta[data-at='ahead'] {
+    background: transparent;
+    box-shadow: inset 0 0 0 1.25px CanvasText;
+  }
+}
+
+/* All steps in a menu: a number, what to do, and under it what that opens. */
+.step-list {
+  width: 25rem;
+  max-width: var(--available-width);
+  max-height: min(60vh, var(--available-height));
+  overflow-y: auto;
+  /* More than in other menus: its rows are higher, and one of them is filled as it opens. */
+  border-radius: 20px;
+  padding: 12px;
+}
+/* As wide as the message box in a narrow chat, with the words over the words. */
+.step-list.is-on-shelf {
+  width: min(25rem, var(--anchor-width));
+}
+.step-list > .fairuz-row + .fairuz-row {
+  margin-top: 2px;
+}
+/* From one edge of the panel to the other. */
+.step-list [role='separator'] {
+  margin: 10px -12px;
+}
+.step-list .fairuz-row {
+  align-items: baseline;
+  gap: 8px;
+  padding-block: 0.625rem;
+  padding-inline: 0.25rem 0.5rem;
+}
+.step-list-place {
+  width: 20px;
+  flex-shrink: 0;
+  text-align: center;
+  color: var(--color-stone-500);
+  font-variant-numeric: tabular-nums;
+}
+.step-list-place > svg {
+  display: inline;
+  vertical-align: -3px;
+}
+.step-list [aria-current] > .step-list-place {
+  color: inherit;
+}
+
 .work-in {
   animation: work-in 0.22s ease-out;
 }

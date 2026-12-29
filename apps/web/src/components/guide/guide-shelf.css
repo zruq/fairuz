@@ -1,0 +1,77 @@
+/* What the learner is at lies under the message box, whose upper edge covers its lower one. */
+.guide-shelf {
+  --under: 20px;
+  /* It begins where the words in the box do. */
+  --words-at: 1.25rem;
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 0.375rem 0.625rem;
+  margin-bottom: calc(-1 * var(--under));
+  border-radius: 20px;
+  corner-shape: squircle;
+  background: var(--color-stone-100);
+  padding-block: 0.375rem calc(0.375rem + var(--under));
+  padding-inline: var(--words-at) 0.5rem;
+  font-size: 0.8125rem;
+  line-height: 1.25rem;
+}
+.chat-side .guide-shelf {
+  --under: 15px;
+  --words-at: 0.75rem;
+  border-radius: 15px;
+  padding-inline-end: 0.375rem;
+}
+.guide-shelf + * {
+  position: relative;
+  z-index: 1;
+}
+/* The first dot stands on that line too, not the edge of its button. */
+.guide-shelf > .guide-shelf-steps {
+  margin-inline: -1rem -0.25rem;
+}
+.guide-shelf-place {
+  display: none;
+}
+/* With little room it stays on one line: a number for the dots, signs for the buttons, and the pages
+   under the pointer. */
+@container (max-width: 40rem) {
+  .guide-shelf {
+    gap: 0.5rem;
+  }
+  .guide-shelf-pages,
+  .guide-shelf-button > span,
+  .guide-shelf-steps > svg,
+  .guide-shelf-steps > span > :not(.guide-shelf-place) {
+    display: none;
+  }
+  .guide-shelf-place {
+    display: block;
+    width: 20px;
+    height: 20px;
+    /* In the middle by the height of its digits, and not of its line, in which they stand high. */
+    padding-top: calc((20px - 1cap) / 2);
+    border-radius: 50%;
+    background: var(--color-nuqta);
+    color: var(--color-white);
+    font-size: 0.6875rem;
+    font-weight: 600;
+    text-align: center;
+    text-box: trim-start cap alphabetic;
+  }
+  .guide-shelf > .guide-shelf-steps {
+    margin-inline-start: -0.25rem;
+    margin-inline-end: 0;
+    padding-inline: 0.25rem;
+  }
+  .guide-shelf-button.fairuz-btn {
+    width: 32px;
+    padding-inline: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  /* What does not run takes a second line: it has to be read. */
+  .guide-shelf .running-text {
+    white-space: normal;
+  }
+}

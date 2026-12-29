@@ -5,6 +5,7 @@ import { Button } from '../ui/button.tsx';
 import { ChevronRightIcon, MoreIcon } from '../ui/icons.tsx';
 import { ContextMenuPopup, givesFocusBack, MenuPopup, MenuRoot, MenuTrigger } from '../ui/menu.tsx';
 import { NameInput } from '../ui/name-input.tsx';
+import { RunningText } from '../ui/running-text.tsx';
 import './sidebar.css';
 
 interface RowProps {
@@ -35,7 +36,7 @@ function RowButton({ icon, name, meta, isOn, title, disabled, onOpen, onKeep }: 
     >
       {icon}
       <span>
-        <bdi className="fairuz-title-line">{name}</bdi>
+        <RunningText>{name}</RunningText>
       </span>
       {meta ? <small>{meta}</small> : null}
     </button>

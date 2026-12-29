@@ -151,17 +151,32 @@ export function useReadingActions() {
 
 export type ReadingActions = ReturnType<typeof useReadingActions>;
 
-/** What the learner reads with the tutor now, and the way on from there. */
+/** What the learner reads with the tutor now, and the way on from there. For the bar, which is one. */
 export function useReadingWork(actions: ReadingActions): ReadingWork | null {
-  const { t } = useLingui();
   const projectId = useSearch({ from: '__root__', select: (s) => s.projectId });
   const tabs = useTabsOnScreen();
   const readings = useGuidedReadings(projectId);
-  const { threads } = useThreadsData(projectId);
   const last = useLastWorkChat(projectId);
+  return useReadingWorkIn(readNow(readings, chatsOnScreen(tabs), last), actions);
+}
+
+/** The same for what stands in a chat. */
+export function useReadingWorkOfChat(
+  threadId: string | undefined,
+  actions: ReadingActions,
+): ReadingWork | null {
+  const reading = useReadingOfChat(threadId);
+  const tabs = useTabsOnScreen();
+  const isChatOnScreen = threadId !== undefined && chatsOnScreen(tabs).includes(threadId);
+  return useReadingWorkIn(reading && { reading, isChatOnScreen }, actions);
+}
+
+function useReadingWorkIn(now: ReadWith | null, actions: ReadingActions): ReadingWork | null {
+  const { t } = useLingui();
+  const projectId = useSearch({ from: '__root__', select: (s) => s.projectId });
+  const { threads } = useThreadsData(projectId);
   const minute = useNow();
-  const visible = visibleTabKeys(tabs);
-  const now = readNow(readings, chatsOnScreen(tabs), last);
+  const visible = visibleTabKeys(useTabsOnScreen());
   const threadId = now?.reading.threadId ?? '';
   const isReplying = useWorkbenchStore((s) =>
     Boolean(s.streamingTurns[threadId] ?? s.sendingChats[threadId]),
@@ -174,7 +189,7 @@ export function useReadingWork(actions: ReadingActions): ReadingWork | null {
   const isOnScreen = visible.includes(tabKey({ kind: 'pdf', id: reading.resourceId }));
   const way = wayInReading(reading, { isOnScreen, isAway });
   const labels: Record<WayInReading, string> = {
-    open: t({ message: 'Go back to it', comment: 'Opens what a study plan step is done in' }),
+    open: partAt(reading).to > partAt(reading).from ? t`Open the pages` : t`Open the page`,
     resume: t({ message: 'Go on', comment: 'Goes on with what is read together, after a while' }),
     next: t({ message: 'Next', comment: 'Goes to the next part of what is read together' }),
     skip: t({ message: 'Skip', comment: 'Goes on reading without answering a question' }),

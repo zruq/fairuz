@@ -10,6 +10,7 @@ import {
 import { Trans, useLingui } from '@lingui/react/macro';
 import { useNavigate } from '@tanstack/react-router';
 import {
+  type ReactNode,
   type Ref,
   useCallback,
   useEffect,
@@ -86,6 +87,8 @@ interface TutorComposerProps {
   ref?: Ref<TutorComposerHandle>;
   /** It stands over the text of the chat. */
   isFloating?: boolean;
+  /** Lies under its upper edge. */
+  shelf?: ReactNode;
   onThreadCreated: (threadId: string) => void;
   /** Passages and areas captured from a PDF that wait to go out with a message. */
   captures: readonly Crop[];
@@ -102,6 +105,7 @@ export function TutorComposer({
   activeThreadId,
   ref,
   isFloating = false,
+  shelf,
   onThreadCreated,
   captures,
   capturesReady,
@@ -480,6 +484,7 @@ export function TutorComposer({
           }
           minRows={isFloating ? 1 : 2}
           isFloating={isFloating}
+          topSlot={shelf}
           maxHeightClass="max-h-[40vh]"
           footerRight={
             ai ? (

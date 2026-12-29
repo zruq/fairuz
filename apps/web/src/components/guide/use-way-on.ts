@@ -17,12 +17,27 @@ import { useDaySources } from '../days/use-day-sources.ts';
 import type { WorkedOn } from './current-work.ts';
 import { isSecondPress } from './second-press.ts';
 import { isAnyOfStepOpen, isInChat, isStepOnScreen, tabOfSource } from './step-tabs.ts';
-import { useCurrentWork, useWork, type WorkActions } from './use-work.ts';
+import { useCurrentWork, useCurrentWorkOfChat, useWork, type WorkActions } from './use-work.ts';
 import { type WayOn, wayOn } from './way-on.ts';
+
+/** What a button opens or does, for its picture where there is no room for words. */
+export type WaySign =
+  | 'read'
+  | 'note'
+  | 'quiz'
+  | 'drawing'
+  | 'item'
+  | 'search'
+  | 'check'
+  | 'next'
+  | 'skip'
+  | 'done'
+  | 'start';
 
 /** A button that does something for the work. */
 export interface GuideAction {
   label: string;
+  sign: WaySign;
   disabled: boolean;
   run: () => void;
 }
@@ -54,10 +69,15 @@ export interface CurrentWork extends WorkedOn {
   actions: WorkActions;
 }
 
-/** Where the learner is with what they work on, and the way on from there. */
-export function useWayOn(): CurrentWork | null {
+/** Where the learner is with what they work on, and the way on from there. For the bar, which is one. */
+export const useWayOn = (): CurrentWork | null => useWayOnIn(useCurrentWork());
+
+/** The same for what stands in a chat. */
+export const useWayOnOfChat = (threadId: string | undefined): CurrentWork | null =>
+  useWayOnIn(useCurrentWorkOfChat(threadId));
+
+function useWayOnIn(current: WorkedOn | null): CurrentWork | null {
   const { t } = useLingui();
-  const current = useCurrentWork();
   const actions = useWork();
   const after = useNextAfter();
   const isTickedByQuiz = useIsTickedByQuiz();
@@ -86,8 +106,29 @@ export function useWayOn(): CurrentWork | null {
   const at = stepIndexOf(part, place);
   const step = going ? part.steps[at]! : null;
 
+  /** What has a name of its own to open. A quiz that is still to be made is only a chat. */
+  const opens = (() => {
+    if (way?.kind !== 'open' || !step || isInChat(current)) return null;
+    const kind = kindOfStep(step);
+    if (kind === 'read') return step.pages ? kind : null;
+    return kind === 'note' || kind === 'quiz' ? kind : null;
+  })();
+  const openSign = opens ?? (step && kindOfStep(step) === 'drawing' ? 'drawing' : 'item');
+  const openLabel = () => {
+    switch (opens) {
+      case 'read':
+        return step!.pages!.to > step!.pages!.from ? t`Open the pages` : t`Open the page`;
+      case 'note':
+        return t`Open the note`;
+      case 'quiz':
+        return t`Open the quiz`;
+      default:
+        return way?.kind === 'open' && way.isNew
+          ? t({ message: 'Open it', comment: 'Opens what a study plan step is done in' })
+          : t({ message: 'Go back to it', comment: 'Opens what a study plan step is done in' });
+    }
+  };
   const labels = {
-    open: t({ message: 'Go back to it', comment: 'Opens what a study plan step is done in' }),
     check: t({ message: 'Check my answer', comment: 'Message to the tutor, and its button' }),
     next: t({ message: 'Next', comment: 'Goes to the next step of a study plan item' }),
     done: t({ message: 'Done', comment: 'Ticks off a study plan item' }),
@@ -122,10 +163,8 @@ export function useWayOn(): CurrentWork | null {
     isBeforeThem: isChatOnScreen || isAnyOfStepOpen(tabs, current, actions.onPaper),
     way,
     go: way && {
-      label:
-        way.kind === 'open' && way.isNew
-          ? t({ message: 'Open it', comment: 'Opens what a study plan step is done in' })
-          : labels[way.kind],
+      label: way.kind === 'open' ? openLabel() : labels[way.kind],
+      sign: way.kind === 'open' ? openSign : way.kind,
       disabled:
         actions.busy ||
         (way.kind === 'check' && isReplying) ||
@@ -137,6 +176,7 @@ export function useWayOn(): CurrentWork | null {
       step?.searchFor && kindOfStep(step) === 'search'
         ? {
             label: t({ message: 'Search', context: 'study plan step' }),
+            sign: 'search',
             disabled: false,
             run: () => requestSearch(step.searchFor!),
           }

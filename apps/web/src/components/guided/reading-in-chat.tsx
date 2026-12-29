@@ -1,67 +1,10 @@
-import { ph, plural } from '@lingui/core/macro';
+import { plural } from '@lingui/core/macro';
 import { Trans, useLingui } from '@lingui/react/macro';
-import { comparePlaced, type Crop, type GuidedReading, isRead } from '@fairuz/contracts';
-import { isolate } from '../../lib/isolate.ts';
-import { useLayoutPreferences } from '../../state/layout-preferences.ts';
+import { comparePlaced, type Crop, type GuidedReading } from '@fairuz/contracts';
 import { useChangeMarksMutation, useResourceCropsData } from '../../state/use-workbench-data.ts';
 import '../chat/replies.css';
 import { usePages } from '../../lib/pages-text.ts';
-import { StepDots } from '../guide/step-parts.tsx';
-import { Button } from '../ui/button.tsx';
 import { MarksIcon } from '../ui/icons.tsx';
-import { useReadingActions, useReadingOfChat, useReadingWork } from './use-guided-reading.ts';
-
-/** In the head of its chat while the bar above the page is hidden: where they are, and a way back. */
-export function ShowReading({ threadId }: { threadId: string | undefined }) {
-  const { t } = useLingui();
-  const reading = useReadingOfChat(threadId);
-  const isShown = useLayoutPreferences((s) => s.planGuide);
-  const show = useLayoutPreferences((s) => s.setPlanGuide);
-  if (isShown || !reading || isRead(reading)) return null;
-  const { at, parts } = reading;
-  return (
-    <Button
-      variant="ghost"
-      title={t({ message: 'Show the parts above the page', comment: 'Of what is read together' })}
-      onClick={() => show(true)}
-    >
-      <span className="flex items-center gap-1">
-        {/* More than these are no picture of anything. */}
-        {parts.length <= 8 ? <StepDots count={parts.length} at={at} /> : null}
-        <span className="whitespace-nowrap">
-          {t({
-            message: `Part ${ph({ part: at + 1 })} of ${ph({ total: parts.length })}`,
-            comment: 'Of what is read together',
-          })}
-        </span>
-      </span>
-    </Button>
-  );
-}
-
-/** Over the message box: the way on while the bar above the page is hidden. */
-export function ReadingWayOn({ threadId }: { threadId: string | undefined }) {
-  const { t } = useLingui();
-  const actions = useReadingActions();
-  const work = useReadingWork(actions);
-  const isShown = useLayoutPreferences((s) => s.planGuide);
-  if (isShown || !work?.go || work.reading.threadId !== threadId) return null;
-  const { go, way, reading } = work;
-  return (
-    <div className="mx-auto flex w-full max-w-[39.5rem] justify-end px-3 pt-2 pb-1">
-      <Button disabled={go.disabled} focusableWhenDisabled onClick={go.run} className="min-w-0">
-        <span className="truncate">
-          {way === 'start' && reading.next
-            ? t({
-                message: `Start: ${ph({ title: isolate(reading.next.title) })}`,
-                comment: 'Begins to read the next chapter together',
-              })
-            : go.label}
-        </span>
-      </Button>
-    </div>
-  );
-}
 
 const LINK =
   'cursor-pointer rounded-xs font-medium text-indigo-700 underline decoration-indigo-300 underline-offset-[3px] hover:decoration-indigo-600';

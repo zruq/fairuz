@@ -1,0 +1,18 @@
+/* A `.fairuz-title-line` whose words run past where they do not fit (`RunningText`). */
+/* A step with a formula in it comes as paragraphs. */
+.running-text :is(div, p) {
+  display: inline;
+}
+.running-text[data-running] {
+  text-overflow: clip;
+  mask-image: linear-gradient(
+    to right,
+    transparent,
+    #000 var(--fairuz-fade-start),
+    #000 calc(100% - var(--fairuz-fade-end)),
+    transparent
+  );
+}
+.running-text[data-running] > span {
+  display: inline-block;
+}

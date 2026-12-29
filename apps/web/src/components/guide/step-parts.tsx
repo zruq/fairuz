@@ -8,8 +8,17 @@ import { itemKind } from '../../plugins/plugins.ts';
 import { useDrawing } from '../../plugins/use-plugins.ts';
 import { useOpenItemsData } from '../../state/plugin-items.ts';
 import { RichMarkdown } from '../rich-markdown.tsx';
-import { BookIcon, ChatIcon, NoteIcon, PenIcon, QuizIcon, SearchIcon } from '../ui/icons.tsx';
+import {
+  BookIcon,
+  ChatIcon,
+  NoteIcon,
+  PenIcon,
+  QuizIcon,
+  SearchIcon,
+  ExpandIcon,
+} from '../ui/icons.tsx';
 import { usePages } from '../../lib/pages-text.ts';
+import { directionOfText } from '../../lib/text-direction.ts';
 import './step-parts.css';
 
 const STEP_ICONS: Record<WorkStepKind, ReactNode> = {
@@ -27,12 +36,14 @@ const PART = 'flex items-baseline gap-1 whitespace-nowrap [&>svg]:shrink-0 [&>sv
 
 /** What a step says to do. Only one with notation in it needs more than a line of text. */
 export function StepText({ children }: { children: string }) {
+  // As the line around it, which would show its end first if the two did not agree.
+  const dir = directionOfText(children) ?? 'auto';
   return /[$`*]|\\\(/.test(children) ? (
-    <div dir="auto">
+    <div dir={dir}>
       <RichMarkdown content={children} className="fairuz-prose-inherit" />
     </div>
   ) : (
-    <bdi>{children}</bdi>
+    <bdi dir={dir}>{children}</bdi>
   );
 }
 
@@ -43,13 +54,23 @@ function useStepKindName(): (kind: WorkStepKind) => string {
   return (kind) => t(kind === 'drawing' && drawing ? drawing.is.name : WORK_STEP_KIND_LABELS[kind]);
 }
 
-/** What an item of a plugin is, where a step is done in one. */
-function KindOfItem({ itemId }: { itemId: string }) {
-  const { t } = useLingui();
+function useKindOfItem(itemId: string) {
   const projectId = useSearch({ from: '__root__', select: (s) => s.projectId });
   const { items } = useOpenItemsData(projectId);
   const item = items.find(({ id }) => id === itemId);
-  const kind = item && itemKind(item);
+  return item && itemKind(item);
+}
+
+/** The icon of an item that a step is done in. */
+export function ItemSign({ itemId }: { itemId: string }) {
+  const kind = useKindOfItem(itemId);
+  return kind ? <kind.icon size={16} /> : <ExpandIcon size={16} />;
+}
+
+/** What an item of a plugin is, where a step is done in one. */
+function KindOfItem({ itemId }: { itemId: string }) {
+  const { t } = useLingui();
+  const kind = useKindOfItem(itemId);
   if (!kind) return null;
   return (
     <span className={PART}>
@@ -66,7 +87,7 @@ export function Opens({ step }: { step: WorkStep }) {
   const { pages } = step;
   const kind = kindOfStep(step);
   return (
-    <span className="flex shrink-0 items-baseline gap-2.5 text-xs font-normal text-stone-500">
+    <span className="mt-0.5 flex flex-wrap items-baseline gap-x-2.5 text-xs font-normal text-stone-500 empty:hidden">
       {step.doneIn && 'itemId' in step.doneIn ? (
         <KindOfItem itemId={step.doneIn.itemId} />
       ) : kind === null || kind === 'read' ? null : (
@@ -75,7 +96,12 @@ export function Opens({ step }: { step: WorkStep }) {
           {kindName(kind)}
         </span>
       )}
-      {pages ? <span className="whitespace-nowrap tabular-nums">{pagesText(pages)}</span> : null}
+      {pages ? (
+        <span className={`${PART} tabular-nums`}>
+          {kind === 'read' ? STEP_ICONS.read : null}
+          {pagesText(pages)}
+        </span>
+      ) : null}
     </span>
   );
 }

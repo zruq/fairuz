@@ -3021,9 +3021,7 @@ msgid "Go back"
 msgstr "رجوع"
 
 #. Opens what a study plan step is done in
-#. Opens what a study plan step is done in
 #: src/components/guide/use-way-on.ts
-#: src/components/guided/use-guided-reading.ts
 msgid "Go back to it"
 msgstr "العودة إليه"
 
@@ -4586,6 +4584,11 @@ msgstr "فتح"
 msgid "Open “{title}”"
 msgstr "فتح «{title}»"
 
+#. {pages} is e.g. “pp. 12–18”
+#: src/components/guide/guide-shelf.tsx
+msgid "Open {pages}"
+msgstr "فتح {pages}"
+
 #: src/components/tutor-composer.tsx
 msgid "Open a project to ask…"
 msgstr "افتح مادة لتسأل…"
@@ -4693,6 +4696,24 @@ msgstr "علامات التبويب المفتوحة"
 #: src/components/settings/shortcuts-page.tsx
 msgid "Open the chat in a tab, or beside"
 msgstr "فتح المحادثة في علامة تبويب أو جانبًا"
+
+#: src/components/guide/use-way-on.ts
+msgid "Open the note"
+msgstr "فتح الملاحظة"
+
+#: src/components/guide/use-way-on.ts
+#: src/components/guided/use-guided-reading.ts
+msgid "Open the page"
+msgstr "فتح الصفحة"
+
+#: src/components/guide/use-way-on.ts
+#: src/components/guided/use-guided-reading.ts
+msgid "Open the pages"
+msgstr "فتح الصفحات"
+
+#: src/components/guide/use-way-on.ts
+msgid "Open the quiz"
+msgstr "فتح الاختبار"
 
 #: src/components/center-stage.tsx
 msgid "Open this tab to the side"
@@ -4908,7 +4929,7 @@ msgid "Pages of this project"
 msgstr "صفحات هذه المادة"
 
 #. Of what is read together
-#: src/components/guided/reading-in-chat.tsx
+#: src/components/guided/reading-bar.tsx
 msgid "Part {part} of {total}"
 msgstr "الجزء {part} من {total}"
 
@@ -6160,15 +6181,14 @@ msgid "Show the explanation"
 msgstr "إظهار الشرح"
 
 #. Of what is read together
-#: src/components/guided/reading-in-chat.tsx
+#. Of what is read together
+#: src/components/guide/work-guide.tsx
+#: src/components/guided/reading-bar.tsx
 msgid "Show the parts above the page"
 msgstr "إظهار الأجزاء فوق الصفحة"
 
 #: src/components/guide/part-guide.tsx
-msgid "Show the step"
-msgstr "إظهار الخطوة"
-
-#: src/components/guide/part-guide.tsx
+#: src/components/guide/work-guide.tsx
 msgid "Show the steps above the page"
 msgstr "إظهار الخطوات فوق الصفحة"
 
@@ -6399,12 +6419,8 @@ msgstr "فتح فيروز بدون الإضافات التي أضفتها"
 msgid "Start writing, or type / for blocks…"
 msgstr "ابدأ الكتابة، أو اكتب / لإضافة جدول أو صورة…"
 
-#. Begins to read the next chapter together
-#. Starts a study plan item
 #. Starts something to do
-#: src/components/guide/chat-offers.tsx
 #: src/components/guide/step-parts.tsx
-#: src/components/guided/reading-in-chat.tsx
 msgid "Start: {title}"
 msgstr "بدء: {title}"
 

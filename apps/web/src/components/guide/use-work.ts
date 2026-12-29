@@ -69,6 +69,14 @@ export function useCurrentWork(): WorkedOn | null {
   );
 }
 
+/** The same for one chat: two can be on screen, each with work of its own. */
+export function useCurrentWorkOfChat(threadId: string | undefined): WorkedOn | null {
+  const work = useWorkOfChat(threadId);
+  const tabs = useTabsOnScreen();
+  if (!work || !threadId) return null;
+  return { ...work, threadId, isChatOnScreen: chatsOnScreen(tabs).includes(threadId) };
+}
+
 /** What a chat works on, whether or not it is on screen. */
 export function useWorkOfChat(threadId: string | undefined): BegunPart | null {
   const begun = useBegunParts();

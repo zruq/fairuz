@@ -129,6 +129,14 @@ export function ChevronRightIcon(props: IconProps) {
   );
 }
 
+export function SkipIcon(props: IconProps) {
+  return (
+    <Icon directional {...props}>
+      <path d="m4.5 4 4 4-4 4M11.5 4v8" />
+    </Icon>
+  );
+}
+
 export function MoreIcon(props: IconProps) {
   return (
     <Icon {...props}>
@@ -234,6 +242,16 @@ export function ChatIcon(props: IconProps) {
   return (
     <Icon {...props}>
       <path d="M6.18 12.48A5.5 5.5 0 1 0 3.52 9.82L2.25 13.75Z" />
+    </Icon>
+  );
+}
+
+/** The tutor says whether it is right. */
+export function TutorChecksIcon(props: IconProps) {
+  return (
+    <Icon {...props}>
+      <path d="M6.18 12.48A5.5 5.5 0 1 0 3.52 9.82L2.25 13.75Z" />
+      <path d="m6.25 7.75 1.6 1.6 3-3.45" />
     </Icon>
   );
 }

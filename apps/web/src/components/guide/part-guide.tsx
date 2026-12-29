@@ -6,17 +6,19 @@ import { isolate } from '../../lib/isolate.ts';
 import { useLayoutPreferences } from '../../state/layout-preferences.ts';
 import { getProjectTabs } from '../../state/workbench-tabs.ts';
 import { useDayFormat } from '../../lib/day-format.ts';
-import { Opens, StepDots, StepText } from './step-parts.tsx';
-import { Button } from '../ui/button.tsx';
+import { usePages } from '../../lib/pages-text.ts';
+import { directionOfText } from '../../lib/text-direction.ts';
+import { ItemSign, Opens, StepText } from './step-parts.tsx';
 import { GuideBar } from './guide-bar.tsx';
+import { GuideShelf, WayButton } from './guide-shelf.tsx';
 import { putWorkAside, useKeepWork } from './last-work.ts';
 import { isStepOnScreen } from './step-tabs.ts';
 import { RETRY_MS, useGreetingWaiting } from './use-greeting.ts';
-import { type CurrentWork, useWayOn } from './use-way-on.ts';
+import { type CurrentWork, useWayOnOfChat } from './use-way-on.ts';
 
 /**
  * Above the page while something is worked on with the tutor: the tutor, what to do now, and the
- * way on. Hidden, its button moves to the chat of the work.
+ * way on. Hidden, it moves to the chat of the work.
  */
 export function PartGuide({ work }: { work: CurrentWork }) {
   const isShown = useLayoutPreferences((s) => s.planGuide);
@@ -28,6 +30,14 @@ export function PartGuide({ work }: { work: CurrentWork }) {
       {isShown && !work.isInSource ? <Guide key={work.partId} work={work} /> : null}
     </>
   );
+}
+
+/** On the message box of its chat, while the bar is hidden. */
+export function PartShelf({ threadId }: { threadId: string | undefined }) {
+  const work = useWayOnOfChat(threadId);
+  const isShown = useLayoutPreferences((s) => s.planGuide);
+  if (isShown || !work) return null;
+  return <Guide key={work.partId} work={work} isShelf />;
 }
 
 /** What the tutor does to the work while they are at it comes to the screen by itself. */
@@ -78,48 +88,88 @@ function Follow({ work }: { work: CurrentWork }) {
   return null;
 }
 
-function Guide({ work }: { work: CurrentWork }) {
+function Guide({ work, isShelf = false }: { work: CurrentWork; isShelf?: boolean }) {
   const { t } = useLingui();
+  const pagesText = usePages();
   const format = useDayFormat();
-  const { steps, at, step, isFinished, place, way, go, search, isReplying, actions } = work;
+  const { part, steps, at, step, isFinished, place, way, go, search, isReplying, actions } = work;
   const hide = useLayoutPreferences((s) => s.setPlanGuide);
   const next = way?.kind === 'start' ? way.next : null;
   if (!step && !next) return null;
+  const guide = {
+    label: t({ message: 'With Fairuz', context: 'study plan step' }),
+    textKey: `${part.id} ${step?.id ?? 'done'}`,
+    steps: step
+      ? steps.map((s) => ({
+          key: s.id,
+          label: <StepText>{s.text}</StepText>,
+          about: <Opens step={s} />,
+          isDone: place.finished.includes(s.id),
+        }))
+      : [],
+    at,
+    allLabel: t`All steps`,
+    placeLabel: t`Step ${ph({ step: at + 1 })} of ${ph({ total: steps.length })}. Show all steps`,
+    onGoTo: (index: number) => actions.open(work, { stepId: steps[index]!.id }),
+    busy: actions.busy,
+    actions: (
+      <>
+        {search ? (
+          <WayButton
+            isShelf={isShelf}
+            sign={search.sign}
+            label={search.label}
+            onClick={search.run}
+          />
+        ) : null}
+        {go ? (
+          <WayButton
+            isShelf={isShelf}
+            isMain={next !== null || isFinished}
+            sign={go.sign}
+            icon={
+              go.sign === 'item' && step?.doneIn && 'itemId' in step.doneIn ? (
+                <ItemSign itemId={step.doneIn.itemId} />
+              ) : undefined
+            }
+            label={go.label}
+            pages={go.sign === 'read' && step?.pages ? pagesText(step.pages) : null}
+            disabled={go.disabled}
+            onClick={go.run}
+          />
+        ) : null}
+      </>
+    ),
+    children: step ? (
+      <StepText>{step.text}</StepText>
+    ) : next ? (
+      <Trans comment="After a study plan item is done; {title} is the next one and {duration} e.g. “20 min”">
+        <span className="font-normal text-stone-600">Next:</span>{' '}
+        {ph({ title: isolate(next.title) })}{' '}
+        <span className="font-normal whitespace-nowrap text-stone-600 tabular-nums">
+          · {ph({ duration: format.duration(next.minutes) })}
+        </span>
+      </Trans>
+    ) : null,
+  };
+  if (isShelf) {
+    const shortPlace = t`Step ${ph({ step: at + 1 })} of ${ph({ total: steps.length })}`;
+    return (
+      <GuideShelf
+        {...guide}
+        threadId={work.threadId}
+        shortPlace={shortPlace}
+        // The bar stays away while the plan itself is before them.
+        toBar={work.isInSource ? null : t`Show the steps above the page`}
+        dir={step ? directionOfText(step.text) : undefined}
+        pages={step?.pages && way?.kind === 'open' ? pagesText(step.pages) : null}
+      />
+    );
+  }
   return (
     <GuideBar
-      label={t({ message: 'With Fairuz', context: 'study plan step' })}
+      {...guide}
       isWorking={isReplying}
-      textKey={step ? `${at}` : 'done'}
-      steps={
-        step
-          ? steps.map((s) => ({
-              key: s.id,
-              label: <StepText>{s.text}</StepText>,
-              about: <Opens step={s} />,
-              isDone: place.finished.includes(s.id),
-            }))
-          : []
-      }
-      at={at}
-      allLabel={t`All steps`}
-      placeLabel={t`Step ${ph({ step: at + 1 })} of ${ph({ total: steps.length })}. Show all steps`}
-      onGoTo={(index) => actions.open(work, { stepId: steps[index]!.id })}
-      busy={actions.busy}
-      actions={
-        <>
-          {search ? <Button onClick={search.run}>{search.label}</Button> : null}
-          {go ? (
-            <Button
-              variant={next || isFinished ? 'primary' : 'secondary'}
-              disabled={go.disabled}
-              focusableWhenDisabled
-              onClick={go.run}
-            >
-              {go.label}
-            </Button>
-          ) : null}
-        </>
-      }
       // Hidden, the steps are a click away in the chat of the item. With another chat there, it is
       // this item they are done with for now.
       closeLabel={
@@ -131,42 +181,6 @@ function Guide({ work }: { work: CurrentWork }) {
             })
       }
       onClose={() => (work.isChatOnScreen ? hide(false) : putWorkAside(work.projectId))}
-    >
-      {step ? (
-        <StepText>{step.text}</StepText>
-      ) : next ? (
-        <Trans comment="After a study plan item is done; {title} is the next one and {duration} e.g. “20 min”">
-          <span className="font-normal text-stone-600">Next:</span>{' '}
-          {ph({ title: isolate(next.title) })}{' '}
-          <span className="font-normal whitespace-nowrap text-stone-600 tabular-nums">
-            · {ph({ duration: format.duration(next.minutes) })}
-          </span>
-        </Trans>
-      ) : null}
-    </GuideBar>
-  );
-}
-
-/** In the head of the chat of the work while the steps are hidden: where they are, and a way back. */
-export function ShowGuide({ threadId }: { threadId: string | undefined }) {
-  const { t } = useLingui();
-  const work = useWayOn();
-  const isShown = useLayoutPreferences((s) => s.planGuide);
-  const show = useLayoutPreferences((s) => s.setPlanGuide);
-  if (isShown || !work?.step || work.threadId !== threadId) return null;
-  const { steps, at } = work;
-  return (
-    <Button variant="ghost" title={t`Show the steps above the page`} onClick={() => show(true)}>
-      {steps.length > 1 ? (
-        <span className="flex items-center gap-1">
-          <StepDots count={steps.length} at={at} />
-          <span className="whitespace-nowrap">
-            {t`Step ${ph({ step: at + 1 })} of ${ph({ total: steps.length })}`}
-          </span>
-        </span>
-      ) : (
-        <Trans>Show the step</Trans>
-      )}
-    </Button>
+    />
   );
 }

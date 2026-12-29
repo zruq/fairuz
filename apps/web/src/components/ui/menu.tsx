@@ -11,6 +11,8 @@ export const MenuGroup = BaseMenu.Group;
 interface MenuPopupProps extends ComponentPropsWithoutRef<typeof BaseMenu.Popup> {
   side?: 'top' | 'bottom';
   align?: 'start' | 'center' | 'end';
+  /** What it stands at, where that is more than its button. */
+  anchor?: ComponentPropsWithoutRef<typeof BaseMenu.Positioner>['anchor'];
   /**
    * For a button that shows what is chosen: where its words begin, in pixels from its start. The
    * words of the panel then stand right under them, and it is at least as wide as the button.
@@ -32,6 +34,7 @@ export function MenuPopup({
   className,
   side = 'bottom',
   align = 'end',
+  anchor,
   wordsAt,
   ...props
 }: MenuPopupProps) {
@@ -40,6 +43,7 @@ export function MenuPopup({
     <BaseMenu.Portal>
       <BaseMenu.Positioner
         side={side}
+        anchor={anchor}
         align={isUnderWords ? 'start' : align}
         alignOffset={isUnderWords ? wordsAt - ROW_WORDS_AT : 0}
         sideOffset={6}

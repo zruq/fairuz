@@ -165,12 +165,13 @@ import { PaneNotice } from './chat/pane-notice.tsx';
 import { IncompleteBadge } from './incomplete-badge.tsx';
 import { baseToolName, citedBySteps } from '../lib/tool-labels.ts';
 import { useLayoutPreferences } from '../state/layout-preferences.ts';
-import { ReadingEnd, ReadingWayOn } from './guided/reading-in-chat.tsx';
+import { ReadingEnd } from './guided/reading-in-chat.tsx';
 import { isReadingOn, useReadingOfChat } from './guided/use-guided-reading.ts';
 import { ChatOffers, TickedOff } from './guide/chat-offers.tsx';
 import { TurnFailure } from './chat/turn-failure.tsx';
 import { useNewChat } from './chat/use-new-chat.ts';
 import { useWorkOfChat } from './guide/use-work.ts';
+import { WorkShelf } from './guide/work-guide.tsx';
 import { RichMarkdown } from './rich-markdown.tsx';
 import { TUTOR_REPLY, TutorSign } from './chat/tutor-sign.tsx';
 import { UserMessageActions } from './chat/user-message-actions.tsx';
@@ -1535,9 +1536,6 @@ function ChatPane({ placement = 'side', threadId }: TutorPaneProps) {
               <PaneNotice tone="error" message={paneDrop.error} onDismiss={paneDrop.clearError} />
             ) : null}
 
-            {projectId && rpcReady && (isGuided || !work) ? (
-              <ReadingWayOn threadId={threadId} />
-            ) : null}
             {projectId && rpcReady && !isGuided ? (
               <ChatOffers
                 threadId={threadId}
@@ -1552,6 +1550,7 @@ function ChatPane({ placement = 'side', threadId }: TutorPaneProps) {
               <TutorComposer
                 ref={composer}
                 isFloating={isFull}
+                shelf={projectId && rpcReady ? <WorkShelf threadId={threadId} /> : null}
                 projectId={projectId}
                 activeThreadId={threadId}
                 captures={unsentCaptures}

@@ -16,7 +16,7 @@ import {
 import { useChatPlacement, useTabActions } from '../../state/use-workbench-tabs.ts';
 import { useWorkbenchStore } from '../../state/workbench-store.ts';
 import { DRAFT_CHAT_ID, useProjectTabs } from '../../state/workbench-tabs.ts';
-import { ShowWorkGuide } from '../guide/work-guide.tsx';
+import { ShowWorkGuideItem } from '../guide/work-guide.tsx';
 import { Button } from '../ui/button.tsx';
 import {
   ComposeIcon,
@@ -104,6 +104,7 @@ function ChatMenu({
             <RenameIcon size={14} />
             <Trans>Rename</Trans>
           </MenuItem>
+          <ShowWorkGuideItem threadId={thread?.id} />
           <MenuSeparator />
           <MenuItem disabled={isOff} onClick={() => setIsDeleting(true)} danger>
             <TrashIcon size={14} />
@@ -165,7 +166,6 @@ export function ChatTabTools({
   return (
     <>
       <ChatPage thread={thread} />
-      <ShowWorkGuide threadId={threadId} />
       <ChatMenu thread={thread} nameInput={nameInput} onRename={onRename}>
         <MenuItem
           disabled={!canDock}
@@ -241,7 +241,6 @@ export function ChatHeader({
         )}
         <ChatPage thread={thread} />
       </div>
-      <ShowWorkGuide threadId={threadId} />
       <Button
         variant="ghost"
         icon={<ExpandIcon size={16} />}

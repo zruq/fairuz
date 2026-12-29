@@ -3021,9 +3021,7 @@ msgid "Go back"
 msgstr "Go back"
 
 #. Opens what a study plan step is done in
-#. Opens what a study plan step is done in
 #: src/components/guide/use-way-on.ts
-#: src/components/guided/use-guided-reading.ts
 msgid "Go back to it"
 msgstr "Go back to it"
 
@@ -4586,6 +4584,11 @@ msgstr "Open"
 msgid "Open “{title}”"
 msgstr "Open “{title}”"
 
+#. {pages} is e.g. “pp. 12–18”
+#: src/components/guide/guide-shelf.tsx
+msgid "Open {pages}"
+msgstr "Open {pages}"
+
 #: src/components/tutor-composer.tsx
 msgid "Open a project to ask…"
 msgstr "Open a project to ask…"
@@ -4693,6 +4696,24 @@ msgstr "Open tabs"
 #: src/components/settings/shortcuts-page.tsx
 msgid "Open the chat in a tab, or beside"
 msgstr "Open the chat in a tab, or beside"
+
+#: src/components/guide/use-way-on.ts
+msgid "Open the note"
+msgstr "Open the note"
+
+#: src/components/guide/use-way-on.ts
+#: src/components/guided/use-guided-reading.ts
+msgid "Open the page"
+msgstr "Open the page"
+
+#: src/components/guide/use-way-on.ts
+#: src/components/guided/use-guided-reading.ts
+msgid "Open the pages"
+msgstr "Open the pages"
+
+#: src/components/guide/use-way-on.ts
+msgid "Open the quiz"
+msgstr "Open the quiz"
 
 #: src/components/center-stage.tsx
 msgid "Open this tab to the side"
@@ -4908,7 +4929,7 @@ msgid "Pages of this project"
 msgstr "Pages of this project"
 
 #. Of what is read together
-#: src/components/guided/reading-in-chat.tsx
+#: src/components/guided/reading-bar.tsx
 msgid "Part {part} of {total}"
 msgstr "Part {part} of {total}"
 
@@ -6160,15 +6181,14 @@ msgid "Show the explanation"
 msgstr "Show the explanation"
 
 #. Of what is read together
-#: src/components/guided/reading-in-chat.tsx
+#. Of what is read together
+#: src/components/guide/work-guide.tsx
+#: src/components/guided/reading-bar.tsx
 msgid "Show the parts above the page"
 msgstr "Show the parts above the page"
 
 #: src/components/guide/part-guide.tsx
-msgid "Show the step"
-msgstr "Show the step"
-
-#: src/components/guide/part-guide.tsx
+#: src/components/guide/work-guide.tsx
 msgid "Show the steps above the page"
 msgstr "Show the steps above the page"
 
@@ -6399,12 +6419,8 @@ msgstr "Start without added plugins"
 msgid "Start writing, or type / for blocks…"
 msgstr "Start writing, or type / for blocks…"
 
-#. Begins to read the next chapter together
-#. Starts a study plan item
 #. Starts something to do
-#: src/components/guide/chat-offers.tsx
 #: src/components/guide/step-parts.tsx
-#: src/components/guided/reading-in-chat.tsx
 msgid "Start: {title}"
 msgstr "Start: {title}"
 

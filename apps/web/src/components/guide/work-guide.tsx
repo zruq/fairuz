@@ -1,18 +1,22 @@
+import { useLingui } from '@lingui/react/macro';
 import { isPartUnderWay, isRead } from '@fairuz/contracts';
 import { useSearch } from '@tanstack/react-router';
 import { useRenewedParts } from '../../plugins/items/renew-parts.ts';
-import { ReadingBar, Speaks } from '../guided/reading-bar.tsx';
-import { ShowReading } from '../guided/reading-in-chat.tsx';
+import { ReadingBar, ReadingShelf, Speaks } from '../guided/reading-bar.tsx';
 import {
   isReadingOn,
   useReadingActions,
   useReadingOfChat,
   useReadingWork,
 } from '../guided/use-guided-reading.ts';
+import { useLayoutPreferences } from '../../state/layout-preferences.ts';
 import { useWorkTime } from '../../state/reading-time.ts';
 import { useWorkbenchStore } from '../../state/workbench-store.ts';
-import { PartGuide, ShowGuide } from './part-guide.tsx';
-import { useWayOn } from './use-way-on.ts';
+import { SignpostIcon } from '../ui/icons.tsx';
+import { MenuItem } from '../ui/menu.tsx';
+import { PartGuide, PartShelf } from './part-guide.tsx';
+import { useWayOn, useWayOnOfChat } from './use-way-on.ts';
+import { useWorkOfChat } from './use-work.ts';
 
 /**
  * Above the page: what the learner is at with the tutor. What they read together goes first, also
@@ -51,9 +55,34 @@ export function WorkGuide() {
   );
 }
 
-/** With what can be done with a chat, while the bar above the page is hidden: a way back to it. */
-export function ShowWorkGuide({ threadId }: { threadId: string | undefined }) {
-  // What is read goes before the item of a plan that it is part of.
+/** On the message box of a chat, while the bar above the page is hidden. */
+export function WorkShelf({ threadId }: { threadId: string | undefined }) {
   const isReading = isReadingOn(useReadingOfChat(threadId));
-  return isReading ? <ShowReading threadId={threadId} /> : <ShowGuide threadId={threadId} />;
+  const work = useWorkOfChat(threadId);
+  // Once it is read, what it is part of goes on.
+  return isReading || !work ? (
+    <ReadingShelf threadId={threadId} />
+  ) : (
+    <PartShelf threadId={threadId} />
+  );
+}
+
+/** In the menu of such a chat: brings the bar back. */
+export function ShowWorkGuideItem({ threadId }: { threadId: string | undefined }) {
+  const { t } = useLingui();
+  const isReading = isReadingOn(useReadingOfChat(threadId));
+  const work = useWayOnOfChat(threadId);
+  const isShown = useLayoutPreferences((s) => s.planGuide);
+  const show = useLayoutPreferences((s) => s.setPlanGuide);
+  // The bar stays away while the plan itself is before them.
+  const isItemOn = work !== null && work.step !== null && !work.isInSource;
+  if (isShown || !(isReading || isItemOn)) return null;
+  return (
+    <MenuItem onClick={() => show(true)}>
+      <SignpostIcon size={14} />
+      {isReading
+        ? t({ message: 'Show the parts above the page', comment: 'Of what is read together' })
+        : t`Show the steps above the page`}
+    </MenuItem>
+  );
 }

@@ -2,6 +2,8 @@
 import { openWindow } from '../testing/whole-window.tsx';
 import { type AssessmentPayload, asResponse, dayOf, rightChoices } from '@fairuz/contracts';
 import { OUR_PLUGINS } from '@fairuz/plugins/ours';
+import { useSearch } from '@tanstack/react-router';
+import type { ReactNode } from 'react';
 import { afterEach, beforeEach, expect, it, onTestFinished, vi } from 'vite-plus/test';
 import {
   type ItemAtWork,
@@ -11,8 +13,10 @@ import {
 } from '../../../server/src/testing/plan-work.ts';
 import { addDays } from '../../../../plugins/study-plan/days.ts';
 import { useWork } from '../components/guide/use-work.ts';
+import { WorkShelf } from '../components/guide/work-guide.tsx';
 import { useLayoutPreferences } from '../state/layout-preferences.ts';
-import type { TabRef } from '../state/workbench-tabs.ts';
+import { useBegunParts } from '../state/work-places.ts';
+import { revealTab, type TabRef, useWorkbenchTabs } from '../state/workbench-tabs.ts';
 import { joined } from './added/join.tsx';
 import { replacePlugins } from './plugins.ts';
 import { STUDY_PLAN } from './testing/plans.tsx';
@@ -30,6 +34,12 @@ const whiteboards = joined(
     tools: { whiteboards_draw: async () => 'Drawn.' },
   },
 );
+/** On the message box of every chat that has work. */
+function Shelves() {
+  return useBegunParts().map(({ place }) => (
+    <WorkShelf key={place.threadId} threadId={place.threadId ?? undefined} />
+  ));
+}
 /** To see where a plan begins, and no quiz of a part of it. */
 const START = { mode: 'diagnostic', skillId: 'study-plan/make' };
 let putBack = () => {};
@@ -54,7 +64,7 @@ function Page({ planId, items }: { planId: string; items: readonly ItemAtWork[] 
   );
 }
 
-async function open(items: object[], more: TabRef[] = []) {
+async function open(items: object[], more: TabRef[] = [], shelf: ReactNode = null) {
   useLayoutPreferences.setState({ planGuide: true });
   const t = await setUp(items);
   const { db, project, planId } = t;
@@ -62,7 +72,12 @@ async function open(items: object[], more: TabRef[] = []) {
   const w = await openWindow(t.server, {
     projectId: project.id,
     tabs: [...more, plan],
-    page: <Page planId={planId} items={t.items()} />,
+    page: (
+      <>
+        <Page planId={planId} items={t.items()} />
+        {shelf}
+      </>
+    ),
   });
   const file = db.listResources(project.id)[0]!;
   const name = (key: string | null) => {
@@ -130,6 +145,69 @@ it('goes through all of an item, from the first click to the next one', async ()
   await step('Start');
   await step('Done');
   expect(walk).toMatchSnapshot();
+});
+
+it('has the step on the message box of its chat while the bar is hidden', async () => {
+  const Shelf = () => (
+    <WorkShelf threadId={useSearch({ from: '__root__', select: (s) => s.threadId })} />
+  );
+  const t = await open([NUMBERS], [], <Shelf />);
+  await t.press(`Open: ${NUMBERS.title}`);
+  // Only one of the two is there.
+  const shelf = () => [...t.host.querySelectorAll('.guide-shelf')].map((el) => el.textContent);
+  expect(shelf()).toEqual([]);
+  const { bar } = await t.press('Hide the steps');
+  expect(t.host.querySelectorAll('section')).toHaveLength(1);
+  expect(shelf()).toHaveLength(1);
+  expect(bar).toEqual(expect.arrayContaining([NUMBERS.steps[0]!.text, 'Next']));
+
+  // The list goes to any step, and closes.
+  await t.press(`Step 1 of ${NUMBERS.steps.length}. Show all steps`);
+  const listed = () => [...document.querySelectorAll<HTMLElement>('[role="menuitem"]')];
+  const rows = listed();
+  // After them the way back to the bar.
+  expect(rows).toHaveLength(NUMBERS.steps.length + 1);
+  rows[1]!.click();
+  await t.quiet();
+  expect(listed()).toEqual([]);
+  expect(t.look().bar).toContain(NUMBERS.steps[1]!.text);
+
+  await t.press(`Step 2 of ${NUMBERS.steps.length}. Show all steps`);
+  await t.settle(() => listed().at(-1)!.click());
+  expect(shelf()).toEqual([]);
+  expect(t.look().bar).toContain('Hide the steps');
+});
+
+it('offers no way to the bar while the plan is before them, where no bar comes', async () => {
+  const t = await open([NUMBERS], [], <Shelves />);
+  await t.press(`Open: ${NUMBERS.title}`);
+  await t.press('Hide the steps');
+  const plan = { kind: 'plugin_item', id: t.planId } as const;
+  await t.settle(() =>
+    useWorkbenchTabs
+      .getState()
+      .update(t.project.id, (tabs) => revealTab(tabs, plan, { preview: false })),
+  );
+  await t.press(`Step 1 of ${NUMBERS.steps.length}. Show all steps`);
+  expect(document.querySelectorAll('[role="menuitem"]')).toHaveLength(NUMBERS.steps.length);
+});
+
+it('has the step of each chat in that chat, also with two at once', async () => {
+  const t = await open(
+    [
+      NUMBERS,
+      { kind: 'practice', title: 'Dates', minutes: 5, steps: [{ kind: 'talk', text: 'Say it' }] },
+    ],
+    [],
+    <Shelves />,
+  );
+  await t.press(`Open: ${NUMBERS.title}`);
+  await t.press('Open: Dates');
+  await t.press('Hide the steps');
+  const words = [...t.host.querySelectorAll('.guide-shelf [role=status]')].map(
+    (e) => e.textContent,
+  );
+  expect(words.toSorted()).toEqual([NUMBERS.steps[0]!.text, 'Say it'].toSorted());
 });
 
 it('skips the correcting when nothing was wrong', async () => {

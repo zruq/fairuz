@@ -3021,9 +3021,7 @@ msgid "Go back"
 msgstr "Retour"
 
 #. Opens what a study plan step is done in
-#. Opens what a study plan step is done in
 #: src/components/guide/use-way-on.ts
-#: src/components/guided/use-guided-reading.ts
 msgid "Go back to it"
 msgstr "Y revenir"
 
@@ -4586,6 +4584,11 @@ msgstr "Ouvrir"
 msgid "Open “{title}”"
 msgstr "Ouvrir « {title} »"
 
+#. {pages} is e.g. “pp. 12–18”
+#: src/components/guide/guide-shelf.tsx
+msgid "Open {pages}"
+msgstr "Ouvrir {pages}"
+
 #: src/components/tutor-composer.tsx
 msgid "Open a project to ask…"
 msgstr "Ouvrez un projet pour poser une question…"
@@ -4693,6 +4696,24 @@ msgstr "Onglets ouverts"
 #: src/components/settings/shortcuts-page.tsx
 msgid "Open the chat in a tab, or beside"
 msgstr "Ouvrir la discussion dans un onglet ou à côté"
+
+#: src/components/guide/use-way-on.ts
+msgid "Open the note"
+msgstr "Ouvrir la note"
+
+#: src/components/guide/use-way-on.ts
+#: src/components/guided/use-guided-reading.ts
+msgid "Open the page"
+msgstr "Ouvrir la page"
+
+#: src/components/guide/use-way-on.ts
+#: src/components/guided/use-guided-reading.ts
+msgid "Open the pages"
+msgstr "Ouvrir les pages"
+
+#: src/components/guide/use-way-on.ts
+msgid "Open the quiz"
+msgstr "Ouvrir le quiz"
 
 #: src/components/center-stage.tsx
 msgid "Open this tab to the side"
@@ -4908,7 +4929,7 @@ msgid "Pages of this project"
 msgstr "Pages de ce projet"
 
 #. Of what is read together
-#: src/components/guided/reading-in-chat.tsx
+#: src/components/guided/reading-bar.tsx
 msgid "Part {part} of {total}"
 msgstr "Partie {part} sur {total}"
 
@@ -6160,15 +6181,14 @@ msgid "Show the explanation"
 msgstr "Afficher l’explication"
 
 #. Of what is read together
-#: src/components/guided/reading-in-chat.tsx
+#. Of what is read together
+#: src/components/guide/work-guide.tsx
+#: src/components/guided/reading-bar.tsx
 msgid "Show the parts above the page"
 msgstr "Afficher les parties au-dessus de la page"
 
 #: src/components/guide/part-guide.tsx
-msgid "Show the step"
-msgstr "Afficher l’étape"
-
-#: src/components/guide/part-guide.tsx
+#: src/components/guide/work-guide.tsx
 msgid "Show the steps above the page"
 msgstr "Afficher les étapes au-dessus de la page"
 
@@ -6399,12 +6419,8 @@ msgstr "Démarrer sans les extensions ajoutées"
 msgid "Start writing, or type / for blocks…"
 msgstr "Commencez à écrire, ou tapez / pour un titre, une image…"
 
-#. Begins to read the next chapter together
-#. Starts a study plan item
 #. Starts something to do
-#: src/components/guide/chat-offers.tsx
 #: src/components/guide/step-parts.tsx
-#: src/components/guided/reading-in-chat.tsx
 msgid "Start: {title}"
 msgstr "Commencer : {title}"
 
