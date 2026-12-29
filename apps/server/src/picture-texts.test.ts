@@ -5,7 +5,7 @@ import { once } from 'node:events';
 import { writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { setImmediate as pause } from 'node:timers/promises';
-import { afterEach, describe, expect, it } from 'vite-plus/test';
+import { afterEach, describe, expect, it, onTestFinished, vi } from 'vite-plus/test';
 import { FairuzDatabase } from './db.ts';
 import {
   FileNotReadableError,
@@ -912,26 +912,43 @@ describe('the process that reads', { timeout: 90_000 }, () => {
     await reader.close();
   });
 
+  /** A page that never comes to an end: each of these is painted over the whole of it. */
+  const HEAVY: Parameters<typeof drawnPdf>[0][number] = {
+    strokes: Array.from({ length: 200_000 }, () => [0, 0, 600, 800]),
+  };
+
   it('is ended with a page that never comes to an end, and reads the next file', async () => {
-    const reader = new PageReader({ timeoutMs: 12_000 });
-    // Each of them is painted over the whole page.
-    const heavy = drawnPdf([{ strokes: Array.from({ length: 200_000 }, () => [0, 0, 600, 800]) }]);
-    const started = performance.now();
-    await expect(reader.read(fileOf(heavy), page)).rejects.toThrow('took too long');
-    expect(performance.now() - started).toBeLessThan(20_000);
+    // The time a page gets goes on only below, however long the process takes to start.
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+    onTestFinished(() => void vi.useRealTimers());
+    const reader = new PageReader({ timeoutMs: 60_000 });
+    const reading = expect(reader.read(fileOf(drawnPdf([HEAVY])), page)).rejects.toThrow(
+      'took too long',
+    );
+    await expect
+      .poll(() => (reader as unknown as { running: { isOpen: boolean } | null }).running?.isOpen, {
+        timeout: 30_000,
+      })
+      .toBe(true);
+    vi.advanceTimersByTime(60_000);
+    await reading;
     expect((await reader.read(fileOf(textPdf([PROSE])), page)).words).toContain('identity');
     await reader.close();
   });
 
   it('ends by itself when the server is gone', async () => {
-    const heavy = fileOf(
-      drawnPdf([{ strokes: Array.from({ length: 200_000 }, () => [0, 0, 600, 800]) }]),
-    );
+    const file = fileOf(drawnPdf([{}, HEAVY]));
+    // The server waits for the first page for as long as the process takes to start. After that page
+    // the process is at the second at once, and hears nothing while it is.
     const script = `
       const { PageReader } = await import(${JSON.stringify(new URL('./page-reader/page-reader.ts', import.meta.url).href)});
+      const { setTimeout: after } = globalThis;
+      globalThis.setTimeout = () => ({ unref: () => {} });
       const reader = new PageReader({ timeoutMs: 8_000 });
-      reader.read(${JSON.stringify(heavy)}, ${JSON.stringify(page)}).catch(() => {});
-      setTimeout(() => console.log(reader.running.child.pid), 2_000);
+      const page = ${JSON.stringify(page)};
+      await reader.read(${JSON.stringify(file)}, page);
+      reader.read(${JSON.stringify(file)}, { ...page, pageNum: 2 }).catch(() => {});
+      after(() => console.log(reader.running.child.pid), 500);
     `;
     const server = spawn(process.execPath, ['--no-warnings', '--input-type=module', '-e', script]);
     const [line] = (await once(server.stdout, 'data')) as [Buffer];

@@ -16,6 +16,7 @@ import { ProviderManager } from './providers/manager.ts';
 import type { ProviderTurnRequest } from './providers/types.ts';
 import { LibraryService } from './resources/library-service.ts';
 import { ProfileService } from './resources/profile-service.ts';
+import { waitUntil } from './test-support.ts';
 import { FairuzToolExecutor } from './tools/tool-handlers.ts';
 import { QuizService, parseGradingReply } from './workflows/quiz-service.ts';
 import { standInAdapter } from './testing/stand-in.ts';
@@ -164,11 +165,6 @@ describe('QuizService', () => {
     return { db, paths, providers, quizzes, project, artifact, prompts, saved };
   }
 
-  async function waitFor(check: () => boolean) {
-    for (let i = 0; i < 100 && !check(); i++) await new Promise((r) => setTimeout(r, 10));
-    expect(check()).toBe(true);
-  }
-
   it('ends marking that was cut off when the app closed, and says so to the study plan', async () => {
     const ctx = setup(() => '## Item q2\nscore: 1\n### Feedback\nRight.');
     try {
@@ -188,7 +184,7 @@ describe('QuizService', () => {
       expect(told.map((a) => [a.itemId, a.grading?.status, a.grading?.error?.code])).toEqual([
         ['q2', 'failed', 'grading_interrupted'],
       ]);
-      await waitFor(() => saved.some((a) => a.itemId === 'q2' && a.grading?.status === 'done'));
+      await waitUntil(() => saved.some((a) => a.itemId === 'q2' && a.grading?.status === 'done'));
     } finally {
       await ctx.providers.shutdown();
       ctx.db.close();
@@ -302,7 +298,7 @@ describe('QuizService', () => {
       expect(byItem.get('q2')?.hintsUsed).toBe(1);
 
       const q2Id = byItem.get('q2')!.id;
-      await waitFor(() => db.getAttempt(q2Id)?.grading?.status === 'done');
+      await waitUntil(() => db.getAttempt(q2Id)?.grading?.status === 'done');
       expect(db.getAttempt(q2Id)).toMatchObject({
         isCorrect: false,
         score: 0.5,
@@ -362,7 +358,9 @@ describe('QuizService', () => {
       const saved = quizzes.saveAnswers(run.id, { q2: { ...EMPTY, response: 'changed' } });
       expect(saved.answers.q2).toMatchObject({ response: proof, checked: true });
 
-      await waitFor(() => db.getAssessmentRun(run.id)?.answers.q2?.writtenCheck?.status === 'done');
+      await waitUntil(
+        () => db.getAssessmentRun(run.id)?.answers.q2?.writtenCheck?.status === 'done',
+      );
       expect(db.getAssessmentRun(run.id)?.answers.q2?.writtenCheck).toMatchObject({
         score: 0.9,
         feedback: 'Clean proof.',
@@ -387,8 +385,8 @@ describe('QuizService', () => {
         feedback: 'Clean proof.',
         grading: { method: 'tutor', status: 'done' },
       });
-      // The submitted answer was not graded a second time.
-      await new Promise((r) => setTimeout(r, 30));
+      // The submitted answer is not graded a second time.
+      expect(ctx.providers.isBusy()).toBe(false);
       expect(prompts).toHaveLength(1);
     } finally {
       await ctx.providers.shutdown();
@@ -407,7 +405,7 @@ describe('QuizService', () => {
       const { quizzes, project, artifact, db } = ctx;
       const run = quizzes.start(project.id, artifact.id);
       quizzes.checkAnswer({ runId: run.id, itemId: 'q2', response: 'proof', drawingId: null });
-      await waitFor(
+      await waitUntil(
         () => db.getAssessmentRun(run.id)?.answers.q2?.writtenCheck?.status === 'failed',
       );
       expect(db.getAssessmentRun(run.id)?.answers.q2).toMatchObject({
@@ -465,12 +463,12 @@ describe('QuizService', () => {
         isCorrect: false,
         grading: { method: 'none' },
       });
-      await waitFor(() => db.getAttempt(q2.id)?.grading?.status === 'failed');
+      await waitUntil(() => db.getAttempt(q2.id)?.grading?.status === 'failed');
       expect(db.getAttempt(q2.id)?.grading?.error).toBeTruthy();
 
       fail = false;
       expect(quizzes.regrade({ attemptId: q2.id }).grading?.status).toBe('pending');
-      await waitFor(() => db.getAttempt(q2.id)?.grading?.status === 'done');
+      await waitUntil(() => db.getAttempt(q2.id)?.grading?.status === 'done');
       expect(db.getAttempt(q2.id)).toMatchObject({ isCorrect: true, score: 1 });
     } finally {
       await ctx.providers.shutdown();

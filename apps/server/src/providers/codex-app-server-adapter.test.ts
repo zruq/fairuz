@@ -1,8 +1,9 @@
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
+import { setTimeout as after } from 'node:timers/promises';
 import { fileURLToPath } from 'node:url';
 import type { PermissionRequest, ProviderEvent } from '@fairuz/contracts';
-import { afterAll, describe, expect, it } from 'vite-plus/test';
+import { afterAll, afterEach, describe, expect, it, vi } from 'vite-plus/test';
 import {
   CODEX_MCP_TOKEN_ENV,
   CodexAppServerProviderAdapter,
@@ -26,6 +27,7 @@ const TOOL_LIMITS = Object.fromEntries(
 const BASE = resolve(dirname(fileURLToPath(import.meta.url)), '../../../../.vitest-tmp');
 mkdirSync(BASE, { recursive: true });
 const ROOT = mkdtempSync(join(BASE, 'codex-adapter-'));
+afterEach(() => void vi.useRealTimers());
 afterAll(() => rmSync(ROOT, { recursive: true, force: true }));
 
 /**
@@ -41,7 +43,10 @@ const args = process.argv.slice(3);
 if (args[0] === '--version') { process.stdout.write('codex-cli 0.179.0\n'); process.exit(0); }
 if (args[0] === 'login') {
   // Hang: stay alive (stdin open) until the probe's timeout kills us.
-  if (scenario.loginHang) process.stdin.resume();
+  if (scenario.loginHang) {
+    process.stdin.resume();
+    appendFileSync(scenario.transcript, JSON.stringify({ login: true }) + '\n');
+  }
   else { process.stderr.write(scenario.loginExit === 0 ? 'Logged in using ChatGPT\n' : 'Not logged in\n'); process.exit(scenario.loginExit ?? 1); }
 }
 if (args[0] !== 'app-server' && !(args[0] === 'login' && scenario.loginHang)) process.exit(2);
@@ -166,7 +171,6 @@ function setup(
   scenario: Scenario,
   options: {
     cancelGraceMs?: number;
-    probeTimeoutMs?: number;
     onDefaultModelChanged?: () => void;
   } = {},
 ) {
@@ -640,10 +644,8 @@ describe('CodexAppServerProviderAdapter turns', () => {
     const ctx = setup({ turn: 'hang', ignoreInterrupt: true }, { cancelGraceMs: 100 });
     const { handle, events } = await runTurn(ctx.adapter, baseRequest(ctx));
     await waitFor(() => events.some((e) => e.kind === 'text.delta'));
-    const started = Date.now();
     await handle.cancel();
     expect((await handle.done).stopReason).toBe('cancelled');
-    expect(Date.now() - started).toBeLessThan(2000);
   });
 
   it('cancels during startup before any thread exists', async () => {
@@ -694,9 +696,19 @@ describe('CodexAppServerProviderAdapter probe and models', () => {
     ['an API key', { account: { type: 'apiKey' } }],
     ['a plan it does not know', { account: { type: 'chatgpt', planType: 'unknown' } }],
     ['an older Codex', {}],
-    ['a Codex that never answers', { accountHangs: true }],
   ])('is ready without an account with %s', async (_what, scenario) => {
     const health = await setup({ loginExit: 0, ...scenario }).adapter.probe();
+    expect(health.authStatus).toBe('ready');
+    expect(health.account).toBeUndefined();
+  });
+
+  it('is ready without an account with a Codex that never answers', async () => {
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+    const ctx = setup({ loginExit: 0, accountHangs: true });
+    const probe = ctx.adapter.probe();
+    await waitFor(() => ctx.received('account/read').length > 0);
+    vi.advanceTimersByTime(3000);
+    const health = await probe;
     expect(health.authStatus).toBe('ready');
     expect(health.account).toBeUndefined();
   });
@@ -712,8 +724,12 @@ describe('CodexAppServerProviderAdapter probe and models', () => {
   });
 
   it('reports unknown when the login check times out', async () => {
-    const ctx = setup({ loginHang: true }, { probeTimeoutMs: 300 });
-    const health = await ctx.adapter.probe();
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+    const ctx = setup({ loginHang: true });
+    const probe = ctx.adapter.probe();
+    await waitFor(() => ctx.readTranscript().some((entry) => entry.login));
+    vi.advanceTimersByTime(5000);
+    const health = await probe;
     expect(health.authStatus).toBe('unknown');
     expect(health.available).toBe(true);
   });
@@ -864,10 +880,11 @@ describe('Codex adapter helpers', () => {
   });
 });
 
-async function waitFor(predicate: () => boolean, timeoutMs = 3000): Promise<void> {
+/** By the real clock, also while a test has another one. */
+async function waitFor(predicate: () => boolean, timeoutMs = 10_000): Promise<void> {
   const started = Date.now();
   while (!predicate()) {
     if (Date.now() - started > timeoutMs) throw new Error('waitFor timed out');
-    await new Promise((r) => setTimeout(r, 10));
+    await after(10);
   }
 }

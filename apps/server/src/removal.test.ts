@@ -2,8 +2,9 @@ import { existsSync, mkdirSync, mkdtempSync, readdirSync, rmSync, writeFileSync 
 import { join } from 'node:path';
 import type { Resource, RpcServerEvent } from '@fairuz/contracts';
 import { RpcEventEnvelopeSchema, RpcResponseSchema } from '@fairuz/contracts';
-import { afterEach, describe, expect, it } from 'vite-plus/test';
+import { afterEach, describe, expect, it, vi } from 'vite-plus/test';
 import WebSocket from 'ws';
+import type { PdfiumService } from './pdf/pdfium-service.ts';
 import type { ProviderAdapter, ProviderTurnResult } from './providers/types.ts';
 import { searchProject } from './search/project-search.ts';
 import { createFairuzServer, type RunningFairuzServer } from './server.ts';
@@ -272,11 +273,21 @@ describe('deleting a project', () => {
   it('refuses a file that was still being added, and leaves nothing of it', async () => {
     const t = await setUp();
     const projectId = t.addProject('Gone');
+    // Its pages are read until the project is gone.
+    const { promise: isGone, resolve: goOn } = Promise.withResolvers<void>();
+    const pdfium = t.library['pdfium' as never] as PdfiumService;
+    const inspect = pdfium.inspectPdf.bind(pdfium);
+    const reading = vi.spyOn(pdfium, 'inspectPdf').mockImplementation(async (...args) => {
+      await isGone;
+      return inspect(...args);
+    });
     const adding = t.addPdf(projectId, 'late').then(
       () => 'added',
       (err: UserFacingError) => err.notice.code,
     );
+    await expect.poll(() => reading.mock.calls.length).toBe(1);
     await t.call('projects.delete', { projectId });
+    goOn();
     expect(await adding).toBe('project_not_found');
     expect(t.kept()).toEqual({ pdfs: 0, originals: 0, pictures: 0 });
   });

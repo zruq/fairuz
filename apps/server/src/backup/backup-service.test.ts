@@ -1,9 +1,11 @@
+import { once } from 'node:events';
 import { existsSync, readdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import type { BackupState, FoundBackup } from '@fairuz/contracts';
 import { afterEach, beforeEach, expect, it, vi } from 'vite-plus/test';
 import type { RunningFairuzServer } from '../server.ts';
 import { callRpc, createTestDir, removeTestDir } from '../test-support.ts';
+import { Archive, type Pouring } from './archive.ts';
 import { startAfterRestore } from './start-after-restore.ts';
 import { stagedDir } from './swap-data.ts';
 import { filledFairuz } from './testing.ts';
@@ -19,8 +21,22 @@ beforeEach(() => {
 });
 afterEach(async () => {
   for (const server of running) await server.close();
+  vi.restoreAllMocks();
   removeTestDir(dir);
 });
+
+/** The next one goes on until it is stopped, however soon it would be over. */
+function lastsUntilStopped(kind: 'save' | 'restore') {
+  const goOn = async ({ signal }: Pouring = {}) => {
+    if (!signal!.aborted) await once(signal!, 'abort');
+    signal!.throwIfAborted();
+  };
+  if (kind === 'save') {
+    vi.spyOn(Archive.prototype, 'check').mockImplementationOnce((_name, job) => goOn(job));
+  } else {
+    vi.spyOn(Archive.prototype, 'extract').mockImplementationOnce((_name, _to, job) => goOn(job));
+  }
+}
 
 async function start(name: string): Promise<RunningFairuzServer> {
   const dataDir = join(dir, name);
@@ -150,7 +166,8 @@ it('has the old data whole after a start that failed with the new', async () => 
 it('can be stopped and begun again, and tells a file to read from a place to save', async () => {
   const path = await saved(await filled('there'));
   const here = await filled('here');
-  const { fileId } = { fileId: here.library.givenFiles.give(path) };
+  const fileId = here.library.givenFiles.give(path);
+  lastsUntilStopped('restore');
   await call(here, 'restore', { fileId });
   await call(here, 'stop');
   expect(restarts).toBe(0);
@@ -186,7 +203,10 @@ it('says why one did not work, and forgets that with the next', async () => {
 it('can be stopped, and stops when the app does', async () => {
   const here = await filled('here');
   const target = join(dir, 'Fairuz.zip');
-  const begin = () => call(here, 'save', place(here, target));
+  const begin = () => {
+    lastsUntilStopped('save');
+    return call(here, 'save', place(here, target));
+  };
   await begin();
   expect(await call(here, 'stop')).toMatchObject({ job: null, problem: null, lastSavedAt: null });
   await begin();

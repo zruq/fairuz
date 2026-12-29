@@ -81,6 +81,7 @@ describe.skipIf(process.platform === 'win32')('LocalServer', () => {
   const isRunning = (child: ServerChild) => child.exitCode === null && child.signalCode === null;
 
   afterEach(() => {
+    vi.useRealTimers();
     for (const child of children.splice(0)) if (isRunning(child)) child.kill('SIGKILL');
   });
 
@@ -103,13 +104,14 @@ describe.skipIf(process.platform === 'win32')('LocalServer', () => {
   });
 
   it('has no deadline once a migration is reported', async () => {
-    const { server, states, reaches } = setup(
-      [
-        `${say('FAIRUZ_STATUS:{"phase":"migrating"}')}setTimeout(() => { ${SAY_READY} }, 1200);${STOP_WITH_STDIN}`,
-      ],
-      { startTimeoutMs: 800 },
-    );
+    const { server, states, reaches } = setup([
+      `${say('FAIRUZ_STATUS:{"phase":"migrating"}')}process.stdin.once('data', () => { ${SAY_READY} });${STOP_WITH_STDIN}`,
+    ]);
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
     server.start();
+    await reaches('migrating');
+    vi.advanceTimersByTime(60 * 60_000);
+    children[0]?.stdin.write('done');
     await reaches('ready');
     expect(states.map((s) => s.phase)).toEqual(['starting', 'migrating', 'ready']);
     await server.stop();
@@ -219,15 +221,17 @@ describe.skipIf(process.platform === 'win32')('LocalServer', () => {
 
   it('ignores what a server says after it was given up on', async () => {
     const { server, states, reaches } = setup(
-      [`setTimeout(() => { ${SAY_READY} }, 700);process.stdin.resume();${STAY}`],
-      { startTimeoutMs: 300, stopTimeoutMs: 2_000 },
+      [
+        `process.stdin.resume().on('close', () => { ${SAY_READY} setTimeout(() => process.exit(0), 100); });`,
+      ],
+      { startTimeoutMs: 50 },
     );
     server.start();
     let said = '';
     children[0]?.stdout.on('data', (chunk) => (said += chunk));
     await reaches('failed');
     await vi.waitFor(() => expect(said).toContain('FAIRUZ_READY:'), { timeout: 5_000 });
-    await vi.waitFor(() => expect(children[0]?.signalCode).toBe('SIGKILL'), { timeout: 5_000 });
+    await vi.waitFor(() => expect(children[0]?.exitCode).toBe(0), { timeout: 5_000 });
     expect(states.map((s) => s.phase)).toEqual(['starting', 'failed']);
     expect(server.bootstrap).toBeNull();
   });

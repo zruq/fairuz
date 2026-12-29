@@ -12,6 +12,7 @@ import { matchSearch } from './pdf/search-match.ts';
 import { LibraryService } from './resources/library-service.ts';
 import { listRecentItems, searchPdfPages, searchProject } from './search/project-search.ts';
 import { ARABIC_PDF, arabicPdf, textPdf } from './test-pdf.ts';
+import { waitUntil } from './test-support.ts';
 import { WHITEBOARD_ITEM } from './testing/our-plugins.ts';
 
 const cleanups: Array<() => void> = [];
@@ -393,7 +394,7 @@ it('reads the pages of a long PDF that its import left out', async () => {
     unsearchable: [{ resourceId: pdf.id, notReadYet: 3, notReadable: 0, withoutText: 0 }],
   });
   const found = () => search('number503').pages[0]?.hits[0]?.pageNum;
-  for (let i = 0; i < 100 && !found(); i++) await new Promise((r) => setTimeout(r, 10));
+  await waitUntil(() => found() !== undefined);
   expect(found()).toBe(503);
   expect(search('number503').unsearchable).toEqual([]);
   await library.close();
@@ -472,7 +473,7 @@ it('reads a file again whose pages count as not read, and finds its old text unt
   expect(search('lenrek').pages).toMatchObject([{ resourceId: pdf.id }]);
   const library = new LibraryService(db, paths, new PdfiumService());
   library.readRemainingPages();
-  await waitFor(() => search('kernel').pages.length > 0);
+  await waitUntil(() => search('kernel').pages.length > 0);
   expect(search('kernel').pages).toMatchObject([{ resourceId: pdf.id, total: 1 }]);
   expect(search('lenrek').pages).toEqual([]);
   await library.close();
@@ -486,10 +487,6 @@ async function importLong(library: LibraryService, projectId: string, file: stri
     title: 'Long',
     sourcePath: file,
   });
-}
-
-async function waitFor(done: () => boolean) {
-  for (let i = 0; i < 200 && !done(); i++) await new Promise((r) => setTimeout(r, 10));
 }
 
 it('finds what another program wrote while the app was closed', () => {
@@ -534,13 +531,13 @@ it('does not promise pages of a PDF it cannot read', async () => {
   const library = new LibraryService(db, paths, new PdfiumService());
   library.readRemainingPages();
   const unread = () => search('nothing').unsearchable;
-  await waitFor(() => unread()[0]?.notReadYet === 0);
+  await waitUntil(() => unread()[0]?.notReadYet === 0);
   expect(unread()).toEqual([
     { resourceId: long.id, notReadYet: 0, notReadable: 3, withoutText: 0 },
   ]);
   renameSync(`${kept}.away`, kept);
   library.readRemainingPages();
-  await waitFor(() => search('number503').pages.length > 0);
+  await waitUntil(() => search('number503').pages.length > 0);
   expect(search('number503').pages[0]?.hits[0]?.pageNum).toBe(503);
   expect(unread()).toEqual([]);
   await library.close();
@@ -574,7 +571,7 @@ it('tries pages that cannot be read once, and not over and over', async () => {
   };
   const library = new LibraryService(db, paths, pdfium);
   library.readRemainingPages();
-  await waitFor(() => search('nothing').unsearchable[0]?.notReadable === 3);
+  await waitUntil(() => search('nothing').unsearchable[0]?.notReadable === 3);
   await library.close();
   expect(tries).toBe(1);
 });

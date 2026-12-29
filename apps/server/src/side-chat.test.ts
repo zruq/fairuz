@@ -81,7 +81,8 @@ function setup(dirs: string[]) {
     const reply = new Promise<void>((wake) => waiters.push(wake));
     await manager.sendMessage({ threadId, content, providerId: 'antigravity_cli', captureIds: [] });
     await reply;
-    await new Promise((settle) => setTimeout(settle, 20));
+    // A chat gets its name after the first one.
+    await expect.poll(() => manager.isBusy()).toBe(false);
   };
   const chatTurns = () => requests.filter((r) => !r.turnId.startsWith('tg_'));
   return { db, newThread, send, chatTurns, requests };

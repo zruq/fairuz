@@ -74,7 +74,6 @@ async function startWithHalfReply(text: string) {
     /** Once the model has sent its half: ends it, by closing the app or by a lost connection. */
     end: async (how: 'app closes' | 'connection breaks') => {
       await waitUntil(() => requests === 1);
-      await new Promise((r) => setTimeout(r, 100));
       if (how === 'app closes') await server.close();
       else breakConnection();
     },
@@ -92,7 +91,10 @@ function reopen<Result>(dbPath: string, read: (db: FairuzDatabase) => Result): R
 }
 
 describe('a reply that ended early', () => {
-  it('is not saved as a grade: the answer says grading was interrupted', async () => {
+  it.each([
+    ['app closes', 'grading_interrupted'],
+    ['connection breaks', 'turn_failed'],
+  ] as const)('is not saved as a grade when the %s, and the answer says so', async (how, code) => {
     const { project, dbPath, end } = await startWithHalfReply(GRADE);
     const artifact = server.db.saveArtifact({
       projectId: project.id,
@@ -119,11 +121,13 @@ describe('a reply that ended early', () => {
         },
       },
     });
-    await end('app closes');
+    await end(how);
+    await waitUntil(() => !server.activity().turn);
+    await server.close();
     expect(reopen(dbPath, (db) => db.getAttempt(attempts[0]!.id))).toMatchObject({
       score: null,
       feedback: '',
-      grading: { status: 'failed', error: { code: 'grading_interrupted' } },
+      grading: { status: 'failed', error: { code } },
     });
   });
 

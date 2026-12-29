@@ -7,7 +7,7 @@ import { FairuzDatabase } from './db.ts';
 import { resolveStoragePaths } from './paths.ts';
 import { ProviderManager } from './providers/manager.ts';
 import type { ProviderAdapter, ProviderTurnRequest } from './providers/types.ts';
-import { closedAfterTest, removeTestDir } from './test-support.ts';
+import { closedAfterTest, removeTestDir, waitUntil } from './test-support.ts';
 
 function createSafeTestDir(prefix: string): string {
   const base = resolve(dirname(fileURLToPath(import.meta.url)), '../../../.vitest-tmp');
@@ -93,6 +93,8 @@ function setup(dirs: string[], options: Options = {}) {
     emitThreadUpdated: (threadId) => renamed.push(threadId),
     emitTopicsChanged: (projectId) => topicsChanged.push(projectId),
   });
+  /** Until the request for a title that follows a reply is over too. */
+  const settled = () => waitUntil(() => !manager.isBusy());
   const send = async (content: string) => {
     const reply = new Promise<void>((wake) => waiters.push(wake));
     await manager.sendMessage({
@@ -102,8 +104,7 @@ function setup(dirs: string[], options: Options = {}) {
       captureIds: [],
     });
     await reply;
-    // Let the title request after the reply settle.
-    await new Promise((settle) => setTimeout(settle, 20));
+    await settled();
   };
   /** Has the last reply written again. */
   const again = async () => {
@@ -115,7 +116,7 @@ function setup(dirs: string[], options: Options = {}) {
       providerId: 'antigravity_cli',
     });
     await reply;
-    await new Promise((settle) => setTimeout(settle, 20));
+    await settled();
   };
   /** Has the last message of the learner say something else. */
   const edit = async (content: string) => {
@@ -128,7 +129,7 @@ function setup(dirs: string[], options: Options = {}) {
       providerId: 'antigravity_cli',
     });
     await reply;
-    await new Promise((settle) => setTimeout(settle, 20));
+    await settled();
   };
   return { db, thread, requests, renamed, topicsChanged, send, again, edit };
 }

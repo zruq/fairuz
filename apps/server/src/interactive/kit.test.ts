@@ -94,6 +94,7 @@ describe('the kit in a page', () => {
   });
 
   it('gives a field back the focus that it lost with the page', () => {
+    vi.useFakeTimers();
     const { document } = page as unknown as { document: Record<string, unknown> };
     const body = {};
     Object.assign(document, { body, activeElement: body });
@@ -103,7 +104,6 @@ describe('the kit in a page', () => {
     fire('focus');
     expect(field.focus).toHaveBeenCalledTimes(1);
     // Not one that they had left themselves before.
-    vi.useFakeTimers({ now: Date.now() });
     fire('focusout', { target: field });
     vi.advanceTimersByTime(5_000);
     fire('blur');

@@ -17,7 +17,7 @@ import { loginShellPathReady, refreshLoginShellPath, startLoginShellPath } from 
 /**
  * How Fairuz finds the learner's CLIs, with a home folder and a login shell of the test's own. The
  * shell's PATH and the copy of a CLI in use are remembered for the whole process, so each test uses
- * folders of its own and writes every copy it needs.
+ * folders of its own and writes every copy it needs. What is in the vendor's folder goes after each.
  */
 
 const FIXED_FOLDERS = ['/usr/local/bin', '/opt/homebrew/bin', '/usr/bin', '/bin'];
@@ -40,11 +40,12 @@ function setProfile(folder: string, delaySeconds = 0): void {
   writeFileSync(join(home, 'delay'), String(delaySeconds));
 }
 
+/** A CLI that answers, and notes each run in its folder, or a broken one. */
 function writeCli(folder: string, cli: string, version: string | null): void {
   writeShellScript(
     join(folder, cli),
     version
-      ? `echo "$1" >> '${join(home, 'runs')}'; [ "$1" = auth ] && echo '{"loggedIn":true}' || echo ${version}`
+      ? `echo "$1" >> '${join(folder, 'runs')}'; [ "$1" = auth ] && echo '{"loggedIn":true}' || echo ${version}`
       : 'echo "broken" >&2; exit 1',
   );
 }
@@ -94,6 +95,7 @@ exec /bin/sh -c "$last"`,
     await server?.close();
     server = null;
     await loginShellPathReady();
+    rmSync(vendorFolder(), { recursive: true, force: true });
   });
 
   afterAll(() => {
@@ -133,7 +135,7 @@ exec /bin/sh -c "$last"`,
       providerId: 'claude_code',
     });
     const runs = () =>
-      existsSync(join(home, 'runs')) ? readFileSync(join(home, 'runs'), 'utf8').split('\n') : [];
+      existsSync(join(tools, 'runs')) ? readFileSync(join(tools, 'runs'), 'utf8').split('\n') : [];
     await generating;
     await waitUntil(() => runs().filter(Boolean).length === 2);
     await waitUntil(() => !running.activity().turn);

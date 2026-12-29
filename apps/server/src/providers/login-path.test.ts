@@ -9,7 +9,9 @@ import {
 } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { afterEach, beforeEach, describe, expect, it } from 'vite-plus/test';
+import { setTimeout as after } from 'node:timers/promises';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vite-plus/test';
+import { isAlive, readPids, waitUntil } from '../test-support.ts';
 import { readLoginShellPath } from './login-path.ts';
 
 let home: string;
@@ -19,6 +21,7 @@ beforeEach(() => {
 });
 
 afterEach(() => {
+  vi.useRealTimers();
   rmSync(home, { recursive: true, force: true });
 });
 
@@ -50,30 +53,36 @@ describe.skipIf(process.platform === 'win32')('readLoginShellPath', () => {
   });
 
   it('ignores a noisy profile, and entries that are not absolute folders', async () => {
+    const job = join(home, 'job');
     const shell = fakeShell(`
 echo "Welcome back! PATH=/not/this"
 printf 'no newline \\033[1m'
 echo "a warning" >&2
-PATH="/opt/tools/bin:.::relative/bin:$PATH"; export PATH
-(sleep 5) &`);
-    const started = Date.now();
+sleep 60 &
+echo $! > '${job}'
+PATH="/opt/tools/bin:.::relative/bin:$PATH"; export PATH`);
     expect(await readLoginShellPath({ shell, env: env() })).toEqual([
       '/opt/tools/bin',
       '/usr/bin',
       '/bin',
     ]);
     // The background job still holds the output open; it must not hold up the answer.
-    expect(Date.now() - started).toBeLessThan(3000);
+    const [pid] = readPids(job);
+    expect(isAlive(pid!)).toBe(true);
+    process.kill(pid!);
   });
 
   it('gives up on a slow profile, and stops it', async () => {
-    const late = join(home, 'late');
-    const shell = fakeShell(`trap '' TERM; sleep 1; touch '${late}'`);
-    const started = Date.now();
-    expect(await readLoginShellPath({ shell, env: env(), timeoutMs: 300 })).toBeNull();
-    expect(Date.now() - started).toBeLessThan(900);
-    await new Promise((r) => setTimeout(r, 1200));
-    expect(existsSync(late)).toBe(false);
+    const pids = join(home, 'pids');
+    const shell = fakeShell(`trap '' TERM; echo $$ > '${pids}'; sleep 60`);
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+    const reading = readLoginShellPath({ shell, env: env(), timeoutMs: 300 });
+    while (readPids(pids).length === 0) await after(10);
+    vi.advanceTimersByTime(300);
+    expect(await reading).toBeNull();
+    vi.useRealTimers();
+    const [pid] = readPids(pids);
+    await waitUntil(() => !isAlive(pid!));
   });
 
   it('answers null when the shell fails or is missing', async () => {

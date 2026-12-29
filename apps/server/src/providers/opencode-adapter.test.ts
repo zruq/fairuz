@@ -1,8 +1,9 @@
 import { chmodSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
+import { setTimeout as after } from 'node:timers/promises';
 import type { ProviderEvent, ServerMessage } from '@fairuz/contracts';
 import { afterEach, describe, expect, it, vi } from 'vite-plus/test';
-import { createTestDir, removeTestDir } from '../test-support.ts';
+import { createTestDir, removeTestDir, waitUntil } from '../test-support.ts';
 import { OpenCodeProviderAdapter } from './opencode-adapter.ts';
 import {
   isTooOldOpenCode,
@@ -13,9 +14,11 @@ import {
 import type { ProviderTurnRequest, ToldCall } from './types.ts';
 
 let dir = '';
+/** Of all that a test set up, one after the other. */
+const dirs: string[] = [];
 afterEach(() => {
-  if (dir) removeTestDir(dir);
-  dir = '';
+  vi.useRealTimers();
+  for (const one of dirs.splice(0)) removeTestDir(one);
 });
 
 /**
@@ -23,13 +26,14 @@ afterEach(() => {
  * down what it is asked. `plan` says what is there and how the prompt goes.
  */
 const CLI = `
-import { appendFileSync, chmodSync, readFileSync } from 'node:fs';
+import { appendFileSync, chmodSync, existsSync, readFileSync } from 'node:fs';
 import { dirname } from 'node:path';
 import { createInterface } from 'node:readline';
+import { setTimeout as after } from 'node:timers/promises';
 const { log, plan } = JSON.parse(readFileSync(process.argv[2], 'utf8'));
-const { version, models, agent, sessions, reply, failure, retry, asks, hangs, lateModel, slowMs, slowSessionMs, isStuck, turnsDown, unread, folderStays, settings, connected } = plan;
-if (process.argv.includes('--version')) { process.stdout.write(version + '\\n'); process.exit(0); }
+const { version, models, agent, sessions, reply, failure, retry, asks, hangs, lateModel, slowMs, slowSessionMs, isStuck, listWaits, turnsDown, unread, folderStays, settings, connected } = plan;
 const note = (entry) => appendFileSync(log, JSON.stringify(entry) + '\\n');
+if (process.argv.includes('--version')) { process.stdout.write(version + '\\n'); appendFileSync(log + '-versions', '.'); process.exit(0); }
 const config = JSON.parse(process.env.OPENCODE_CONFIG_CONTENT);
 // Only with a server of its own, or it would use one of the learner's.
 const says = !process.argv.includes('--standalone') ? null : process.argv.includes('debug') ? settings : process.argv.includes('auth') ? connected : null;
@@ -54,7 +58,7 @@ const options = () => {
     { id: 'mode', type: 'select', currentValue: mode, options: [{ value: 'fairuz', name: 'fairuz' }, { value: 'build', name: 'Build' }] },
   ];
 };
-createInterface({ input: process.stdin }).on('line', (line) => {
+createInterface({ input: process.stdin }).on('line', async (line) => {
   const { id, method, params, result } = JSON.parse(line);
   note({ method, params, ...(result ? { result } : {}) });
   const answer = (result) => send({ id, result });
@@ -68,6 +72,7 @@ createInterface({ input: process.stdin }).on('line', (line) => {
     answer({ configOptions: options() });
   } else if (method === 'session/set_config_option') {
     if (isStuck) return;
+    while (listWaits && !existsSync(log + '-goes-on')) await after(5);
     if (params.configId === 'model') {
       const isThere = models[params.value] && !(lateModel === params.value && tries++ < 2);
       if (!isThere) return refuse({ code: -32602, message: 'Invalid params: model not found', data: { providerId: 'x', modelId: params.value } });
@@ -137,6 +142,10 @@ interface Plan {
   slowSessionMs?: number;
   /** It never answers when a model is chosen. */
   isStuck?: boolean;
+  /** Its list goes on only once \`goOn\` is called. */
+  listWaits?: boolean;
+  /** How long a look waits for it. */
+  probeWaitMs?: number;
   /** Nobody can remove the folder of the prompt. */
   folderStays?: boolean;
   /** Not there at the first two tries. */
@@ -169,6 +178,7 @@ interface Heard {
 
 function setUp(plan: Plan = {}) {
   dir = createTestDir('opencode-');
+  dirs.push(dir);
   const log = join(dir, 'log');
   writeFileSync(log, '');
   writeFileSync(join(dir, 'cli.mjs'), CLI);
@@ -191,13 +201,15 @@ function setUp(plan: Plan = {}) {
   let checks = 0;
   const adapter = new OpenCodeProviderAdapter({
     onChecked: () => checks++,
-    probeWaitMs: 1500,
+    probeWaitMs: plan.probeWaitMs ?? 60_000,
     binaryPath: process.execPath,
     spawnArgsPrefix: [join(dir, 'cli.mjs'), join(dir, 'plan.json')],
     cwd: join(dir, 'empty'),
     retryLimitMs: 400,
-    ...(plan.isStuck ? { requestTimeoutMs: 500 } : {}),
   });
+  const versions = () =>
+    existsSync(`${log}-versions`) ? readFileSync(`${log}-versions`).length : 0;
+  const goOn = () => writeFileSync(`${log}-goes-on`, '');
   const heard = () =>
     readFileSync(log, 'utf8')
       .split('\n')
@@ -245,7 +257,7 @@ function setUp(plan: Plan = {}) {
     const error = rest.events.find((event) => event.kind === 'turn.error');
     return { ...rest, result, error };
   };
-  return { adapter, heard, asked, start, run, checks: () => checks };
+  return { adapter, heard, asked, versions, goOn, start, run, checks: () => checks };
 }
 
 describe('what a session of OpenCode may do', () => {
@@ -428,34 +440,42 @@ describe('looking for OpenCode', () => {
   });
 
   it('is not taken for ready while it is still looking for one, and says once it knows', async () => {
-    const { adapter, checks, asked } = setUp({ models: {}, slowMs: 2500 });
+    const { adapter, checks, asked } = setUp({ models: {}, slowMs: 500, probeWaitMs: 100 });
     expect(await adapter.probe()).toMatchObject({ available: true, authStatus: 'checking' });
     expect(checks()).toBe(0);
-    await expect.poll(checks, { timeout: 5000 }).toBe(1);
+    await waitUntil(() => checks() === 1);
     // The look that follows has it at once.
     expect(await adapter.probe()).toMatchObject({ authStatus: 'unauthenticated' });
     expect(asked('session/new')).toHaveLength(1);
   });
 
   it('says what it knew while it looks again, and only speaks up when that was wrong', async () => {
-    const { adapter, checks, asked } = setUp({ models: {}, slowMs: 2500 });
+    const { adapter, checks, asked } = setUp({ models: {}, slowMs: 500, probeWaitMs: 100 });
     await adapter.probe();
-    await expect.poll(checks, { timeout: 5000 }).toBe(1);
+    await waitUntil(() => checks() === 1);
     expect(await adapter.probe({ recheck: true })).toMatchObject({ authStatus: 'unauthenticated' });
-    expect(asked('session/new')).toHaveLength(2);
-    await new Promise((later) => setTimeout(later, 1500));
+    await waitUntil(() => asked('session/new').length === 2);
+    // Until that look is over as well.
+    await adapter.listModels();
+    await after(0);
     expect(checks()).toBe(1);
-  }, 15_000);
+  });
 
   it('is ready before all of its models are listed, and stays so until the learner looks again', async () => {
     const many = Array.from({ length: 300 }, (_, i) => [
       `x/${i}`,
       { name: `X / ${i}`, efforts: ['low'] },
     ]);
-    const { adapter, asked } = setUp({ models: Object.fromEntries(many) });
+    const { adapter, asked, versions, goOn } = setUp({
+      models: Object.fromEntries(many),
+      listWaits: true,
+    });
     expect(await adapter.probe()).toMatchObject({ authStatus: 'ready' });
     // The list goes on, and is the one that is waited for.
-    expect((await adapter.listModels()).models).toHaveLength(300);
+    const list = adapter.listModels();
+    await waitUntil(() => versions() === 2);
+    goOn();
+    expect((await list).models).toHaveLength(300);
     expect(asked('session/new')).toHaveLength(1);
     expect(await adapter.probe()).toMatchObject({ authStatus: 'ready' });
     expect(asked('session/new')).toHaveLength(1);
@@ -546,10 +566,15 @@ describe('the models of OpenCode', () => {
 
   it('say what to begin with long before all of them are known', async () => {
     const many = Array.from({ length: 300 }, (_, i) => [`x/${i}`, { name: `X / ${i}` }]);
-    const { adapter, asked } = setUp({ models: Object.fromEntries(many) });
+    const { adapter, asked, versions, goOn } = setUp({
+      models: Object.fromEntries(many),
+      listWaits: true,
+    });
     expect(await adapter.firstModel()).toBe('x/0');
-    expect(asked('session/set_config_option').length).toBeLessThan(300);
-    expect((await adapter.listModels()).models).toHaveLength(300);
+    const list = adapter.listModels();
+    await waitUntil(() => versions() === 1);
+    goOn();
+    expect((await list).models).toHaveLength(300);
     expect(asked('session/new')).toHaveLength(1);
   });
 
@@ -575,23 +600,25 @@ describe('the models of OpenCode', () => {
   it('leave none either when it is only just made, or when choosing a model gets stuck', async () => {
     const closed = setUp({ slowSessionMs: 200 });
     const list = closed.adapter.listModels().catch((err: unknown) => err);
-    await expect.poll(() => closed.asked('session/new').length).toBe(1);
+    await waitUntil(() => closed.asked('session/new').length === 1);
     await closed.adapter.close();
     expect(await list).toMatchObject({ notice: { code: 'models_unavailable' } });
     expect(closed.asked('session/delete')).toEqual([{ sessionId: 'ses_new' }]);
     removeTestDir(dir);
     const stuck = setUp({ isStuck: true });
-    await expect(stuck.adapter.listModels()).rejects.toThrow();
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+    const never = expect(stuck.adapter.listModels()).rejects.toThrow();
+    while (stuck.asked('session/set_config_option').length === 0) await after(10);
+    vi.advanceTimersByTime(60_000);
+    await never;
     expect(stuck.asked('session/delete')).toEqual([{ sessionId: 'ses_new' }]);
   });
 
   it('do not keep Fairuz from closing while there is no session yet', async () => {
-    const { adapter, asked } = setUp({ models: {}, slowMs: 4000 });
+    const { adapter, asked } = setUp({ models: {}, slowMs: 60_000 });
     const list = adapter.listModels().catch((err: unknown) => err);
-    await expect.poll(() => asked('session/new').length).toBe(1);
-    const start = Date.now();
+    await waitUntil(() => asked('session/new').length === 1);
     await adapter.close();
-    expect(Date.now() - start).toBeLessThan(1000);
     expect(await list).toMatchObject({ notice: { code: 'models_unavailable' } });
     // Nor does another one begin.
     expect(await adapter.firstModel().catch(() => 'closing')).toBe('closing');
@@ -767,7 +794,7 @@ describe('a turn of OpenCode', () => {
     for (const lane of ['thread', 'textGeneration'] as const) {
       const before = asked('session/prompt').length;
       const { handle, events } = await start({ lane });
-      await expect.poll(() => asked('session/prompt').length).toBe(before + 1);
+      await waitUntil(() => asked('session/prompt').length === before + 1);
       await handle.cancel();
       expect((await handle.done).stopReason).toBe('cancelled');
       expect(events.at(-1)).toMatchObject({ kind: 'turn.error', code: 'cancelled' });
@@ -782,7 +809,7 @@ describe('a turn that is stopped before it asks anything', () => {
     const { start, asked } = setUp();
     // It looks for that model for a while.
     const { handle, sessions } = await start({ lane, model: 'ollama/gone' });
-    await expect.poll(() => asked('session/set_config_option').length).toBeGreaterThan(0);
+    await waitUntil(() => asked('session/set_config_option').length > 0);
     await handle.cancel();
     expect((await handle.done).stopReason).toBe('cancelled');
     expect(asked('session/delete')).toEqual([{ sessionId: 'ses_new' }]);
@@ -891,12 +918,17 @@ describe('what went wrong at the service of a model', () => {
   });
 
   it('is said when the model is gone', async () => {
-    const { run } = setUp();
-    const { error } = await run({ model: 'ollama/gone' });
-    expect(error).toMatchObject({
+    const { start, asked } = setUp();
+    vi.useFakeTimers({ toFake: ['Date'] });
+    const { handle, events } = await start({ model: 'ollama/gone' });
+    while (asked('session/set_config_option').length === 0) await after(10);
+    // It asks again for as long as a local model may take to be found.
+    vi.setSystemTime(Date.now() + 8000);
+    await handle.done;
+    expect(events.at(-1)).toMatchObject({
       notice: { code: 'opencode_model_missing', params: { model: 'ollama/gone' } },
     });
-  }, 15_000);
+  });
 
   it('is left in the words of OpenCode when only those say what to do', async () => {
     const unset = 'Cannot initialize azure/m: Azure requires resourceName or baseURL';

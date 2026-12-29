@@ -12,6 +12,7 @@ import { fileURLToPath } from 'node:url';
 import type { ProviderEvent } from '@fairuz/contracts';
 import { ProviderEventSchema } from '@fairuz/contracts';
 import { afterEach, describe, expect, it, vi } from 'vite-plus/test';
+import { isAlive, waitUntil } from '../test-support.ts';
 import {
   CLAUDE_MCP_TOKEN_ENV,
   ClaudeCodeProviderAdapter,
@@ -98,7 +99,7 @@ rl.on('line', (line) => {
   gotMessage = true;
   const message = JSON.parse(line);
   const promptPath = valueOf('--system-prompt-file');
-  appendFileSync(logPath, JSON.stringify({ args, message, token: process.env.${CLAUDE_MCP_TOKEN_ENV} ?? null, cwd: process.cwd(), systemPrompt: promptPath ? readFileSync(promptPath, 'utf8') : null }) + '\n');
+  appendFileSync(logPath, JSON.stringify({ args, message, pid: process.pid, token: process.env.${CLAUDE_MCP_TOKEN_ENV} ?? null, cwd: process.cwd(), systemPrompt: promptPath ? readFileSync(promptPath, 'utf8') : null }) + '\n');
 
   if (scenario === 'resume-missing' && resume) {
     out({ type: 'result', subtype: 'error_during_execution', is_error: true, num_turns: 0, session_id: resume, errors: ['No conversation found with session ID: ' + resume], startup_failure_reason: 'resume_target_not_found' });
@@ -106,7 +107,10 @@ rl.on('line', (line) => {
     return;
   }
   if (scenario === 'hang' || scenario === 'hang-stubborn') {
-    if (scenario === 'hang-stubborn') process.on('SIGTERM', () => {});
+    if (scenario === 'hang-stubborn') {
+      process.on('SIGTERM', () => {});
+      rl.removeAllListeners('close');
+    }
     init();
     out({ type: 'stream_event', event: { type: 'message_start', message: { id: 'msg_h' } }, session_id: sessionId, parent_tool_use_id: null });
     out({ type: 'stream_event', event: { type: 'content_block_delta', index: 0, delta: { type: 'text_delta', text: 'Thinking about' } }, session_id: sessionId, parent_tool_use_id: null });
@@ -180,6 +184,7 @@ interface Harness {
   invocations: () => Array<{
     args: string[];
     message: { message: { content: Array<Record<string, unknown>> } };
+    pid: number;
     token: string | null;
     cwd: string;
     systemPrompt: string | null;
@@ -243,18 +248,18 @@ function baseRequest(
 async function runTurn(
   adapter: ClaudeCodeProviderAdapter,
   request: ProviderTurnRequest,
-  options: { cancelAfterMs?: number } = {},
+  options: { cancelsAtText?: boolean } = {},
 ) {
   const events: ProviderEvent[] = [];
   const sessionIds: string[] = [];
   const handle = await adapter.startTurn(request, {
-    onEvent: (event) => events.push(event),
+    onEvent: (event) => {
+      events.push(event);
+      if (options.cancelsAtText && event.kind === 'text.delta') void handle.cancel();
+    },
     onPermissionRequest: () => Promise.resolve({ decision: 'deny' }),
     onSessionId: (id) => sessionIds.push(id),
   });
-  if (options.cancelAfterMs !== undefined) {
-    setTimeout(() => void handle.cancel(), options.cancelAfterMs);
-  }
   const result = await handle.done;
   return { events, sessionIds, result };
 }
@@ -814,23 +819,21 @@ describe('ClaudeCodeProviderAdapter', () => {
 
   it('cancels a hung turn and settles done', async () => {
     const h = createHarness();
-    const started = Date.now();
     const { events, result } = await runTurn(h.adapter('hang'), baseRequest(h), {
-      cancelAfterMs: 300,
+      cancelsAtText: true,
     });
     expect(result).toEqual({ finalText: 'Thinking about', stopReason: 'cancelled' });
     expect(events.at(-1)).toMatchObject({ kind: 'turn.error', code: 'cancelled' });
-    expect(Date.now() - started).toBeLessThan(3000);
   });
 
   it('SIGKILLs a CLI that ignores SIGTERM on cancel', async () => {
     const h = createHarness();
-    const started = Date.now();
     const { result } = await runTurn(h.adapter('hang-stubborn'), baseRequest(h), {
-      cancelAfterMs: 300,
+      cancelsAtText: true,
     });
     expect(result.stopReason).toBe('cancelled');
-    expect(Date.now() - started).toBeLessThan(3000);
+    const { pid } = h.invocations()[0]!;
+    await waitUntil(() => !isAlive(pid));
   });
 
   it('stops a turn that exceeds the configured timeout', async () => {

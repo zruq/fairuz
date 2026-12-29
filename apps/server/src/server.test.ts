@@ -40,7 +40,9 @@ import {
   UploadResultSchema,
   ResourcesListResultSchema,
   RpcEventEnvelopeSchema,
+  type RpcResponse,
   RpcResponseSchema,
+  type RpcServerEvent,
   SkillsListResultSchema,
   ThreadDeleteResultSchema,
   ThreadDetailResultSchema,
@@ -142,10 +144,20 @@ function connectWs(url: string, headers?: Record<string, string>): Promise<TestW
     const ws = new WebSocket(url, { headers });
     const queue: unknown[] = [];
     const waiters: Array<(msg: unknown) => void> = [];
+    /** Those of `rpc` that wait for their answer. What a test sends itself is answered in the queue. */
+    const calls = new Map<string, (answer: RpcResponse) => void>();
     let callSeq = 1;
 
     ws.on('message', (data) => {
       const parsed: unknown = JSON.parse(rawDataToUtf8(data));
+      const answer = RpcResponseSchema.safeParse(parsed);
+      const answered = answer.success ? calls.get(answer.data.id) : undefined;
+      if (answer.success && answered) {
+        // What came before it is not what a test looks for after the call.
+        queue.length = 0;
+        answered(answer.data);
+        return;
+      }
       const waiter = waiters.shift();
       if (waiter) {
         waiter(parsed);
@@ -166,17 +178,13 @@ function connectWs(url: string, headers?: Record<string, string>): Promise<TestW
 
     const rpc = async (method: string, params: Record<string, unknown> = {}): Promise<unknown> => {
       const id = `req_${callSeq++}`;
-      ws.send(JSON.stringify({ id, method, params }));
-      while (true) {
-        const msg = await nextMessage();
-        const res = RpcResponseSchema.safeParse(msg);
-        if (res.success && res.data.id === id) {
-          if (!res.data.ok) {
-            throw new Error(`${res.data.error.code}: ${res.data.error.message}`);
-          }
-          return res.data.result;
-        }
-      }
+      const answer = await new Promise<RpcResponse>((answered) => {
+        calls.set(id, answered);
+        ws.send(JSON.stringify({ id, method, params }));
+      });
+      calls.delete(id);
+      if (!answer.ok) throw new Error(`${answer.error.code}: ${answer.error.message}`);
+      return answer.result;
     };
 
     ws.once('open', () => resolve({ ws, nextMessage, rpc }));
@@ -1403,10 +1411,9 @@ Body v2
 `,
       );
 
-      await new Promise((r) => setTimeout(r, 250));
+      await expect.poll(() => reloadedCount).toBe(1);
       expect(loader.getById('demo-flow')?.frontmatter.name).toBe('Demo Flow v2');
       expect(loader.getById('demo-flow')?.body).toBe('Body v2');
-      expect(reloadedCount).toBe(1);
     } finally {
       loader.close();
       rmSync(skillsDir, { recursive: true, force: true });
@@ -3286,7 +3293,7 @@ Body v2
     const observer = await connectWs(`${server.wsUrl}?token=${server.sessionToken}`, {
       origin: 'http://127.0.0.1:5173',
     });
-    const receivedEvents: unknown[] = [];
+    const receivedEvents: RpcServerEvent[] = [];
     observer.ws.on('message', (data: RawData) => {
       const parsed = RpcEventEnvelopeSchema.safeParse(JSON.parse(rawDataToUtf8(data)));
       if (parsed.success) receivedEvents.push(parsed.data.event);
@@ -3306,8 +3313,8 @@ Body v2
     expect(deleted.threadId).toBe(threadA.id);
     expect(cancelCalls).toBe(1);
 
-    // Give any async turn completion a tick to ensure nothing writes back to the deleted thread.
-    await new Promise((r) => setTimeout(r, 25));
+    // Nothing that is still running writes back to the deleted thread.
+    await expect.poll(() => server.providers.isBusy()).toBe(false);
 
     await expect(client.rpc('threads.get', { threadId: threadA.id })).rejects.toThrow(
       /^chat_not_found: Thread not found/,
@@ -3332,11 +3339,9 @@ Body v2
     expect(deletedCrop.cropId).toBe(cropOnlyA.id);
 
     // Observer received thread.deleted broadcast.
-    expect(receivedEvents).toContainEqual({
-      kind: 'thread.deleted',
-      projectId: project.id,
-      threadId: threadA.id,
-    });
+    await expect
+      .poll(() => receivedEvents)
+      .toContainEqual({ kind: 'thread.deleted', projectId: project.id, threadId: threadA.id });
 
     // Deleting a missing thread fails clearly.
     await expect(client.rpc('threads.delete', { threadId: threadA.id })).rejects.toThrow(
@@ -3426,7 +3431,7 @@ Body v2
       providerId: 'opencode',
       captureIds: [],
     });
-    await new Promise((r) => setTimeout(r, 25));
+    await expect.poll(() => server.providers.isBusy()).toBe(false);
     let detail = await getDetail();
     expect(detail.messages[0]?.captureIds).toEqual(['crop_first']);
     expect(detail.queuedCaptureIds).toEqual([]);
@@ -3509,7 +3514,7 @@ Body v2
       pageNum: null,
       pinned: false,
     });
-    const settle = () => new Promise((r) => setTimeout(r, 25));
+    const settle = () => expect.poll(() => server.providers.isBusy()).toBe(false);
     const contents = () => server.db.listMessages(thread.id).map((m) => m.content);
 
     await client.rpc('threads.sendMessage', {
@@ -3576,10 +3581,8 @@ Body v2
     const dir = createSafeTestDir('server-del-starting-');
     testDirs.push(dir);
     let cancelCalls = 0;
-    let releaseStart!: () => void;
-    const startGate = new Promise<void>((resolveGate) => {
-      releaseStart = resolveGate;
-    });
+    const { promise: starting, resolve: isStarting } = Promise.withResolvers<void>();
+    const { promise: startGate, resolve: releaseStart } = Promise.withResolvers<void>();
     const fakeAdapter = {
       id: 'opencode' as const,
       displayName: 'Fake API',
@@ -3599,6 +3602,7 @@ Body v2
         warnings: [],
       }),
       startTurn: async () => {
+        isStarting();
         await startGate;
         let finish!: (value: { finalText: string; stopReason: string }) => void;
         return {
@@ -3644,7 +3648,7 @@ Body v2
       () => 'sent',
       (err: unknown) => String(err),
     );
-    await new Promise((r) => setTimeout(r, 10));
+    await starting;
     await client.rpc('threads.delete', { threadId: thread.id });
     releaseStart();
 

@@ -209,6 +209,7 @@ describe('ink', () => {
       expect(await add(over)).toEqual(saved);
       expect(pagesWithInk()).toEqual([1, 2]);
       expect(db.ink.onPage(book.id, 1)).toEqual([over]);
+      expect(db.ink.onPage(book.id, 2)).toEqual([over]);
       expect(db.ink.onPage(book.id, 3)).toEqual([]);
       expect(db.resourceContents(book.id)).toMatchObject({ drawnPages: 1 });
     });

@@ -3,6 +3,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import type { ProviderSetupState, SetupProviderId } from '@fairuz/contracts';
 import { afterEach, beforeEach, describe, expect, it } from 'vite-plus/test';
+import { isAlive, readPids } from '../test-support.ts';
 import {
   extractSignInUrl,
   ProviderSetupService,
@@ -34,7 +35,7 @@ function writeFakeCli(
     path,
     `
 import { spawn } from 'node:child_process';
-import { existsSync } from 'node:fs';
+import { existsSync, writeFileSync } from 'node:fs';
 const [cmd] = process.argv.slice(2);
 if (cmd === '--version') {
   if (existsSync(${JSON.stringify(marker)})) { console.log('fake 1.2.3'); process.exit(0); }
@@ -46,7 +47,9 @@ const behaviour = ${JSON.stringify(loginBehaviour)};
 if (behaviour === 'succeed') { console.log('Login successful'); process.exit(0); }
 if (behaviour === 'leave_browser_open') {
   // Holds on to this command's output, as a browser it opened would.
-  spawn(process.execPath, ['-e', 'setTimeout(() => {}, 5000)'], { stdio: 'inherit' }).unref();
+  const browser = spawn(process.execPath, ['-e', 'setTimeout(() => {}, 60_000)'], { stdio: 'inherit' });
+  browser.unref();
+  writeFileSync(${JSON.stringify(join(dir, 'browser'))}, String(browser.pid));
   console.log('Login successful');
   process.exit(0);
 }
@@ -352,10 +355,14 @@ describe('ProviderSetupService', () => {
 
   it('finishes a sign-in while the browser it opened stays open', async () => {
     const { service, events } = makeService(writeFakeCli('leave_browser_open'));
-    const startedAt = Date.now();
     await service.signIn('claude_code');
-    await waitFor(events, 'claude_code', (s) => s.phase === 'succeeded');
-    expect(Date.now() - startedAt).toBeLessThan(4_000);
+    try {
+      await waitFor(events, 'claude_code', (s) => s.phase === 'succeeded');
+    } finally {
+      const [browser] = readPids(join(dir, 'browser'));
+      expect(isAlive(browser!)).toBe(true);
+      process.kill(browser!);
+    }
   });
 
   it('shows the whole link when it was printed in two pieces', async () => {

@@ -265,13 +265,16 @@ describe('Updates', () => {
   });
 
   it('starts afresh after that, whatever the updater it left behind still says', async () => {
+    vi.useFakeTimers();
     const updates = create({ silenceTimeoutMs: 30 });
     await updates.check();
     const works = downloadUpdate;
     let old: { progress: (percent: number) => void; fail: (err: Error) => void } | undefined;
     downloadUpdate = (progress) =>
       new Promise((_resolve, reject) => (old = { progress, fail: reject }));
-    await updates.download();
+    const first = updates.download();
+    await vi.advanceTimersByTimeAsync(30);
+    await first;
     const failed = updates.state;
     old?.progress(50);
     expect(updates.state).toEqual(failed);
@@ -283,11 +286,11 @@ describe('Updates', () => {
       return works(progress);
     };
     const again = updates.download();
-    await settled();
+    await vi.advanceTimersByTimeAsync(0);
     expect(retries).toEqual([0, 1]);
     old?.progress(60);
     old?.fail(new Error('too late'));
-    await settled();
+    await vi.advanceTimersByTimeAsync(0);
     expect(updates.state).toEqual({ phase: 'downloading', version: '0.2.0', percent: 20 });
     finish();
     await again;

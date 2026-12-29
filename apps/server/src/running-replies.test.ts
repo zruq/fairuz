@@ -69,6 +69,14 @@ it('tells a window that comes in the middle of a reply what was said so far', as
     return {
       ws,
       heard,
+      /** Until it has heard all that was sent so far, which comes before the answer to a call. */
+      caughtUp: () =>
+        new Promise<void>((done) => {
+          ws.on('message', (data: Buffer) => {
+            if ((JSON.parse(data.toString()) as { id?: string }).id === 'ping') done();
+          });
+          ws.send(JSON.stringify({ id: 'ping', method: 'health.ping', params: {} }));
+        }),
       text: () => heard.map((e) => (e.kind === 'text.delta' ? e.delta : '')).join(''),
     };
   };
@@ -105,7 +113,7 @@ it('tells a window that comes in the middle of a reply what was said so far', as
     finish({ finalText: 'A leaf is green.', stopReason: 'end_turn' });
     await expect.poll(() => providers.isBusy()).toBe(false);
     const after = await listen();
-    await new Promise((later) => setTimeout(later, 50));
+    await after.caughtUp();
     expect(after.heard).toEqual([]);
     late.ws.close();
     after.ws.close();

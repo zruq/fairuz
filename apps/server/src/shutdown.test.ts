@@ -86,6 +86,14 @@ async function startServer(options: (dir: string) => Partial<FairuzServerOptions
   return { server, dir, dbPath, pidFile, project, newThread };
 }
 
+/** Until the server has read these partial replies: a CLI prints them some time after it has started. */
+const hasRead = (server: RunningFairuzServer, ...replies: string[]) =>
+  waitUntil(() => {
+    const events = server.providers.sentOfRunning().map(({ event }) => event);
+    const text = events.map((e) => (e.kind === 'text.delta' ? e.delta : '')).join('');
+    return replies.every((reply) => text.includes(reply));
+  });
+
 const posixOnly = it.skipIf(process.platform === 'win32');
 
 describe('stopping what one AI is doing', () => {
@@ -136,8 +144,7 @@ describe('server shutdown', () => {
       await server.setup.install('codex_cli');
       // Two CLIs with a child each, and the installer.
       await waitUntil(() => readPids(pidFile).length === 5);
-      // The partial replies have been printed; give the server a moment to read them.
-      await new Promise((r) => setTimeout(r, 500));
+      await hasRead(server, 'Half an answer from agy', 'Half an answer from claude');
       const pids = readPids(pidFile);
       expect(pids.every(isAlive)).toBe(true);
 
@@ -197,7 +204,7 @@ describe('server shutdown', () => {
   posixOnly(
     'ends a turn whose CLI ignores it, however long that CLI is normally given',
     async () => {
-      const { server, dbPath, pidFile, newThread } = await startServer((dir) => ({
+      const { server, dbPath, newThread } = await startServer((dir) => ({
         claudeOptions: {
           binaryPath: process.execPath,
           spawnArgsPrefix: [join(dir, 'claude.mjs'), join(dir, 'pids')],
@@ -211,8 +218,7 @@ describe('server shutdown', () => {
         captureIds: [],
         providerId: 'claude_code',
       });
-      await waitUntil(() => readPids(pidFile).length === 2);
-      await new Promise((r) => setTimeout(r, 300));
+      await hasRead(server, 'Half an answer from claude');
       await server.close();
       const db = new FairuzDatabase(dbPath);
       try {

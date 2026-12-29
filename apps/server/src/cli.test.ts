@@ -26,6 +26,7 @@ import {
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vite-plus/test';
 import WebSocket from 'ws';
 import { FairuzDatabase } from './db.ts';
+import { createFairuzServer } from './server.ts';
 import {
   callRpc,
   createTestDir,
@@ -169,6 +170,23 @@ describe('server process', () => {
   );
 });
 
+it('stops its work only after the windows that are still saving have gone', async () => {
+  const server = await createFairuzServer({ dbPath: ':memory:', watchSkills: false });
+  const ws = new WebSocket(`${server.wsUrl}?token=${server.sessionToken}`);
+  await once(ws, 'open');
+  const stopsWork = vi.spyOn(server.library, 'close');
+  const closed = server.close({ waitForClientsMs: 60_000 });
+  // Far more turns than it would need to get there without waiting.
+  for (let i = 0; i < 20; i++) {
+    ws.send(JSON.stringify({ id: String(i), method: 'projects.list', params: {} }));
+    await once(ws, 'message');
+  }
+  expect(stopsWork).not.toHaveBeenCalled();
+  ws.close();
+  await closed;
+  expect(stopsWork).toHaveBeenCalledOnce();
+});
+
 /** With CLIs of its own, in a home folder of its own. */
 describe.skipIf(process.platform === 'win32')('server process and the CLIs it starts', () => {
   let dir: string;
@@ -276,6 +294,7 @@ describe.skipIf(process.platform === 'win32')('server process and the CLIs it st
       while (!existsSync(join(dir, sign)) && Date.now() < deadline) {
         await new Promise((r) => setTimeout(r, 1));
       }
+      expect(existsSync(join(dir, sign))).toBe(true);
       server.kill('SIGTERM');
       expect(await exited).toEqual([0, null]);
       const shells = readPids(join(dir, 'shell-pid'));

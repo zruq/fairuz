@@ -1,6 +1,6 @@
 import { type ChildProcess, spawn } from 'node:child_process';
 import { once } from 'node:events';
-import { afterEach, describe, expect, it } from 'vite-plus/test';
+import { afterEach, describe, expect, it, vi } from 'vite-plus/test';
 import { execCli } from './cli-env.ts';
 import {
   type KillScope,
@@ -54,6 +54,7 @@ async function start(scope: KillScope, stubborn: boolean) {
 
 describe.skipIf(process.platform === 'win32')('process trees', () => {
   afterEach(async () => {
+    vi.useRealTimers();
     await killRemainingProcesses(1000);
     for (const pid of grandchildren.splice(0)) if (isAlive(pid)) process.kill(pid, 'SIGKILL');
   });
@@ -68,10 +69,15 @@ describe.skipIf(process.platform === 'win32')('process trees', () => {
   });
 
   it('kills a child that outlives a process that did stop', async () => {
-    const { child, pid, grandchild } = await start('tree', false);
-    stopProcess(child, 1000);
-    await waitUntilGone(pid, 900);
+    const { child, grandchild } = await start('tree', false);
+    const exited = once(child, 'exit');
+    vi.useFakeTimers({ toFake: ['setTimeout'] });
+    // So long that its guard, which is there for a server that crashed, is not what ends it.
+    stopProcess(child, 60_000);
+    await exited;
     expect(isAlive(grandchild)).toBe(true);
+    vi.advanceTimersByTime(60_000);
+    vi.useRealTimers();
     await waitUntilGone(grandchild);
   });
 
@@ -83,8 +89,8 @@ describe.skipIf(process.platform === 'win32')('process trees', () => {
 
     await killRemainingProcesses(1000);
     for (const { pid, grandchild } of [running, stopping]) {
-      await waitUntilGone(pid, 200);
-      await waitUntilGone(grandchild, 200);
+      await waitUntilGone(pid);
+      await waitUntilGone(grandchild);
     }
   });
 
@@ -100,18 +106,22 @@ describe.skipIf(process.platform === 'win32')('process trees', () => {
   });
 
   it('gives up on a health check that hangs and ignores SIGTERM', async () => {
-    const started = Date.now();
-    const result = await new Promise<{ killed?: boolean; stdout: string }>((resolve) => {
-      execCli(
-        process.execPath,
-        ['-e', `console.log(process.pid); ${IGNORES_SIGTERM}`],
-        { env: process.env, timeout: 1000 },
-        (error, stdout) => resolve({ killed: error?.killed, stdout }),
-      );
-    });
-    expect(result.killed).toBe(true);
-    expect(Date.now() - started).toBeLessThan(2000);
-    await waitUntilGone(Number(result.stdout));
+    const result = await new Promise<{ killed?: boolean; pid: number; isAlive: boolean }>(
+      (resolve) => {
+        execCli(
+          '/bin/sh',
+          ['-c', `trap '' TERM; echo $$; while :; do sleep 1; done`],
+          { env: process.env, timeout: 1000 },
+          (error, stdout) => {
+            const pid = Number(stdout);
+            resolve({ killed: error?.killed, pid, isAlive: isAlive(pid) });
+          },
+        );
+      },
+    );
+    // It is told before the end of it.
+    expect(result).toMatchObject({ killed: true, isAlive: true });
+    await waitUntilGone(result.pid);
   });
 
   it('leaves what a CLI kept running after it finished to itself', async () => {
@@ -157,7 +167,8 @@ const stopping = await start(${JSON.stringify(holdsChild('setInterval(() => {}, 
 stopProcess(stopping.child, 900);
 await stopping.exited;
 console.log(JSON.stringify([finished.pid, stopping.pid]));
-setInterval(() => {}, 1000);
+// It never gets to end that itself.
+Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0);
 `,
       ],
       { stdio: ['ignore', 'pipe', 'inherit'] },

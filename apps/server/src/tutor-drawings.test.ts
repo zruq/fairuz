@@ -870,7 +870,7 @@ it('shows the ink of the learner in the second look', async () => {
   await library.changeInk(book.id, { add: [inkStroke({ points })], remove: [] });
   await look(book);
   const { image: inked } = await draw(book, [{ draw: 'ring', on: { box: CELL } }]);
-  expect(inked).not.toBe(clean);
+  expect(readFileSync(inked!).equals(readFileSync(clean!))).toBe(false);
 });
 
 it('tells the tutor how large a picture is that the learner sends', () => {

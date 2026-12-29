@@ -9,6 +9,7 @@ import {
   readFileSync,
   renameSync,
   rmSync,
+  statSync,
   symlinkSync,
   utimesSync,
   writeFileSync,
@@ -16,6 +17,7 @@ import {
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { runInNewContext } from 'node:vm';
+import { constants, deflateRawSync } from 'node:zlib';
 import type { ServerMessage } from '@fairuz/contracts';
 import { strToU8, unzipSync, zipSync } from 'fflate';
 import { afterEach, describe, expect, it, vi } from 'vite-plus/test';
@@ -182,6 +184,17 @@ function setup(options: Partial<AddedPluginsOptions> = {}) {
     zip,
     deckOf,
   };
+}
+
+/**
+ * Stops the clock. With `looks`, Fairuz looks at the folders as often as it does in a few seconds.
+ * By the real clock, one look that a busy computer holds up puts off the next by a hundred times as
+ * long.
+ */
+function stopClock() {
+  vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'performance'] });
+  undo.push(() => vi.useRealTimers());
+  return { looks: () => vi.advanceTimersByTime(3_000) };
 }
 
 /** What is wrong, for whoever writes the plugin. */
@@ -734,16 +747,18 @@ describe('a plugin whose files may change', () => {
     expect(second.start({ withAdded: true }).running).toEqual([id]);
   });
 
-  it('is looked at while it is written, before anybody said yes to it', async () => {
+  it('is looked at while it is written, before anybody said yes to it', () => {
+    const { looks } = stopClock();
     const onChanged = vi.fn();
     const { open, put } = setup({ onChanged });
     put({ 'plugin.json': '{' });
     const plugins = open();
     expect(plugins.start({}).plugins).toMatchObject([{ problem: { code: 'plugin_unusable' } }]);
     put();
-    await vi.waitFor(() => expect(onChanged).toHaveBeenCalled(), 10_000);
+    looks();
+    expect(onChanged).toHaveBeenCalled();
     expect(plugins.list().plugins).toMatchObject([{ problem: null, isOn: false }]);
-  }, 30_000);
+  });
 
   it('says when its files are others than the window has, and runs them without a question', async () => {
     const { db, dir, backUp, open, putOwn } = setup();
@@ -1105,6 +1120,7 @@ describe('what is in the folder of plugins', () => {
   });
 
   it('is looked at also beside one that can’t be read, and through a link', async () => {
+    const { looks } = stopClock();
     const onChanged = vi.fn();
     const { root, dir, open, put, errors, db } = setup({ onChanged });
     put();
@@ -1119,9 +1135,10 @@ describe('what is in the folder of plugins', () => {
     db.plugins.set('flashcards', { isOwn: true });
     await run(plugins);
     writeFileSync(join(root, 'mine/deck.tsx'), 'export const Deck = () => <p>;');
-    await vi.waitFor(() => expect(errors()).toMatch(/deck\.tsx/), 10_000);
+    looks();
+    expect(errors()).toMatch(/deck\.tsx/);
     expect(onChanged).toHaveBeenCalled();
-  }, 30_000);
+  });
 
   it('can be no folder at all', () => {
     const { root, open } = setup();
@@ -1399,13 +1416,18 @@ describe('a file with a plugin in it', () => {
 
   it('is refused when more comes out of it than it says', () => {
     const { root, dir, open } = setup();
-    const big = zipSync({ 'plugin.json': strToU8('{}'), 'a.txt': new Uint8Array(201_000_000) });
+    // A megabyte of nothing, 201 times. Packing all of it at once takes seconds.
+    const piece = deflateRawSync(Buffer.alloc(1_000_000), { finishFlush: constants.Z_FULL_FLUSH });
+    const packed = Buffer.concat([...Array.from({ length: 201 }, () => piece), deflateRawSync('')]);
+    const big = zipSync({ 'plugin.json': strToU8('{}'), 'a.txt': packed }, { level: 0 });
     const says = new DataView(big.buffer, big.byteOffset);
-    // Where each file begins, and in the list at the end, is how large it is.
+    // Where each file begins, and in the list at the end, is how it is packed and how large it is.
     for (let at = 0; at + 28 < big.length; at++) {
       const sign = says.getUint32(at, true);
       const size = sign === 0x04034b50 ? 22 : sign === 0x02014b50 ? 24 : null;
-      if (size && says.getUint32(at + size, true) > 1_000) says.setUint32(at + size, 10, true);
+      if (!size || says.getUint32(at + size, true) < 1_000) continue;
+      says.setUint16(at + size - 14, 8, true);
+      says.setUint32(at + size, 10, true);
     }
     const path = join(root, 'plugin.zip');
     writeFileSync(path, big);
@@ -1655,7 +1677,7 @@ describe('when something broke', () => {
   });
 
   it('says that nothing is wrong, what was looked at and when, and what runs', async () => {
-    const { db, open, put, errorsFile } = setup();
+    const { db, dir, open, put, errorsFile } = setup();
     put();
     const plugins = open();
     db.plugins.set('flashcards', { isOwn: true });
@@ -1667,10 +1689,11 @@ describe('when something broke', () => {
         `^Nothing wrong\\.\n\nFairuz 0\\.2\\.0 looked at ${time} at plugin\\.json, plugin\\.tsx, .*deck\\.tsx.*\\. ${runs}`,
       );
     expect(errorsFile()).toMatch(looked('It runs with these files'));
-    const before = errorsFile();
     // Looking again at the same files is no news.
+    const file = join(dir, 'flashcards/errors.txt');
+    utimesSync(file, 1, 1);
     plugins.list();
-    expect(errorsFile()).toBe(before);
+    expect(statSync(file).mtimeMs).toBe(1_000);
     put({ 'deck.tsx': 'export const Deck = () => null;' });
     plugins.list();
     expect(errorsFile()).toMatch(looked('What runs is from before the last change'));
@@ -1682,6 +1705,7 @@ describe('when something broke', () => {
   });
 
   it('says what is wrong as soon as a file is saved', async () => {
+    const { looks } = stopClock();
     const onChanged = vi.fn();
     const { open, put, errors, db } = setup({ onChanged });
     put();
@@ -1690,13 +1714,15 @@ describe('when something broke', () => {
     db.plugins.set('flashcards', { isOwn: true });
     await run(plugins);
     put({ 'deck.tsx': 'export const Deck = () => <p>;' });
-    await vi.waitFor(() => expect(errors()).toMatch(/deck\.tsx/), 10_000);
+    looks();
+    expect(errors()).toMatch(/deck\.tsx/);
     expect(onChanged).toHaveBeenCalled();
     // What runs stays as it is until the window starts again.
     expect(plugins.file('fairuz-plugin://flashcards/plugin.tsx')).not.toBeNull();
     put();
-    await vi.waitFor(() => expect(errors()).toBeNull(), 10_000);
-  }, 30_000);
+    looks();
+    expect(errors()).toBeNull();
+  });
 });
 
 describe('what the code imports', () => {

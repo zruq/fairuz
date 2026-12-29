@@ -1,5 +1,5 @@
 import { AssessmentItemSchema, type ProviderId } from '@fairuz/contracts';
-import { afterEach, describe, expect, it } from 'vite-plus/test';
+import { afterEach, describe, expect, it, vi } from 'vite-plus/test';
 import {
   describeLanguage,
   generationLanguageSection,
@@ -54,6 +54,7 @@ function recordingAdapter(id: ProviderId, requests: ProviderTurnRequest[]): Prov
 describe('Reply language', () => {
   const servers: RunningFairuzServer[] = [];
   afterEach(async () => {
+    vi.useRealTimers();
     for (const server of servers.splice(0)) await server.close();
   });
 
@@ -102,13 +103,10 @@ describe('Reply language', () => {
   });
 
   it.each(PROVIDER_IDS)('gives %s the same chat and generation instructions', async (id) => {
+    vi.useFakeTimers({ now: new Date(2026, 11, 23, 23, 59), toFake: ['Date'] });
     const t = await setup(['de-DE', 'fr-CA', 'en']);
     const chat = await t.send(t.newThread().id, id);
-    // The minute can pass between the two.
-    const untimed = (prompt: string) => prompt.replace(/\d\d:\d\d/, 'hh:mm');
-    expect(untimed(chat.prompt)).toBe(
-      untimed(`${appLanguagePointer('fr')} ${todayPointer(new Date())}\n\nE = mc²?`),
-    );
+    expect(chat.prompt).toBe(`${appLanguagePointer('fr')} ${todayPointer(new Date())}\n\nE = mc²?`);
     expect(chat.prompt).toContain('French (fr)');
     expect(chat.systemPrompt).toContain('reply in the language the learner writes in');
 
@@ -143,7 +141,8 @@ describe('Reply language', () => {
       const { id: runId } = quizzes.start(project.id, quiz.id);
       const answer = { itemId: 'q1', response: 'Because', drawingId: null };
       quizzes.checkAnswer({ runId, ...answer, providerId: 'claude_code' });
-      await expect.poll(() => requests.length).toBeGreaterThan(before);
+      // Until it has asked for the last time: a reply that is no marking is asked for once more.
+      await expect.poll(() => server.providers.isBusy()).toBe(false);
       return requests[before]!.systemPrompt;
     };
     const before = await mark();

@@ -5,8 +5,9 @@ import { QuizService } from './workflows/quiz-service.ts';
 
 /**
  * What the tutor is told while a study plan is made over several replies, and what its tools say
- * on the way, with the recipe of its plugin, word for word in `fixtures/plan-making-told.txt`. A
- * difference there is one that was wanted, or a mistake.
+ * on the way, with the recipe of its plugin, word for word in
+ * `__snapshots__/plan-making-told.test.ts.snap`. A difference there is one that was wanted, or a
+ * mistake.
  */
 
 const TODAY = new Date('2026-01-05T09:00:00');
@@ -14,8 +15,9 @@ beforeEach(() => void vi.useFakeTimers({ toFake: ['Date'], now: TODAY }));
 afterEach(() => void vi.useRealTimers());
 
 const SKILL = { skillId: 'study-plan/make' };
-/** By all of the tests, for the last one. */
+/** In the test that runs. */
 const told: string[] = [];
+afterEach(() => expect(told.splice(0).join('\n\n')).toMatchSnapshot());
 
 async function chat() {
   const t = await setup({ hasSkills: true, hasPlans: true });
@@ -286,9 +288,5 @@ describe('what the tutor is told while a plan is made', () => {
     t.quizzes.submit({ runId: run.id, answers: {} });
     await t.send('', undefined, { quizRef: { artifactId, runId: run.id } });
     t.record('Fairuz brings the result after the plan was made');
-  });
-
-  it('is told the same as before', async () => {
-    await expect(`${told.join('\n\n')}\n`).toMatchFileSnapshot('./fixtures/plan-making-told.txt');
   });
 });

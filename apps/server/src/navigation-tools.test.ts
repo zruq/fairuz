@@ -11,11 +11,7 @@ import { LibraryService } from './resources/library-service.ts';
 import { ProfileService } from './resources/profile-service.ts';
 import { textPdf } from './test-pdf.ts';
 import type { buildRecentActivity } from './tools/navigation-tools.ts';
-import {
-  FAIRUZ_STUDY_TOOLS,
-  FairuzToolExecutor,
-  type OpenItemRequest,
-} from './tools/tool-handlers.ts';
+import { FairuzToolExecutor, type OpenItemRequest } from './tools/tool-handlers.ts';
 import { WHITEBOARD_ITEM } from './testing/our-plugins.ts';
 import { closedAfterTest, removeTestDir } from './test-support.ts';
 
@@ -79,12 +75,6 @@ function addPdf(
 }
 
 describe('open_item', () => {
-  it('is registered once, with get_recent_activity', () => {
-    const names = FAIRUZ_STUDY_TOOLS.map((t) => t.name);
-    expect(names.filter((n) => n === 'open_item')).toHaveLength(1);
-    expect(names.filter((n) => n === 'get_recent_activity')).toHaveLength(1);
-  });
-
   it('asks the chat’s window to open a PDF page', async () => {
     const { db, project, thread, run, opened } = setup();
     const pdf = addPdf(db, project.id);

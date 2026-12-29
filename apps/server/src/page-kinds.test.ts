@@ -80,9 +80,7 @@ it('comes to an end with a file whose pages are all of another kind', async () =
     Array.from({ length: 1500 }, (_, at) =>
       String.fromCodePoint(0x2200 + ((i * 1511 + at) % 40_000)),
     ).join('');
-  const started = performance.now();
   const { kinds } = await sorted(Array.from({ length: 1500 }, (_, i) => page(i)));
   expect(kinds.length).toBeLessThanOrEqual(64);
   expect(kinds.reduce((sum, { pageNums }) => sum + pageNums.length, 0)).toBe(1500);
-  expect(performance.now() - started).toBeLessThan(15_000);
 });

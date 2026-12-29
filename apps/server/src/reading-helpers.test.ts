@@ -83,12 +83,12 @@ interface HelpersOutput {
   parts?: Array<{ answer?: string; note?: string; error?: string; pagesRead: number }>;
 }
 
-let dir = '';
+const dirs: string[] = [];
 const servers: RunningFairuzServer[] = [];
 
 afterEach(async () => {
   for (const server of servers.splice(0)) await server.close();
-  if (dir) rmSync(dir, { recursive: true, force: true });
+  for (const dir of dirs.splice(0)) rmSync(dir, { recursive: true, force: true });
 });
 
 async function setup(
@@ -98,7 +98,8 @@ async function setup(
 ) {
   const base = join(process.cwd(), '.vitest-tmp');
   mkdirSync(base, { recursive: true });
-  dir = mkdtempSync(join(base, 'helpers-'));
+  const dir = mkdtempSync(join(base, 'helpers-'));
+  dirs.push(dir);
   const requests: ProviderTurnRequest[] = [];
   const server = await createFairuzServer({
     dataDir: dir,
@@ -392,6 +393,9 @@ describe('reading helpers', () => {
     let output: HelpersOutput = {};
     let described = '';
     const parts: object[] = [];
+    // The clock goes on only while the helpers read.
+    vi.useFakeTimers({ toFake: ['Date'] });
+    onTestFinished(() => void vi.useRealTimers());
     const t = await setup(
       async (request) => {
         const tool = (await listStudyTools(request)).find((one) => one.name.includes('helpers'))!;
@@ -401,7 +405,10 @@ describe('reading helpers', () => {
         return 'Done.';
       },
       async () => {
-        await new Promise((resolve) => setTimeout(resolve, 400));
+        const done = Date.now() + 400;
+        // The four of them are at it at once.
+        await new Promise((resolve) => setImmediate(resolve));
+        vi.setSystemTime(done);
         return 'Read it.';
       },
       // Half a minute of it goes to sending the answers.

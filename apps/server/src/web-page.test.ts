@@ -30,7 +30,7 @@ function read(
       pictures: new Map(
         Object.keys(pictures).map((from) => [from, { bytes: Buffer.from('x'), type: 'image/png' }]),
       ),
-      savedAt: new Date('2026-12-22T12:00:00Z'),
+      savedAt: new Date(2026, 11, 22, 12),
     },
     ADDRESS,
   );
@@ -69,7 +69,7 @@ describe('reading a web page', () => {
     const { html } = read(article, {
       title: 'Cellules',
       attributes: 'lang="fr"',
-      head: '<meta name="author" content="Ada L."><meta property="article:published_time" content="2024-03-05T10:00:00Z">',
+      head: '<meta name="author" content="Ada L."><meta property="article:published_time" content="2024-03-05T12:00:00">',
     });
     expect(html).toContain('<h1 id="fairuz-title">Cellules</h1>');
     expect(html).toContain('Ada L. · 5 mars 2024');

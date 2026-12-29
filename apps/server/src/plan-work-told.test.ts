@@ -1,14 +1,14 @@
 import type { DatabaseSync } from 'node:sqlite';
 import { AssessmentPayloadSchema } from '@fairuz/contracts';
-import { describe, expect, it } from 'vite-plus/test';
+import { afterEach, describe, expect, it } from 'vite-plus/test';
 import { type PlanItem, PlanSchema } from '../../../plugins/study-plan/plan.ts';
 import { setUp } from './testing/plan-work.ts';
 
 /**
  * All that the tutor is told while it works on a part of a study plan, in every state one can be in: by
  * core, and by the plugin in its recipe and in what each part is about. What leads the tutor can be built
- * anew, and `fixtures/plan-work-told.txt` shows what that changes for it: a difference there is one that
- * was wanted, or a mistake.
+ * anew, and `__snapshots__/plan-work-told.test.ts.snap` shows what that changes for it: a difference
+ * there is one that was wanted, or a mistake.
  */
 
 const talk = (text: string) => ({ kind: 'talk', text });
@@ -35,8 +35,9 @@ const QUIZ = AssessmentPayloadSchema.parse({
   items: [{ id: 'q1', kind: 'short_answer', prompt: '70?', rubric: 'soixante-dix' }],
 });
 
-/** By all of the tests, for the last one. */
+/** In the test that runs. */
 const told: string[] = [];
+afterEach(() => expect(told.splice(0).join('\n\n')).toMatchSnapshot());
 
 /** A plan with one item, or several, and what the tutor hears in the chat of the first. */
 async function plan(items: object[], topics: object[] = []) {
@@ -378,9 +379,5 @@ describe('what the tutor is told while it works on an item', () => {
     await t.asks('handed in, and a file was removed');
     await t.open({ step: 0 });
     await t.asks('and they went to another step');
-  });
-
-  it('is told the same as before', async () => {
-    await expect(`${told.join('\n\n')}\n`).toMatchFileSnapshot('fixtures/plan-work-told.txt');
   });
 });

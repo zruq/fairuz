@@ -40,6 +40,25 @@ it('gives back what was put in, with how far it is', async () => {
   archive.close();
 });
 
+it.each(['check', 'extract'] as const)('stops in the middle of it: %s', async (step) => {
+  const archive = await Archive.open(await made());
+  const stop = new AbortController();
+  let seen = 0;
+  const job = {
+    signal: stop.signal,
+    onBytes: (more: number) => {
+      seen += more;
+      stop.abort();
+    },
+  };
+  const name = 'library/pdfs/كتاب.pdf';
+  const reading =
+    step === 'check' ? archive.check(name, job) : archive.extract(name, join(dir, 'out.pdf'), job);
+  await expect(reading).rejects.toMatchObject({ name: 'AbortError' });
+  expect(seen).toBeLessThan(bytes.length);
+  archive.close();
+});
+
 it('notices a byte that is another one now', async () => {
   const path = await made();
   const all = readFileSync(path);

@@ -131,7 +131,7 @@ describe('a limit of Antigravity, which it tells as if the tutor said it', () =>
     const resetsAt = last.kind === 'turn.error' && last.notice?.params['resetsAt'];
     const wait = Date.parse(String(resetsAt)) - before;
     expect(wait).toBeGreaterThanOrEqual(526_000);
-    expect(wait).toBeLessThan(540_000);
+    expect(wait).toBeLessThanOrEqual(526_000 + (Date.now() - before));
     expect(events.filter(({ kind }) => kind === 'turn.error')).toHaveLength(1);
     expect(events.some(({ kind }) => kind === 'turn.completed')).toBe(false);
     // Not for a moment either.

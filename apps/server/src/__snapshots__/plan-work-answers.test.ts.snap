@@ -1,4 +1,17 @@
-=== in a chat where nothing is worked on (refused)
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`what it answers the tutor about their work > says that it looked at other work when the step it was at is gone 1`] = `
+"=== a look at their work after that
+saved: true
+marked: 0
+
+=== and while it looked, they went on
+saved: true
+marked: 0"
+`;
+
+exports[`what it answers the tutor about their work > says what became of a look at their work 1`] = `
+"=== in a chat where nothing is worked on (refused)
 error: "Tool not available here: review_work"
 
 === at a step with nothing to look at
@@ -35,12 +48,5 @@ note: "They have begun again since: go on with that."
 saved: true
 marked: 0
 notInTheNote: ["70: soixante-dix"]
-note: "A mark needs one whole line of their note, word for word."
-
-=== a look at their work after that
-saved: true
-marked: 0
-
-=== and while it looked, they went on
-saved: true
-marked: 0
+note: "A mark needs one whole line of their note, word for word.""
+`;

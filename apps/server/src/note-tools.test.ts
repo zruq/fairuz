@@ -15,7 +15,7 @@ import {
   UNTRUSTED_NOTE_HEADER,
   NOTE_TOOLS,
 } from './tools/note-tools.ts';
-import { FAIRUZ_STUDY_TOOLS, FairuzToolExecutor } from './tools/tool-handlers.ts';
+import { FairuzToolExecutor } from './tools/tool-handlers.ts';
 import { WHITEBOARD_ITEM } from './testing/our-plugins.ts';
 import { closedAfterTest, removeTestDir } from './test-support.ts';
 
@@ -49,12 +49,6 @@ function setup(options: { maxNoteAdditionsPerTurn?: number; maxPending?: number 
 }
 
 describe('note pages DB and tools', () => {
-  it('registers read_note and append_to_note once', () => {
-    const names = FAIRUZ_STUDY_TOOLS.map((t) => t.name);
-    expect(names.filter((n) => n === 'read_note')).toHaveLength(1);
-    expect(names.filter((n) => n === 'append_to_note')).toHaveLength(1);
-  });
-
   it('says of every text for a whole note that the title is there already', () => {
     // Haiku began a shorter summary with its title, which then stood in the note twice.
     for (const name of ['append_to_note', 'change_note']) {

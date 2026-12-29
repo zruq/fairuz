@@ -3,9 +3,9 @@ import { setUp } from './testing/plan-work.ts';
 
 /**
  * What `review_work` answers the tutor in the chat of a part of a plan, beside what it is told with each
- * message (`plan-work-told.test.ts`): `fixtures/plan-work-answers.txt` was made before where the learner
- * is left the plan. A difference there is one that was wanted, or a mistake. What the plan's own
- * tools answer is in the tests of its plugin (`study-plan.test.tsx`).
+ * message (`plan-work-told.test.ts`), is in `__snapshots__/plan-work-answers.test.ts.snap`. A difference
+ * there is one that was wanted, or a mistake. What the plan's own tools answer is in the tests of its
+ * plugin (`study-plan.test.tsx`).
  */
 
 const TODAY = new Date('2026-01-05T09:00:00');
@@ -23,8 +23,9 @@ const ITEMS = [
   { kind: 'practice', title: 'Dates', minutes: 25, steps: STEPS.slice(0, 1) },
   { kind: 'quiz', title: 'A quiz', minutes: 20 },
 ];
-/** By all of the tests, for the last one. */
+/** In the test that runs. */
 const answers: string[] = [];
+afterEach(() => expect(answers.splice(0).join('\n\n')).toMatchSnapshot());
 
 async function plan(items: object[] = ITEMS) {
   const t = await setUp(items);
@@ -118,10 +119,5 @@ describe('what it answers the tutor about their work', () => {
       calls: [['review_work', look]],
     });
     t.record('and while it looked, they went on', before);
-  });
-
-  it('answers the same as before', async () => {
-    const file = 'fixtures/plan-work-answers.txt';
-    await expect(`${answers.join('\n\n')}\n`).toMatchFileSnapshot(file);
   });
 });

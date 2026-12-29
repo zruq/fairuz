@@ -156,7 +156,7 @@ describe('a reply that is stuck', () => {
     for (const server of servers.splice(0)) await server.close();
   });
 
-  /** A chat with this tutor, the errors it was told of, and a question in it. */
+  /** A chat with this tutor, the errors and replies its window was told of, and a question in it. */
   async function chatWith(adapter: ProviderAdapter) {
     const server = await createFairuzServer({
       dbPath: ':memory:',
@@ -168,9 +168,11 @@ describe('a reply that is stuck', () => {
     let clock = 0;
     vi.spyOn(performance, 'now').mockImplementation(() => (clock += 5_000));
     const notices: Array<string | undefined> = [];
+    const replies: string[] = [];
     const ws = new WebSocket(`${server.wsUrl}?token=${server.sessionToken}`);
     ws.on('message', (data) => {
       const { event } = RpcEventEnvelopeSchema.parse(JSON.parse((data as Buffer).toString()));
+      if (event.kind === 'thread.message_saved') replies.push(event.message.content);
       if (event.kind !== 'provider.event' || event.event.kind !== 'turn.error') return;
       notices.push(event.event.notice?.code);
     });
@@ -191,7 +193,7 @@ describe('a reply that is stuck', () => {
         providerId: 'opencode',
         captureIds: [],
       });
-    return { server, notices, projectId, threadId, ask };
+    return { server, notices, replies, projectId, threadId, ask };
   }
 
   it('ends, keeps what it saved, and says why', async () => {
@@ -249,11 +251,12 @@ describe('a reply that is stuck', () => {
         });
       },
     };
-    const { server, notices, threadId, ask } = await chatWith(adapter);
+    const { server, notices, replies, threadId, ask } = await chatWith(adapter);
     const { turnId } = await ask();
     for (let i = 0; i < 5; i++) tell();
     await server.providers.cancelTurn(threadId, turnId);
-    await expect.poll(() => server.db.listMessages(threadId).at(-1)?.content).toBe('I will');
+    // It would have been told why before it is told of the reply.
+    await expect.poll(() => replies.at(-1)).toBe('I will');
     expect(notices).toEqual([]);
   });
 });

@@ -9,7 +9,7 @@ import {
   RunAnswerSchema,
 } from '@fairuz/contracts';
 import { join } from 'node:path';
-import { afterEach, describe, expect, it } from 'vite-plus/test';
+import { afterEach, describe, expect, it, vi } from 'vite-plus/test';
 import { FairuzDatabase } from './db.ts';
 import { resolveStoragePaths } from './paths.ts';
 import { PdfiumService } from './pdf/pdfium-service.ts';
@@ -26,6 +26,7 @@ import { callStudyTool, standInAdapter } from './testing/stand-in.ts';
 const dirs: string[] = [];
 const databases: FairuzDatabase[] = [];
 afterEach(() => {
+  vi.useRealTimers();
   for (const db of databases.splice(0)) db.close();
   for (const dir of dirs.splice(0)) removeTestDir(dir);
 });
@@ -264,18 +265,24 @@ describe('a quiz that comes back to its chat', () => {
   });
 
   it('waits once in a reply, however often the tutor asks', async () => {
+    vi.useFakeTimers({ toFake: ['Date'] });
     const { quiz, handIn, read, marker } = setUp({ marksWaitMs: 300 });
     const quizId = quiz('diagnostic');
     marker.isHeld = true;
     const quizRef = { artifactId: quizId, runId: handIn(quizId) };
-    const timed = async (turnId: string) => {
-      const start = Date.now();
-      await read(quizRef, { artifactId: quizId }, { turnId });
-      return Date.now() - start;
+    const hasToWait = async (turnId: string) => {
+      let isOver = false;
+      const reading = read(quizRef, { artifactId: quizId }, { turnId }).then(() => (isOver = true));
+      // Asked after it, and there is nothing to wait for with this one.
+      await read(quizRef, { artifactId: quizId, itemId: 'q2' });
+      const waits = !isOver;
+      vi.setSystemTime(Date.now() + 300);
+      await reading;
+      return waits;
     };
-    expect(await timed('one')).toBeGreaterThanOrEqual(290);
-    expect(await timed('one')).toBeLessThan(200);
-    expect(await timed('two')).toBeGreaterThanOrEqual(290);
+    expect(await hasToWait('one')).toBe(true);
+    expect(await hasToWait('one')).toBe(false);
+    expect(await hasToWait('two')).toBe(true);
     marker.go();
   });
 

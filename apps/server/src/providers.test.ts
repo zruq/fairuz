@@ -2,9 +2,9 @@ import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'nod
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import type { PermissionRequest, ProviderEvent } from '@fairuz/contracts';
+import type { PermissionRequest, ProviderEvent, ProviderId } from '@fairuz/contracts';
 import type { ProviderAdapter, ProviderTurnRequest } from './providers/types.ts';
-import { afterEach, describe, expect, it } from 'vite-plus/test';
+import { afterEach, describe, expect, it, onTestFinished, vi } from 'vite-plus/test';
 import { FairuzDatabase } from './db.ts';
 import { FairuzMcpServer } from './mcp/mcp-server.ts';
 import { resolveStoragePaths } from './paths.ts';
@@ -220,28 +220,35 @@ describe('Provider adapters, coalescing, permission routing, and ACP sandboxing'
     dirs.push(dir);
     const paths = resolveStoragePaths({ dataDir: dir, dbPath: join(dir, 'fairuz.sqlite') });
     const db = new FairuzDatabase(paths.dbPath);
-    const fake = (id: 'claude_code' | 'codex_cli', probe: ProviderAdapter['probe']) => ({
+    const { promise: allAsked, resolve: areAllAsked } = Promise.withResolvers<void>();
+    let asked = 0;
+    /** Each answers once all of them are asked, which one after the other they never would be. */
+    const fake = (id: ProviderId, displayName: string, probe: ProviderAdapter['probe']) => ({
       ...createFakePermissionAdapter(),
       id,
-      displayName: id === 'claude_code' ? 'Claude' : 'ChatGPT',
-      probe,
+      displayName,
+      probe: async () => {
+        if (++asked === 3) areAllAsked();
+        await allAsked;
+        return probe();
+      },
     });
     const manager = new ProviderManager({
       db,
       paths,
       probeTimeoutMs: 200,
       adapterOverrides: {
-        antigravity_cli: createFakePermissionAdapter(),
-        claude_code: fake('claude_code', () => new Promise(() => {})),
-        codex_cli: fake('codex_cli', () => Promise.reject(new Error('spawn EACCES'))),
+        antigravity_cli: fake('antigravity_cli', 'Gemini', () =>
+          createFakePermissionAdapter().probe(),
+        ),
+        claude_code: fake('claude_code', 'Claude', () => new Promise(() => {})),
+        codex_cli: fake('codex_cli', 'ChatGPT', () => Promise.reject(new Error('spawn EACCES'))),
       },
       emitProviderEvent: () => {},
       emitMessageSaved: () => {},
     });
     try {
-      const started = Date.now();
       const { providers } = await manager.listProviders();
-      expect(Date.now() - started).toBeLessThan(2000);
       const byId = new Map(providers.map((p) => [p.id, p.health]));
       expect(byId.get('antigravity_cli')).toMatchObject({ authStatus: 'ready', available: true });
       expect(byId.get('claude_code')).toMatchObject({
@@ -728,8 +735,6 @@ rl.on('line', (line) => {
       });
       log.outcomes.push({ id: 102, result: await r2 });
 
-      // Wait longer than control requestTimeoutMs (1000ms) to prove session/prompt does not time out.
-      await new Promise((r) => setTimeout(r, 1200));
       send({
         method: 'session/update',
         params: {
@@ -751,6 +756,9 @@ rl.on('line', (line) => {
       requestTimeoutMs: 1000,
     });
 
+    // The mock takes as long to start as it takes: the time of the adapter goes on only below.
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+    onTestFinished(() => void vi.useRealTimers());
     const seenRequests: PermissionRequest[] = [];
     const handle = await adapter.startTurn(
       {
@@ -773,6 +781,8 @@ rl.on('line', (line) => {
             // Send allow_once with NO optionId to verify fallback picks allow_once, never allow_always.
             return Promise.resolve({ decision: 'allow_once' });
           }
+          // Longer than a control request may take, while session/prompt is still open.
+          vi.advanceTimersByTime(1200);
           // Even if caller tries to approve allow_always, adapter must deny because no allow_once exists.
           return Promise.resolve({ decision: 'allow_once', optionId: 'allow_always' });
         },
@@ -932,6 +942,7 @@ rl.on('line', (line) => {
       }),
     ).rejects.toThrow('Cannot start');
     expect(db.listMessages(thread.id)).toHaveLength(0);
+    expect(manager.isBusy()).toBe(false);
 
     // Start a slow streaming turn, immediately shut down and close DB -> must not throw or crash.
     await manager.sendMessage({
@@ -1737,7 +1748,7 @@ createInterface({ input: process.stdin }).on('line', (line) => {
         providerId: 'antigravity_cli',
         captureIds: [],
       });
-      await new Promise((resolve) => setTimeout(resolve, 5));
+      await expect.poll(() => manager.isBusy()).toBe(false);
       return turns.at(-1)!;
     };
 

@@ -213,13 +213,48 @@ function isAlive(pid: number): boolean {
   }
 }
 
-const RUN_LIMIT_MS = 1000;
+const RUN_LIMIT_MS = 2000;
+
+/** Checks that nothing but their time limit, or the end of the server, stops. */
+const ENDLESS = {
+  'a busy loop': 'while True:\n    pass',
+  'a busy loop after an await': 'import asyncio\nawait asyncio.sleep(0.1)\nwhile True:\n    pass',
+  // Nothing runs, so there is no step for the watchdog to stop: the lost connection ends it.
+  'a long sleep': 'import asyncio\nawait asyncio.sleep(1000)',
+};
+const LOOP = 'def loop(*_):\n    while True:\n        pass\n';
+/** Python the runtime calls by itself, outside any step. */
+const CALLED = {
+  'what describes an uncaught error': `${LOOP}
+from pyodide.ffi import JsException, create_proxy, to_js
+try:
+    to_js([1]).at.call(None)
+except JsException as error:
+    error.constructor.__proto__.prepareStackTrace = create_proxy(loop)
+raise SystemExit(1)`,
+  'what is called when a proxy is garbage-collected': `${LOOP}
+import asyncio
+from pyodide.ffi import create_proxy, to_js
+class Endless:
+    def __del__(self):
+        loop()
+    def __call__(self):
+        pass
+def drop():
+    array = to_js([1])
+    array.push(create_proxy(Endless()))
+    array.pop()
+drop()
+for _ in range(150):
+    to_js([1] * 50000).map(to_js([1]).constructor)
+    await asyncio.sleep(0.002)`,
+};
 
 /**
- * Starts `code` from a server stand-in that is then killed, and says how long the worker lived
- * after it: 0 when it had already ended.
+ * Starts these checks, each in a worker of its own, from a server stand-in that is killed a second
+ * later. Says of each worker whether it was still running then, and how long it went on after that.
  */
-async function orphanLifetimeMs(runtime: string, code: string): Promise<number> {
+async function orphansOf(runtime: string, checks: Record<string, string>) {
   const sandboxUrl = new URL('./sandbox/pyodide-sandbox.ts', import.meta.url).href;
   const parent = spawn(
     runtime,
@@ -228,11 +263,14 @@ async function orphanLifetimeMs(runtime: string, code: string): Promise<number> 
       '-e',
       `
 const { PyodideSandboxRunner } = await import(${JSON.stringify(sandboxUrl)});
-const runner = new PyodideSandboxRunner();
-await runner.warmup();
-const { pid } = runner.standby.child;
-void runner.run({ claim: '', code: ${JSON.stringify(code)}, timeoutMs: ${RUN_LIMIT_MS} });
-setTimeout(() => console.log(pid), 300);
+const checks = ${JSON.stringify(Object.values(checks))};
+const runners = checks.map(() => new PyodideSandboxRunner());
+await Promise.all(runners.map((runner) => runner.warmup()));
+const pids = runners.map((runner) => runner.standby.child.pid);
+for (const [i, code] of checks.entries()) {
+  void runners[i].run({ claim: '', code, timeoutMs: ${RUN_LIMIT_MS} });
+}
+setTimeout(() => console.log(JSON.stringify(pids)), 1000);
 `,
     ],
     {
@@ -241,19 +279,23 @@ setTimeout(() => console.log(pid), 300);
     },
   );
   const [chunk] = (await once(parent.stdout, 'data')) as [Buffer];
-  const pid = Number(chunk.toString());
+  const pids = JSON.parse(chunk.toString()) as number[];
+  const workers = Object.keys(checks).map((name, i) => {
+    const pid = pids[i]!;
+    return { name, pid, wasRunning: isAlive(pid), livedMs: 0 };
+  });
   parent.kill('SIGKILL');
-  await once(parent, 'exit');
   const orphaned = performance.now();
-  let polls = 0;
   try {
-    while (isAlive(pid) && performance.now() - orphaned < 10_000) {
-      polls++;
+    let left = workers;
+    while (left.length > 0 && performance.now() - orphaned < 10_000) {
       await new Promise((resolve) => setTimeout(resolve, 25));
+      left = left.filter(({ pid }) => isAlive(pid));
+      for (const worker of left) worker.livedMs = performance.now() - orphaned;
     }
-    return polls === 0 ? 0 : performance.now() - orphaned;
+    return workers;
   } finally {
-    if (isAlive(pid)) process.kill(pid, 'SIGKILL');
+    for (const { pid } of workers) if (isAlive(pid)) process.kill(pid, 'SIGKILL');
   }
 }
 
@@ -289,61 +331,15 @@ describe.each([
   { name: 'Electron as Node', runtime: electron },
 ])('sandbox worker under $name', ({ runtime }) => {
   // Stack switching, which only Electron has, moves some steps into promise callbacks.
-  it.skipIf(!runtime).each([
-    ['a busy loop', 'while True:\n    pass'],
-    [
-      'a busy loop after an await',
-      'import asyncio\nawait asyncio.sleep(0.1)\nwhile True:\n    pass',
-    ],
-    // Nothing runs, so there is no step for the watchdog to stop: the lost connection ends it.
-    ['a long sleep', 'import asyncio\nawait asyncio.sleep(1000)'],
-  ])(
-    'ends by itself after its parent is killed: %s',
-    async (_name, code) => {
+  it.skipIf(!runtime)(
+    'ends by itself after its parent is killed, whatever it was at',
+    async () => {
+      const workers = await orphansOf(runtime!, { ...ENDLESS, ...CALLED });
+      const wereRunning = workers.filter(({ wasRunning }) => wasRunning).map(({ name }) => name);
+      expect(wereRunning).toEqual(expect.arrayContaining(Object.keys(ENDLESS)));
       // The limit, plus the watchdog's margin of a second, plus slack for a loaded machine.
-      const lifetime = await orphanLifetimeMs(runtime!, code);
-      expect(lifetime).toBeGreaterThan(0);
-      expect(lifetime).toBeLessThan(RUN_LIMIT_MS + 3000);
-    },
-    45_000,
-  );
-
-  // Python the runtime calls by itself, outside any step.
-  it.skipIf(!runtime).each([
-    [
-      'to describe an uncaught error',
-      `
-from pyodide.ffi import JsException, create_proxy, to_js
-try:
-    to_js([1]).at.call(None)
-except JsException as error:
-    error.constructor.__proto__.prepareStackTrace = create_proxy(loop)
-raise SystemExit(1)`,
-    ],
-    [
-      'when a proxy is garbage-collected',
-      `
-import asyncio
-from pyodide.ffi import create_proxy, to_js
-class Endless:
-    def __del__(self):
-        loop()
-    def __call__(self):
-        pass
-def drop():
-    array = to_js([1])
-    array.push(create_proxy(Endless()))
-    array.pop()
-drop()
-for _ in range(150):
-    to_js([1] * 50000).map(to_js([1]).constructor)
-    await asyncio.sleep(0.002)`,
-    ],
-  ])(
-    'does not outlive its parent through code that is called %s',
-    async (_name, code) => {
-      const endless = `def loop(*_):\n    while True:\n        pass\n${code}`;
-      expect(await orphanLifetimeMs(runtime!, endless)).toBeLessThan(RUN_LIMIT_MS + 3000);
+      const wentOn = workers.filter(({ livedMs }) => livedMs >= RUN_LIMIT_MS + 3000);
+      expect(wentOn.map(({ name }) => name)).toEqual([]);
     },
     45_000,
   );

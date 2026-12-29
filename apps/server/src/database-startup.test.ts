@@ -735,7 +735,7 @@ describe('databases that are refused', () => {
     // One of ours, by its number, that was never finished.
     const half = join(dir, 'half.sqlite');
     const halfDb = new DatabaseSync(half);
-    halfDb.exec(`${FIRST_VERSION} PRAGMA application_id = ${APPLICATION_ID};`);
+    halfDb.exec(`BEGIN; ${FIRST_VERSION} PRAGMA application_id = ${APPLICATION_ID}; COMMIT;`);
     halfDb.close();
 
     for (const path of [garbage, other, half]) {
@@ -1366,26 +1366,26 @@ describe('upgrading an older database', () => {
     const raw = new DatabaseSync(made);
     raw.exec(`
       PRAGMA cache_size = 1;
+      BEGIN;
       ${FIRST_VERSION}
       PRAGMA application_id = ${APPLICATION_ID};
       PRAGMA user_version = 1;
-      INSERT INTO projects (id, name, created_at, updated_at) VALUES ('p1', 'Kept', '${AT}', '${AT}');
+      WITH RECURSIVE n(i) AS (SELECT 1 UNION ALL SELECT i + 1 FROM n WHERE i < 200)
+        INSERT INTO projects (id, name, purpose, created_at, updated_at)
+        SELECT 'p' || i, 'Kept', hex(zeroblob(250)), '${AT}', '${AT}' FROM n;
+      COMMIT;
       BEGIN;
+      UPDATE projects SET name = 'Unfinished';
     `);
-    // Enough to spill out of the cache, so the unfinished change is in the file itself.
-    for (let i = 0; i < 200; i++) {
-      raw
-        .prepare(
-          'INSERT INTO projects (id, name, purpose, created_at, updated_at) VALUES (?, ?, ?, ?, ?)',
-        )
-        .run(`x${i}`, 'Unfinished', 'y'.repeat(500), AT, AT);
-    }
     copyFileSync(made, dbPath);
     copyFileSync(`${made}-journal`, `${dbPath}-journal`);
     raw.close();
+    // More than the cache has room for, so the unfinished change is in the file itself.
+    expect(readFileSync(dbPath).includes('Unfinished')).toBe(true);
 
     const db = await openDatabase(dbPath);
-    expect(db.listProjects().map((project) => project.name)).toEqual(['Kept']);
+    const names = db.listProjects().map((project) => project.name);
+    expect(names).toEqual(Array.from({ length: 200 }, () => 'Kept'));
     db.close();
   });
 });
