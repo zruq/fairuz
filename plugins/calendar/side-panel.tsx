@@ -228,25 +228,29 @@ function SmallMonth({
           ))}
         </div>
       ) : null}
-      {weeks.map((start) => (
-        <div
-          key={start}
-          className={`grid grid-cols-7 rounded-control ${view === 'week' && start === first ? 'bg-chosen-wide' : ''}`}
-        >
-          {Array.from({ length: 7 }, (_, i) => addDays(start, i)).map((d) =>
-            d.startsWith(month) ? (
-              <SmallDay
-                key={d}
-                info={days.on(d)}
-                onPick={() => jump(d)}
-                tabIndex={d === stop ? 0 : -1}
-              />
-            ) : (
-              <span key={d} />
-            ),
-          )}
-        </div>
-      ))}
+      {weeks.map((start) => {
+        const week = Array.from({ length: 7 }, (_, i) => addDays(start, i));
+        const shown = week.filter((d) => d.startsWith(month));
+        const from = week.indexOf(shown[0]!) + 1;
+        return (
+          <div key={start} className="grid grid-cols-7">
+            {/* The colour of the week is only behind the days of this month. */}
+            <div
+              style={{ gridColumn: `${from} / span ${shown.length}` }}
+              className={`grid grid-cols-subgrid rounded-control ${view === 'week' && start === first ? 'bg-chosen-wide' : ''}`}
+            >
+              {shown.map((d) => (
+                <SmallDay
+                  key={d}
+                  info={days.on(d)}
+                  onPick={() => jump(d)}
+                  tabIndex={d === stop ? 0 : -1}
+                />
+              ))}
+            </div>
+          </div>
+        );
+      })}
     </section>
   );
 }
