@@ -4,11 +4,13 @@ import { existsSync, realpathSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import type { PythonSandboxResult } from '@fairuz/contracts';
-import type { PythonSandboxRunner } from '../tools/tool-handlers.ts';
+import type { PythonRun, PythonRunInput, PythonSandboxRunner } from '../tools/python-tool.ts';
+import { PICTURE_LIMITS, type PicturesLeftOut } from './picture-limits.ts';
+import { packagesFor, pythonPackagesDir } from './python-packages.ts';
 
 type ChildOutbound =
   | { type: 'ready'; coldStartMs: number; pythonVersion: string }
+  | { type: 'begun'; id: number; nonce: string }
   | {
       type: 'result';
       id: number;
@@ -16,6 +18,8 @@ type ChildOutbound =
       passed: boolean;
       stdout: string;
       stderr: string;
+      pictures: string[];
+      picturesLeftOut: PicturesLeftOut;
       durationMs: number;
     }
   | { type: 'init_error'; message: string };
@@ -25,18 +29,28 @@ interface StandbyChild {
   ready: Promise<{ coldStartMs: number; pythonVersion: string }>;
   pendingId: number | null;
   pendingNonce: string | null;
-  pendingResolve?: (msg: {
-    passed: boolean;
-    stdout: string;
-    stderr: string;
-    durationMs: number;
-  }) => void;
+  /** The code begins: from now on its time counts. */
+  pendingBegin?: () => void;
+  pendingResolve?: (msg: Omit<PythonRun, 'claim' | 'code' | 'timedOut'>) => void;
   pendingReject?: (err: Error) => void;
+}
+
+/** One Python, for the runs that share what they define. One after another. */
+interface Session {
+  queue: Promise<void>;
+  child: StandbyChild | null;
+  /** Something may be defined in it. */
+  hasRun: boolean;
+  isOver: boolean;
 }
 
 const INIT_TIMEOUT_MS = 30_000;
 const MIN_RUN_TIMEOUT_MS = 500;
-const MAX_RUN_TIMEOUT_MS = 10_000;
+const MAX_RUN_TIMEOUT_MS = 60_000;
+/** For the packages, which take seconds on a slow computer. The time for the code begins after them. */
+const LOAD_TIMEOUT_MS = 60_000;
+
+const STATE_IS_GONE = 'What earlier code in this reply defined is gone, and its files too.';
 
 function resolveWorkerScriptPath(): string {
   const candidates = ['./sandbox/pyodide-worker.mjs', './pyodide-worker.mjs'];
@@ -66,19 +80,20 @@ function killChild(child: ChildProcess): void {
 
 /**
  * Hardened Pyodide/WASM Python sandbox (`docs/security.md`):
- * - Runs each check inside a **fresh one-shot child process** under Node 24 `--permission`
- *   mode (read-only access strictly to `pyodide` and the worker script directory, zero write,
- *   child-process, worker, or addon grants, and empty environment).
+ * - Runs each session, which is one reply, inside **a child process of its own** under Node 24
+ *   `--permission` mode (read-only access strictly to `pyodide`, its packages and the worker script
+ *   directory, zero write, child-process, worker, or addon grants, and empty environment). A run
+ *   without a session gets a process for itself.
  * - Computes `passed` and captures stdout/stderr strictly in JS (never Python `json.dumps`).
- * - Maintains one pre-warmed clean standby child process so consecutive checks stay fast
- *   without ever sharing Python interpreter state.
+ * - Maintains one pre-warmed clean standby child process so that the next session starts fast. Two
+ *   sessions never share Python interpreter state.
  * - Enforces the time limit here with SIGKILL; the worker's own watchdog only matters when this
  *   process dies first.
  */
 export class PyodideSandboxRunner implements PythonSandboxRunner {
   private standby: StandbyChild | null = null;
-  private active: StandbyChild | null = null;
-  private queue: Promise<void> = Promise.resolve();
+  private readonly active = new Set<StandbyChild>();
+  private readonly sessions = new Map<string, Session>();
   private nextRunId = 1;
   private closed = false;
   lastColdStartMs: number | null = null;
@@ -92,15 +107,17 @@ export class PyodideSandboxRunner implements PythonSandboxRunner {
     const workerScriptPath = resolveWorkerScriptPath();
     const workerRealDir = realpathSync(dirname(workerScriptPath));
     const pyodideRealDir = resolvePyodideRealDir();
+    const packagesDir = pythonPackagesDir();
 
     const env: NodeJS.ProcessEnv = process.versions.electron ? { ELECTRON_RUN_AS_NODE: '1' } : {};
 
-    const child = fork(workerScriptPath, [pyodideRealDir], {
+    const child = fork(workerScriptPath, [pyodideRealDir, packagesDir ?? ''], {
       execArgv: [
         '--permission',
         '--disallow-code-generation-from-strings',
         `--allow-fs-read=${pyodideRealDir}`,
         `--allow-fs-read=${workerRealDir}`,
+        ...(packagesDir ? [`--allow-fs-read=${packagesDir}`] : []),
       ],
       env,
       stdio: ['ignore', 'ignore', 'ignore', 'ipc'],
@@ -127,7 +144,7 @@ export class PyodideSandboxRunner implements PythonSandboxRunner {
       readySettled = true;
       rejectReady(new Error(`Pyodide sandbox failed to initialize within ${INIT_TIMEOUT_MS}ms`));
       if (this.standby === state) this.standby = null;
-      if (this.active === state) this.active = null;
+      this.active.delete(state);
       killChild(child);
     }, INIT_TIMEOUT_MS);
     initTimer.unref();
@@ -147,7 +164,7 @@ export class PyodideSandboxRunner implements PythonSandboxRunner {
         reject(err);
       }
       if (this.standby === state) this.standby = null;
-      if (this.active === state) this.active = null;
+      this.active.delete(state);
     };
 
     child.on('message', (msg: ChildOutbound) => {
@@ -167,6 +184,10 @@ export class PyodideSandboxRunner implements PythonSandboxRunner {
         killChild(child);
         return;
       }
+      if (msg.type === 'begun') {
+        if (state.pendingId === msg.id && state.pendingNonce === msg.nonce) state.pendingBegin?.();
+        return;
+      }
       if (
         msg.type === 'result' &&
         state.pendingId !== null &&
@@ -184,6 +205,8 @@ export class PyodideSandboxRunner implements PythonSandboxRunner {
           passed: msg.passed,
           stdout: msg.stdout,
           stderr: msg.stderr,
+          pictures: msg.pictures,
+          picturesLeftOut: msg.picturesLeftOut,
           durationMs: msg.durationMs,
         });
       }
@@ -236,146 +259,156 @@ export class PyodideSandboxRunner implements PythonSandboxRunner {
     return this.standby.ready;
   }
 
-  run(input: { claim: string; code: string; timeoutMs: number }): Promise<PythonSandboxResult> {
-    const task = async (): Promise<PythonSandboxResult> => {
-      if (this.closed) {
-        return {
-          claim: input.claim,
-          code: input.code,
-          stdout: '',
-          stderr: 'Pyodide sandbox runner is closed.',
-          passed: false,
-          timedOut: false,
-          durationMs: 0,
-        };
+  run(input: PythonRunInput): Promise<PythonRun> {
+    const { sessionId } = input;
+    const session = (sessionId ? this.sessions.get(sessionId) : undefined) ?? {
+      queue: Promise.resolve(),
+      child: null,
+      hasRun: false,
+      isOver: false,
+    };
+    if (sessionId) this.sessions.set(sessionId, session);
+    const run = session.queue.then(() => this.runIn(session, input));
+    session.queue = run.then(
+      () => {
+        if (!sessionId) this.end(session);
+      },
+      () => this.end(session),
+    );
+    return run;
+  }
+
+  /** Forgets what its runs defined. One that is under way is stopped. */
+  endSession(sessionId: string): void {
+    const session = this.sessions.get(sessionId);
+    if (!session) return;
+    this.sessions.delete(sessionId);
+    this.end(session);
+  }
+
+  private end(session: Session): void {
+    session.isOver = true;
+    if (session.child) killChild(session.child.child);
+    session.child = null;
+  }
+
+  private async runIn(session: Session, input: PythonRunInput): Promise<PythonRun> {
+    const { claim, code } = input;
+    const failed = (stderr: string, more: Partial<PythonRun> = {}): PythonRun => ({
+      claim,
+      code,
+      stdout: '',
+      stderr,
+      passed: false,
+      timedOut: false,
+      pictures: [],
+      durationMs: 0,
+      ...more,
+    });
+    const isOver = () => this.closed || session.isOver;
+    if (isOver()) return failed('Pyodide sandbox runner is closed.');
+
+    const timeoutMs = Math.min(
+      MAX_RUN_TIMEOUT_MS,
+      Math.max(MIN_RUN_TIMEOUT_MS, Math.round(input.timeoutMs)),
+    );
+
+    // It can have ended between two runs, through something the last one left behind.
+    const wasLost = session.hasRun && (!session.child || !this.active.has(session.child));
+    let state: StandbyChild;
+    try {
+      if (!session.child || wasLost) {
+        session.child = this.claimChild();
+        session.hasRun = false;
+        this.active.add(session.child);
       }
+      state = session.child;
+      // Wait for cold-start WASM init BEFORE starting the hard execution timer.
+      await state.ready;
+    } catch (err) {
+      if (session.child) killChild(session.child.child);
+      session.child = null;
+      return failed(err instanceof Error ? err.message : String(err));
+    }
+    if (isOver()) {
+      killChild(state.child);
+      return failed('Pyodide sandbox runner is closed.');
+    }
+    // So that the next session starts fast.
+    this.prewarmStandby();
 
-      const clampedTimeout = Math.min(
-        MAX_RUN_TIMEOUT_MS,
-        Math.max(MIN_RUN_TIMEOUT_MS, Math.round(input.timeoutMs)),
-      );
-
-      let state: StandbyChild;
-      try {
-        state = this.claimChild();
-        this.active = state;
-        // Wait for cold-start WASM init BEFORE starting the hard execution timer.
-        await state.ready;
-      } catch (err) {
-        if (this.active) {
-          killChild(this.active.child);
-          this.active = null;
-        }
-        const message = err instanceof Error ? err.message : String(err);
-        return {
-          claim: input.claim,
-          code: input.code,
-          stdout: '',
-          stderr: message,
-          passed: false,
-          timedOut: false,
-          durationMs: 0,
-        };
-      }
-
-      const id = this.nextRunId++;
-      const nonce = randomBytes(16).toString('hex');
-      const runStart = performance.now();
-
-      try {
-        return await new Promise<PythonSandboxResult>((resolve) => {
-          let settled = false;
-          const finish = (result: PythonSandboxResult) => {
-            if (settled) return;
-            settled = true;
-            clearTimeout(timer);
-            if (this.active === state) {
-              this.active = null;
-            }
-            resolve(result);
-          };
-
-          const timer = setTimeout(() => {
-            if (settled) return;
-            state.pendingId = null;
-            state.pendingNonce = null;
-            state.pendingResolve = undefined;
-            state.pendingReject = undefined;
-            killChild(state.child);
-            finish({
-              claim: input.claim,
-              code: input.code,
-              stdout: '',
-              stderr: `Execution timed out after ${clampedTimeout}ms; sandbox process killed and replaced.`,
-              passed: false,
-              timedOut: true,
-              durationMs: Math.round(performance.now() - runStart),
-            });
-          }, clampedTimeout);
-          timer.unref();
-
-          state.pendingId = id;
-          state.pendingNonce = nonce;
-          state.pendingResolve = (res) => {
-            finish({
-              claim: input.claim,
-              code: input.code,
-              stdout: res.stdout,
-              stderr: res.stderr,
-              passed: res.passed,
-              timedOut: false,
-              durationMs: res.durationMs,
-            });
-          };
-          state.pendingReject = (err) => {
-            finish({
-              claim: input.claim,
-              code: input.code,
-              stdout: '',
-              stderr: err.message,
-              passed: false,
-              timedOut: false,
-              durationMs: Math.round(performance.now() - runStart),
-            });
-          };
-
-          state.child.send(
-            { type: 'run', id, nonce, code: input.code, timeoutMs: clampedTimeout },
-            (err) => {
-              if (err) {
-                state.pendingReject?.(err);
-              }
-            },
-          );
-        });
-      } finally {
-        // Ensure one-shot child never lingers, then pre-warm a fresh standby for the next check.
-        const killFallback = setTimeout(() => killChild(state.child), 250);
-        killFallback.unref();
-        state.child.once('exit', () => clearTimeout(killFallback));
-        this.prewarmStandby();
-      }
+    const hadRun = session.hasRun;
+    session.hasRun = true;
+    const id = this.nextRunId++;
+    const nonce = randomBytes(16).toString('hex');
+    const runStart = performance.now();
+    const lose = (stderr: string, more: Partial<PythonRun> = {}) => {
+      if (session.child === state) session.child = null;
+      session.hasRun = false;
+      return failed(hadRun ? `${stderr} ${STATE_IS_GONE}` : stderr, {
+        durationMs: Math.round(performance.now() - runStart),
+        ...more,
+      });
     };
 
-    const resultPromise = this.queue.then(task, task);
-    this.queue = resultPromise.then(
-      () => undefined,
-      () => undefined,
-    );
-    return resultPromise;
+    const result = await new Promise<PythonRun>((resolve) => {
+      const stopAfter = (ms: number, why: string) => {
+        const timer = setTimeout(() => stop(why), ms);
+        timer.unref();
+        return timer;
+      };
+      const stop = (why: string) => {
+        state.pendingId = null;
+        state.pendingNonce = null;
+        state.pendingResolve = undefined;
+        state.pendingReject = undefined;
+        killChild(state.child);
+        resolve(lose(`${why}; sandbox process killed and replaced.`, { timedOut: true }));
+      };
+      let timer = stopAfter(LOAD_TIMEOUT_MS, `Its packages took longer than ${LOAD_TIMEOUT_MS}ms`);
+      state.pendingBegin = () => {
+        clearTimeout(timer);
+        timer = stopAfter(timeoutMs, `Execution timed out after ${timeoutMs}ms`);
+      };
+
+      state.pendingId = id;
+      state.pendingNonce = nonce;
+      state.pendingResolve = (ran) => {
+        clearTimeout(timer);
+        resolve({ claim, code, timedOut: false, ...ran });
+      };
+      state.pendingReject = (err) => {
+        clearTimeout(timer);
+        killChild(state.child);
+        resolve(lose(`${err.message}.`));
+      };
+
+      state.child.send(
+        {
+          type: 'run',
+          id,
+          nonce,
+          code,
+          packages: packagesFor(code),
+          files: input.files ?? [],
+          pictureLimits: PICTURE_LIMITS,
+          loadTimeoutMs: LOAD_TIMEOUT_MS,
+          timeoutMs,
+        },
+        (err) => {
+          if (err) state.pendingReject?.(err);
+        },
+      );
+    });
+    return wasLost ? { ...result, stderr: `${STATE_IS_GONE}\n${result.stderr}` } : result;
   }
 
   async close(): Promise<void> {
     this.closed = true;
-    const toKill: StandbyChild[] = [];
-    if (this.active) {
-      toKill.push(this.active);
-      this.active = null;
-    }
-    if (this.standby) {
-      toKill.push(this.standby);
-      this.standby = null;
-    }
+    const toKill = [...this.active, ...(this.standby ? [this.standby] : [])];
+    this.active.clear();
+    this.sessions.clear();
+    this.standby = null;
     await Promise.all(
       toKill.map(
         (state) =>
@@ -384,7 +417,7 @@ export class PyodideSandboxRunner implements PythonSandboxRunner {
             state.pendingResolve = undefined;
             state.pendingReject?.(new Error('Pyodide sandbox closed'));
             state.pendingReject = undefined;
-            if (state.child.exitCode !== null) {
+            if (state.child.exitCode !== null || state.child.signalCode !== null) {
               resolve();
               return;
             }

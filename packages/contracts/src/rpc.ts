@@ -1410,7 +1410,7 @@ export const RpcRequestSchema = z.discriminatedUnion('method', [
     params: z.object({
       claim: z.string().trim().min(1).max(400),
       code: z.string().min(1).max(20_000),
-      timeoutMs: z.number().int().min(500).max(10_000).default(7000),
+      timeoutMs: z.number().int().min(500).max(60_000).default(20_000),
     }),
   }),
   z.object({

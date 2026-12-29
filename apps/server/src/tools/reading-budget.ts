@@ -143,6 +143,15 @@ export class ReadingBudget {
     return textChars(scope.tokenFamily ?? 'claude', this.tokensLeft(scope).reply);
   }
 
+  /** How much text may still go out, and the limit that comes first. */
+  charsLeft(scope: ReadingScope): { chars: number; limit: ReadingLimit } {
+    const { reply, chat } = this.tokensLeft(scope);
+    return {
+      chars: textChars(scope.tokenFamily ?? 'claude', Math.min(reply, chat)),
+      limit: chat <= reply ? 'chat' : 'reply',
+    };
+  }
+
   recordInReply({ turnId }: ReadingScope, tokens: number): void {
     if (turnId) this.inReplyOnly.set(turnId, (this.inReplyOnly.get(turnId) ?? 0) + tokens);
   }

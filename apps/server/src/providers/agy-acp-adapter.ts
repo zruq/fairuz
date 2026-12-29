@@ -37,6 +37,13 @@ import {
   type ProviderTurnRequest,
 } from './types.ts';
 
+/**
+ * It still sees its own shell, which Fairuz refuses, and it ends its reply after that. It tried one on
+ * the files that long results of tools are saved to (1.6.4, 2026-12-28).
+ */
+const LONG_RESULTS_RULE =
+  '\n\nNever call run_command: it is always refused. When the result of a tool was large and was saved to a file, open that file with read_file right away, without looking at its size first.';
+
 const RAW_INPUT_PATH_KEYS = [
   'Path',
   'path',
@@ -1257,7 +1264,7 @@ export class AgyAcpProviderAdapter implements ProviderAdapter {
               mcpServers,
               _meta: {
                 antigravity: {
-                  systemPrompt: { append: request.systemPrompt },
+                  systemPrompt: { append: `${request.systemPrompt}${LONG_RESULTS_RULE}` },
                 },
               },
             });
@@ -1268,7 +1275,7 @@ export class AgyAcpProviderAdapter implements ProviderAdapter {
             mcpServers,
             _meta: {
               antigravity: {
-                systemPrompt: { append: request.systemPrompt },
+                systemPrompt: { append: `${request.systemPrompt}${LONG_RESULTS_RULE}` },
               },
             },
           });

@@ -67,6 +67,29 @@ describe('step rows', () => {
     expect(rows[0]?.webPages).toEqual(webPages);
   });
 
+  it('shows plots that are for the learner, once calculations can be seen', () => {
+    const plot = (showsPictures: boolean): MessageStep => ({
+      toolName: 'run_python_sandbox',
+      isError: false,
+      output: {
+        claim: 'A parabola',
+        code: '',
+        stdout: '',
+        stderr: '',
+        passed: true,
+        durationMs: 1,
+        pictures: [{ drawingId: 'drw_1', width: 640, height: 480 }],
+        showsPictures,
+      },
+    });
+    const pictures = (isShown: boolean, showsWork: boolean) =>
+      toRows([plot(isShown)], undefined, { showsWork })[0]?.pictures?.map((p) => p.drawingId);
+    expect(pictures(true, true)).toEqual(['drw_1']);
+    // It can give away the answer of a quiz.
+    expect(pictures(true, false)).toBeUndefined();
+    expect(pictures(false, true)).toBeUndefined();
+  });
+
   it('shows no limit that helpers read past', () => {
     const helpers: MessageStep = {
       toolName: 'read_with_helpers',

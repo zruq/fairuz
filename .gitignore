@@ -29,6 +29,8 @@ build/
 release/
 coverage/
 .vite/
+# Downloaded for the Python sandbox (`apps/server/scripts/get-python-packages.ts`)
+/apps/server/python-packages/
 .vitest-tmp/
 .tanstack/
 *.tsbuildinfo

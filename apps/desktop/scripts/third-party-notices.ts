@@ -6,6 +6,7 @@
  * The npm part lists all production dependencies, so it may name a few that end up unused.
  */
 import { execSync } from 'node:child_process';
+import { createRequire } from 'node:module';
 import { mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 
@@ -100,6 +101,30 @@ for (const entry of packages) {
       ].join('\n'),
     );
   }
+}
+
+/** Those of the Python sandbox, which are zip files with their licenses inside. */
+const serverDir = resolve(desktopDir, '../server');
+const { unzipSync } = createRequire(join(serverDir, 'package.json'))('fflate') as {
+  unzipSync: (
+    bytes: Uint8Array,
+    options: { filter: (file: { name: string }) => boolean },
+  ) => Record<string, Uint8Array>;
+};
+const pythonDir = join(serverDir, 'python-packages');
+const wheels = readdirSync(pythonDir).filter((file) => file.endsWith('.whl'));
+if (wheels.length === 0) throw new Error('There are no Python packages: run `pnpm build` first');
+for (const wheel of wheels) {
+  const [name, version] = wheel.split('-');
+  const texts = Object.entries(
+    unzipSync(readFileSync(join(pythonDir, wheel)), {
+      filter: ({ name: path }) =>
+        !path.endsWith('.py') && LICENSE_FILE.test(path.slice(path.lastIndexOf('/') + 1)),
+    }),
+  ).map(([path, bytes]) => `${path}\n\n${new TextDecoder().decode(bytes).trim()}`);
+  const id = `${name} ${version} (Python)`;
+  if (texts.length === 0) unlicensed.push(id);
+  else sections.set(id, [RULE, id, RULE, '', texts.join('\n\n'), ''].join('\n'));
 }
 if (unlicensed.length > 0) {
   throw new Error(`No license text found; add it to notices/: ${unlicensed.join(', ')}`);

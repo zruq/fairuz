@@ -40,8 +40,8 @@ const MAX_STRING = 2000;
 const MAX_STEPS = 40;
 /**
  * Read back from the chat later: its questions, proposal, recipes, marks and drawings, the topics it
- * merged, what it changed about the project and its files, and the notes it wrote. What a plugin saved is kept as
- * well, once the result says that there is something.
+ * merged, what it changed about the project and its files, and the notes it wrote. What a plugin saved
+ * and what Python drew for the learner is kept as well, once the result says that there is something.
  */
 const ALWAYS_KEPT = new Set<string>([
   ASK_LEARNER_TOOL,
@@ -99,7 +99,7 @@ export class TurnStepRecorder {
   private readonly steps: MessageStep[] = [];
   private readonly byCallId = new Map<string, MessageStep>();
   private readonly reactions = new Set<string>();
-  /** Those of a very long turn, by their call, until it is known whether they saved something. */
+  /** Those of a very long turn, by their call, until it is known whether they left something. */
   private readonly late = new Map<string, MessageStep>();
 
   /** A reaction is on the tutor's face, not a step of the reply: not shown as one, nor stored. */
@@ -157,11 +157,17 @@ export class TurnStepRecorder {
     }
   }
 
-  /** What a plugin saved is opened from the reply, and says that it is there, however late it came. */
+  /**
+   * What a plugin saved is opened from the reply, and says that it is there, however late it came. And
+   * the reply can speak of a plot, which is seen only in its step.
+   */
   private madeLate(event: Extract<ProviderEvent, { kind: 'tool.result' }>): MessageStep | null {
     const step = this.late.get(event.callId);
     this.late.delete(event.callId);
-    if (!step || event.isError || !pluginItemMadeIn(step.toolName, event.output)) return null;
+    if (!step || event.isError) return null;
+    const isPlot =
+      KEEP_OUTPUT.has(step.toolName) && parseSandboxOutput(event.output)?.showsPictures === true;
+    if (!isPlot && !pluginItemMadeIn(step.toolName, event.output)) return null;
     this.steps.push(step);
     return step;
   }

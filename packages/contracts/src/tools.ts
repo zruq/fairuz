@@ -325,9 +325,34 @@ export type ReadChatToolInput = z.infer<typeof ReadChatToolInputSchema>;
 export const RunPythonSandboxToolInputSchema = z.object({
   claim: z.string().trim().min(1).max(400),
   code: z.string().min(1).max(20_000),
-  timeoutMs: z.number().int().min(500).max(10_000).default(7000),
+  /** Files of the project whose text the code can read. */
+  material: z
+    .array(
+      z
+        .object({
+          resourceId: z.string().min(1),
+          fromPage: z.number().int().positive().optional(),
+          toPage: z.number().int().positive().optional(),
+        })
+        .refine(({ fromPage, toPage }) => !fromPage || !toPage || toPage >= fromPage, {
+          message: 'toPage must not be before fromPage',
+        }),
+    )
+    .max(5)
+    .default([]),
+  /** The learner sees its pictures without opening the step. */
+  showPictures: z.boolean().default(false),
+  timeoutMs: z.number().int().min(500).max(60_000).default(20_000),
 });
 export type RunPythonSandboxToolInput = z.infer<typeof RunPythonSandboxToolInputSchema>;
+
+/** A picture that Python drew, kept like those in messages. */
+export const PythonPictureSchema = z.object({
+  drawingId: z.string().min(1),
+  width: z.number().int().positive(),
+  height: z.number().int().positive(),
+});
+export type PythonPicture = z.infer<typeof PythonPictureSchema>;
 
 export const PythonSandboxResultSchema = z.object({
   claim: z.string().min(1),
@@ -337,6 +362,10 @@ export const PythonSandboxResultSchema = z.object({
   passed: z.boolean(),
   timedOut: z.boolean().default(false),
   durationMs: z.number().nonnegative(),
+  /** Left out where it drew none, and by versions that could not. */
+  pictures: z.array(PythonPictureSchema).optional().catch(undefined),
+  /** The pictures are for the learner, not only for the tutor to look at. */
+  showsPictures: z.boolean().optional().catch(undefined),
 });
 export type PythonSandboxResult = z.infer<typeof PythonSandboxResultSchema>;
 
@@ -362,6 +391,14 @@ export function parseSandboxOutput(output: unknown): PythonSandboxResult | null 
   }
   return null;
 }
+
+/** The pictures that Python drew in these steps. */
+export const picturesDrawn = (steps: readonly { toolName: string; output?: unknown }[]): string[] =>
+  steps.flatMap(({ toolName, output }) =>
+    toolName.endsWith('run_python_sandbox')
+      ? (parseSandboxOutput(output)?.pictures ?? []).map(({ drawingId }) => drawingId)
+      : [],
+  );
 
 /**
  * A tool result as a plain object: as-is, from MCP `structuredContent`, or parsed from
@@ -391,12 +428,13 @@ export function unwrapToolOutput(output: unknown): Record<string, unknown> | nul
   return null;
 }
 
-/** The tools that send the model a PDF's pages, or parts of them, up to a limit. */
+/** The tools that send the model a PDF's pages, or parts of them, up to a limit. Python can print them. */
 const PAGE_TOOLS: ReadonlySet<string> = new Set([
   'read_pdf_page',
   'render_pdf_page',
   'crop_region',
   'read_highlights',
+  'run_python_sandbox',
 ]);
 
 function nonEmptyString(value: unknown): string | null {

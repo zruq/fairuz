@@ -321,6 +321,25 @@ describe('Chat retry, edit & resend, and regenerate', () => {
     await t.manager.shutdown();
   });
 
+  it('does not send what the tutor drew as something the learner attached', async () => {
+    const t = setup('restart-plots-', dirs);
+    const own = t.addDrawing();
+    await t.send('What is this?', { drawingIds: [own.id] });
+    const plot = t.addDrawing();
+    const drawingIds = [plot.id];
+    const message = { threadId: t.thread.id, content: 'A parabola.', drawingIds };
+    t.db.insertMessage({ ...message, role: 'assistant' });
+    await t.send('And now?', {});
+    const request = t.scripted.requests.at(-1)!;
+    expect(request.history.map(({ attachments }) => attachments?.map(({ id }) => id))).toEqual([
+      [own.id],
+      undefined,
+      undefined,
+    ]);
+    expect(request.fallbackAttachments?.map(({ id }) => id)).toEqual([own.id]);
+    await t.manager.shutdown();
+  });
+
   it('names a passage by the page printed in the book, as the learner sees it', async () => {
     const t = setup('restart-printed-', dirs);
     t.addCrop('crop_a');

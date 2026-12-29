@@ -1,6 +1,7 @@
 import {
   type ProviderEvent,
   parseSandboxOutput,
+  picturesDrawn,
   questionsAsked,
   recipesGot,
 } from '@fairuz/contracts';
@@ -195,6 +196,31 @@ describe('TurnStepRecorder', () => {
       toolName: 'glossary_add',
       target: { kind: 'plugin_item', id: 'pi_1' },
     });
+  });
+
+  it('keeps the plots for the learner of a very long turn, and no other calculation', () => {
+    const rec = new TurnStepRecorder();
+    const run = (callId: string, more: object) => {
+      const output = {
+        claim: callId,
+        code: '',
+        stdout: '',
+        stderr: '',
+        passed: true,
+        durationMs: 1,
+      };
+      const toolName = 'mcp__fairuz__run_python_sandbox';
+      rec.push(event({ kind: 'tool.call', callId, toolName, input: {} }));
+      rec.push(event({ kind: 'tool.result', callId, output: { ...output, ...more } }));
+    };
+    for (let i = 0; i < 40; i++) run(`${i}`, {});
+    const pictures = [{ drawingId: 'drw_1', width: 640, height: 480 }];
+    run('a', {});
+    run('b', { pictures, showsPictures: false });
+    run('c', { pictures, showsPictures: true });
+    const late = rec.list().slice(40);
+    expect(late.map(({ output }) => parseSandboxOutput(output)?.claim)).toEqual(['c']);
+    expect(picturesDrawn(late)).toEqual(['drw_1']);
   });
 
   it('keeps the recipe a very long turn got, but not one it was refused', () => {

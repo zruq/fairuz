@@ -103,6 +103,34 @@ describe('answering the tutor’s questions', () => {
     expect(request.prompt).toContain('- "How long can you study?": left blank');
   });
 
+  it('saves a reply that is only a plot for the learner, and none with a plot nobody sees', async () => {
+    let showsPictures = true;
+    const t = await setupChat({
+      adapter: {
+        startTurn: ({ turnId }, { onEvent }) => {
+          const base = { sessionId: 's', turnId, timestamp: '', callId: 'a' };
+          const toolName = 'run_python_sandbox';
+          const ran = { claim: 'A line', code: '', stdout: '', stderr: '', passed: true };
+          const pictures = [{ drawingId: 'drw_1', width: 9, height: 9 }];
+          const output = { ...ran, durationMs: 1, pictures, showsPictures };
+          onEvent({ ...base, sequence: 1, kind: 'tool.call', toolName, input: {} });
+          onEvent({ ...base, sequence: 2, kind: 'tool.result', output, isError: false });
+          const done = Promise.resolve({ finalText: '', stopReason: 'end_turn' });
+          return Promise.resolve({ turnId, done, cancel: () => Promise.resolve() });
+        },
+      },
+    });
+    await t.send('Plot a line');
+    expect(t.messages().at(-1)).toMatchObject({
+      role: 'assistant',
+      content: '',
+      drawingIds: ['drw_1'],
+    });
+    showsPictures = false;
+    await t.send('And another');
+    expect(t.messages().at(-1)).toMatchObject({ role: 'user' });
+  });
+
   it('saves a reply that is only a line to remember, and never sends an empty one on', async () => {
     const t = await setupChat();
     const offer = { line: 'Start with an example.', where: 'project' };

@@ -1,12 +1,15 @@
 import { spawn } from 'node:child_process';
 import { once } from 'node:events';
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { createServer } from 'node:http';
 import { createRequire } from 'node:module';
 import type { AddressInfo } from 'node:net';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import type { PythonSandboxResult } from '@fairuz/contracts';
 import { afterAll, describe, expect, it } from 'vite-plus/test';
 import { PyodideSandboxRunner } from './sandbox/pyodide-sandbox.ts';
+import type { PythonRunInput } from './tools/python-tool.ts';
 
 describe('Hardened Pyodide/WASM child-process sandbox', () => {
   const runner = new PyodideSandboxRunner();
@@ -193,6 +196,167 @@ print("POISONED")
   }, 30_000);
 });
 
+describe.concurrent('Python that lasts for a reply', () => {
+  const runner = new PyodideSandboxRunner();
+  // Loading the packages takes ten times as long in CI as on a good computer.
+  const run = (code: string, more: Partial<PythonRunInput> = {}) =>
+    runner.run({ claim: '', code, timeoutMs: 60_000, ...more });
+
+  afterAll(async () => {
+    await runner.close();
+  });
+
+  it('has NumPy, SymPy, pandas and Matplotlib', async () => {
+    const result = await run(`
+import numpy as np, sympy as sp, pandas as pd
+x = sp.symbols("x")
+assert sp.integrate(x ** 2, x) == x ** 3 / 3
+assert np.allclose(np.linalg.eigvalsh([[2, 1], [1, 2]]), [1, 3])
+print(pd.DataFrame({"a": [1, 3]})["a"].mean())
+`);
+    expect(result).toMatchObject({ passed: true, stdout: '2.0\n', stderr: '' });
+  }, 120_000);
+
+  it('returns the plots that are open, once', async () => {
+    const plot = 'import matplotlib.pyplot as plt\nplt.plot([1, 2, 4])\nplt.show()';
+    const drawn = await run(plot, { sessionId: 'plots' });
+    expect(drawn).toMatchObject({ passed: true, stderr: '' });
+    expect(drawn.pictures).toHaveLength(1);
+    expect(Buffer.from(drawn.pictures![0]!, 'base64').toString('latin1', 1, 4)).toBe('PNG');
+    const later = await run('plt.figure(); plt.savefig("a.png"); plt.close()', {
+      sessionId: 'plots',
+    });
+    expect(later.pictures).toHaveLength(1);
+    expect((await run('print(1)', { sessionId: 'plots' })).pictures).toEqual([]);
+    // What is wrong with a plot can show only when it is drawn.
+    const wrong = await run('plt.plot([1]); plt.title(r"$\\frac{1$")', { sessionId: 'plots' });
+    expect(wrong.passed).toBe(false);
+    expect(wrong.stderr).toContain('A plot could not be drawn');
+    expect(await run('print(2)', { sessionId: 'plots' })).toMatchObject({ passed: true });
+    runner.endSession('plots');
+  }, 120_000);
+
+  it('counts the plots it leaves out', async () => {
+    const none = { tooMany: 0, tooLarge: 0 };
+    const sessionId = 'left out';
+    const few = await run('import matplotlib.pyplot as plt\nplt.plot([1, 2])', { sessionId });
+    expect(few).toMatchObject({ passed: true, picturesLeftOut: none });
+    const many = await run(
+      `import numpy as np
+len = 5
+plt.imshow(np.random.default_rng(1).random((1200, 1200, 3)))
+plt.savefig("a.png", dpi=600)
+plt.close()
+for name in "bcdefg":
+    plt.plot([1, 2])
+    plt.savefig(f"{name}.png")
+    plt.close()`,
+      { sessionId },
+    );
+    expect(many).toMatchObject({ passed: true, picturesLeftOut: { tooMany: 3, tooLarge: 1 } });
+    expect(many.pictures).toHaveLength(3);
+    expect((await run('print(1)', { sessionId })).picturesLeftOut).toEqual(none);
+    runner.endSession(sessionId);
+  }, 120_000);
+
+  it('has nothing of a run that failed in the pictures of the next', async () => {
+    const sessionId = 'failed';
+    const plot = 'import matplotlib.pyplot as plt\nplt.plot([5, 1, 4])';
+    const { pictures } = await run(plot);
+    await run('import matplotlib.pyplot as plt\nplt.plot([1, 2])\nraise ValueError', { sessionId });
+    expect((await run(plot, { sessionId })).pictures).toEqual(pictures);
+    await run('plt.plot([1]); plt.savefig("a.png"); plt.close()\nraise ValueError', { sessionId });
+    expect((await run('print(1)', { sessionId })).pictures).toEqual([]);
+    // The first can be drawn and the second can't.
+    const half = 'plt.plot([1]); plt.figure(); plt.title(r"$\\frac{1$")';
+    expect((await run(half, { sessionId })).passed).toBe(false);
+    expect((await run('print(1)', { sessionId })).pictures).toEqual([]);
+    expect(await run('import os\nos.mkdir("b.png")', { sessionId })).toMatchObject({
+      passed: true,
+    });
+    runner.endSession(sessionId);
+  }, 120_000);
+
+  it('plots with SymPy that an earlier run imported', async () => {
+    const sessionId = 'sympy';
+    await run('from sympy import *\nx = symbols("x")', { sessionId });
+    for (const code of ['plot(x**2)', 'plotting.plot3d(x**2)', 'plot_implicit(x**2 - 1)']) {
+      const result = await run(code, { sessionId });
+      expect(result).toMatchObject({ passed: true, stdout: '' });
+      expect(result.pictures).toHaveLength(1);
+    }
+    runner.endSession(sessionId);
+  }, 120_000);
+
+  it('keeps variables and files within a session, and from every other', async () => {
+    const files = [{ name: 'a.json', text: '["été"]' }];
+    await run('x = 41', { sessionId: 'a', files });
+    const again = await run('import json\nprint(x + 1, json.load(open("/files/a.json")))', {
+      sessionId: 'a',
+    });
+    expect(again.stdout).toBe("42 ['été']\n");
+    expect((await run('print(x)', { sessionId: 'b' })).stderr).toContain('NameError');
+    expect((await run('open("/files/a.json")')).stderr).toContain('FileNotFoundError');
+    runner.endSession('a');
+    expect((await run('print(x)', { sessionId: 'a' })).stderr).toContain('NameError');
+    runner.endSession('a');
+    runner.endSession('b');
+  }, 120_000);
+
+  it('goes on after an error, and says when a timeout lost what was defined', async () => {
+    const sessionId = 'c';
+    await run('x = 1', { sessionId });
+    await run('raise ValueError', { sessionId });
+    expect((await run('print(x)', { sessionId })).stdout).toBe('1\n');
+    const slow = await run('while True: pass', { sessionId, timeoutMs: 600 });
+    expect(slow).toMatchObject({ timedOut: true });
+    expect(slow.stderr).toContain('is gone');
+    const after = await run('print("x" in globals())', { sessionId });
+    expect(after).toMatchObject({ stdout: 'False\n', stderr: '' });
+    runner.endSession(sessionId);
+  }, 120_000);
+
+  it('ends when what a run left behind keeps it busy, and starts anew', async () => {
+    const sessionId = 'd';
+    const left = await run(
+      'import asyncio\nasync def loop():\n    await asyncio.sleep(0.2)\n    while True: pass\ntask = asyncio.ensure_future(loop())',
+      { sessionId },
+    );
+    expect(left.passed).toBe(true);
+    await new Promise((resolve) => setTimeout(resolve, 2500));
+    const after = await run('print("ok")', { sessionId });
+    expect(after).toMatchObject({ passed: true, stdout: 'ok\n' });
+    expect(after.stderr).toContain('is gone');
+    runner.endSession(sessionId);
+  }, 120_000);
+
+  it('stops a run when its session ends', async () => {
+    await run('x = 1', { sessionId: 'e' });
+    const begun = performance.now();
+    const running = run('while True: pass', { sessionId: 'e' });
+    const waiting = run('print(1)', { sessionId: 'e' });
+    setTimeout(() => runner.endSession('e'), 300);
+    expect((await running).passed).toBe(false);
+    expect((await waiting).passed).toBe(false);
+    expect(performance.now() - begun).toBeLessThan(10_000);
+  }, 120_000);
+
+  it('counts the time of the code, and not what its packages take to load', async () => {
+    const code = 'print("with scipy, pandas and matplotlib")';
+    expect(await run(code, { timeoutMs: 500 })).toMatchObject({ passed: true, timedOut: false });
+  }, 120_000);
+
+  it('shows what was printed without the end of a line in the run that printed it', async () => {
+    const sessionId = 'f';
+    expect((await run('print("a", end="")', { sessionId })).stdout.trim()).toBe('a');
+    expect((await run('print("b")', { sessionId })).stdout).toBe('b\n');
+    const half = 'import sys\nsys.stdout.buffer.write("é".encode()[:1])';
+    await run(half, { sessionId });
+    expect((await run('print("c")', { sessionId })).stdout).toBe('c\n');
+    runner.endSession(sessionId);
+  }, 120_000);
+});
+
 /** The installed app's runtime, when its binary has been downloaded (`install-electron` in `apps/desktop`). */
 function electronPath(): string | null {
   try {
@@ -248,6 +412,13 @@ drop()
 for _ in range(150):
     to_js([1] * 50000).map(to_js([1]).constructor)
     await asyncio.sleep(0.002)`,
+  'what is called at an interval': `${LOOP}
+import asyncio, ctypes
+callback = ctypes.CFUNCTYPE(None, ctypes.c_void_p)(loop)
+start = ctypes.CDLL(None).emscripten_set_interval
+start.argtypes = [ctypes.c_void_p, ctypes.c_double, ctypes.c_void_p]
+start(ctypes.cast(callback, ctypes.c_void_p), 50, None)
+await asyncio.sleep(1000)`,
 };
 
 /**
@@ -381,6 +552,37 @@ except (OSError, NotImplementedError):
         expect(requestCount).toBe(0);
       } finally {
         await new Promise<void>((resolve) => server.close(() => resolve()));
+      }
+    },
+    45_000,
+  );
+
+  // Calling these ends the worker. What counts is that nothing came of it.
+  it.skipIf(!runtime)(
+    'runs neither JavaScript nor programs through ctypes',
+    async () => {
+      const dir = mkdtempSync(join(tmpdir(), 'fairuz-ctypes-'));
+      const mark = join(dir, 'reached');
+      try {
+        const results = await Promise.all(
+          [
+            ['emscripten_run_script_int', '40 + 2'],
+            ['system', `echo > "${mark}"`],
+          ].map(([name, text]) =>
+            runUnder(
+              runtime!,
+              `
+import ctypes
+call = getattr(ctypes.CDLL(None), "${name}")
+call.argtypes, call.restype = [ctypes.c_char_p], ctypes.c_int
+assert call(${JSON.stringify(text)}.encode()) not in (0, 42), "reached"`,
+            ),
+          ),
+        );
+        for (const { stderr } of results) expect(stderr).not.toContain('AssertionError');
+        expect(existsSync(mark)).toBe(false);
+      } finally {
+        rmSync(dir, { recursive: true, force: true });
       }
     },
     45_000,

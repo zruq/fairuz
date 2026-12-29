@@ -28,6 +28,8 @@ extraResources:
       - pyodide.asm.wasm
       - pyodide-lock.json
       - python_stdlib.zip
+  # NumPy and the like for it, as `apps/server/scripts/get-python-packages.ts` got them.
+  - { from: ../server/python-packages, to: server/python-packages, filter: ['*.whl'] }
   - from: ../server/node_modules/@embedpdf/pdfium
     to: server/node_modules/@embedpdf/pdfium
     filter: [package.json, dist/pdfium.wasm]

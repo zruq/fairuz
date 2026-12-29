@@ -5,7 +5,9 @@
   "main": "./dist/index.mjs",
   "scripts": {
     "dev": "vpx --watch src/cli.ts",
-    "build": "vp pack",
+    "postinstall": "node scripts/get-python-packages.ts",
+    "python-packages": "node scripts/get-python-packages.ts --strict",
+    "build": "node scripts/get-python-packages.ts --strict && vp pack",
     "start": "node dist/cli.mjs",
     "typecheck": "tsc --noEmit",
     "test": "vp test"

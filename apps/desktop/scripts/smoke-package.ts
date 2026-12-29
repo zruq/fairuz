@@ -18,7 +18,8 @@ import {
 import { join, resolve } from 'node:path';
 import { createInterface } from 'node:readline';
 
-const TIMEOUT_MS = 60_000;
+/** For all of it. One run of Python in here may take a minute by itself. */
+const TIMEOUT_MS = 180_000;
 const desktopDir = resolve(import.meta.dirname, '..');
 const releaseDir = join(desktopDir, 'release');
 const { version } = JSON.parse(readFileSync(join(desktopDir, 'package.json'), 'utf8')) as {
@@ -218,6 +219,15 @@ async function run(): Promise<void> {
     { claim: '6 x 7 = 42', code: 'assert 6 * 7 == 42\nprint("checked")' },
   );
   check(result.passed && result.stdout.includes('checked'), 'a Python check passes', result);
+  const packages = await call<{ result: { passed: boolean; stderr: string } }>(
+    'sandbox.runPython',
+    {
+      claim: 'Its packages are there',
+      code: 'import numpy, sympy, pandas\nimport matplotlib.pyplot as plt\nplt.plot([1, 2])',
+      timeoutMs: 60_000,
+    },
+  );
+  check(packages.result.passed, 'the Python packages can be used', packages.result);
   socket.close();
 }
 

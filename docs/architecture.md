@@ -37,7 +37,7 @@ The window also has a line to the shell, `window.fairuz` (`apps/desktop/src/prel
 
 The server asks the shell for things over a channel of their own (`shell-channel.ts`), since the shell started it. When the server runs without the shell, as in most tests, it can do all but those.
 
-Two more things run apart from the server, because a bad page or a bad program could make it hang: the text on scanned pages is read in `page-reader/`, and Python that the tutor writes runs in `sandbox/`.
+Two more things run apart from the server, because a bad page or a bad program could make it hang: the text on scanned pages is read in `page-reader/`, and Python that the tutor writes runs in `sandbox/`. What that has besides the standard library is in `apps/server/python-packages`, which `pnpm install` downloads.
 
 ## What is saved, and where
 

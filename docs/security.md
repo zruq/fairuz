@@ -107,11 +107,14 @@ What is left: an activity could ask for something private. What somebody types i
 
 ## Python
 
-The tutor can run Python to check a calculation. It runs in Pyodide, which is Python in WebAssembly, in a new process for each run:
+The tutor can run Python to calculate, to plot and to go through the text of files. It runs in Pyodide, which is Python in WebAssembly, with NumPy, SymPy, pandas and Matplotlib. No AI has a shell. Each reply that needs Python gets a process of its own, which keeps what was defined until the reply is over:
 
-- Node's permission model lets it read its own folder. It can't write, start programs or load native code, and its environment is empty.
+- Node's permission model lets it read its own folder and that of its packages. It can't write, start programs or load native code, and its environment is empty.
 - That model doesn't cover the network in the Node that Electron brings. So everything that could open a connection is taken out before the code runs.
-- After ten seconds at most, the process is killed.
+- A run that takes longer than its limit, a minute at most, is killed with its process. Loading its packages comes before that and has a minute of its own.
+- It gets the text of a file only when the tutor names the file, and only from the project of the chat. What it prints then counts as reading, and is marked as untrusted.
+- A plot comes back as a picture. Only a PNG of an ordinary size is kept.
+- Its packages come with the app. They are downloaded when Fairuz is built, and compared with the checksums that Pyodide has on npm. Nothing can be installed later.
 
 ## The window
 

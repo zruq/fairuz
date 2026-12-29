@@ -7,6 +7,7 @@ import {
   NOTE_ABOUT_FILES_TOOL,
   parseSandboxOutput,
   PROPOSE_SETUP_TOOL,
+  type PythonPicture,
   type PythonSandboxResult,
   READ_WITH_HELPERS_TOOL,
   type ReadingLimit,
@@ -39,6 +40,8 @@ export interface StepRow {
   tone: StepTone;
   /** A calculation, which the step opens to show. */
   calculation: PythonSandboxResult | null;
+  /** Those it drew for the learner, who sees them without opening it. */
+  pictures?: readonly PythonPicture[];
   /** What the step worked on; clicking the step opens it. */
   target: StepTarget | null;
   /** What a web search found; the step opens to list it. */
@@ -145,6 +148,7 @@ export function toRows(
       tone: failed ? 'failed' : 'done',
       calculation: opened,
       target,
+      ...(opened?.showsPictures && opened.pictures ? { pictures: opened.pictures } : {}),
       ...(step.webPages ? { webPages: step.webPages } : {}),
     });
     addLimit(step, i, `${i}-limit`);

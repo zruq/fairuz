@@ -1,10 +1,12 @@
 import { useLingui } from '@lingui/react/macro';
-import type { PythonSandboxResult, StepTarget, WebPage } from '@fairuz/contracts';
+import type { PythonPicture, PythonSandboxResult, StepTarget, WebPage } from '@fairuz/contracts';
 import { type ComponentProps, useState } from 'react';
 import { siteOf } from '../../lib/tool-labels.ts';
 import { ChevronDownIcon } from '../ui/icons.tsx';
 import { type ItemTitle, type LiveStep, type StepRow, toRows } from './step-rows.ts';
 import { isCalculation } from './tries.ts';
+import { useDrawingImageUrlBuilder } from '../../state/use-workbench-data.ts';
+import { PAPER } from './tokens/cutting.tsx';
 import { MathLabel } from './tokens/math-label.tsx';
 import { Stone } from '../ui/stone.tsx';
 import { useShowsWork } from './use-quizzes-taken.ts';
@@ -124,6 +126,9 @@ function StepItem({
           />
         ) : null}
       </button>
+      {row.calculation && row.pictures ? (
+        <Pictures pictures={row.pictures} label={row.calculation.claim} />
+      ) : null}
       {open && row.calculation ? <Calculation calculation={row.calculation} /> : null}
       {open && row.webPages ? <WebPageList pages={row.webPages} /> : null}
     </li>
@@ -175,7 +180,7 @@ function WebPageList({ pages }: { pages: readonly WebPage[] }) {
 
 /** What was worked out, the code for it and what came out. */
 function Calculation({ calculation }: { calculation: PythonSandboxResult }) {
-  const { claim, code, stdout, stderr } = calculation;
+  const { claim, code, stdout, stderr, pictures, showsPictures } = calculation;
   const output = [stdout.trim(), stderr.trim()].filter(Boolean).join('\n');
   return (
     <div className="mt-1 mb-1.5 rounded-xl border border-stone-200 bg-white p-3">
@@ -192,6 +197,29 @@ function Calculation({ calculation }: { calculation: PythonSandboxResult }) {
           </pre>
         ) : null}
       </div>
+      {pictures && !showsPictures ? <Pictures pictures={pictures} label={claim} /> : null}
+    </div>
+  );
+}
+
+/** What Python drew. Plots are black on white, so they stay on paper in the dark too. */
+function Pictures({ pictures, label }: { pictures: readonly PythonPicture[]; label: string }) {
+  const urlOf = useDrawingImageUrlBuilder();
+  return (
+    <div className="mt-1.5 mb-2 space-y-2">
+      {pictures.map(({ drawingId, width, height }) => {
+        const url = urlOf(drawingId);
+        return url ? (
+          <img
+            key={drawingId}
+            src={url}
+            alt={label}
+            width={width}
+            height={height}
+            className={`${PAPER} h-auto max-w-full rounded-xl border border-stone-200`}
+          />
+        ) : null;
+      })}
     </div>
   );
 }

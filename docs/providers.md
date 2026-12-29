@@ -90,6 +90,7 @@ Only the program is removed. Chats, settings and the sign-in stay in the folder 
 
 - **The mode has to be set.** By itself it is in the mode `auto`, which may read files outside the project. Fairuz sets `default` in every session, before the message (1.6.1, 2026-12-19).
 - **`/tmp` is open in its sandbox,** also for writing. So Fairuz refuses to keep anything there (1.6.1, 2026-12-19).
+- **It still offers the AI its own shell,** and we know of no way to take that away. Fairuz refuses each command. Once, Gemini then ended its reply without a word: long results of tools are saved to files, and it had tried `wc -c` on those instead of opening them (1.6.4, 2026-12-28). In about 90 sessions that was the only command. So the system prompt says to open them right away.
 - **`agy acp` takes no settings of ours.** It uses the person's own file. When something risky is on in there, Settings say so.
 - **A session that goes on keeps its first system prompt.** What changed since then, such as the notes for the tutor, goes along with the message.
 - **It shows the AI only the names of our tools,** about 15,000 tokens in all. It opens a file for each one it wants to know more about. All of them in full would be about 34,000 (1.6.4, 2026-12-25). So when to use a tool has to stand in the system prompt as well.

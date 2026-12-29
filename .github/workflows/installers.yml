@@ -14,6 +14,8 @@ on:
       - apps/desktop/scripts/**
       - apps/desktop/vite.config.ts
       - apps/server/package.json
+      - apps/server/scripts/**
+      - apps/server/src/sandbox/python-packages.ts
       - apps/server/vite.config.ts
       - patches/**
       - apps/server/src/providers/cli-env*.ts
