@@ -19,6 +19,17 @@ export function providerShortName(providerId: ProviderId): string {
   }
 }
 
+/** Those that work with a free account come first, and what is for people with experience last. */
+const SHOWN: readonly ProviderId[] = ['antigravity_cli', 'codex_cli', 'claude_code', 'opencode'];
+
+/**
+ * For the lists where people choose one. The order of the server also says which one answers when
+ * nobody has chosen, so it stays as it is.
+ */
+export function inShownOrder<T extends { id: ProviderId }>(providers: readonly T[]): T[] {
+  return providers.toSorted((a, b) => SHOWN.indexOf(a.id) - SHOWN.indexOf(b.id));
+}
+
 export function formatModelLabel(
   modelId: string | null,
   models?: readonly ProviderModelOption[],

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vite-plus/test';
-import { formatModelLabel, providerShortName } from './provider-names.ts';
+import { formatModelLabel, inShownOrder, providerShortName } from './provider-names.ts';
 
 describe('providerShortName', () => {
   it('names the service, not the command', () => {
@@ -22,4 +22,16 @@ describe('formatModelLabel', () => {
     ).toBe('Cached Neon');
     expect(formatModelLabel('custom-model', [], {})).toBe('custom-model');
   });
+});
+
+it('shows those that work with a free account first, whatever the server begins with', () => {
+  const ids = (['claude_code', 'opencode', 'antigravity_cli', 'codex_cli'] as const).map((id) => ({
+    id,
+  }));
+  expect(inShownOrder(ids).map(({ id }) => id)).toEqual([
+    'antigravity_cli',
+    'codex_cli',
+    'claude_code',
+    'opencode',
+  ]);
 });

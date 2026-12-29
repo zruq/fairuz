@@ -1,7 +1,7 @@
 import { ph } from '@lingui/core/macro';
 import { Trans } from '@lingui/react/macro';
 import type { ProviderId } from '@fairuz/contracts';
-import { providerShortName } from '../../lib/provider-names.ts';
+import { inShownOrder, providerShortName } from '../../lib/provider-names.ts';
 import { useLookAgain } from '../../state/use-look-again.ts';
 import {
   useEffectiveProvider,
@@ -79,7 +79,7 @@ export function ProviderList() {
       ) : null}
 
       <ul>
-        {providers.map((provider) => (
+        {inShownOrder(providers).map((provider) => (
           <ProviderRow
             key={provider.id}
             provider={provider}

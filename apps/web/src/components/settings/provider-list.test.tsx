@@ -61,7 +61,7 @@ it('says whose account it is, as far as that is known', async () => {
   );
   expect(await says({ email: 'sam@example.com', plan: null })).toContain('sam@example.comSign out');
   expect(await says({ email: null, plan: 'team_plus' })).toContain('Team plus plan');
-  expect(await says()).toContain('Uses your Claude Pro or Max plan.');
+  expect(await says()).toContain('Uses your paid Claude plan.');
 });
 
 /** As the server has every window do when signing out is over. */

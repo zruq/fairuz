@@ -39,8 +39,8 @@ import {
 /** What a learner needs to know to pick a provider, in their words rather than the CLI's. */
 const TAGLINES: Record<ProviderId, MessageDescriptor> = {
   claude_code: msg({
-    message: 'Uses your Claude Pro or Max plan.',
-    comment: 'Claude Pro and Claude Max are names of paid subscription plans; keep them as is',
+    message: 'Uses your paid Claude plan.',
+    comment: 'A subscription. Claude doesn’t work here with a free account',
   }),
   codex_cli: msg`Uses your ChatGPT account.`,
   antigravity_cli: msg`Uses your Google account.`,

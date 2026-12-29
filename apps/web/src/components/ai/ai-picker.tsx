@@ -8,6 +8,7 @@ import {
 } from '@fairuz/contracts';
 import { useIsFetching } from '@tanstack/react-query';
 import { type ReactNode, useEffect, useEffectEvent, useRef, useState } from 'react';
+import { inShownOrder } from '../../lib/provider-names.ts';
 import { describeServerMessage } from '../../lib/server-messages.ts';
 import { connectAi, useConnectAiStore } from '../../state/connect-ai.ts';
 import { queryKeys } from '../../state/query-keys.ts';
@@ -40,8 +41,8 @@ import './ai-picker.css';
 const ACCOUNTS: Record<ProviderId, MessageDescriptor> = {
   antigravity_cli: msg`Your Google account`,
   claude_code: msg({
-    message: 'Your Claude Pro or Max plan',
-    comment: 'Claude Pro and Claude Max are names of paid subscription plans; keep them as is',
+    message: 'Your paid Claude plan',
+    comment: 'A subscription. Claude doesn’t work here with a free account',
   }),
   codex_cli: msg`Your ChatGPT account`,
   opencode: msg({
@@ -131,7 +132,7 @@ export function AiPicker({
   return (
     <div className="ai" data-compact={isCompact || undefined}>
       <div ref={rows} role="group" aria-label={t`AI providers`} className="ai-rows">
-        {providers.map((provider) => {
+        {inShownOrder(providers).map((provider) => {
           const { id } = provider;
           return (
             <Account

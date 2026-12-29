@@ -7542,14 +7542,14 @@ msgstr "Uses the services and local models you connected to it."
 msgid "Uses your ChatGPT account."
 msgstr "Uses your ChatGPT account."
 
-#. Claude Pro and Claude Max are names of paid subscription plans; keep them as is
-#: src/components/settings/provider-row.tsx
-msgid "Uses your Claude Pro or Max plan."
-msgstr "Uses your Claude Pro or Max plan."
-
 #: src/components/settings/provider-row.tsx
 msgid "Uses your Google account."
 msgstr "Uses your Google account."
+
+#. A subscription. Claude doesn’t work here with a free account
+#: src/components/settings/provider-row.tsx
+msgid "Uses your paid Claude plan."
+msgstr "Uses your paid Claude plan."
 
 #: src/components/settings/shortcuts-page.tsx
 msgid "Usual size"
@@ -7982,11 +7982,6 @@ msgstr "Your API keys or local models"
 msgid "Your ChatGPT account"
 msgstr "Your ChatGPT account"
 
-#. Claude Pro and Claude Max are names of paid subscription plans; keep them as is
-#: src/components/ai/ai-picker.tsx
-msgid "Your Claude Pro or Max plan"
-msgstr "Your Claude Pro or Max plan"
-
 #. Heading in Settings
 #: src/components/settings/general-settings.tsx
 msgid "Your data"
@@ -8046,6 +8041,11 @@ msgstr "Your notes and chats"
 #: src/components/settings/delete-everything.tsx
 msgid "Your original files on this computer are kept."
 msgstr "Your original files on this computer are kept."
+
+#. A subscription. Claude doesn’t work here with a free account
+#: src/components/ai/ai-picker.tsx
+msgid "Your paid Claude plan"
+msgstr "Your paid Claude plan"
 
 #: src/components/settings/shortcuts-page.tsx
 msgid "Your previous or next message"

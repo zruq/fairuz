@@ -126,7 +126,8 @@ it('names the model of the account that is chosen, and of no other', async () =>
       (row) => row.querySelector('[aria-label^="Model:"]')?.textContent ?? null,
     );
   };
-  expect(await open(<AiPicker />)).toEqual(['Big', null]);
+  // ChatGPT is shown before Claude.
+  expect(await open(<AiPicker />)).toEqual([null, 'Big']);
   // In a chat, the message box has it.
   expect(await open(<AiPicker isCompact />)).toEqual([null, null]);
 });
