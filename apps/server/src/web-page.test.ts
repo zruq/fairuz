@@ -77,6 +77,25 @@ describe('reading a web page', () => {
     expect(html).toContain('22 décembre 2026');
   });
 
+  it.each(['2024-03-05', '2024-03-05T00:00:00Z', '2024-03-05T00:00:00.000+00:00'])(
+    'says the day that the page gives, wherever it is read: %s',
+    (day) => {
+      const zone = process.env.TZ;
+      try {
+        for (const where of ['America/New_York', 'Pacific/Auckland']) {
+          process.env.TZ = where;
+          const { html } = read(article, {
+            head: `<meta property="article:published_time" content="${day}">`,
+          });
+          expect(html, where).toContain('March 5, 2024');
+        }
+      } finally {
+        if (zone === undefined) delete process.env.TZ;
+        else process.env.TZ = zone;
+      }
+    },
+  );
+
   it('takes a heading for the title only when it is all of it', () => {
     expect(read(`<h2>Cells</h2>${article}`).title).toBe('Cells');
     const { title, document } = read(`<h2>Introduction</h2>${article}`, {

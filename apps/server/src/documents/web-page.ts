@@ -202,14 +202,21 @@ function takeTitle(root: DomElement, page: SeenPage, formulas: readonly string[]
   return oneLine(DomUtils.textContent(parseDocument(withFormulas(own.innerHTML, formulas))));
 }
 
-function dateIn(language: string, date: Date): string {
+function dateIn(language: string, date: Date, timeZone?: string): string {
   if (Number.isNaN(date.getTime())) return '';
   try {
-    return new Intl.DateTimeFormat(language, { dateStyle: 'long' }).format(date);
+    return new Intl.DateTimeFormat(language, { dateStyle: 'long', timeZone }).format(date);
   } catch {
-    return new Intl.DateTimeFormat('en', { dateStyle: 'long' }).format(date);
+    return new Intl.DateTimeFormat('en', { dateStyle: 'long', timeZone }).format(date);
   }
 }
+
+/** A day without a time, which many pages give as midnight in UTC. */
+const ONLY_A_DAY = /^\d{4}-\d\d-\d\d(?:T00:00(?::00(?:\.0+)?)?(?:Z|[+-]00:?00))?$/;
+
+/** When a page came out. A day without a time is that day wherever it is read. */
+const publishedIn = (language: string, time: string): string =>
+  dateIn(language, new Date(time), ONLY_A_DAY.test(time.trim()) ? 'UTC' : undefined);
 
 /** The words of a web page and its pictures, with where it comes from at the top. */
 export function readWebPage(
@@ -249,7 +256,7 @@ export function readWebPage(
   const about = [
     oneLine(article?.byline),
     oneLine(article?.siteName),
-    article?.publishedTime ? dateIn(language, new Date(article.publishedTime)) : '',
+    article?.publishedTime ? publishedIn(language, article.publishedTime) : '',
   ];
   const from = `<bdi dir="ltr"><a href="${escapeHtml(webAddress)}">${escapeHtml(shownWebAddress(webAddress))}</a></bdi>`;
   const top = [
