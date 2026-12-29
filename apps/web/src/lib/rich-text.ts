@@ -459,9 +459,8 @@ export function renderRichBlock(
         return hasLetters(inside) ? `<p dir="auto">${inside}</p>` : paragraph;
       })
       .replaceAll('<li>', '<li dir="auto">')
-      // Lists too, or an RTL list keeps its markers on the left, outside the text.
-      .replace(/<(ol|ul)(?=[\s>])/g, '<$1 dir="auto"')
       .replaceAll('<blockquote>', '<blockquote dir="auto">')
+      .replaceAll('<table>', '<table dir="auto">')
       .replace(/<(h[1-6])>/g, '<$1 dir="auto">'),
   );
   return { html: drawn ? drawPictures(html, drawn, block.text) : html, mermaidSource: null };

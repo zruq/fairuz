@@ -442,10 +442,17 @@ describe('rich-text delimiter normalization, block splitting, and Bidi/LaTeX ren
     });
   });
 
-  it('lets lists follow their text direction, so RTL markers stay inside', () => {
+  it('lets each item of a list run its own way, as each makes the room for its sign', () => {
     const render = (md: string) => renderRichBlock(splitMarkdownBlocks(md, false)[0]!).html;
-    expect(render('1. أولاً\n2. ثانياً')).toContain('<ol dir="auto"');
-    expect(render('- a\n- b')).toContain('<ul dir="auto"');
+    const list = render('1. أولاً\n2. two');
+    expect(list.match(/<li dir="auto">/g)).toHaveLength(2);
+    // Its own would be left to right whatever is in it, as it only looks at words of its own.
+    expect(list).toContain('<ol>');
+  });
+
+  it('lets the columns of a table begin where its language does', () => {
+    const [table] = splitMarkdownBlocks('| الكلمة | المعنى |\n| --- | --- |\n| وكر | عش |', false);
+    expect(renderRichBlock(table!).html).toContain('<table dir="auto">');
   });
 
   it('reads a link as its words in a text that is cut to a length', () => {
