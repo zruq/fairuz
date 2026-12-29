@@ -464,8 +464,7 @@
   text-align: start;
 }
 .ov-today li > button:not(.fairuz-btn):hover > :first-child,
-.ov-file-name:hover > bdi,
-.ov-session h3 > button:hover {
+.ov-file-name:hover > bdi {
   text-decoration: underline;
   text-decoration-color: var(--color-stone-400);
   text-underline-offset: 3px;
@@ -734,82 +733,84 @@
 
 /* ——— By day ——— */
 
+.ov-card.ov-days {
+  padding-block: 4px;
+}
 .ov-day {
-  padding-bottom: 8px;
-}
-.ov-card.ov-day > header {
-  align-items: baseline;
-  margin-bottom: 2px;
-}
-.ov-session {
   display: grid;
-  grid-template-columns: 216px minmax(0, 1fr) 82px;
+  grid-template-columns: 176px minmax(0, 1fr);
   gap: 24px;
-  padding-block: 16px;
+  padding-block: 13px;
 }
-.ov-session + .ov-session {
+.ov-day + .ov-day {
   border-top: 1px solid var(--color-stone-200);
 }
-.ov-session-look {
-  overflow: hidden;
-  height: 135px;
-  cursor: pointer;
-  border-radius: 11px;
-  corner-shape: squircle;
-  background: var(--color-stone-100);
-  box-shadow: 0 0 0 1px rgb(15 40 48 / 0.13);
-  text-align: start;
+/* On the line of what stands first beside it. */
+.ov-day > header {
+  padding-top: 5px;
 }
-[data-theme='dark'] .ov-session-look {
-  box-shadow: 0 0 0 1px rgb(255 255 255 / 0.09);
+.ov-day h2 {
+  line-height: 20px;
 }
-.ov-session-look > img {
-  width: 100%;
-  height: 100%;
-  background: #fff;
-  object-fit: contain;
+.ov-day h3 {
+  color: var(--color-stone-600);
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 18px;
+  padding-block: 6px 2px;
 }
-[data-theme='dark'] .ov-session-look > img {
-  filter: brightness(0.88);
+.ov-day ul + div > h3,
+.ov-day div + div > h3 {
+  padding-top: 12px;
 }
-.ov-session-look > .ov-tile-ground {
-  height: 100%;
-  border-radius: 0;
-  margin: 0;
+.ov-entry {
+  display: grid;
+  grid-template-columns: 134px minmax(0, 1fr) auto;
+  align-items: start;
+  gap: 16px;
+  line-height: 20px;
+  padding-block: 5px;
 }
-.ov-session h3 {
+.ov-entry-type {
   display: flex;
-}
-.ov-session h3 > button {
   min-width: 0;
+  align-items: center;
+  gap: 8px;
+  color: var(--color-stone-600);
+  font-size: 12px;
+}
+.ov-entry-type > svg {
+  flex-shrink: 0;
+  color: var(--color-tool);
+}
+.ov-entry-type > bdi,
+.ov-entry-name {
   overflow: hidden;
-  cursor: pointer;
-  color: var(--color-stone-950);
-  font-size: 15px;
-  font-weight: 600;
-  line-height: 22px;
-  text-align: start;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-.ov-session-left {
-  margin-top: 8px;
+.ov-entry-name {
+  color: var(--color-stone-950);
+  font-size: 13.5px;
+  font-weight: 500;
 }
-.ov-session-left[data-both] {
-  display: grid;
-  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
-  gap: 36px;
+.ov-entry-in {
+  color: var(--color-stone-600);
+  font-size: 12px;
+  font-weight: 400;
+  margin-inline-start: 10px;
 }
-.ov-session-left:not([data-both]) > ul {
-  max-width: 34rem;
+.ov-entry > .ov-passage {
+  -webkit-line-clamp: 2;
+  font-size: 14px;
+  line-height: inherit;
 }
-.ov-line.is-passage > :first-child {
-  min-width: 0;
-  flex: 1;
+.ov-row.ov-entry > .ov-meta {
+  line-height: inherit;
+  margin-top: 0;
 }
-.ov-session-when {
-  justify-content: flex-end;
-  padding-top: 2px;
+.ov-entry > .ov-area img {
+  max-height: 64px;
 }
 
 /* ——— Notes and study aids, as they look ——— */
@@ -1272,19 +1273,9 @@
     margin-top: 0;
     padding-block: 0;
   }
-  .ov-session {
-    grid-template-columns: 184px minmax(0, 1fr);
+  .ov-day {
+    grid-template-columns: 128px minmax(0, 1fr);
     gap: 20px;
-  }
-  .ov-session-look {
-    height: 115px;
-  }
-  .ov-session-when {
-    display: none;
-  }
-  .ov-session-left[data-both] {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 4px;
   }
   .ov-file-line {
     grid-template-columns: minmax(0, 1fr) 130px 100px 28px;
@@ -1322,12 +1313,13 @@
   .ov-today > ul + h2 {
     margin-top: 12px;
   }
-  .ov-session {
+  .ov-day {
     grid-template-columns: minmax(0, 1fr);
-    gap: 14px;
+    gap: 4px;
   }
-  .ov-session-look {
-    max-width: 216px;
+  .ov-entry {
+    grid-template-columns: 96px minmax(0, 1fr) auto;
+    gap: 12px;
   }
   .ov-file-line {
     grid-template-columns: minmax(0, 1fr) 104px 28px;

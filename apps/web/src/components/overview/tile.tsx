@@ -1,25 +1,24 @@
-import { useLingui } from '@lingui/react/macro';
 import { useState } from 'react';
-import { MENTION_KIND_LABELS, workLabel } from '../../lib/labels.ts';
 import { directionOfText } from '../../lib/text-direction.ts';
 import { ItemLook } from '../../plugins/items/item-look.tsx';
 import { useDrawingImageUrlBuilder } from '../../state/use-workbench-data.ts';
 import { MathLabel } from '../chat/tokens/math-label.tsx';
 import { NoteText } from './note-text.tsx';
-import { Marks, StandingMarks, ThingIcon, useStanding, useWhen } from './thing-parts.tsx';
+import {
+  Marks,
+  StandingMarks,
+  ThingIcon,
+  useNameOfType,
+  useStanding,
+  useWhen,
+} from './thing-parts.tsx';
 import type { ItemThing, QuizThing, Thing } from './things.ts';
 
 /** A note, or something that was made, as it looks from a little further away. */
 export function Tile({ thing, onOpen }: { thing: Thing; onOpen: (thing: Thing) => void }) {
-  const { t } = useLingui();
+  const nameOfType = useNameOfType();
   const standing = useStanding();
   const when = useWhen();
-  const type =
-    thing.kind === 'item'
-      ? thing.is.name
-      : thing.kind === 'quiz'
-        ? workLabel(thing.artifact)
-        : MENTION_KIND_LABELS.note;
   const hasStanding = thing.kind !== 'note' && !(thing.kind === 'item' && !thing.standing);
   return (
     <button
@@ -28,12 +27,15 @@ export function Tile({ thing, onOpen }: { thing: Thing; onOpen: (thing: Thing) =
       className="ov-tile"
       onClick={() => onOpen(thing)}
     >
-      <TileLook thing={thing} />
+      {/* Its title stands under it, so it shows what is in it. */}
+      <span aria-hidden className="ov-tile-ground">
+        <Look thing={thing} />
+      </span>
       <bdi className="ov-tile-title">{thing.title}</bdi>
       <span className="ov-meta">
         <span className="ov-tile-type">
           <ThingIcon thing={thing} size={13} />
-          {t(type)}
+          {nameOfType(thing)}
         </span>
         {hasStanding ? (
           <span>
@@ -50,13 +52,6 @@ export function Tile({ thing, onOpen }: { thing: Thing; onOpen: (thing: Thing) =
   );
 }
 
-/** What it looks like, on a ground of its own. Its title stands beside it, so it shows what is in it. */
-export const TileLook = ({ thing }: { thing: Thing }) => (
-  <span aria-hidden className="ov-tile-ground">
-    <Look thing={thing} />
-  </span>
-);
-
 function Look({ thing }: { thing: Thing }) {
   switch (thing.kind) {
     case 'item':
@@ -65,8 +60,6 @@ function Look({ thing }: { thing: Thing }) {
       return <QuizSheet thing={thing} />;
     case 'note':
       return <NoteSheet title={thing.title} text={thing.note.excerpt} />;
-    case 'chat':
-      return <NoteSheet title={thing.title} text={thing.lastWords} />;
     default:
       return <NamedSheet thing={thing} />;
   }

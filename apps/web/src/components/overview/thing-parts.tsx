@@ -81,9 +81,29 @@ export function useShortFact(): (thing: Thing) => string | null {
   };
 }
 
-/** What a study aid is, or how it stands. */
+/** What it is: “Quiz”, “Chat”, “Whiteboard”. */
+export function useNameOfType(): (thing: Thing) => string {
+  const { t } = useLingui();
+  return (thing) => {
+    switch (thing.kind) {
+      case 'item':
+        return t(thing.is.name);
+      case 'quiz':
+      case 'mistake':
+        return t(workLabel(thing.artifact));
+      case 'chat':
+      case 'note':
+        return t(MENTION_KIND_LABELS[thing.kind]);
+      case 'highlight':
+        return t({ message: 'Highlight', context: 'noun' });
+    }
+  };
+}
+
+/** How a study aid stands, or else what it is. */
 export function useStanding(): (thing: Thing) => string {
   const { t } = useLingui();
+  const nameOfType = useNameOfType();
   return (thing) => {
     switch (thing.kind) {
       case 'quiz': {
@@ -106,14 +126,9 @@ export function useStanding(): (thing: Thing) => string {
       }
       case 'item':
         // “Topics 2 of 7 solid”, as on Projects Home.
-        return thing.standing ? `${thing.standing.of} ${thing.standing.text}` : t(thing.is.name);
-      case 'mistake':
-        return t(workLabel(thing.artifact));
-      case 'chat':
-      case 'note':
-        return t(MENTION_KIND_LABELS[thing.kind]);
-      case 'highlight':
-        return t({ message: 'Highlight', context: 'noun' });
+        return thing.standing ? `${thing.standing.of} ${thing.standing.text}` : nameOfType(thing);
+      default:
+        return nameOfType(thing);
     }
   };
 }

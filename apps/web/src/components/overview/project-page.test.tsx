@@ -350,6 +350,38 @@ describe('a page with all of one kind', () => {
     expect(page.words()).toContain('Stroke volume');
   });
 
+  it('says of each day what was done, with the time of day where there are several', async () => {
+    const on = (hour: number) => new Date(2026, 11, 26, hour).toISOString();
+    const page = await show(
+      {
+        files: [HEART, SLIDES],
+        chats: [{ ...CHAT, updatedAt: on(19) }],
+        crops: [{ ...highlight('h', 'heart', 63, 'Stroke volume'), createdAt: on(9) }],
+        artifacts: [{ ...QUIZ, createdAt: new Date(2026, 11, 25, 9).toISOString() }],
+        overview: { reading: [{ resourceId: 'heart', day: '2026-12-26', from: 60, to: 63 }] },
+      },
+      at('days'),
+    );
+    const days = [...document.querySelectorAll('.ov-day')].map((day) =>
+      [...day.querySelectorAll('h3, .ov-entry')].map((one) => one.textContent),
+    );
+    expect(days).toEqual([
+      [
+        'ReadingLoopsThe Living Heartpp. 60–63',
+        'Evening',
+        'ChatWhy it turnsp. 63',
+        'Morning',
+        'HighlightStroke volumep. 63',
+      ],
+      ['QuizThe cardiac cycle1 question'],
+    ]);
+    await page.click('ReadingLoops');
+    expect(page.location()).toMatchObject({
+      pathname: TAB_PATHS.pdf,
+      search: { resourceId: 'heart', page: 63 },
+    });
+  });
+
   it('has highlights in the sentence they stand in, each leading to its own place', async () => {
     const crops = [
       highlight('a', 'heart', 63, 'Stroke volume'),

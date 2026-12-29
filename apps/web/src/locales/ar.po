@@ -5376,6 +5376,11 @@ msgstr "قرأ تظليلاتك"
 msgid "Read your notes"
 msgstr "قرأ ملاحظاتك"
 
+#. Before the name of a chapter: what was done on a day
+#: src/components/overview/days.tsx
+msgid "Reading"
+msgstr "قراءة"
+
 #: src/lib/labels.ts
 msgctxt "study plan item"
 msgid "Reading"

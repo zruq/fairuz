@@ -5376,6 +5376,11 @@ msgstr "Lecture de vos surlignages"
 msgid "Read your notes"
 msgstr "Lecture de vos notes"
 
+#. Before the name of a chapter: what was done on a day
+#: src/components/overview/days.tsx
+msgid "Reading"
+msgstr "Lecture"
+
 #: src/lib/labels.ts
 msgctxt "study plan item"
 msgid "Reading"

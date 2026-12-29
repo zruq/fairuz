@@ -2007,7 +2007,7 @@ const PAGE_CARD_DPI = 72;
 /** Sharp on most screens at the size it is read. */
 const PAGE_TO_READ_DPI = 144;
 
-/** A page with what the learner drew on it and marked, near enough to read or small. */
+/** A page with what the learner drew on it and marked, near enough to read. */
 export function usePageToReadUrlBuilder() {
   const bootstrap = useWorkbenchStore((s) =>
     s.connection.status === 'connected' ? s.connection.bootstrap : null,
@@ -2018,14 +2018,13 @@ export function usePageToReadUrlBuilder() {
       pageNum: number,
       /** Another word each time the highlights on it change. */
       marks: string,
-      isSmall = false,
     ): string | null =>
       bootstrap
         ? buildPagePreviewUrl(
             bootstrap,
             id,
             pageNum,
-            isSmall ? PAGE_CARD_DPI : PAGE_TO_READ_DPI,
+            PAGE_TO_READ_DPI,
             // Nobody draws on a file that is not open.
             lastViewedAt ?? '',
             hasOwnText(kind) ? marks : undefined,

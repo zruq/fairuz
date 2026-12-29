@@ -21,7 +21,6 @@ export function PageLook({
   marks,
   about,
   most = Number.POSITIVE_INFINITY,
-  isSmall = false,
 }: {
   file: Resource;
   page: number;
@@ -31,13 +30,11 @@ export function PageLook({
   about?: HighlightThing | undefined;
   /** No wider than this, in CSS pixels: the words are not to be larger than in the reader. */
   most?: number;
-  /** To know it by, and not to read. There can be hundreds of these. */
-  isSmall?: boolean;
 }) {
   const box = useRef<HTMLSpanElement>(null);
   const [room, setRoom] = useState({ width: 0, height: 0 });
   const urlOf = usePageToReadUrlBuilder();
-  const src = urlOf(file, page, marks.map(({ key }) => key).join(' '), isSmall);
+  const src = urlOf(file, page, marks.map(({ key }) => key).join(' '));
   const { aspect, isMissing, img } = usePicture(src);
 
   useLayoutEffect(() => {
