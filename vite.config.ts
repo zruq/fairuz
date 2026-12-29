@@ -29,7 +29,8 @@ export default defineConfig({
   },
   test: {
     // Vitest hands projects nothing of what stands here, so each gets the limit on top of its own
-    // `vite.config.ts`. The usual 5 s are too few for some while the machine is busy.
+    // `vite.config.ts`. The usual 5 s are too few for some while the machine is busy, and so is the
+    // 1 s that `expect.poll` waits.
     projects: [
       'packages/brand',
       'packages/contracts',
@@ -40,7 +41,12 @@ export default defineConfig({
     ].map((root) => ({
       root,
       extends: `./${root}/vite.config.ts`,
-      test: { name: `@fairuz/${root.split('/')[1]}`, testTimeout: 15_000 },
+      test: {
+        name: `@fairuz/${root.split('/')[1]}`,
+        testTimeout: 15_000,
+        expect: { poll: { timeout: 10_000 } },
+        setupFiles: [`${import.meta.dirname}/apps/web/src/testing/wait-longer.ts`],
+      },
     })),
   },
 });

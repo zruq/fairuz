@@ -69,7 +69,8 @@ const TUTOR: ProviderDescriptor = {
   setup: null,
 };
 
-let close = () => {};
+/** Takes away each window that the test opened. */
+const closers: (() => void)[] = [];
 
 /** The real one, also in a test with a clock of its own. */
 const later = globalThis.setTimeout;
@@ -97,7 +98,7 @@ export function setUpWindow(plugins: readonly Plugin[] = [notable]): void {
     putBack = replacePlugins(plugins);
   });
   afterEach(async () => {
-    close();
+    for (const close of closers.splice(0)) close();
     // Tiptap takes an editor down a moment after React, and needs the window for that. After the
     // last test of a file it could be gone.
     await new Promise((done) => later(done, 5));
@@ -126,16 +127,30 @@ export function layNothingOut(): void {
   vi.stubGlobal('CSS', { escape: (name: string) => name, highlights: new Map() });
 }
 
+/**
+ * For what they changed and nothing has saved yet: from here on, the pause before it is saved never
+ * ends by itself, however slow the computer is. Closing it or `saveAllEditors` saves as ever.
+ */
+export function holdSaving(): void {
+  const start = globalThis.setTimeout;
+  const later = (go: () => void, ms = 0) => start(ms < 800 ? go : () => {}, ms);
+  vi.stubGlobal('setTimeout', later);
+}
+
 /** What is tinted under this name now, from the first to the last in the text. */
 export const tintsOf = (name: string): Range[] =>
   [...((CSS.highlights.get(name) ?? []) as Iterable<Range>)].sort((a, b) =>
     a.compareBoundaryPoints(Range.START_TO_START, b),
   );
 
+/**
+ * What follows from a change can take a few turns, one after the other. A turn takes as long as the
+ * computer needs for it, so this counts them, and not how long they take.
+ */
 export const settle = (change: () => void = () => undefined) =>
   act(async () => {
     change();
-    await new Promise((done) => setTimeout(done, 5));
+    for (let turn = 0; turn < 5; turn++) await new Promise((done) => setTimeout(done, 1));
   });
 
 /** A window on a server that keeps what is saved. */
@@ -323,10 +338,10 @@ export async function show(
         </QueryClientProvider>,
       ),
     );
-  close = () => {
+  closers.push(() => {
     act(() => root.unmount());
     host.remove();
-  };
+  });
   await render(page);
   await settle();
   /** In a question when there is one: nothing under it can be pressed then. */

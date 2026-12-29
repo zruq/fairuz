@@ -144,8 +144,12 @@ export async function openWindow(
   const quiet = async () => {
     for (let calm = 0; calm < 4;) {
       await settle();
+      // By the answer to this, the window has heard all that the server had to say before it.
+      await client.ping();
       const { streamingTurns, sendingChats } = workbenchStore.getState();
       const isBusy =
+        // Also what no query asks for, such as what becomes of a quiz that was taken.
+        client['pending'].size > 0 ||
         queryClient.isFetching() + queryClient.isMutating() > 0 ||
         server.providers.isBusy() ||
         Object.values(streamingTurns).some(Boolean) ||
