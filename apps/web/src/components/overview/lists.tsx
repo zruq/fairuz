@@ -1,18 +1,20 @@
 import { ph, plural } from '@lingui/core/macro';
 import { Trans, useLingui } from '@lingui/react/macro';
-import { dayOf, daysBetween, type Resource } from '@fairuz/contracts';
-import { useState } from 'react';
+import { dayOf, daysBetween, type MarkedText, type Resource } from '@fairuz/contracts';
+import { type MouseEvent, useState } from 'react';
 import { useFormatters } from '../../i18n/format.ts';
-import { stripMarkdownForPreview } from '../../lib/note-text.ts';
 import { chaptersOf } from '../../lib/outline.ts';
 import { usePageNames } from '../../lib/page-names.ts';
 import { MathLabel } from '../chat/tokens/math-label.tsx';
 import { useDayFormat, useToday } from '../../lib/day-format.ts';
 import { Button } from '../ui/button.tsx';
+import { TextLink } from '../ui/text-link.tsx';
 import { ChevronDownIcon } from '../ui/icons.tsx';
 import { Card } from './card.tsx';
 import { ChapterList, FileCover, GoOver } from './cards.tsx';
 import { Progress } from './go-on.tsx';
+import { entriesOf, type Entry, piecesOf } from './in-sentences.ts';
+import { NoteText } from './note-text.tsx';
 import { useOnlyType } from './only-type.tsx';
 import { Passage } from './passage.tsx';
 import { usePageOfFile, usePageText, useShortFact, useWhen } from './thing-parts.tsx';
@@ -208,13 +210,15 @@ export function ChatList({
   ));
 }
 
-/** Every passage in full, in the order of its file, with their notes in the margin. */
+/** Every passage in full, in its sentence and in the order of its file, with the note to it below. */
 export function Notebook({
   things,
+  sentences,
   files,
   onOpen,
 }: {
   things: readonly HighlightThing[];
+  sentences: readonly MarkedText[];
   files: readonly Resource[];
   onOpen: Open;
 }) {
@@ -249,21 +253,14 @@ export function Notebook({
           >
             <h3>{title ? <bdi>{title}</bdi> : null}</h3>
             <ul>
-              {marks.map((thing) => (
-                <li key={thing.key}>
-                  <button type="button" className="ov-row" onClick={() => onOpen(thing)}>
-                    <Passage thing={thing} isWhole />
-                    <span className="ov-meta">{pages.name(file.id, thing.page ?? 1)}</span>
-                  </button>
-                  {thing.note ? (
-                    <p dir="auto" className="ov-margin">
-                      {thing.note
-                        .split(/\n+/)
-                        .map((line) => stripMarkdownForPreview(line))
-                        .filter(Boolean)
-                        .join(' ')}
-                    </p>
-                  ) : null}
+              {entriesOf(marks, sentences).map(({ things: own, sentence }) => (
+                <li key={own[0]!.key}>
+                  <Marked
+                    things={own}
+                    sentence={sentence}
+                    page={pages.name(file.id, own[0]!.page ?? 1)}
+                    onOpen={onOpen}
+                  />
                 </li>
               ))}
             </ul>
@@ -272,6 +269,64 @@ export function Notebook({
       </section>
     );
   });
+}
+
+/**
+ * What was highlighted, black in a grey sentence, with what they wrote to it. Several in one sentence
+ * each lead to their own place.
+ */
+function Marked({ things, sentence, page, onOpen }: Entry & { page: string; onOpen: Open }) {
+  const first = things[0]!;
+  const words =
+    sentence &&
+    piecesOf(sentence).map(({ words: piece, id }, i) => {
+      const thing = things.find(({ key }) => key === id);
+      if (!thing) return piece;
+      return things.length > 1 ? (
+        <TextLink key={i} className="ov-marked" onClick={() => onOpen(thing)}>
+          {piece}
+        </TextLink>
+      ) : (
+        <b key={i} className="ov-marked">
+          {piece}
+        </b>
+      );
+    });
+  const body = (
+    <>
+      {words ? (
+        <span dir="auto" className="ov-passage is-sentence" data-whole>
+          {words}
+        </span>
+      ) : (
+        <Passage thing={first} isWhole />
+      )}
+      <span className="ov-meta">{page}</span>
+      {things.map(({ key, note }) =>
+        note ? (
+          <span key={key} data-to={key} className="ov-margin">
+            <NoteText text={note} />
+          </span>
+        ) : null,
+      )}
+    </>
+  );
+  // The keyboard has a link for each. Beside them a note leads to its own, and the rest to the first.
+  const besideLinks = ({ target }: MouseEvent<HTMLElement>) => {
+    if (!(target instanceof Element) || target.closest('[role="link"]')) return;
+    if (getSelection()?.isCollapsed === false) return;
+    const to = target.closest<HTMLElement>('[data-to]')?.dataset.to;
+    onOpen(things.find(({ key }) => key === to) ?? first);
+  };
+  return things.length > 1 ? (
+    <div className="ov-row" onClick={besideLinks}>
+      {body}
+    </div>
+  ) : (
+    <button type="button" className="ov-row" onClick={() => onOpen(first)}>
+      {body}
+    </button>
+  );
 }
 
 const topOf = ({ crop: { spot } }: HighlightThing) =>

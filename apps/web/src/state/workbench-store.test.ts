@@ -180,6 +180,7 @@ function makeMockRpcClient(overrides: Partial<RpcClientLike> = {}): RpcClientLik
     getResourceManifest: vi.fn(),
     fetchResourcePdf: vi.fn(async () => new Uint8Array([37, 80, 68, 70])),
     listCrops: vi.fn(async () => []),
+    getHighlightSentences: vi.fn(async () => []),
     createCrop: vi.fn(),
     attachCropToThread: vi.fn(),
     setCropPicture: vi.fn(),

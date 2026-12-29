@@ -31,6 +31,8 @@ export const queryKeys = {
   cropsAll: ['crops'] as const,
   crops: (projectId: string | undefined, resourceId: string | undefined) =>
     ['crops', projectId ?? null, resourceId ?? null] as const,
+  /** Below the highlights of the project, so that it is asked for again with them. */
+  highlightSentences: (projectId: string) => ['crops', projectId, null, 'sentences'] as const,
   /** What is drawn on a file. */
   ink: (resourceId: string) => ['ink', resourceId] as const,
   tutorDrawings: (resourceId: string) => ['tutorDrawings', resourceId] as const,

@@ -1,13 +1,16 @@
 import { msg } from '@lingui/core/macro';
 import type { MessageDescriptor } from '@lingui/core';
 import { Trans, useLingui } from '@lingui/react/macro';
-import type { ReadingDay, Resource } from '@fairuz/contracts';
+import type { MarkedText, ReadingDay, Resource } from '@fairuz/contracts';
+import { useQuery } from '@tanstack/react-query';
 import { useSearch } from '@tanstack/react-router';
 import { type ReactNode, useCallback, useLayoutEffect, useMemo, useRef } from 'react';
 import { chaptersOf } from '../../lib/outline.ts';
 import type { OverviewSection } from '../../lib/workbench-search.ts';
 import { useItemKinds } from '../../plugins/use-plugins.ts';
 import { followingInto, useFollowingFiles } from '../../state/following-files.ts';
+import { highlightSentencesQueryOptions } from '../../state/query-options.ts';
+import { useRpcReady } from '../../state/use-workbench-data.ts';
 import { useTabActions } from '../../state/use-workbench-tabs.ts';
 import { useWorkbenchStore } from '../../state/workbench-store.ts';
 import { Button } from '../ui/button.tsx';
@@ -63,13 +66,22 @@ export function ProjectPage({ page }: { page: OverviewSection }) {
   );
 }
 
+const NO_SENTENCES: readonly MarkedText[] = [];
+
 /** One with what is in the project. */
 type ListingPage = Exclude<OverviewSection, 'about'>;
 
 function PageOf({ projectId, page }: { projectId: string; page: ListingPage }) {
   const onlyFile = useSearch({ from: '__root__', select: (s) => s.onlyFile });
   const onlyType = useSearch({ from: '__root__', select: (s) => s.onlyType });
-  const { isSettled, files, things, reading } = useOverviewData(projectId);
+  const overview = useOverviewData(projectId);
+  const { files, things, reading } = overview;
+  const sentences = useQuery({
+    ...highlightSentencesQueryOptions(projectId, useRpcReady()),
+    enabled: page === 'highlights',
+  });
+  // Without them the page would move when they come. When they can't be read, it is there all the same.
+  const isSettled = overview.isSettled && (page !== 'highlights' || !sentences.isPending);
   const scroller = useRef<HTMLDivElement>(null);
   const place = [projectId, page, onlyFile, onlyType].join(' ');
 
@@ -95,6 +107,7 @@ function PageOf({ projectId, page }: { projectId: string; page: ListingPage }) {
             only={files.find(({ id }) => id === onlyFile) ?? null}
             files={files}
             things={things}
+            sentences={sentences.data ?? NO_SENTENCES}
             reading={reading}
           />
         ) : null}
@@ -109,6 +122,7 @@ function Contents({
   only,
   files: allFiles,
   things: allThings,
+  sentences,
   reading: allReading,
 }: {
   projectId: string;
@@ -117,6 +131,8 @@ function Contents({
   only: Resource | null;
   files: readonly Resource[];
   things: readonly Thing[];
+  /** What highlights stand in. */
+  sentences: readonly MarkedText[];
   reading: readonly ReadingDay[];
 }) {
   const { t } = useLingui();
@@ -192,7 +208,12 @@ function Contents({
       return page === 'chats' ? (
         <ChatList things={of.chats} files={files} onOpen={actions.open} />
       ) : page === 'highlights' ? (
-        <Notebook things={of.highlights} files={files} onOpen={actions.open} />
+        <Notebook
+          things={of.highlights}
+          sentences={sentences}
+          files={files}
+          onOpen={actions.open}
+        />
       ) : (
         <TileList things={of[page]} onOpen={actions.open} />
       );

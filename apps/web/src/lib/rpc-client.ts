@@ -14,6 +14,7 @@ import {
   WorkPlaceResultSchema,
   dayOf,
   type MarginNoteOnPage,
+  type MarkedText,
   MarginNotesListResultSchema,
   type DaysKeepFreeResult,
   DaysKeepFreeResultSchema,
@@ -38,6 +39,7 @@ import {
   CropsSetPictureResultSchema,
   type CropsDetachResult,
   CropsListResultSchema,
+  CropsSentencesResultSchema,
   TopicRecordsResultSchema,
   TopicsListResultSchema,
   DrawingMutationResultSchema,
@@ -832,6 +834,12 @@ export class FairuzRpcClient {
     pageNum?: number;
   }): Promise<Crop[]> {
     return CropsListResultSchema.parse(await this.call('crops.list', filter)).crops;
+  }
+
+  /** The sentences that highlights stand in, for those where that is known. */
+  async getHighlightSentences(projectId: string): Promise<MarkedText[]> {
+    return CropsSentencesResultSchema.parse(await this.call('crops.sentences', { projectId }))
+      .sentences;
   }
 
   async createCrop(input: CreateCropInput): Promise<{ crop: Crop; thread: Thread | null }> {

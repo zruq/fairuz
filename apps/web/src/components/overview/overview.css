@@ -1122,56 +1122,82 @@
   font-size: 16px;
 }
 .ov-book-part {
-  display: grid;
-  grid-template-columns: 180px minmax(0, 1fr);
-  gap: 28px;
   border-top: 1px solid var(--color-stone-200);
-  padding-block: 12px;
-}
-/* A file without chapters. */
-.ov-book-part[data-whole] {
-  grid-template-columns: minmax(0, 1fr);
-}
-.ov-book-part[data-whole] > h3 {
-  display: none;
+  padding-block: 16px 10px;
 }
 .ov-book-part h3 {
-  padding-top: 9px;
+  margin-bottom: 4px;
   color: var(--color-stone-950);
   font-size: 13px;
-  font-weight: 500;
+  font-weight: 600;
   line-height: 20px;
   overflow-wrap: break-word;
 }
-.ov-book-part li {
-  display: grid;
-  grid-template-columns: minmax(0, 36rem) minmax(0, 1fr);
-  gap: 28px;
+.ov-book-part h3:empty {
+  display: none;
 }
+.ov-book-part li {
+  padding-block: 3px;
+}
+/* Longer lines than these are hard to follow. The page is at the edge, whatever the lines are. */
 .ov-book-part .ov-row {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-columns: minmax(0, 52rem) auto;
   align-items: start;
-  gap: 18px;
+  justify-content: space-between;
+  gap: 8px 24px;
 }
 .ov-book-part .ov-passage {
-  font-size: 15px;
+  font-size: 15.5px;
+  line-height: 1.6;
+}
+/* What they marked is in black, and what stands around it is not. */
+.ov-passage.is-sentence {
+  color: var(--color-stone-600);
+  text-wrap: pretty;
+}
+.ov-marked {
+  color: var(--color-stone-950);
+  font-weight: inherit;
+}
+.ov-marked[role='link'] {
+  cursor: pointer;
+  border-radius: 3px;
+}
+.ov-marked[role='link']:hover {
+  text-decoration: underline;
+  text-decoration-color: var(--color-stone-400);
+  text-underline-offset: 4px;
 }
 .ov-book-part .ov-area img {
+  max-width: min(100%, 41rem);
   max-height: 220px;
 }
 .ov-book-part .ov-row > .ov-meta {
   min-width: 28px;
   justify-content: flex-end;
   margin-top: 0;
-  padding-top: 3px;
+  padding-top: 4px;
 }
+/* What they wrote to it. */
 .ov-margin {
-  padding-top: 9px;
+  display: flex;
+  max-width: 40rem;
+  flex-direction: column;
+  gap: 3px;
+  border-inline-start: 2px solid var(--color-chosen-edge);
+  grid-column: 1;
+  padding-inline-start: 12px;
   color: var(--color-indigo-700);
   font-size: 13px;
-  line-height: 1.5;
+  line-height: 1.55;
   overflow-wrap: break-word;
+}
+.ov-margin .katex {
+  font-size: 1.05em;
+}
+.ov-margin > [data-is='heading'] {
+  font-weight: 600;
 }
 
 .ov-card.ov-mistakes > header {
@@ -1263,17 +1289,6 @@
   .ov-file-line > :nth-child(3) {
     display: none;
   }
-  .ov-book-part {
-    grid-template-columns: 130px minmax(0, 1fr);
-  }
-  .ov-book-part li {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 0;
-  }
-  .ov-margin {
-    padding-top: 0;
-    padding-bottom: 9px;
-  }
 }
 
 /* Beside another tab, or in a small window with the chat: one thing under the other. */
@@ -1324,10 +1339,6 @@
   }
   .ov-book {
     padding-inline: 20px;
-  }
-  .ov-book-part {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 2px;
   }
   .ov-card.ov-mistakes > header {
     flex-wrap: wrap;

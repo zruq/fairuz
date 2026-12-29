@@ -58,6 +58,7 @@ import {
   ThreadScopeSchema,
   TopicNameSchema,
 } from './primitives.ts';
+import { MarkedTextSchema } from './marked-text.ts';
 import { ProjectOverviewSchema } from './overview.ts';
 import { RecentItemSchema, SEARCH_QUERY_MAX_CHARS } from './search.ts';
 import {
@@ -609,6 +610,12 @@ export const RpcRequestSchema = z.discriminatedUnion('method', [
       threadId: z.string().min(1).optional(),
       pageNum: z.number().int().positive().optional(),
     }),
+  }),
+  /** The sentences that the highlights of a project stand in. */
+  z.object({
+    id: z.string().min(1),
+    method: z.literal('crops.sentences'),
+    params: z.object({ projectId: z.string().min(1) }),
   }),
   z.object({
     id: z.string().min(1),
@@ -1619,6 +1626,9 @@ export const CropsListResultSchema = z.object({
   crops: z.array(CropSchema),
 });
 export type CropsListResult = z.infer<typeof CropsListResultSchema>;
+
+export const CropsSentencesResultSchema = z.object({ sentences: z.array(MarkedTextSchema) });
+export type CropsSentencesResult = z.infer<typeof CropsSentencesResultSchema>;
 
 export const CropsCreateResultSchema = z.object({
   crop: CropSchema,

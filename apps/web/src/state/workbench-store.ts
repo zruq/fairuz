@@ -196,6 +196,7 @@ export type RpcClientLike = Pick<
   | 'getResourceManifest'
   | 'fetchResourcePdf'
   | 'listCrops'
+  | 'getHighlightSentences'
   | 'getProjectOverview'
   | 'createCrop'
   | 'attachCropToThread'

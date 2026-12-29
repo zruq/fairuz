@@ -53,6 +53,7 @@ export * from './letter-halves.ts';
 export * from './read-pages.ts';
 export * from './reading-text.ts';
 export * from './spots.ts';
+export * from './marked-text.ts';
 export * from './plugin-items.ts';
 export * from './plugin-tools.ts';
 export * from './plugin-tutor.ts';

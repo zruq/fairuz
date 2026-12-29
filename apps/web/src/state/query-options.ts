@@ -278,6 +278,15 @@ export function projectCropsQueryOptions(projectId: string, ready: boolean) {
   });
 }
 
+/** What stands around the highlights of a project. */
+export function highlightSentencesQueryOptions(projectId: string, ready: boolean) {
+  return queryOptions({
+    queryKey: queryKeys.highlightSentences(projectId),
+    queryFn: ready ? () => getRequiredRpcClient().getHighlightSentences(projectId) : skipToken,
+    staleTime: 0,
+  });
+}
+
 /** What the page of a project says of what is in it. Read again each time as well. */
 export function overviewQueryOptions(projectId: string, ready: boolean) {
   return queryOptions({

@@ -2,7 +2,9 @@
 import type {
   Artifact,
   Crop,
+  MarkedText,
   Mistake,
+  NotePage,
   PluginItem,
   PluginItemDetail,
   ProjectOverview,
@@ -28,6 +30,7 @@ import type { Plugin } from '../../plugins/plugin.ts';
 import { replacePlugins } from '../../plugins/plugins.ts';
 import { createAppQueryClient } from '../../state/query-client.ts';
 import { queryKeys } from '../../state/query-keys.ts';
+import { useReaderFocus } from '../../state/reader-focus.ts';
 import { workbenchStore } from '../../state/workbench-store.ts';
 import { useWorkbenchTabs } from '../../state/workbench-tabs.ts';
 import { WorkbenchDialogsProvider } from '../workbench-dialogs-context.tsx';
@@ -118,6 +121,8 @@ interface Contents {
   files: Resource[];
   chats?: Thread[];
   crops?: Crop[];
+  sentences?: MarkedText[];
+  notePages?: NotePage[];
   artifacts?: Artifact[];
   items?: PluginItem[];
   /** What is in them, by the plugin they are from. */
@@ -144,6 +149,8 @@ async function show(
     files,
     chats = [],
     crops = [],
+    sentences = [],
+    notePages = [],
     artifacts = [],
     items = [],
     inItems = {},
@@ -160,9 +167,10 @@ async function show(
   has(queryKeys.pluginItems('p'), items);
   for (const [id, details] of Object.entries(inItems))
     has(queryKeys.itemsOfPlugin(id, true), details);
-  has(queryKeys.notePages('p'), []);
+  has(queryKeys.notePages('p'), notePages);
   has(queryKeys.mistakes('p'), mistakes);
   has(queryKeys.crops('p', undefined), crops);
+  has(queryKeys.highlightSentences('p'), sentences);
   has(queryKeys.overview('p'), { chats: [], quizzes: [], reading: [], ...overview });
   const root = createRootRoute({ validateSearch: WorkbenchSearchSchema });
   const routeTree = root.addChildren(
@@ -340,6 +348,44 @@ describe('a page with all of one kind', () => {
     expect(page.words()).not.toContain('Stroke volume');
     await page.choose('Lecture 4', 'From all files');
     expect(page.words()).toContain('Stroke volume');
+  });
+
+  it('has highlights in the sentence they stand in, each leading to its own place', async () => {
+    const crops = [
+      highlight('a', 'heart', 63, 'Stroke volume'),
+      highlight('b', 'heart', 63, 'a difference'),
+      highlight('c', 'heart', 90, 'Alone'),
+    ];
+    const note = {
+      id: 'n',
+      title: '',
+      excerpt: 'Of two volumes',
+      anchor: { cropId: 'b' },
+      updatedAt: '2026-12-26T09:00:00.000Z',
+    } as unknown as NotePage;
+    const text = 'Stroke volume is a difference.';
+    const highlights = [
+      { id: 'a', from: 0, to: 13 },
+      { id: 'b', from: 17, to: 29 },
+    ];
+    const page = await show(
+      { files: [HEART], crops, notePages: [note], sentences: [{ text, highlights }] },
+      at('highlights'),
+    );
+    const rows = [...document.querySelectorAll('.ov-book .ov-row')].map((row) => row.textContent);
+    expect(rows).toEqual([`${text}63Of two volumes`, 'Alone90']);
+    const marked = [...document.querySelectorAll<HTMLElement>('.ov-marked')];
+    expect(marked.map((one) => one.textContent)).toEqual(['Stroke volume', 'a difference']);
+    act(() => marked[1]!.click());
+    await vi.waitFor(() => expect(page.location().pathname).toBe(TAB_PATHS.pdf));
+    expect(useReaderFocus.getState().cropId).toBe('b');
+    await page.back();
+    act(() => document.querySelector<HTMLElement>('.is-sentence')!.click());
+    expect(useReaderFocus.getState().cropId).toBe('a');
+    await vi.waitFor(() => expect(page.location().pathname).toBe(TAB_PATHS.pdf));
+    await page.back();
+    act(() => document.querySelector<HTMLElement>('.ov-margin')!.click());
+    expect(useReaderFocus.getState().cropId).toBe('b');
   });
 
   it('is about that file still on the way back to it', async () => {

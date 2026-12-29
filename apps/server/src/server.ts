@@ -27,6 +27,7 @@ import {
   TutorDrawingsResultSchema,
   CropsSetPictureResultSchema,
   CropsListResultSchema,
+  CropsSentencesResultSchema,
   DrawingMutationResultSchema,
   ExportMarkdownResultSchema,
   HealthPingResultSchema,
@@ -148,6 +149,7 @@ import {
 import { openDatabase } from './database-startup.ts';
 import type { FairuzDatabase } from './db.ts';
 import { FairuzMcpServer } from './mcp/mcp-server.ts';
+import { highlightSentences } from './highlight-sentences.ts';
 import { projectOverview } from './overview.ts';
 import { type FairuzStoragePaths, resolveStoragePaths } from './paths.ts';
 import { OfficeApp, type OfficeAppOptions } from './office/office-app.ts';
@@ -623,6 +625,12 @@ async function dispatchRpcRequest(
     case 'crops.list': {
       const crops = ctx.db.listCrops({ ...request.params, kind: 'all' });
       const result = CropsListResultSchema.parse({ crops });
+      return RpcResponseSchema.parse({ type: 'response', id: request.id, ok: true, result });
+    }
+    case 'crops.sentences': {
+      const { projectId } = request.params;
+      const sentences = await highlightSentences(ctx.db, ctx.library.texts, projectId);
+      const result = CropsSentencesResultSchema.parse({ sentences });
       return RpcResponseSchema.parse({ type: 'response', id: request.id, ok: true, result });
     }
     case 'crops.create': {
