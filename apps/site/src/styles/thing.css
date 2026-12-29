@@ -1,0 +1,141 @@
+/* What people have and give to Fairuz (`Thing.astro`). All in it follows from how wide it is, on the
+   wall as under the arc. */
+.thing {
+  /* On the wall. `--root` is the square root of the shape, so that under the arc each has as much
+     paper as the others. */
+  --lean: 0deg;
+
+  container-type: inline-size;
+  display: block;
+  width: var(--wide);
+  aspect-ratio: var(--shape);
+  overflow: hidden;
+  background: #fdfdfc;
+  box-shadow:
+    0 0 0 1px rgb(12 22 19 / 0.13),
+    0 1px 2px rgb(12 22 19 / 0.12),
+    0 8px 18px -8px rgb(12 22 19 / 0.4);
+}
+.thing :is(img, svg) {
+  width: 100%;
+  height: 100%;
+}
+.thing img {
+  object-fit: cover;
+}
+.thing-pdf {
+  --shape: 0.6355;
+  --root: 0.797;
+  --wide: 5.3rem;
+  --lean: -3deg;
+}
+.thing-epub {
+  --shape: 0.66;
+  --root: 0.812;
+  --wide: 5.3rem;
+  --lean: 2.5deg;
+}
+.thing-photos {
+  --shape: 1.05;
+  --root: 1.025;
+  --wide: 6.7rem;
+  --lean: -4deg;
+
+  border: 4px solid #fff;
+}
+.thing-web {
+  --shape: 0.82;
+  --root: 0.906;
+  --wide: 5.9rem;
+  --lean: 1.5deg;
+
+  border-radius: 5px;
+}
+.thing-slides {
+  --shape: 1.7778;
+  --root: 1.333;
+  --wide: 7.1rem;
+  --lean: -2deg;
+}
+.thing-folder {
+  --shape: 1.25;
+  --root: 1.118;
+  --wide: 6.4rem;
+  --lean: 2deg;
+
+  overflow: visible;
+  background: none;
+  box-shadow: none;
+  filter: drop-shadow(0 5px 6px rgb(12 22 19 / 0.28));
+}
+.thing :is(b, small, i, s, em) {
+  display: block;
+  text-decoration: none;
+}
+.cover {
+  display: flex;
+  height: 100%;
+  flex-direction: column;
+  align-items: center;
+  padding: 13cqw 9cqw 11cqw;
+  background: linear-gradient(to right, #16343a 0 6%, #214a52 6% 8%, #1c4047 8%);
+  color: #f3dfa8;
+  text-align: center;
+}
+.cover b {
+  font: 400 17cqw/1.05 var(--font-text-latin);
+}
+.cover i {
+  width: 24cqw;
+  height: 24cqw;
+  margin-block: auto;
+  border: 1.6cqw solid;
+  rotate: 45deg;
+}
+.cover small {
+  font: 400 8.5cqw/1.15 var(--font-text-latin);
+}
+.site {
+  display: block;
+  padding: 0 9cqw;
+}
+.site i {
+  height: 13cqw;
+  margin: 0 -9cqw 9cqw;
+  background:
+    radial-gradient(circle at 8cqw 50%, #9fb0b6 2cqw, transparent 2.2cqw),
+    linear-gradient(#fff 0 0) 60% 50% / 72cqw 6.5cqw no-repeat,
+    #dfe6e8;
+}
+.site b {
+  width: 62cqw;
+  height: 8cqw;
+  margin-bottom: 7cqw;
+  background: #0d1518;
+}
+.site s {
+  height: 3.2cqw;
+  margin-bottom: 4cqw;
+  background: #b9c3c7;
+}
+.site s:nth-of-type(even) {
+  width: 78%;
+}
+.site em {
+  height: 28cqw;
+  margin-block: 6cqw;
+  background: #7fb3bd;
+}
+.slide {
+  display: grid;
+  height: 100%;
+  grid-template-columns: 34cqw auto;
+  align-items: center;
+  gap: 7cqw;
+  padding-inline: 9cqw 4cqw;
+  background: #101c2f;
+  color: #f4ead0;
+}
+.slide b {
+  font: 800 13cqw/1 var(--font-display);
+}

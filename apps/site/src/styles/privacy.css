@@ -1,15 +1,60 @@
-/* The page about privacy. Its front, its steps and its tabs are those of the page to get started. */
-
-/* With both names, because in the build the styles of that page can come after these. */
-.start.privacy {
+/* The page about privacy. Its steps and its tabs are those of the page to get started (`guide.css`). */
+.privacy {
+  --tall: max(100svh, 640px);
+  /* How large the headline is, by its longest line in that language. */
   --headline: 0.7;
+  /* Between the two halves of a room, and around all of it. */
+  --between: clamp(40px, 6vw, 120px);
+  --around: clamp(64px, 6.4vw, 120px);
 }
-.start.privacy:lang(fr) {
+.privacy:lang(fr) {
   --headline: 0.62;
 }
-.start.privacy:lang(ar) {
+.privacy:lang(ar) {
   /* Two lines. If it were larger, each word would have a line of its own, up to the logo. */
   --headline: 0.64;
+}
+/* The front. The painting is as high as the room, and what does not fit of it runs off at the right. */
+.front {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) min(58vw, var(--tall) * 1.12);
+  min-height: var(--tall);
+}
+.front-words {
+  display: flex;
+  flex-direction: column;
+  padding: clamp(18px, 3vh, 32px) 28px 36px;
+  padding-inline-start: var(--pad);
+}
+.front-words .words {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+.front h1 {
+  max-width: 4.5em;
+  font-size: calc(min(11vw, 13.5rem) * var(--headline));
+}
+.front .lead {
+  max-width: 19em;
+  margin-top: 1.3em;
+  font-size: clamp(1.25rem, 1.5vw, 1.75rem);
+  line-height: calc(1.38 * var(--leading));
+  text-wrap: balance;
+}
+.front :is(.painting, .wall-space, picture, img) {
+  min-width: 0;
+  height: 100%;
+}
+.front .painting {
+  grid-template-rows: 100%;
+  /* As high as the room. By itself, one that is nearly square would be higher, and hang over. */
+  contain: size;
+}
+.front img {
+  object-fit: cover;
+  object-position: left;
 }
 .privacy .front h1 {
   max-width: 4.9em;
@@ -106,6 +151,10 @@
   margin-top: 2.2rem;
 }
 
+.privacy > .foot {
+  padding-inline: var(--pad);
+}
+
 /* What is left to say */
 .last-words {
   display: grid;
@@ -130,8 +179,27 @@
   }
 }
 @media (max-width: 979px), (max-aspect-ratio: 23/20) {
-  .start.privacy:lang(ar) {
+  .privacy:lang(ar) {
     --headline: 0.74;
+  }
+  .front {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+  }
+  .front-words {
+    padding: 18px var(--pad) 28px;
+  }
+  .front-words .words {
+    display: block;
+    padding-top: clamp(28px, 8vw, 60px);
+  }
+  .front h1 {
+    max-width: none;
+    font-size: calc(min(17vw, 9rem) * var(--headline));
+  }
+  .front .painting {
+    height: 91vw;
   }
   .deleting {
     grid-template-columns: minmax(0, 1fr);

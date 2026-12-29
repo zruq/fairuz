@@ -47,7 +47,7 @@ On Linux, you need a processor from Intel or AMD. The files are on [fairuz.app](
 
 To see that a file was really built from this code, run `gh attestation verify <file> --repo zruq/fairuz` with the [GitHub CLI](https://cli.github.com).
 
-The first time you use Fairuz, it asks which AI you have and helps you sign in. Gemini works with a Google account of your own if you are 18 or older, and ChatGPT with a free account too. Claude needs a paid plan. [Which one to choose, and how to set up OpenCode](https://fairuz.app/get-started/)
+The first time you use Fairuz, it asks which AI you have and helps you sign in. Gemini works with a Google account of your own if you are 18 or older, and ChatGPT with a free account too. Claude needs a paid plan. [Which one to choose](https://fairuz.app/get-started/)
 
 ## Where your files go
 

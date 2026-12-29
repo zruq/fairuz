@@ -1,83 +1,239 @@
 ---
-import { MARK_CUTS } from '@fairuz/brand';
+import { getImage } from 'astro:assets';
+import { CHAPTERS, OPENS, PAGES, type TalkId } from '../book/first-talks.ts';
+import hand from '../pictures/hand-222.jpg';
+import sheet from '../pictures/ladder.jpg';
+import shoulder from '../pictures/shoulder-438.jpg';
+import type { First, Part } from '../text/en.ts';
 import { textIn } from '../text/index.ts';
+import AppIcon from './AppIcon.astro';
+import AppTabs from './AppTabs.astro';
+import AppTools from './AppTools.astro';
 import AppWindow from './AppWindow.astro';
+import SetupHead from './SetupHead.astro';
+import SetupMark from './SetupMark.astro';
+import Sign from './Sign.astro';
+import Thing from './Thing.astro';
 import '../styles/first-talk.css';
 
 /**
- * The first talk about a book, with every way it can go. `scripts/get-started.ts` shows what follows
- * from what was picked.
+ * The third step in the app (`onboarding/setup-step.tsx`), to go through, and the project that it
+ * leads to. `scripts/first-talk.ts` shows what follows from what was picked. It was written after a
+ * talk in the app about eight pages of Don Quixote, with Claude Code 2.1.358 on 2026-12-29. There,
+ * Fairuz asked three questions, and here it asks one.
  */
 const { app, start } = textIn(Astro.currentLocale);
 const { talk } = start;
-const { arc, nuqta } = MARK_CUTS.text;
+interface Talk {
+  title: string;
+  file: string;
+  says: string;
+  asks: string;
+  answers: {
+    say: string;
+    reply: string;
+    name: string;
+    purpose: string;
+    starts: Part[];
+    first: First[];
+  }[];
+}
+const talks = Object.entries(talk.list) as [TalkId, Talk][];
+/** The book that people begin with who gave it nothing. */
+const FIRST_ONE: TalkId = 'quixote';
+
+const scanOf = async (src: ImageMetadata) => {
+  const { src: url, attributes } = await getImage({
+    src,
+    width: 900,
+    format: 'webp',
+    quality: 72,
+  });
+  return { url, width: attributes['width'], height: attributes['height'] };
+};
+const scans = {
+  hand: await scanOf(hand),
+  shoulder: await scanOf(shoulder),
+  sheet: await scanOf(sheet),
+};
 ---
 
-<div class="tabs talk-books" role="group" aria-label={talk.books}>
-  {Object.entries(talk.list).map(([id, { title }], i) => (
-    <button type="button" data-book={id} aria-pressed={i === 0 ? 'true' : 'false'}>
-      {title}
-    </button>
-  ))}
-</div>
-<AppWindow>
-  <div class="talk-panel" data-part="talk" aria-live="polite">
-    {Object.entries(talk.list).map(([id, { says, asks, answers }], i) => (
-      <div class="talk" data-talk={id} hidden={i > 0}>
-        <div class="talk-turn">
-          <svg viewBox="0 0 24 24" aria-hidden="true">
-            <path fill="currentColor" d={arc}></path>
-            <polygon class="app-stone" points={nuqta}></polygon>
-          </svg>
-          <p>{says}</p>
-          <p class="talk-asks">{asks}</p>
-        </div>
-        <div class="talk-replies" data-part="answers">
-          {answers.map(({ say }) => (
-            <button type="button">{say}</button>
+<div class="first-talk" data-setup="talk">
+  <AppWindow>
+    <div class="talk-setup" data-part="setup">
+      <SetupHead />
+      <div class="setup-in talk-in">
+        <SetupMark isFull>
+          <Thing id="epub" place={0} />
+        </SetupMark>
+        <div class="talk-scroll" data-part="scroll" aria-live="polite">
+          {talks.map(([id, { says, asks, answers }]) => (
+            <div class="talk" data-talk={id} hidden={id !== FIRST_ONE}>
+              <div class="talk-turn">
+                <Sign />
+                <p>{says}</p>
+                <p class="talk-asks">{asks}</p>
+              </div>
+              <div class="talk-replies" data-part="answers">
+                {answers.map(({ say }) => (
+                  <button type="button">{say}</button>
+                ))}
+                <span class="talk-own">{app.ownWords}</span>
+              </div>
+              {answers.map(({ say, reply, name, purpose, starts }) => (
+                <div class="talk-goes" data-part="answered" hidden>
+                  <p class="talk-said">{say}</p>
+                  <div class="talk-turn talk-thinks" data-part="thinks" hidden>
+                    <Sign />
+                    <p>{app.thinking}</p>
+                  </div>
+                  <div class="talk-goes" data-part="reply" hidden>
+                    <div class="talk-turn">
+                      <Sign />
+                      <p>{reply}</p>
+                      <dl>
+                        <dt>{app.project}</dt>
+                        <dd class="talk-name">{name}</dd>
+                        <dt>{app.purpose}</dt>
+                        <dd class="talk-purpose">{purpose}</dd>
+                      </dl>
+                    </div>
+                    <div class="talk-replies" data-part="starts">
+                      <p class="talk-asks">{app.whereStart}</p>
+                      {starts.map(([what, leads]) => (
+                        <button type="button">
+                          <b>{what}</b>
+                          <small>{leads}</small>
+                        </button>
+                      ))}
+                      <span class="talk-own">{app.change}</span>
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
           ))}
         </div>
-        {answers.map(({ say, reply, name, purpose, starts }) => (
-          <div class="talk-goes" data-part="answered" hidden>
-            <p class="talk-said">{say}</p>
-            <div class="talk-goes" data-part="reply" hidden>
-              <div class="talk-turn">
-                <svg viewBox="0 0 24 24" aria-hidden="true">
-                  <path fill="currentColor" d={arc}></path>
-                  <polygon class="app-stone" points={nuqta}></polygon>
-                </svg>
-                <p>{reply}</p>
-                <dl>
-                  <dt>{app.project}</dt>
-                  <dd class="talk-name">{name}</dd>
-                  <dt>{app.purpose}</dt>
-                  <dd>{purpose}</dd>
-                </dl>
-              </div>
-              <div class="talk-replies" data-part="starts">
-                <p class="talk-asks">{app.whereStart}</p>
-                {starts.map(([what, leads]) => (
-                  <button type="button">
-                    <b>{what}</b>
-                    <small>{leads}</small>
-                  </button>
-                ))}
-              </div>
-              {starts.map(([what]) => (
-                <p class="talk-said" data-part="started" hidden>
-                  {what}
-                </p>
-              ))}
-              <p class="talk-over" data-part="over" hidden>
-                {talk.over}{' '}
-                <button type="button" data-part="again">
-                  {talk.again}
-                </button>
-              </p>
+      </div>
+    </div>
+
+    {talks.map(([id, { file, answers }]) => (
+      <div class="opened" data-opened={id} hidden>
+        <div class="app-head" aria-hidden="true">
+          <span class="app-name">
+            <AppIcon name="sidebar" size={16} />
+            <Sign class="app-mark" />
+            <span class="app-slash">/</span>
+            <span class="app-project" data-part="project"></span>
+          </span>
+          <span class="app-search">
+            <AppIcon name="search" />
+            <span>{app.search}</span>
+          </span>
+        </div>
+        <div class="opened-panes">
+          <div class="opened-book">
+            <div class="opened-look" data-part="look" hidden>
+              <Sign />
+              <b data-part="look-says"></b>
+              <span class="opened-parts" aria-hidden="true">
+                <i></i>
+                <i></i>
+                <i></i>
+              </span>
+              <span class="opened-next" aria-hidden="true">
+                {app.onward}
+              </span>
             </div>
+            <AppTabs icon={OPENS[id].thing === 'epub' ? 'book' : 'file'} title={file} />
+            {OPENS[id].scans.map((scan) => (
+              <div class="opened-place" data-place={scan} hidden>
+                <AppTools fit={app.fit}>
+                  <span class="app-number">{PAGES[scan]}</span>
+                  <span class="app-of">{talk.places[scan]}</span>
+                </AppTools>
+                <div class="opened-page">
+                  <img
+                    src={scans[scan].url}
+                    width={scans[scan].width}
+                    height={scans[scan].height}
+                    alt={talk.pictures[scan]}
+                    loading="lazy"
+                  />
+                </div>
+              </div>
+            ))}
+            {OPENS[id].chapters.map((chapter) => (
+              <div class="opened-place" data-place={chapter} hidden>
+                <AppTools />
+                <div class="opened-page opened-text" lang="en" dir="ltr">
+                  <p class="opened-title">{CHAPTERS[chapter].title}</p>
+                  <p class="opened-about">{CHAPTERS[chapter].about}</p>
+                  {CHAPTERS[chapter].words.map((words) => (
+                    <p>{words}</p>
+                  ))}
+                </div>
+              </div>
+            ))}
           </div>
-        ))}
+          <div class="opened-chat" aria-live="polite">
+            {answers.map(({ name, starts, first }, i) =>
+              first.map(({ look, says, made }, j) => (
+                <div
+                  data-first={`${i}-${j}`}
+                  data-name={name}
+                  data-at={OPENS[id].at[i]![j]}
+                  data-look={look}
+                  hidden
+                >
+                  <p class="app-said">{starts[j]![0]}</p>
+                  <div class="app-reply">
+                    <Sign class="app-tutor" />
+                    <p>{says}</p>
+                    {made && (
+                      <p class="opened-made">
+                        <AppIcon name="quiz" size={15} />
+                        <b>{made[0]}</b>
+                        <span>{made[1]}</span>
+                      </p>
+                    )}
+                  </div>
+                </div>
+              )),
+            )}
+            <span class="opened-box" aria-hidden="true">
+              {app.next}
+            </span>
+          </div>
+        </div>
       </div>
     ))}
+  </AppWindow>
+
+  <ol class="moments" data-part="moments">
+    {talk.moments.map(([what, how], i) => (
+      <li aria-current={i === 0 ? 'step' : undefined}>
+        <b>{what}</b>
+        <span>{how}</span>
+      </li>
+    ))}
+  </ol>
+  <div class="other-talks">
+    <span aria-hidden="true">{talk.other}</span>
+    <div class="tabs tabs-small" role="group" aria-label={talk.books}>
+      {talks.map(([id, { title }]) => (
+        <button
+          type="button"
+          data-about-talk={id}
+          data-of={OPENS[id].thing}
+          aria-pressed={id === FIRST_ONE ? 'true' : 'false'}
+        >
+          {title}
+        </button>
+      ))}
+    </div>
+    <button type="button" class="talk-again" data-part="again" hidden>
+      {talk.again}
+    </button>
   </div>
-</AppWindow>
+</div>

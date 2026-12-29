@@ -1,0 +1,144 @@
+---
+import { getImage } from 'astro:assets';
+import antigravity from '../../../web/src/assets/antigravity.png';
+import { LINES } from '../site.ts';
+import type { Part } from '../text/en.ts';
+import { textIn } from '../text/index.ts';
+import AppIcon from './AppIcon.astro';
+import AppWindow from './AppWindow.astro';
+import Glyph from './Glyph.astro';
+import SetupHead from './SetupHead.astro';
+import SetupMark from './SetupMark.astro';
+import Thing from './Thing.astro';
+import '../styles/choose.css';
+
+/**
+ * The second step in the app (`apps/web/src/components/ai/ai-picker.tsx`), to go through: one is set
+ * up, somebody signs in, and it is the one that answers (`scripts/choose.ts`). Nothing is fetched. The
+ * page in the browser is only drawn, and nowhere is there anything to type.
+ */
+const { app, start } = textIn(Astro.currentLocale);
+const { ai } = start;
+interface Ai {
+  name: string;
+  big: string;
+  small: string;
+  says: string;
+  page?: Part;
+}
+const ais = Object.entries(ai.list) as [keyof typeof ai.list, Ai][];
+// What stands for Gemini in the app, so that people find it there.
+const icon = await getImage({ src: antigravity, width: 48, format: 'webp' });
+---
+
+<div class="choose" data-setup="choose">
+  <AppWindow>
+    <SetupHead />
+    <div class="setup-in choose-in">
+      <SetupMark isFull>
+        <Thing id="epub" place={0} />
+      </SetupMark>
+      <div>
+        <p class="app-asks" data-part="ask" data-done={app.whichToUse}>
+          {app.whichAi}
+        </p>
+        <div class="ask-rows">
+          {ais.map(([id, { name, page }]) => (
+            <div class="ask-row" {id} data-row={id}>
+              <div class="ask-line">
+                <button type="button" class="ask-pick" data-take={id}>
+                  {id === 'gemini' ? (
+                    <i class="glyph" style={`background-image:url(${icon.src})`} />
+                  ) : (
+                    <Glyph name={id} />
+                  )}
+                  <span>
+                    <b>{name}</b>
+                    <small
+                      role="status"
+                      data-part="says"
+                      data-setting={app.settingUp}
+                      data-sign-in={app.signIn}
+                    >
+                      {app.accounts[id]}
+                    </small>
+                  </span>
+                  <span class="ask-state" data-part="state" data-again={app.checkAgain}>
+                    {app.setUp}
+                  </span>
+                </button>
+                <button type="button" class="ask-stop" data-part="stop" hidden>
+                  {app.stop}
+                </button>
+                <span class="ask-model" data-part="model" hidden>
+                  {app.model}
+                  <AppIcon name="down" size={11} />
+                </span>
+              </div>
+              {page ? (
+                <div class="ask-more" data-part="more" aria-hidden="true" hidden>
+                  <u>{app.noPage}</u>
+                  <p class="ask-code">
+                    <span>{app.pasteCode}</span>
+                    <b>{app.submit}</b>
+                  </p>
+                </div>
+              ) : (
+                <div class="ask-more" data-part="more" hidden>
+                  <u data-only="windows">{app.howToInstall}</u>
+                  <div class="not-windows">
+                    <p>{app.noModel}</p>
+                    <code>{LINES.openCode}</code>
+                  </div>
+                </div>
+              )}
+            </div>
+          ))}
+        </div>
+        <button type="button" class="ask-on" data-part="go-on" hidden>
+          {app.goOn}
+        </button>
+      </div>
+    </div>
+  </AppWindow>
+  {ais.map(
+    ([id, { page }]) =>
+      page && (
+        <div class="browser" data-browser={id} hidden>
+          <p>
+            <b>{page[0]}</b>
+            {page[1]}
+          </p>
+          <button type="button" data-part="allow">
+            {ai.allow}
+          </button>
+        </div>
+      ),
+  )}
+
+  <ul class="needs">
+    {ais.map(([id, { name, big, small }]) => (
+      <li>
+        <button type="button" data-take={id} aria-pressed="false">
+          <span class="chosen-name">{name}</span>
+          <b>{big}</b>
+          <span>{small}</span>
+        </button>
+      </li>
+    ))}
+  </ul>
+  <div class="choose-says" aria-live="polite">
+    <p data-part="try">{ai.try}</p>
+    {ais.map(([id, { says }]) => (
+      <div data-note={id}>
+        <p set:html={says} />
+        {id === 'opencode' && (
+          <>
+            <p data-only="windows" set:html={ai.byHand} />
+            <p class="not-windows" set:html={ai.byItself} />
+          </>
+        )}
+      </div>
+    ))}
+  </div>
+</div>

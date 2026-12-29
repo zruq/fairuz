@@ -1,0 +1,17 @@
+---
+import { SYSTEM_NAMES, SYSTEMS } from '../site.ts';
+import { textIn } from '../text/index.ts';
+import Glyph from './Glyph.astro';
+
+/** Which system the files and the steps are for. `scripts/steps.ts` does the rest. */
+const { files } = textIn(Astro.currentLocale).start;
+---
+
+<div class="tabs" role="group" aria-label={files.systems}>
+  {SYSTEMS.map((system) => (
+    <a href={`#${system}`} data-system={system}>
+      <Glyph name={system} />
+      {SYSTEM_NAMES[system]}
+    </a>
+  ))}
+</div>

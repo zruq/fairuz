@@ -67,7 +67,7 @@
   line-height: 1.54;
 }
 .app-in {
-  container-type: inline-size;
+  container: app / inline-size;
   display: flex;
   height: 100%;
   flex-direction: column;
@@ -218,6 +218,7 @@
 
 /* Above the pages of a book, and one of them. */
 .app-tools {
+  container: tools / inline-size;
   display: flex;
   flex: none;
   align-items: center;
@@ -263,7 +264,7 @@
   margin-inline-start: 7px;
 }
 /* A narrow one keeps what it is searched with. */
-@container (max-width: 420px) {
+@container app (max-width: 420px) {
   .app-tools > .app-icon:nth-last-child(-n + 2) {
     display: none;
   }
@@ -275,8 +276,14 @@
   }
 }
 /* On the smallest phones, not all of it fits beside each other in every language. */
-@container (max-width: 345px) {
+@container app (max-width: 345px) {
   .app-of {
+    display: none;
+  }
+}
+/* French says more about how large the pages are, and has no room for both. */
+@container tools (max-width: 400px) {
+  .app-of:lang(fr) {
     display: none;
   }
 }

@@ -1,0 +1,14 @@
+---
+import { MARK_CUTS } from '@fairuz/brand';
+
+/** The small mark in the window of the app, beside what Fairuz says. */
+interface Props {
+  class?: string;
+}
+const { arc, nuqta } = MARK_CUTS.text;
+---
+
+<svg class={Astro.props.class} viewBox="0 0 24 24" aria-hidden="true">
+  <path fill="currentColor" d={arc}></path>
+  <polygon class="app-stone" points={nuqta}></polygon>
+</svg>

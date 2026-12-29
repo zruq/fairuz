@@ -1,0 +1,316 @@
+/* Which AI answers, with the rows of `ai-picker.css` in the app, and what each costs under it. */
+.choose {
+  position: relative;
+}
+.choose-in {
+  height: clamp(400px, 27.8vw, 510px);
+}
+.app-window .choose-in .app-asks {
+  margin-bottom: 14px;
+  color: #0d1518;
+  font-size: 1.3125rem;
+  font-weight: 600;
+  letter-spacing: calc(-0.02em * var(--tracking));
+  line-height: 1.25;
+}
+.ask-rows {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 7px;
+}
+/* A link to one of them shows the title of the part too. */
+.ask-row {
+  scroll-margin-top: 26rem;
+  border-radius: 18px;
+  background: var(--app-tint);
+  color: var(--app-chosen-words);
+  transition:
+    background-color 0.15s,
+    opacity 0.2s;
+}
+.choose:not([data-busy]) .ask-row:not([data-chosen]):hover {
+  background: var(--app-tint-over);
+}
+.ask-row[data-chosen] {
+  background: var(--app-chosen);
+}
+.choose[data-busy] .ask-row:not([data-chosen]) {
+  opacity: 0.45;
+}
+.ask-line {
+  display: flex;
+  align-items: center;
+}
+.app-window .ask-pick {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 13px;
+  min-width: 0;
+  padding: 9px 15px;
+  border-radius: 18px;
+}
+.choose[data-busy] .ask-pick {
+  cursor: default;
+}
+.ask-pick .glyph {
+  width: 22px;
+  height: 22px;
+  background: center / contain no-repeat;
+}
+[data-row='claude'] .glyph {
+  color: #d97757;
+}
+.ask-pick > span:not(.ask-state) {
+  flex: 1;
+  min-width: 0;
+}
+.ask-pick :is(b, small) {
+  display: block;
+}
+.ask-pick b {
+  font-size: 0.9375rem;
+  font-weight: 500;
+  line-height: 1.375rem;
+}
+.ask-pick small {
+  font-size: 0.8125rem;
+  line-height: 1.15rem;
+  opacity: 0.85;
+}
+.ask-pick time {
+  margin-inline-start: 0.5em;
+  font-variant-numeric: tabular-nums;
+}
+.ask-state {
+  flex: none;
+}
+.app-window .ask-stop {
+  margin-inline-end: 8px;
+  padding: 5px 10px;
+  border-radius: 10px;
+}
+.app-window .ask-stop:hover {
+  background: var(--app-tint);
+}
+.ask-model {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-inline-end: 12px;
+  padding: 4px 11px;
+  padding-inline-end: 9px;
+  border: 1px solid var(--app-edge);
+  border-radius: 9px;
+  background: #fff;
+  color: var(--app-900);
+}
+.ask-more {
+  padding-block-end: 11px;
+  padding-inline: 50px 13px;
+  animation: ask-appears 0.3s both;
+}
+@keyframes ask-appears {
+  from {
+    opacity: 0;
+  }
+}
+/* While another one is set up, there is nothing to do here. */
+.choose[data-busy] .ask-row:not([data-chosen]) .ask-more {
+  display: none;
+}
+.ask-more u {
+  text-underline-offset: 2px;
+}
+.ask-more code {
+  margin-top: 3px;
+  font-size: 0.75rem;
+}
+.ask-code {
+  display: flex;
+  gap: 8px;
+  margin-top: 6px;
+}
+.ask-code span {
+  overflow: hidden;
+  flex: 1;
+  min-width: 0;
+  padding: 3px 9px;
+  border: 1px solid var(--app-edge);
+  border-radius: 9px;
+  background: #fff;
+  color: var(--app-600);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ask-code b {
+  padding: 4px 9px;
+  border-radius: 9px;
+  background: var(--app-tint);
+  font-weight: 500;
+  opacity: 0.5;
+}
+.app-window .ask-on {
+  margin-top: 14px;
+  padding: 6px 14px;
+  border-radius: 11px;
+  background: var(--app-main);
+  color: #fff;
+  font-weight: 500;
+  animation: ask-appears 0.3s both;
+}
+.app-window .ask-on:hover {
+  background: var(--app-chosen-words);
+}
+
+/* The browser comes over the window, as it does then. It is nobody's own page. */
+.browser {
+  position: absolute;
+  z-index: 2;
+  top: calc(42px + clamp(400px, 27.8vw, 510px) + 20px);
+  inset-inline-start: -18px;
+  width: min(272px, 45%);
+  padding: 44px 20px 20px;
+  border-radius: 10px;
+  background:
+    linear-gradient(#fff 0 0) 50% 7px / 56% 12px no-repeat,
+    linear-gradient(#dfe3e6 0 0) 0 0 / 100% 26px no-repeat,
+    #fff;
+  box-shadow:
+    0 0 0 1px rgb(0 0 0 / 0.12),
+    0 18px 44px -10px rgb(0 0 0 / 0.55);
+  color: #1d2427;
+  font:
+    400 0.875rem/1.4 system-ui,
+    sans-serif;
+  text-align: center;
+  translate: 0 -100%;
+  animation: browser-opens 0.32s cubic-bezier(0.2, 0.9, 0.3, 1.1);
+}
+@keyframes browser-opens {
+  from {
+    opacity: 0;
+    translate: 0 calc(-100% + 26px);
+    scale: 0.94;
+  }
+}
+.browser p {
+  font-size: inherit;
+  line-height: inherit;
+}
+.browser b {
+  display: block;
+  margin-bottom: 2px;
+  font-size: 1rem;
+}
+.browser button {
+  margin-top: 13px;
+  padding: 7px 22px 8px;
+  border-radius: 99px;
+  background: #1d2427;
+  color: #fff;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+.browser button:hover {
+  background: #3a4549;
+}
+.browser button:focus-visible {
+  outline: 3px solid #017e99;
+  outline-offset: 3px;
+}
+
+/* What somebody has to have for it. The word that people look for is the large one. */
+.needs {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 1.2rem 1.1rem;
+  margin-top: 2rem;
+}
+.needs button {
+  display: flex;
+  width: 100%;
+  height: 100%;
+  flex-direction: column;
+  align-items: flex-start;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+.needs .chosen-name {
+  margin-inline-start: -0.45em;
+}
+.needs b,
+.moments b {
+  font-family: var(--font-display);
+  font-weight: 800;
+  line-height: calc(1 * var(--leading));
+}
+.needs b {
+  margin-top: 0.3rem;
+  font-size: clamp(1.75rem, 2.4vw, 2.75rem);
+}
+:is(.needs, .moments) span:not(.chosen-name) {
+  font-size: 1rem;
+  line-height: calc(1.4 * var(--leading));
+}
+.needs button:hover b {
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.12em;
+}
+/* From the first one on, what is under it stays where it is. Before that, the room would be empty. */
+.choose-says {
+  margin-top: 1.7rem;
+}
+.choose-says:has([data-shown]) {
+  min-height: calc(1.125rem * 1.5 * 4 * var(--leading));
+}
+.choose-says:lang(ar):has([data-shown]) {
+  min-height: calc(1.125rem * 1.5 * 3 * var(--leading));
+}
+.choose-says p {
+  max-width: 35em;
+  font-size: 1.125rem;
+  line-height: calc(1.5 * var(--leading));
+}
+.choose-says p + p {
+  margin-top: 0.7em;
+}
+
+@media (min-width: 1800px) {
+  .choose-says p {
+    font-size: 1.25rem;
+  }
+}
+@media (max-width: 640px) {
+  .choose-in {
+    height: auto;
+    min-height: 476px;
+  }
+  .browser {
+    top: 26px;
+    inset-inline: 0;
+    width: 250px;
+    margin-inline: auto;
+    translate: none;
+    animation: ask-appears 0.3s both;
+  }
+  .ask-more {
+    padding-inline: 15px 13px;
+  }
+  .needs {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .browser,
+  .ask-more,
+  .app-window .ask-on {
+    animation: none;
+  }
+}

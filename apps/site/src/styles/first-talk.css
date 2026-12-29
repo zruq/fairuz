@@ -1,26 +1,41 @@
-/* The first talk, as it looks in the app (`onboarding.css` and `chat/replies.css` there). */
-
-.talk-books {
-  margin-bottom: 16px;
+/* The first talk, as it looks in the app (`onboarding.css` and `chat/replies.css` there), and the project
+   that opens at its end. */
+.first-talk .app-window {
+  height: clamp(442px, 30.7vw, 552px);
 }
-.talk-panel {
+.talk-setup {
   display: flex;
+  height: 100%;
   flex-direction: column;
-  height: 560px;
-  padding: 24px 32px;
+}
+.talk-in {
+  flex: 1;
+  min-height: 0;
+  padding-inline-end: 0;
+}
+/* It scrolls when the talk is longer than the window. What went by at the top fades out. */
+.talk-scroll {
+  align-self: stretch;
+  display: flex;
+  min-height: 0;
+  flex-direction: column;
   overflow-y: auto;
-  background: #fff;
-  scrollbar-width: thin;
+  padding-block: 18px 12px;
+  padding-inline-end: 20px;
+  scrollbar-width: none;
+}
+.talk-scroll[data-cut] {
+  mask-image: linear-gradient(transparent, #000 20px);
 }
 /* In the middle, but never out of reach at the top. */
 .talk {
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: 9px;
   margin-block: auto;
   color: #273336;
   font-size: 0.9375rem;
-  line-height: 1.6;
+  line-height: 1.55;
 }
 .talk-goes {
   display: contents;
@@ -36,7 +51,7 @@
 }
 .talk-turn {
   position: relative;
-  padding-inline-start: 30px;
+  padding-inline-start: 27px;
 }
 .talk-turn > svg {
   position: absolute;
@@ -59,7 +74,7 @@
   flex-direction: column;
   align-items: start;
   gap: 7px;
-  padding-inline-start: 30px;
+  padding-inline-start: 27px;
 }
 .app-window .talk-replies button {
   max-width: 92%;
@@ -99,7 +114,7 @@
 }
 .app-window .talk-said:dir(rtl) {
   align-self: start;
-  margin-inline-start: 30px;
+  margin-inline-start: 27px;
 }
 .talk-turn dl {
   display: grid;
@@ -123,24 +138,265 @@
   font-size: 1.0625rem;
   font-weight: 600;
 }
-.app-window .talk-over {
-  padding-inline-start: 30px;
+.app-window .talk-thinks p {
+  color: var(--app-500);
+}
+/* What is written stands on lines, which say that it can be changed. */
+.talk-turn dd {
+  border-bottom: 1px solid var(--app-300);
+}
+.talk-turn .talk-purpose {
+  padding-top: 3px;
+  font-family: var(--font-text);
+  font-size: 0.9375rem;
+}
+.talk-own {
+  padding: 7px 14px;
+  border-radius: 18px;
+  box-shadow: inset 0 0 0 1px var(--app-edge);
   color: var(--app-600);
 }
-.app-window .talk-over button {
-  color: #035366;
-  text-decoration: underline;
-  text-underline-offset: 3px;
+
+.opened {
+  display: flex;
+  height: 100%;
+  flex-direction: column;
+  animation: opened-in 0.5s both;
+}
+@keyframes opened-in {
+  from {
+    opacity: 0;
+  }
+}
+.opened-panes {
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+  flex: 1;
+  min-height: 0;
+}
+.opened-book {
+  /* The toolbar has as much room as this, not as the window. */
+  container: app / inline-size;
+  display: flex;
+  min-height: 0;
+  flex-direction: column;
+}
+/* What to look out for in this part, and how many there are. */
+.opened-look {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 9px;
+  height: 40px;
+  padding-inline: 13px 9px;
+  border-top: 1px solid var(--app-200);
+  background: #fff;
+  color: #0d1518;
+}
+.opened-look svg {
+  flex: none;
+  width: 17px;
+  height: 17px;
+}
+.opened-look b {
+  overflow: hidden;
+  flex: 1;
+  font-weight: 500;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.opened-parts {
+  display: flex;
+  gap: 5px;
+}
+.opened-parts i {
+  width: 6px;
+  height: 6px;
+  border: 1px solid var(--app-edge);
+  rotate: 32deg;
+}
+.opened-parts i:first-child {
+  border: 0;
+  background: var(--app-stone);
+  scale: 1.3;
+}
+.opened-next {
+  padding: 4px 11px 5px;
+  border-radius: 9px;
+  background: var(--app-tint);
+  color: var(--app-chosen-words);
+  font-weight: 500;
+}
+/* The question comes first where there is not much room. */
+@container app (max-width: 375px) {
+  .opened-look {
+    gap: 7px;
+  }
+  .opened-parts {
+    display: none;
+  }
+}
+@container app (max-width: 335px) {
+  .opened-next {
+    display: none;
+  }
+}
+.opened-page {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+  padding: 14px 14px 0;
+  background: var(--app-200);
+}
+.opened-place {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+  flex-direction: column;
+}
+/* An e-book is text. */
+.opened-page.opened-text {
+  padding: 22px 26px 0;
+  background: #fff;
+  color: var(--app-900);
+  font: 400 0.9375rem/1.6 var(--font-text-latin);
+}
+.opened-title {
+  font:
+    600 1.1875rem/1.3 Onest,
+    sans-serif;
+}
+.app-window .opened-about {
+  margin: 4px 0 14px;
+  color: var(--app-600);
+  font-style: italic;
+}
+.opened-text p + p {
+  margin-top: 0.6em;
+}
+/* What it made. */
+.app-window .opened-made {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 0 8px;
+  margin-top: 10px;
+  color: #03667c;
+}
+.opened-made .app-icon {
+  margin-top: 3px;
+}
+.opened-made b {
+  color: var(--app-900);
+  font-weight: 600;
+}
+.opened-made span {
+  grid-column: 2;
+  color: var(--app-500);
+  font-size: 0.75rem;
+}
+.opened-page img {
+  height: auto;
+  box-shadow: 0 1px 3px rgb(0 0 0 / 0.18);
+}
+.opened-chat {
+  display: flex;
+  min-height: 0;
+  flex-direction: column;
+  padding: 16px 14px 12px;
+  border-top: 1px solid var(--app-200);
+  border-inline-start: 1px solid var(--app-200);
+  background: #fff;
+  font-size: 0.875rem;
+  line-height: 1.55;
+}
+.opened-chat .app-reply {
+  animation: opened-in 0.4s 0.7s both;
+}
+.opened-box {
+  margin-top: auto;
+  padding: 10px 12px 30px;
+  border-radius: 12px;
+  box-shadow: inset 0 0 0 1px var(--app-edge);
+  color: var(--app-600);
 }
 
-@media (max-width: 760px) {
-  .talk-panel {
-    height: 620px;
-    padding: 18px 16px;
+/* The three moments, and which of them it is. */
+.moments {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1.2rem 1.6rem;
+  margin-top: 2rem;
+  list-style: none;
+}
+.moments li {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+.moments b {
+  margin-inline-start: -0.22em;
+  padding: 0.2em 0.22em 0.02em;
+  font-size: clamp(1.625rem, 2.2vw, 2.5rem);
+}
+.moments [aria-current] b {
+  background: var(--ink);
+  color: var(--wall);
+}
+.moments span {
+  margin-top: 0.35rem;
+}
+.other-talks {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.7rem 1rem;
+  margin-top: 1.9rem;
+  font-size: 1.0625rem;
+}
+.talk-again {
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-decoration: underline;
+  text-underline-offset: 0.18em;
+  cursor: pointer;
+}
+
+@media (max-width: 640px) {
+  .first-talk .app-window {
+    height: 600px;
+  }
+  .talk-in {
+    padding: 10px 0 0;
+  }
+  .talk-in > .ring {
+    width: 92px;
+    margin-bottom: 0;
+  }
+  .talk-scroll {
+    flex: 1;
+    padding: 6px 14px 16px;
+  }
+  /* The chat goes under the page, and the question over that needs all the room there is. */
+  .opened-panes {
+    grid-template: minmax(0, 1fr) minmax(0, 1.05fr) / minmax(0, 1fr);
+  }
+  .opened-chat {
+    border-inline-start: 0;
+  }
+  .opened-parts {
+    display: none;
+  }
+  .moments {
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .talk-goes > * {
+  .talk-goes > *,
+  .opened,
+  .opened-chat .app-reply {
     animation: none;
   }
 }

@@ -121,8 +121,10 @@ const [shown, touchIcon] = await Promise.all([
     <script>
       import { start } from '../scripts/marks.ts';
       import { menus } from '../scripts/menus.ts';
+      import { sends } from '../scripts/send.ts';
       start();
       menus();
+      sends();
     </script>
   </body>
 </html>

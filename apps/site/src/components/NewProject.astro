@@ -1,26 +1,13 @@
 ---
-import { MARK_CUTS } from '@fairuz/brand';
 import { textIn } from '../text/index.ts';
 import AppWindow from './AppWindow.astro';
 
-/** The first thing one sees in the app. Only drawn. */
-interface Props {
-  /** With the logo that takes the files, as large as it is there. */
-  hasMark?: boolean;
-}
-const { hasMark = false } = Astro.props;
+/** A project with nothing in it yet, as the app shows it. Only drawn. */
 const { app } = textIn(Astro.currentLocale);
-const { arc, nuqta } = MARK_CUTS.display;
 ---
 
 <AppWindow title={app.newProject}>
   <div class="new-project">
-    {hasMark && (
-      <svg class="new-mark" viewBox="0 0 24 24" aria-hidden="true">
-        <path fill="currentColor" d={arc}></path>
-        <polygon class="app-stone" points={nuqta}></polygon>
-      </svg>
-    )}
     <p class="app-asks">{app.drop}</p>
     <p class="new-keys">
       <span>{app.chooseFiles}</span>

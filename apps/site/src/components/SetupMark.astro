@@ -1,0 +1,30 @@
+---
+import { MARK_CUTS } from '@fairuz/brand';
+import '../styles/setup.css';
+
+/**
+ * The large mark of the first steps in the app (`onboarding/ring.tsx`). What somebody gives it lies
+ * under the arc, and then the stone makes way. In the slot is what lies there from the start.
+ */
+interface Props {
+  isFull?: boolean;
+}
+const { isFull = false } = Astro.props;
+const { arc, nuqta } = MARK_CUTS.display;
+---
+
+<div class="ring" data-part="ring" data-full={isFull ? '' : undefined} aria-hidden="true">
+  <svg viewBox="0 0 24 24">
+    <path class="ring-arc" d={arc}></path>
+  </svg>
+  <div class="ring-held" data-part="held">
+    <slot />
+  </div>
+  <svg viewBox="0 0 24 24">
+    <g class="ring-look">
+      <g class="ring-size">
+        <polygon points={nuqta}></polygon>
+      </g>
+    </g>
+  </svg>
+</div>

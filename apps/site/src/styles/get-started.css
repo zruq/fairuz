@@ -1,485 +1,468 @@
-/* The page to get started: a room for each step, in the order in which the app asks. */
+/* The page to get started, with `guide.css`. One side of it stays, with the files and the parts, and the four parts go
+   by beside it, each in a room of its own, in the order in which the app asks. */
 
 .start {
-  --tall: max(100svh, 640px);
   /* How large the headline is, by its longest line in that language. */
   --headline: 1;
-  /* Between the two halves of a room, and around all of it. */
-  --between: clamp(40px, 6vw, 120px);
-  --around: clamp(64px, 6.4vw, 120px);
+  --tall: max(100svh, 600px);
 }
 .start:lang(fr) {
-  --headline: 0.86;
+  --headline: 0.84;
 }
-.start :is(h1, h2) {
-  margin-inline-start: -0.04em;
+.start:lang(ar) {
+  /* Its letters go up high, and would touch the logo. */
+  --headline: 0.8;
 }
-/* As on the first page: the blank before large letters, so that they stand at the edge of the text. */
-.start:lang(ar) h1 {
-  margin-inline-start: -0.055em;
-}
-.start:lang(ar) h2 {
-  margin-inline-start: -0.035em;
-}
-.start :is(h3, h4, strong) {
-  font-family: var(--font-display);
-  font-weight: 800;
-}
-.start :is(h3, h4) {
-  font-size: 1.4375rem;
-  line-height: calc(1.15 * var(--leading));
-}
-.start :is(p, li) > strong {
-  font-size: 1.08em;
-  /* Its lines are higher, and would push the others apart. */
-  line-height: 0;
-}
-/* A line to type is the same way round in every language. */
-.start code {
-  /* It moves to the next line in one piece, and only breaks where it is wider than that. */
-  display: inline-block;
-  max-width: 100%;
-  direction: ltr;
-  unicode-bidi: isolate;
-  font-family: ui-monospace, monospace;
-  font-size: 0.85em;
-  overflow-wrap: anywhere;
-}
-
-/* Which system it is about stands on the root, see `get-started.astro`. Without script all three are
-   there, each under its name. */
-:root[data-about='windows'] .start [data-only]:not([data-only='windows']),
-:root[data-about='mac'] .start [data-only]:not([data-only='mac']),
-:root[data-about='linux'] .start [data-only]:not([data-only='linux']),
-:root[data-about] .ai-answer:not([data-chosen]),
-:root:not([data-about]) :is(.practice, .talk-books) {
-  display: none;
-}
-:root[data-about] .system-name {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-}
-:root:not([data-about]) :is(.system + .system, .ai-answer + .ai-answer) {
-  margin-top: 3rem;
-}
-.system-name {
-  margin-bottom: 1.2rem;
-}
-
-/* One of several, in a row. */
-.tabs {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 2px;
-}
-.tabs > * {
-  display: flex;
-  align-items: center;
-  gap: 0.5em;
-  padding: 0.62em 0.95em 0.5em;
-  background: color-mix(in srgb, var(--ink) 12%, transparent);
-  color: inherit;
-  font-family: var(--font-display);
-  font-weight: 800;
-  font-size: 1.1875rem;
-  line-height: 1;
-  text-decoration: none;
-  cursor: pointer;
-}
-.tabs > :hover {
-  background: color-mix(in srgb, var(--ink) 20%, transparent);
-}
-.tabs > [aria-pressed='true'],
-:root[data-about='windows'] .tabs [data-system='windows'],
-:root[data-about='mac'] .tabs [data-system='mac'],
-:root[data-about='linux'] .tabs [data-system='linux'] {
-  background: var(--ink);
-  color: var(--wall);
-}
-.start :is(.tabs, .talk-over, .screen) > button:focus-visible,
-.start .practice button:focus-visible {
+.start :is(.tabs, .practice, .desk, .needs, .other-talks) button:focus-visible {
   outline: 3px solid currentColor;
   outline-offset: 3px;
 }
-.tabs .glyph {
-  margin-top: -0.14em;
-}
 
-/* What to do, one thing after the other */
-.way + .way {
+/* Which file for Linux it is about stands on the root too, see `get-started.astro`. */
+:root[data-about='windows'] .not-windows,
+:root[data-way='deb'] [data-way-of]:not([data-way-of='deb']),
+:root[data-way='appImage'] [data-way-of]:not([data-way-of='appImage']),
+:root[data-about] .way-name,
+:root[data-about] [data-note]:not([data-shown]),
+:root:not([data-about]) :is(.practice, .tabs-small, .other-talks),
+[data-with] {
+  display: none;
+}
+.way-name {
+  margin-bottom: 1.2rem;
+}
+:root:not([data-about]) .way + .way {
   margin-top: 2.4rem;
 }
-.way > :is(h3, h4) {
-  margin-bottom: 1.1rem;
-  font-size: 1.6875rem;
-}
-.start :is(.notes, .book .words) p {
-  margin-top: 0.3rem;
-  font-size: 1.125rem;
-  line-height: calc(1.5 * var(--leading));
-}
-/* The front. The painting is as high as the room, and what does not fit of it runs off at the right. */
-.front {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) min(58vw, var(--tall) * 1.12);
-  min-height: var(--tall);
-}
-.front-words {
-  display: flex;
-  flex-direction: column;
-  padding: clamp(18px, 3vh, 32px) 28px 36px;
-  padding-inline-start: var(--pad);
-}
-.front-words .words {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-}
-.front h1 {
-  max-width: 4.5em;
-  font-size: calc(min(11vw, 13.5rem) * var(--headline));
-}
-.front .lead {
-  max-width: 19em;
-  margin-top: 1.3em;
-  font-size: clamp(1.25rem, 1.5vw, 1.75rem);
-  line-height: calc(1.38 * var(--leading));
-  text-wrap: balance;
-}
-.front :is(.get, .begun) {
-  margin-top: 1.7rem;
-}
-.begun p {
-  max-width: 26em;
-  margin-top: 1rem;
-  font-size: 1.0625rem;
-}
-:root:not([data-begun]) .begun,
-:root[data-begun] .front .get,
-:root[data-begun='windows'] [data-with='mac'],
-:root[data-begun='mac'] [data-with='windows'] {
-  display: none;
-}
-.front :is(.painting, .wall-space, picture, img) {
-  min-width: 0;
-  height: 100%;
-}
-.front .painting {
-  grid-template-rows: 100%;
-  /* As high as the room. By itself, one that is nearly square would be higher, and hang over. */
-  contain: size;
-}
-.front img {
-  object-fit: cover;
-  object-position: left;
-}
-
-/* What stays in sight while the words beside it go by. */
-.stays {
-  position: sticky;
-  top: max(24px, 50svh - 300px);
-  align-self: start;
-  min-width: 0;
-}
-
-/* First */
-.install {
-  --wall: #cbbfe3;
-  --ink: #2a1a3a;
-
-  padding: var(--around) var(--pad) clamp(56px, 6vw, 104px);
-}
-.install-title {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1.4rem 3rem;
-}
-.beside-steps,
-.notes {
-  display: grid;
-  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
-  gap: 1.6rem var(--between);
-  margin-top: clamp(36px, 4vw, 72px);
-}
-/* Somebody who comes for one system sees the title over it too. */
-.system {
-  scroll-margin-top: 13rem;
-}
-
-/* Then */
-.book {
-  --wall: #e8704a;
-  --ink: #2c0f10;
-
-  display: grid;
-  grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
-  gap: 40px var(--between);
-  align-items: center;
-  padding: var(--around) var(--pad);
-}
-.book h2 {
-  margin-bottom: 1.9rem;
-}
-.book .words > div + div {
-  margin-top: 1.5rem;
-}
-.new-project {
-  display: grid;
-  justify-items: center;
-  align-content: center;
-  gap: 20px;
-  min-height: 250px;
-  padding: 30px 20px;
-  border-top: 1px solid var(--app-200);
-  background: #fff;
-  text-align: center;
-}
-.book .new-project {
-  min-height: clamp(400px, 34vw, 640px);
-}
-.new-mark {
-  width: clamp(120px, 15vw, 250px);
-  margin-bottom: 18px;
-  overflow: visible;
-  color: #0d1518;
-}
-.app-window .app-asks {
-  color: #0d1518;
-  font-size: 1.5rem;
-  font-weight: 600;
-  letter-spacing: calc(-0.02em * var(--tracking));
-  line-height: 1.25;
-  text-wrap: balance;
-}
-.app-window .new-keys {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 8px;
-}
-.new-keys span {
-  padding: 6px 14px;
-  border-radius: 11px;
-  font-weight: 500;
-}
-.new-keys span:first-child {
-  background: var(--app-main);
-  color: #fff;
-}
-
-/* Now */
-.ai {
-  --wall: #2c4a37;
-  --ink: #f6e9b4;
-
-  display: grid;
-  grid-template: 'picker words' auto 'picker answers' 1fr / minmax(0, 5fr) minmax(0, 7fr);
-  gap: 0 var(--between);
-  padding: var(--around) var(--pad);
-}
-.ai .stays {
-  grid-area: picker;
-}
-.ai-answers {
-  grid-area: answers;
-  margin-top: 2rem;
-}
-.ai-answer {
-  scroll-margin-top: 2rem;
-}
-.ai-answer h3 {
-  margin-bottom: 0.4rem;
-  font-size: 2rem;
-}
-/* Two ways stand beside each other. */
-.ai-ways {
-  display: flex;
-  gap: 2rem clamp(28px, 3vw, 56px);
-  margin-top: 1.5rem;
-}
-.ai-ways .way {
-  flex: 1;
-  margin-top: 0;
-}
-.ai-answers > p {
-  margin-top: 1.7rem;
-}
-.ai-none {
-  display: block;
-  width: fit-content;
-  margin: 1.4rem auto 0;
-}
-.picker {
-  display: grid;
-  gap: 8px;
-  padding: 28px 30px 32px;
-  background: #fff;
-}
-.picker .app-asks {
-  margin-bottom: 12px;
-}
-.picker-ai {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  padding: 11px 16px;
-  border-radius: 18px;
-  background: var(--app-tint);
-  color: var(--app-chosen-words);
-  text-decoration: none;
-  transition: background-color 0.15s;
-}
-.picker-ai:hover {
-  background: var(--app-tint-over);
-}
-.picker-ai[aria-current] {
-  background: var(--app-chosen);
-}
-.picker-ai .glyph {
-  width: 22px;
-  height: 22px;
-}
-.picker-name {
-  flex: 1;
-  min-width: 0;
-}
-.picker-name > * {
-  display: block;
-  font-size: 0.8125rem;
-  line-height: 1.2rem;
-}
-.picker-name b {
-  font-size: 0.9375rem;
-  font-weight: 500;
-  line-height: 1.375rem;
-}
-.picker-name small {
-  opacity: 0.85;
-}
-.picker-ready {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-}
-.picker-ai:not([data-state='ready']) .picker-ready,
-.picker-ai[data-state] .picker-new {
-  display: none;
-}
-
-/* Last */
-.talks {
-  --wall: #22315f;
-  --ink: #f6ead2;
-
-  display: grid;
-  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
-  gap: 40px var(--between);
-  align-items: center;
-  padding: var(--around) var(--pad);
-}
-.talks .way {
-  margin-top: 1.9rem;
-}
-.talks-window {
-  min-width: 0;
-}
-
-/* The end */
-.stuck {
-  padding: clamp(56px, 6vw, 104px) var(--pad) 0;
-}
-.stuck p {
+:root:not([data-about]) [data-note] {
   margin-top: 0.8em;
 }
-.start > .foot {
-  padding-inline: var(--pad);
+.tabs.tabs-small > * {
+  font-size: 1.0625rem;
 }
 
-@media (min-width: 1800px) {
-  .start :is(.notes, .book .words) p {
-    font-size: 1.25rem;
-  }
-  .start :is(h3, h4) {
-    font-size: 1.625rem;
-  }
-  .way > :is(h3, h4) {
-    font-size: 1.875rem;
-  }
-  .ai-answer > h3 {
-    font-size: 2.25rem;
-  }
-  /* As large beside the words as on a smaller screen. */
-  .screen > div,
-  .start :is(.ai, .talks) .app-window {
-    zoom: 1.2;
-  }
+/* The files, as buttons */
+.files {
+  display: flex;
+  gap: 2px;
+}
+.file {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-width: 0;
+  padding: 0.6rem 0.9rem 0.55rem;
+  background: var(--ink);
+  color: var(--wall);
+  text-decoration: none;
+}
+.file:hover {
+  background: color-mix(in srgb, var(--ink) 86%, var(--wall));
+}
+.file > span {
+  min-width: 0;
+}
+.file :is(b, small) {
+  display: block;
+}
+.file b {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 1.1875rem;
+  line-height: calc(1.1 * var(--leading));
+}
+.file small {
+  font-size: 0.875rem;
+  line-height: calc(1.35 * var(--leading));
+}
+.file .glyph {
+  width: 1.3rem;
+  height: 1.3rem;
+  margin-top: -0.15rem;
+}
+.file-comes {
+  flex: none;
+  width: 1.25rem;
+  height: 1.25rem;
+  margin-inline-start: auto;
+}
+.steps .file {
+  flex: auto;
+}
+.steps .files {
+  width: fit-content;
+  max-width: 100%;
+  margin-top: 0.8rem;
 }
 
-/* The button stays in one line, in every language. On a phone `base.css` sees to that. */
-@media (min-width: 980px) and (max-width: 1240px) {
-  .front .get-row .button {
-    font-size: min(1.5rem, 1.95vw);
+/* An English name in brackets stays in one piece, or its brackets stand the wrong way round. */
+.steps bdi {
+  white-space: nowrap;
+}
+
+/* No step, but what somebody may ask at one. */
+.aside {
+  padding: 0.95rem 1.1rem 1rem;
+  background: color-mix(in srgb, var(--ink) 9%, transparent);
+}
+.start .aside h3 {
+  font-size: 1.1875rem;
+}
+.start .aside p {
+  margin-top: 0.15rem;
+  font-size: 1rem;
+  line-height: calc(1.5 * var(--leading));
+}
+@media (min-width: 481px) {
+  .steps .file b {
     white-space: nowrap;
   }
 }
+.steps .aside {
+  margin-top: 0.9rem;
+}
 
-/* One under the other */
+/* The side that stays, and what goes by */
+.start main {
+  display: grid;
+  grid-template-columns: minmax(0, 42fr) minmax(0, 58fr);
+  /* Not `clip`, or the side would not stay. */
+  overflow: visible;
+}
+.side {
+  position: sticky;
+  top: 0;
+  align-self: start;
+  display: flex;
+  flex-direction: column;
+  height: var(--tall);
+  padding: clamp(18px, 3vh, 32px) clamp(28px, 3vw, 56px) clamp(24px, 4svh, 44px);
+  padding-inline-start: var(--pad);
+}
+.side-in {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+.side-title {
+  margin-block: auto;
+  padding-block: 1.2rem;
+}
+.side h1 {
+  font-size: calc(min(8.6vw, 17svh, 11.5rem) * var(--headline));
+}
+.side .lead {
+  max-width: 19em;
+  margin-top: 0.8em;
+  font-size: clamp(1.1875rem, 1.45vw, 1.75rem);
+  line-height: calc(1.38 * var(--leading));
+  text-wrap: balance;
+}
+/* The tabs and the buttons are one block: the tab that is open goes on in them. */
+.side-files .tabs > * {
+  flex: 1;
+  justify-content: center;
+  padding: 0.75em 0.5em 0.62em;
+  font-size: 1.125rem;
+}
+.side-files .file {
+  min-height: 4.6rem;
+  padding: 0.8rem 1.1rem 0.7rem;
+}
+.side-files .file b {
+  font-size: 1.375rem;
+}
+.side-files .file small {
+  font-size: 0.9375rem;
+}
+.side-files p {
+  min-height: calc(3em * var(--leading));
+  margin-top: 0.7rem;
+  font-size: 1rem;
+  line-height: calc(1.5 * var(--leading));
+  text-wrap: pretty;
+}
+/* Once a file was pressed or came with the page, that is said in place of what it needs. */
+:root[data-begun='windows'] [data-with='windows'],
+:root[data-begun='mac'] [data-with='mac'],
+:root[data-begun='macIntel'] [data-with='macIntel'],
+:root[data-begun='deb'] [data-with='deb'],
+:root[data-begun='appImage'] [data-with='appImage'] {
+  display: block;
+}
+:root[data-begun='windows'] [data-only='windows'] > .side-needs,
+:root[data-begun^='mac'] [data-only='mac'] > .side-needs,
+:root:is([data-begun='deb'], [data-begun='appImage']) [data-only='linux'] > .side-needs {
+  display: none;
+}
+/* Fairuz does not run on a phone, so there the link is sent on. */
+:root[data-system='phone'] .side-files,
+:root:not([data-system='phone']) .side-send {
+  display: none;
+}
+.side-send {
+  width: fit-content;
+}
+/* The four parts. The stone of the logo lies beside the one that somebody is at. */
+.side-parts {
+  display: grid;
+  gap: 0;
+  margin-top: clamp(0.4rem, 1.6svh, 1.2rem);
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 1.1875rem;
+  line-height: 1.2;
+}
+.side-parts a {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  padding-block: clamp(0.18rem, 0.55svh, 0.36rem);
+  text-decoration: none;
+}
+.side-parts a:hover span {
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+}
+.side-parts i {
+  flex: none;
+  width: 0.72rem;
+  height: 0.72rem;
+  margin: 0 0.18rem;
+  background: var(--ink);
+  opacity: 0.24;
+  rotate: 32deg;
+  transition:
+    background-color 0.3s,
+    opacity 0.3s,
+    scale 0.3s;
+}
+.side-parts [data-done] i {
+  opacity: 1;
+}
+.side-parts [aria-current] i {
+  background: #017e99;
+  opacity: 1;
+  scale: 1.45;
+}
+
+.goes {
+  min-width: 0;
+}
+.goes .painting,
+.goes .painting :is(.wall-space, picture, img) {
+  min-width: 0;
+  height: var(--tall);
+}
+.goes .painting {
+  grid-template-rows: 100%;
+  /* As high as the screen. By itself, one that is nearly square would be higher. */
+  contain: size;
+}
+.goes .painting img {
+  object-fit: cover;
+  object-position: left;
+}
+.part {
+  padding: clamp(56px, 5.6vw, 104px) clamp(28px, 5vw, 96px) clamp(60px, 6vw, 112px);
+}
+.part > * {
+  max-width: 44rem;
+}
+.part h2 {
+  margin-bottom: 1.8rem;
+  font-size: clamp(2.5rem, 4.6vw, 5.6rem);
+}
+.part > .lead {
+  margin-bottom: 1.7rem;
+}
+.install {
+  --wall: #cbbfe3;
+  --ink: #2a1a3a;
+}
+.book {
+  --wall: #e8704a;
+  --ink: #2c0f10;
+}
+.ai {
+  --wall: #2c4a37;
+  --ink: #f6e9b4;
+}
+.talks {
+  --wall: #22315f;
+  --ink: #f6ead2;
+}
+.system > .tabs {
+  margin-bottom: 1.6rem;
+}
+.install .steps p {
+  max-width: 35em;
+}
+.install .practice {
+  margin-top: 1.2rem;
+}
+.asides {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 2px;
+  margin-top: 1.9rem;
+}
+.talks > .aside {
+  margin-top: 1.7rem;
+}
+
+/* The end, in the two colors of the side the other way round, so that nobody takes it for a part. */
+.last-room {
+  --wall: #2b1b12;
+  --ink: #f1ca4e;
+
+  padding: clamp(56px, 6vw, 104px) var(--pad) 0;
+}
+.last-parts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 2.5rem clamp(40px, 6vw, 120px);
+}
+.last-room h2 {
+  font-size: clamp(2rem, 3.4vw, 4rem);
+}
+.last-room section p {
+  margin-top: 0.8em;
+}
+
+/* What somebody picked, under each of the windows: its name turns into a tab. */
+.chosen-name {
+  display: block;
+  width: fit-content;
+  padding: 0.32em 0.45em 0.14em;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 1.0625rem;
+  line-height: 1.1;
+  white-space: nowrap;
+}
+.start [aria-pressed='true'] > .chosen-name {
+  background: var(--ink);
+  color: var(--wall);
+}
+
+@media (min-width: 1800px) {
+  .part > * {
+    max-width: 54rem;
+  }
+  .start .aside h3 {
+    font-size: 1.375rem;
+  }
+  .start .aside p,
+  .side-files p {
+    font-size: 1.125rem;
+  }
+}
+/* A low screen, as many laptops have. */
+@media (min-width: 980px) and (max-height: 760px) {
+  .side h1 {
+    font-size: calc(min(7.4vw, 15svh) * var(--headline));
+  }
+  .side .lead {
+    margin-top: 0.6em;
+    font-size: 1.125rem;
+  }
+  .side-title {
+    padding-block: 0.6rem;
+  }
+  .side-files .file {
+    min-height: 4rem;
+  }
+  .side-parts {
+    grid: repeat(2, auto) / auto-flow max-content;
+    gap: 0 min(2rem, 1.6vw);
+    /* In the longest language, all four have to fit beside each other. */
+    font-size: min(1.0625rem, 1.17vw);
+  }
+  .side-parts a {
+    gap: 0.55em;
+  }
+}
+
+/* One under the other. The parts stay at the top, with the name of the one that somebody is at. */
 @media (max-width: 979px), (max-aspect-ratio: 23/20) {
-  .front {
-    display: flex;
-    flex-direction: column;
+  .start:lang(ar) {
+    --headline: 1;
+  }
+  .start main {
+    display: block;
+  }
+  /* The parts are to stay when it has gone by, so it has no box of its own. */
+  .side {
+    display: contents;
+  }
+  .side-in {
+    display: block;
+    padding: 18px var(--pad) 28px;
+    background: var(--wall);
+    color: var(--ink);
+  }
+  .side-title {
+    padding-block: clamp(24px, 6vw, 48px) 1.6rem;
+  }
+  .side h1 {
+    font-size: calc(min(15vw, 9rem) * var(--headline));
+  }
+  .side-files p {
     min-height: 0;
   }
-  .front-words {
-    padding: 18px var(--pad) 28px;
+  .goes .painting,
+  .goes .painting :is(.wall-space, picture, img) {
+    height: 58vw;
   }
-  .front-words .words {
-    display: block;
-    padding-top: clamp(28px, 8vw, 60px);
-  }
-  .front h1 {
-    max-width: none;
-    font-size: calc(min(17vw, 9rem) * var(--headline));
-  }
-  .front .painting {
-    height: 91vw;
-  }
-  .beside-steps,
-  .book,
-  .ai,
-  .talks {
+  .side-parts {
+    position: sticky;
+    z-index: 4;
+    top: 0;
     display: flex;
-    flex-direction: column;
-    align-items: stretch;
+    align-items: center;
+    gap: 0.35rem;
+    margin: 0;
+    padding: 0.7rem var(--pad) 0.6rem;
+    background: var(--wall);
+    color: var(--ink);
+    font-size: 1.125rem;
   }
-  .stays {
-    position: static;
-    align-self: stretch;
+  .side-parts a {
+    padding: 0.25rem 0.1rem;
+    gap: 0.6rem;
   }
-  .book .words {
-    order: -1;
+  .side-parts a:not([aria-current]) span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
   }
-  .ai {
-    gap: 28px;
+  .side-parts [aria-current] {
+    margin-inline-end: 0.5rem;
   }
-  .ai-answers {
-    margin-top: 0;
+  :root:not([data-on-way]) .side-parts {
+    display: none;
+  }
+  .part {
+    padding-inline: var(--pad);
+    scroll-margin-top: 2.8rem;
+  }
+  .part > * {
+    max-width: none;
   }
 }
 @media (max-width: 760px) {
-  .notes {
+  .asides,
+  .last-parts {
     grid-template-columns: minmax(0, 1fr);
   }
-  .ai-ways {
-    flex-direction: column;
-  }
-  .picker {
-    padding: 22px 16px 20px;
+}
+@media (max-width: 480px) {
+  .side-files .tabs > * {
+    gap: 0.35em;
+    font-size: 1rem;
   }
 }

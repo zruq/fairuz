@@ -16,6 +16,20 @@ export const FILES = {
   deb: 'Fairuz-linux-amd64.deb',
   appImage: 'Fairuz-linux-x86_64.AppImage',
 };
+export type File = keyof typeof FILES;
+export const SYSTEMS = ['windows', 'mac', 'linux'] as const;
+export type System = (typeof SYSTEMS)[number];
+export const SYSTEM_NAMES: Record<System, string> = {
+  windows: 'Windows',
+  mac: 'Mac',
+  linux: 'Linux',
+};
+/** Where there are two, only somebody themselves can say which is right. */
+export const FILES_FOR: Record<System, File[]> = {
+  windows: ['windows'],
+  mac: ['mac', 'macIntel'],
+  linux: ['deb', 'appImage'],
+};
 /** What somebody types into a terminal while they set Fairuz up, or work on it. */
 export const LINES = {
   deb: `sudo apt install ./${FILES.deb}`,
@@ -38,8 +52,7 @@ export const FOLDERS = {
  * Straight to the file, so that nobody has to find it at GitHub. It is that of the newest release;
  * GitHub leaves out drafts and prereleases, and answers “Not Found” when there is nothing else.
  */
-export const download = (file: keyof typeof FILES) =>
-  `${REPO}/releases/latest/download/${FILES[file]}`;
+export const download = (file: File) => `${REPO}/releases/latest/download/${FILES[file]}`;
 /** For whoever writes a plugin, a person or an AI. */
 export const PLUGIN_GUIDE = `${REPO}/blob/main/plugins/AGENTS.md`;
 /** The same without anything around it, as an AI reads it. */

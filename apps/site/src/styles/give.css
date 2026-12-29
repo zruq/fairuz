@@ -1,0 +1,131 @@
+/* What people have lies on the wall, under the window that they give it to (`Give.astro`). */
+.give-in {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 11px;
+  height: clamp(300px, min(21.5vw, 37svh), 430px);
+  border-top: 1px solid var(--app-200);
+  background: #fff;
+  text-align: center;
+}
+.give-in .ring {
+  width: clamp(172px, min(12.6vw, 21.5svh), 260px);
+  margin-top: -10px;
+}
+.give-in .ring[data-full] {
+  scale: 1.1;
+}
+.app-window .give-in .app-asks {
+  color: #0d1518;
+  font-size: 1.5rem;
+  font-weight: 600;
+  letter-spacing: calc(-0.02em * var(--tracking));
+  line-height: 1.25;
+}
+.give-keys {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+.app-window .give-keys > * {
+  padding: 6px 14px;
+  border-radius: 11px;
+  font-weight: 500;
+}
+.app-window .give-keys button {
+  background: var(--app-main);
+  color: #fff;
+}
+.app-window .give-keys button:hover {
+  background: var(--app-chosen-words);
+}
+/* As in the app, once something is there. */
+.app-window .give-keys button[data-again] {
+  background: none;
+  color: var(--app-700);
+}
+.app-window .give-keys button[data-again]:hover {
+  background: var(--app-tint);
+}
+
+/* Over the shadow of the window. */
+.desk {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 1.4rem 0.6rem;
+  margin-top: 1.4rem;
+}
+.desk button {
+  display: block;
+  width: 100%;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: grab;
+  user-select: none;
+}
+.desk-place {
+  display: grid;
+  height: 8.7rem;
+  place-items: center;
+}
+.desk .thing {
+  rotate: var(--lean);
+  transition:
+    rotate 0.25s,
+    translate 0.25s,
+    opacity 0.25s;
+}
+.desk button:hover .thing {
+  rotate: 0deg;
+  translate: 0 -5px;
+}
+.desk :is([data-in], [data-out]) .thing {
+  opacity: 0.32;
+}
+.desk .chosen-name {
+  margin: 0.2rem auto 0;
+  text-align: center;
+  /* In two lines rather than into the next one. */
+  white-space: normal;
+}
+/* On its way */
+.flying {
+  position: fixed;
+  z-index: 20;
+  pointer-events: none;
+}
+/* Most of them have none. */
+.give-says p {
+  margin-top: 0.8rem;
+  max-width: 34em;
+  font-size: 1.125rem;
+  line-height: calc(1.5 * var(--leading));
+}
+
+@media (min-width: 1800px) {
+  .give-says p {
+    font-size: 1.25rem;
+  }
+}
+@media (min-width: 761px) and (max-width: 1180px) {
+  .desk .chosen-name {
+    padding-inline: 0.2em;
+    font-size: 0.9375rem;
+  }
+}
+@media (max-width: 760px) {
+  .desk {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .desk .thing {
+    transition: none;
+  }
+}

@@ -1,0 +1,102 @@
+/* What the pages with steps share, the one to get started and the one about privacy: their words, the
+   tabs for the three systems, and that only one of those is there at a time. */
+
+.start :is(h1, h2) {
+  margin-inline-start: -0.04em;
+}
+/* As on the first page: the blank before large letters, so that they stand at the edge of the text. */
+.start:lang(ar) h1 {
+  margin-inline-start: -0.055em;
+}
+.start:lang(ar) h2 {
+  margin-inline-start: -0.035em;
+}
+.start :is(h3, h4, strong) {
+  font-family: var(--font-display);
+  font-weight: 800;
+}
+.start :is(h3, h4) {
+  font-size: 1.4375rem;
+  line-height: calc(1.15 * var(--leading));
+}
+.start :is(p, li) > strong {
+  font-size: 1.08em;
+  /* Its lines are higher, and would push the others apart. */
+  line-height: 0;
+}
+/* A line to type is the same way round in every language. */
+.start code {
+  /* It moves to the next line in one piece, and only breaks where it is wider than that. */
+  display: inline-block;
+  max-width: 100%;
+  direction: ltr;
+  unicode-bidi: isolate;
+  font-family: ui-monospace, monospace;
+  font-size: 0.85em;
+  overflow-wrap: anywhere;
+}
+
+/* Which system it is about stands on the root, see the pages. Without script all three are there, each
+   under its name. */
+:root[data-about='windows'] .start [data-only]:not([data-only='windows']),
+:root[data-about='mac'] .start [data-only]:not([data-only='mac']),
+:root[data-about='linux'] .start [data-only]:not([data-only='linux']) {
+  display: none;
+}
+:root[data-about] .system-name {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+:root:not([data-about]) .system + .system {
+  margin-top: 3rem;
+}
+.system-name {
+  margin-bottom: 1.2rem;
+}
+/* Somebody who comes for one system sees the title over it too. */
+.system {
+  scroll-margin-top: 13rem;
+}
+
+/* One of several, in a row. */
+.tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px;
+}
+.tabs > * {
+  display: flex;
+  align-items: center;
+  gap: 0.5em;
+  padding: 0.62em 0.95em 0.5em;
+  background: color-mix(in srgb, var(--ink) 12%, transparent);
+  color: inherit;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 1.1875rem;
+  line-height: 1;
+  text-decoration: none;
+  cursor: pointer;
+}
+.tabs > :hover {
+  background: color-mix(in srgb, var(--ink) 20%, transparent);
+}
+.tabs > [aria-pressed='true'],
+:root[data-about='windows'] .tabs [data-system='windows'],
+:root[data-about='mac'] .tabs [data-system='mac'],
+:root[data-about='linux'] .tabs [data-system='linux'] {
+  background: var(--ink);
+  color: var(--wall);
+}
+.tabs .glyph {
+  margin-top: -0.14em;
+}
+
+@media (min-width: 1800px) {
+  .start :is(h3, h4) {
+    font-size: 1.625rem;
+  }
+}

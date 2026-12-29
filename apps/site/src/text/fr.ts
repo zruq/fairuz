@@ -1,4 +1,4 @@
-import { CONTACT, download, FILES, FOLDERS, LINES, PLUGIN_GUIDE, REPO, X } from '../site.ts';
+import { CONTACT, download, FOLDERS, LINES, PLUGIN_GUIDE, REPO, X } from '../site.ts';
 import type { SiteText } from './index.ts';
 
 /**
@@ -71,17 +71,31 @@ export const fr: SiteText = {
     whichAi: 'Quelle IA utilisez-vous déjà ?',
     accounts: {
       gemini: 'Votre compte Google',
-      claude: 'Votre abonnement Claude Pro ou Max',
       chatgpt: 'Votre compte ChatGPT',
+      claude: 'Votre abonnement Claude',
       opencode: 'Vos clés d’API ou vos modèles locaux',
     },
     setUp: 'Configurer',
     settingUp: 'Installation, une seule fois',
     signIn: 'Connectez-vous dans votre navigateur',
-    ready: 'Prêt',
     project: 'Projet',
     purpose: 'But',
     whereStart: 'Par où voulez-vous commencer ?',
+    settings: 'Paramètres',
+    addAnother: 'Ajouter un autre fichier',
+    whichToUse: 'Quelle IA Fairuz doit-elle utiliser ?',
+    model: 'Modèle',
+    stop: 'Arrêter',
+    goOn: 'Continuer',
+    checkAgain: 'Vérifier à nouveau',
+    howToInstall: 'Comment l’installer',
+    noPage: 'La page ne s’est pas ouverte ?',
+    pasteCode: 'Si la page affiche un code, collez-le ici',
+    submit: 'Valider',
+    noModel:
+      'OpenCode n’a pas encore de modèle. Connectez un service dans un terminal, ou lancez un modèle dans Ollama ou LM Studio.',
+    ownWords: 'Ou avec vos propres mots',
+    change: 'Ou dites ce qu’il faut changer',
     plan: {
       today: 'Aujourd’hui',
       tomorrow: 'Demain',
@@ -531,55 +545,59 @@ export const fr: SiteText = {
     description:
       'Toutes les étapes, du téléchargement à votre premier livre, sur Windows, Mac et Linux, et avec l’IA que vous avez.',
     heading: 'Premiers pas.',
-    lead: 'Gardez cette page ouverte. Elle vous accompagne du téléchargement jusqu’à votre premier livre.',
+    lead: 'Fairuz est gratuite. Vous avez ici tout ce qu’il faut, étape par étape, jusqu’à votre premier livre.',
     begun: {
       windows: `<strong>Le téléchargement a commencé.</strong> Rien ne vient ? <a href="${download('windows')}">Voici le fichier</a>`,
       mac: `<strong>Le téléchargement a commencé.</strong> Il est pour un Mac avec une puce Apple. Si le vôtre a un processeur Intel, <a href="${download('macIntel')}">prenez plutôt ce fichier</a>. Rien ne vient ? <a href="${download('mac')}">Le revoici</a>`,
+      macIntel: `<strong>Le téléchargement a commencé.</strong> Rien ne vient ? <a href="${download('macIntel')}">Voici le fichier</a>`,
+      deb: `<strong>Le téléchargement a commencé.</strong> Rien ne vient ? <a href="${download('deb')}">Voici le fichier</a>`,
+      appImage: `<strong>Le téléchargement a commencé.</strong> Rien ne vient ? <a href="${download('appImage')}">Voici le fichier</a>`,
     },
-    next: 'La suite : l’installer',
     painting:
       'Un tableau : une jeune fille en robe bleue montre une ligne dans un livre avec une longue épingle. À côté d’elle, un petit enfant a le doigt sur la même page.',
     label:
       'Jean Siméon Chardin, <cite>La Petite Maîtresse d’école</cite>, après 1740. Une ligne à la fois.',
+    files: {
+      systems: 'Votre système',
+      names: {
+        mac: ['Puce Apple', 'M1 ou plus récent'],
+        macIntel: ['Puce Intel', 'Mac plus anciens'],
+        deb: ['.deb', 'Ubuntu, Debian, Mint'],
+        appImage: ['AppImage', 'Tout autre Linux'],
+      },
+      needs: {
+        windows: 'Pour Windows 10 et 11.',
+        linux: 'Pour un processeur Intel ou AMD.',
+      },
+    },
 
     install: {
       title: 'Installez Fairuz chez vous.',
-      systems: 'Votre système',
       copy: 'Copier',
       copied: 'Copié',
       windows: {
         ways: [
           {
             steps: [
+              ['Téléchargez Fairuz', 'Le fichier convient à Windows 10 et 11.'],
               [
-                'Télécharger Fairuz',
-                `<a href="${download('windows')}">${FILES.windows}</a> est pour Windows 10 et 11.`,
+                'Gardez le fichier',
+                'Votre navigateur va peut-être le bloquer, parce que peu de gens l’ont déjà téléchargé. Dans Chrome, cliquez sur <strong>Télécharger le fichier suspect</strong>. Dans Edge, cliquez sur les trois points à côté du fichier, puis sur <strong>Conserver</strong>, <strong>Afficher plus</strong> et <strong>Conserver quand même</strong>.',
               ],
               [
-                'Garder le fichier',
-                'Peu de gens l’ont déjà, alors votre navigateur le bloquera peut-être. Dans Chrome, choisissez <strong>Télécharger le fichier suspect</strong>. Dans Edge, cliquez sur les trois points à côté du fichier, puis sur <strong>Conserver</strong>, <strong>Afficher plus</strong> et <strong>Conserver quand même</strong>.',
-              ],
-              ['L’ouvrir', 'Il est dans vos téléchargements.'],
-              [
-                'Passer l’avertissement',
-                'Windows ne connaît pas Fairuz, parce que personne n’a payé de certificat. Choisissez <strong>Informations complémentaires</strong>, puis <strong>Exécuter quand même</strong>.',
+                'Ouvrez le fichier',
+                'Il est dans votre dossier Téléchargements. Double-cliquez dessus.',
               ],
               [
-                'Attendre un instant',
-                'Fairuz s’installe toute seule et s’ouvre. Il n’y a rien à choisir. Ensuite, elle est dans le menu Démarrer.',
+                'Passez l’avertissement',
+                'Windows vous avertit qu’il ne connaît pas Fairuz : il faudrait pour cela un certificat payant, et elle n’en a pas. Cliquez sur <strong>Informations complémentaires</strong>, puis sur <strong>Exécuter quand même</strong>.',
+              ],
+              [
+                'Laissez faire Fairuz',
+                'Vous n’avez rien à choisir : elle s’installe et s’ouvre toute seule. La prochaine fois, vous la trouverez dans le menu Démarrer.',
               ],
             ],
           },
-        ],
-        notes: [
-          [
-            'Pas de « Exécuter quand même » ?',
-            'Alors le contrôle intelligent des applications (Smart App Control) est actif, et Windows n’accepte que les applications qu’il connaît. Tant qu’il est actif, Fairuz ne peut pas s’installer. Vous le trouverez dans l’application Sécurité Windows, sous Contrôle des applications et du navigateur.',
-          ],
-          [
-            'Les nouvelles versions',
-            'Fairuz vous prévient quand il y en a une. Choisissez <strong>Télécharger</strong>, puis <strong>Redémarrer</strong>, et elle l’installe.',
-          ],
         ],
       },
       mac: {
@@ -587,25 +605,19 @@ export const fr: SiteText = {
           {
             steps: [
               [
-                'Télécharger Fairuz',
-                `Ouvrez le menu Pomme et choisissez <strong>À propos de ce Mac</strong>. Si la puce est une M1 ou plus récente, prenez <a href="${download('mac')}">le fichier pour les puces Apple</a>. S’il y est écrit Intel, prenez <a href="${download('macIntel')}">celui pour Intel</a>. Il faut macOS 13 ou plus récent.`,
+                'Téléchargez Fairuz',
+                'Ouvrez le menu Pomme, en haut à gauche de l’écran, puis <strong>À propos de ce Mac</strong>. Vous y lirez M1 ou plus récent, ou bien Intel. Il faut macOS 13 ou plus récent.',
               ],
               [
-                'La mettre dans Applications',
-                'Ouvrez le fichier. Dans sa fenêtre, faites glisser Fairuz sur Applications.',
+                'Faites glisser Fairuz',
+                'Ouvrez le fichier téléchargé : une fenêtre apparaît. Dans cette fenêtre, faites glisser Fairuz sur Applications.',
               ],
               [
-                'L’ouvrir',
-                'Ouvrez Fairuz depuis Applications. La première fois, votre Mac demande si vous voulez vraiment ouvrir une app téléchargée d’Internet. Choisissez <strong>Ouvrir</strong>.',
+                'Ouvrez Fairuz',
+                'Allez dans votre dossier Applications et double-cliquez sur Fairuz. La première fois, votre Mac demande si vous voulez ouvrir une app téléchargée d’Internet : cliquez sur <strong>Ouvrir</strong>.',
               ],
             ],
           },
-        ],
-        notes: [
-          [
-            'Les nouvelles versions',
-            'Fairuz vous prévient quand il y en a une. Choisissez <strong>Télécharger</strong>, puis <strong>Redémarrer</strong>, et elle l’installe.',
-          ],
         ],
       },
       linux: {
@@ -613,53 +625,54 @@ export const fr: SiteText = {
           {
             name: 'Ubuntu, Debian, Mint',
             steps: [
+              ['Téléchargez Fairuz', 'Il faut un ordinateur avec un processeur Intel ou AMD.'],
               [
-                'Télécharger Fairuz',
-                `Prenez <a href="${download('deb')}">${FILES.deb}</a>. Il faut un processeur Intel ou AMD.`,
-              ],
-              [
-                'Taper une ligne',
-                'Ouvrez un terminal dans le dossier du fichier, et tapez cette ligne. Elle demande votre mot de passe, et n’affiche rien pendant que vous le tapez.',
+                'Tapez cette ligne',
+                'Ouvrez un terminal dans le dossier du fichier : en général, un clic droit dans le dossier le propose. Tapez la ligne ci-dessous, puis appuyez sur Entrée. On vous demande votre mot de passe : rien ne s’affiche pendant que vous le tapez, c’est normal.',
                 LINES.deb,
               ],
-              ['L’ouvrir', 'Fairuz est maintenant parmi vos applications.'],
+              ['Ouvrez Fairuz', 'Elle est maintenant parmi vos applications.'],
             ],
           },
           {
             name: 'Tout autre Linux',
             steps: [
               [
-                'Télécharger Fairuz',
-                `Prenez <a href="${download('appImage')}">${FILES.appImage}</a> et mettez ce fichier dans un dossier où il peut rester. Il lui faut aussi un processeur Intel ou AMD.`,
+                'Téléchargez Fairuz',
+                'Mettez le fichier dans un dossier où il pourra rester. Il faut un ordinateur avec un processeur Intel ou AMD.',
               ],
               [
-                'L’ouvrir',
-                'Ouvrez un terminal dans ce dossier, et tapez cette ligne.',
+                'Tapez cette ligne',
+                'Ouvrez un terminal dans ce dossier. Tapez la ligne ci-dessous, puis appuyez sur Entrée.',
                 LINES.appImage,
               ],
               [
-                'La mettre dans le menu',
-                '<a href="https://github.com/mijorus/gearlever">Gear Lever</a> lui donne une icône et une place parmi vos applications.',
+                'Ajoutez une icône',
+                'Installez le logiciel <a href="https://github.com/mijorus/gearlever">Gear Lever</a> : il donne à Fairuz une icône et une place dans le menu des applications.',
               ],
             ],
           },
         ],
-        notes: [
-          [
-            'Deux choses qui peuvent mal tourner',
-            'Si le fichier est introuvable, le terminal est dans un autre dossier. Tapez d’abord <code>cd ~/Téléchargements</code>, ou le dossier où votre navigateur met ses fichiers. Et sur Ubuntu 24.04 ou plus récent, prenez le .deb : l’AppImage s’y ouvre aussi, mais sans le bac à sable qui vous protège des fichiers malveillants.',
-          ],
-          [
-            'Les nouvelles versions',
-            'Fairuz vous prévient quand il y en a une. Choisissez <strong>Télécharger</strong>, puis <strong>Redémarrer</strong>, et elle l’installe.',
-          ],
+      },
+      asides: {
+        noRunAnyway: [
+          'Pas de bouton « Exécuter quand même » ?',
+          'C’est que le contrôle intelligent des applications (Smart App Control) est actif. Tant qu’il l’est, Windows n’accepte que les applications qu’il connaît, et vous ne pouvez pas installer Fairuz. Ce réglage se trouve dans l’application Sécurité Windows, à la rubrique « Contrôle des applications et du navigateur ».',
+        ],
+        noSuchFile: [
+          'Si ça ne marche pas',
+          'Si le terminal répond que le fichier est introuvable, c’est qu’il est ouvert dans un autre dossier. Tapez d’abord <code>cd ~/Téléchargements</code>, ou <code>cd</code> suivi du dossier où votre navigateur enregistre les fichiers.',
+        ],
+        takeDeb: [
+          'Vous avez Ubuntu 24.04 ou plus récent ?',
+          'Prenez plutôt le fichier .deb. L’AppImage y marche aussi, mais sans le « bac à sable », qui vous protège des fichiers malveillants.',
         ],
       },
     },
 
     practice: {
       windows: {
-        about: 'Voici l’avertissement. Essayez d’abord ici.',
+        about: 'Voici l’avertissement. Entraînez-vous ici, avant le vrai.',
         title: 'Windows a protégé votre ordinateur',
         body: 'Microsoft Defender SmartScreen a empêché le démarrage d’une application non reconnue. L’exécution de cette application peut mettre votre ordinateur en danger.',
         close: 'Fermer',
@@ -670,348 +683,337 @@ export const fr: SiteText = {
         run: 'Exécuter quand même',
         dont: 'Ne pas exécuter',
         after: {
-          more: '« Exécuter quand même » est apparu.',
-          dont: 'La fenêtre se ferme, et rien n’est installé. Il faudrait rouvrir le fichier.',
-          run: 'C’est tout. Fairuz s’installe et s’ouvre.',
+          more: 'Le bouton « Exécuter quand même » est apparu.',
+          dont: 'La fenêtre se ferme et rien n’est installé. Pour recommencer, il faudra rouvrir le fichier.',
+          run: 'C’est tout : Fairuz s’installe et s’ouvre.',
         },
       },
       mac: {
-        about: 'Votre Mac pose cette question une seule fois. Essayez d’abord ici.',
+        about:
+          'Votre Mac ne pose cette question qu’une seule fois. Entraînez-vous ici, avant la vraie.',
         title: '« Fairuz » est une app téléchargée d’Internet. Voulez-vous vraiment l’ouvrir ?',
         cancel: 'Annuler',
         open: 'Ouvrir',
         after: {
-          cancel: 'Fairuz reste fermée. Vous pourrez l’ouvrir quand vous voudrez.',
-          open: 'C’est tout. Fairuz s’ouvre.',
+          cancel: 'Fairuz reste fermée. Vous pourrez l’ouvrir plus tard.',
+          open: 'C’est tout : Fairuz s’ouvre.',
         },
-      },
-      linux: {
-        about: 'Voici à quoi cela ressemble.',
-        title: 'Terminal',
       },
     },
 
     book: {
       title: 'Donnez-\u2060lui un livre.',
-      parts: [
-        [
-          'Comment l’ajouter',
-          'Faites-le glisser dans la fenêtre, ou cliquez sur <strong>Choisir des fichiers</strong>. Vous pouvez aussi déposer un dossier entier ou un fichier zip, ou coller le lien d’une page web. Vous pourrez ajouter d’autres fichiers plus tard.',
+      lead: 'Faites-le glisser dans la fenêtre de Fairuz, ou cliquez sur <strong>Choisir des fichiers</strong>.',
+      things: {
+        pdf: ['PDF'],
+        epub: ['Livre numérique'],
+        photos: ['Photos'],
+        web: ['Page web', 'Copiez son lien, allez dans la fenêtre de Fairuz et collez-le.'],
+        slides: [
+          'Diapos, Word',
+          'Pour les ouvrir, Fairuz a besoin de LibreOffice, un logiciel gratuit. Si vous ne l’avez pas, elle vous propose de le télécharger, et vous pouvez continuer pendant ce temps.',
         ],
-        [
-          'Ce qui s’ouvre',
-          'Les PDF, les livres numériques (EPUB), les scans, les photos, les diapositives, les fichiers Word, le texte brut et les pages web, dans toutes les langues. Ce qui ne s’ouvre pas : les livres protégés contre la copie, l’audio, la vidéo et les feuilles de calcul.',
-        ],
-        [
-          'Diapositives et fichiers Word',
-          'Il leur faut LibreOffice, qui est gratuit. Si vous ne l’avez pas, Fairuz propose de le télécharger, entre 210 et 380 Mo. Vous pouvez continuer pendant ce temps.',
-        ],
-      ],
+        folder: ['Dossier, zip', 'Faites-le glisser en entier.'],
+      },
+      pictures: {
+        pdf: 'Une page d’un vieux livre d’anatomie, avec les os d’une main',
+        photos: 'Une feuille quadrillée : une échelle contre un mur, et un calcul à côté',
+      },
+      slide: 'La Lune',
     },
 
     ai: {
       title: 'Prêtez-\u2060lui votre IA.',
-      lead: 'Fairuz n’en a pas à elle. Elle passe par le compte que vous avez déjà, et vous demande lequel dès que votre livre est ajouté. Cliquez sur le vôtre pour voir quoi faire.',
-      none: 'Je n’en ai aucune',
+      lead: 'Fairuz n’a pas d’IA à elle : elle marche avec le compte que vous avez.',
+      try: 'Cliquez sur votre IA, et essayez les étapes ici avant de les faire en vrai.',
       list: {
         gemini: {
           name: 'Gemini',
-          lead: 'Un compte Google personnel suffit, si vous avez 18 ans ou plus. C’est gratuit jusqu’à une limite, remise à zéro chaque semaine. Avec un abonnement, Google AI Pro ou supérieur, vous avez plus de marge.',
-          ways: [
-            {
-              steps: [
-                [
-                  'Cliquer sur Gemini',
-                  'Fairuz télécharge pour cela le programme de Google, qui s’appelle Antigravity.',
-                ],
-                [
-                  'Se connecter',
-                  'La page s’ouvre dans votre navigateur. Connectez-vous avec votre compte Google et autorisez l’accès. Si la page affiche ensuite un code, copiez-le et collez-le dans Fairuz.',
-                ],
-                [
-                  'Revenir à Fairuz',
-                  'Quand vous y lisez <strong>Prêt</strong>, cliquez sur <strong>Continuer</strong>. Tout cela n’est à faire que la première fois.',
-                ],
-              ],
-            },
-          ],
-        },
-        claude: {
-          name: 'Claude',
-          lead: 'Il faut un abonnement payant, Pro ou supérieur. Vos questions comptent dans ses limites.',
-          ways: [
-            {
-              steps: [
-                [
-                  'Cliquer sur Claude',
-                  'Fairuz télécharge pour cela le programme d’Anthropic, qui s’appelle Claude Code.',
-                ],
-                [
-                  'Se connecter',
-                  'La page s’ouvre dans votre navigateur. Connectez-vous avec votre compte Claude et autorisez l’accès. Si la page affiche ensuite un code, copiez-le et collez-le dans Fairuz.',
-                ],
-                [
-                  'Revenir à Fairuz',
-                  'Quand vous y lisez <strong>Prêt</strong>, cliquez sur <strong>Continuer</strong>. Tout cela n’est à faire que la première fois.',
-                ],
-              ],
-            },
-          ],
+          big: 'Gratuit',
+          small: 'Il suffit d’un compte Google.',
+          says: 'Fairuz télécharge le programme de Google, qui s’appelle Antigravity, et ouvre une page dans votre navigateur. Connectez-vous avec votre compte Google et autorisez l’accès. Si un code s’affiche, copiez-le et collez-le dans Fairuz. Cliquez ensuite sur <strong>Continuer</strong>.',
+          page: ['Votre compte Google', 'Autoriser Antigravity à l’utiliser ?'],
         },
         chatgpt: {
           name: 'ChatGPT',
-          lead: 'Il faut un abonnement payant, Plus ou supérieur. Free et Go ne suffisent pas. Vos questions comptent dans les limites de votre abonnement.',
-          ways: [
-            {
-              steps: [
-                [
-                  'Cliquer sur ChatGPT',
-                  'Fairuz télécharge pour cela le programme d’OpenAI, qui s’appelle Codex. Il pèse environ 200 Mo : avec une connexion lente, il faut dix minutes ou plus.',
-                ],
-                [
-                  'Se connecter',
-                  'La page s’ouvre dans votre navigateur. Connectez-vous avec votre compte ChatGPT et autorisez l’accès. Si la page affiche ensuite un code, copiez-le et collez-le dans Fairuz.',
-                ],
-                [
-                  'Revenir à Fairuz',
-                  'Quand vous y lisez <strong>Prêt</strong>, cliquez sur <strong>Continuer</strong>. Tout cela n’est à faire que la première fois.',
-                ],
-              ],
-            },
-          ],
+          big: 'Gratuit',
+          small: 'Il suffit d’un compte ChatGPT.',
+          says: 'Fairuz télécharge le programme d’OpenAI, qui s’appelle Codex, et ouvre une page dans votre navigateur. Connectez-vous avec votre compte ChatGPT et autorisez l’accès. Si un code s’affiche, copiez-le et collez-le dans Fairuz. Cliquez ensuite sur <strong>Continuer</strong>.',
+          page: ['Votre compte ChatGPT', 'Autoriser Codex à l’utiliser ?'],
+        },
+        claude: {
+          name: 'Claude',
+          big: 'Payant',
+          small: 'À partir de Pro.',
+          says: 'Fairuz télécharge le programme d’Anthropic, qui s’appelle Claude Code, et ouvre une page dans votre navigateur. Connectez-vous avec votre compte Claude et autorisez l’accès. Si un code s’affiche, copiez-le et collez-le dans Fairuz. Cliquez ensuite sur <strong>Continuer</strong>.',
+          page: ['Votre compte Claude', 'Autoriser Claude Code à l’utiliser ?'],
         },
         opencode: {
           name: 'OpenCode',
-          lead: 'Une application gratuite qui donne accès à de nombreux services, et aux modèles sur votre ordinateur. Avec une clé, le service vous facture ce que vous demandez. Votre propre modèle ne coûte rien, mais demande un ordinateur puissant.',
-          ways: [
-            {
-              name: 'Avec une clé d’API',
-              steps: [
-                [
-                  'Cliquer sur OpenCode',
-                  'Sur Mac et Linux, Fairuz le télécharge, environ 130 Mo. Sous Windows, <a href="https://opencode.ai/docs">téléchargez vous-même sa version en ligne de commande (CLI)</a> et décompressez-la dans ce dossier : <code>%USERPROFILE%\\.opencode\\bin</code>',
-                ],
-                [
-                  'Connecter votre service',
-                  'Ouvrez un nouveau terminal et tapez cette ligne. Choisissez-y votre service, et collez la clé. Fairuz ne la voit jamais.',
-                  LINES.openCode,
-                ],
-                [
-                  'Revenir à Fairuz',
-                  'Cliquez sur <strong>Vérifier à nouveau</strong>, choisissez un modèle, puis cliquez sur <strong>Continuer</strong>.',
-                ],
-              ],
-            },
-            {
-              name: 'Avec un modèle sur votre ordinateur',
-              steps: [
-                [
-                  'Lancer le modèle',
-                  'Prenez-en un, dans Ollama ou LM Studio, qui sache se servir d’outils. Sinon, il ne peut pas regarder dans vos fichiers.',
-                ],
-                [
-                  'Lui donner de la place',
-                  'Dans les réglages d’Ollama, mettez la longueur de contexte (<bdi>Context length</bdi>) sur 64k ou plus. Avec moins, l’essentiel de ce que Fairuz envoie échappe au modèle. Dans LM Studio, démarrez le serveur.',
-                ],
-                [
-                  'Cliquer sur OpenCode dans Fairuz',
-                  'Fairuz le télécharge. Sous Windows, c’est à vous de le faire, comme avec une clé. Le modèle apparaît ensuite tout seul.',
-                ],
-              ],
-            },
-          ],
-        },
-        none: {
-          name: 'Aucune',
-          lead: 'Alors commencez par Gemini. Un compte Google personnel suffit si vous avez 18 ans ou plus, et vous en avez peut-être déjà un. C’est gratuit jusqu’à une limite, remise à zéro chaque semaine.',
-          ways: [
-            {
-              steps: [
-                [
-                  'Cliquer sur Gemini',
-                  'Fairuz télécharge pour cela le programme de Google, qui s’appelle Antigravity.',
-                ],
-                [
-                  'Se connecter',
-                  'La page s’ouvre dans votre navigateur. Connectez-vous avec votre compte Google et autorisez l’accès. Si la page affiche ensuite un code, copiez-le et collez-le dans Fairuz.',
-                ],
-                [
-                  'Revenir à Fairuz',
-                  'Quand vous y lisez <strong>Prêt</strong>, cliquez sur <strong>Continuer</strong>. Ou, à la place de tout cela, cliquez sur <strong>Passer</strong> : vous pouvez alors lire et prendre des notes, mais personne ne répond.',
-                ],
-              ],
-            },
-          ],
+          big: 'Clé API',
+          small: 'Pour qui s’y connaît.',
+          says: 'Celle-ci est pour qui se sert déjà de clés API et d’un terminal. Tout ce que vous avez configuré dans OpenCode, Fairuz peut l’utiliser : des services d’IA, et des modèles sur votre ordinateur.',
         },
       },
-      later:
-        'Vous pourrez en changer plus tard, dans les paramètres, sous <strong>IA</strong>. Vos livres, vos notes et vos discussions restent en place.',
+      allow: 'Autoriser',
+      byHand:
+        'C’est à vous de l’installer d’abord. <a href="https://opencode.ai/docs">Son guide</a> explique comment.',
+      byItself:
+        'Si vous ne l’avez pas encore, Fairuz le télécharge. Tout le reste est dans <a href="https://opencode.ai/docs">son guide</a>.',
+      asides: [
+        [
+          'Vous n’en avez aucune ?',
+          'Prenez Gemini : vous avez peut-être déjà un compte Google. Ou cliquez sur <strong>Passer</strong> dans Fairuz. Vous pourrez lire et prendre des notes, mais personne ne répondra à vos questions.',
+        ],
+        [
+          'Une autre plus tard ?',
+          'Ouvrez les paramètres, puis <strong>IA</strong>. Vous gardez vos livres, vos notes et vos discussions.',
+        ],
+      ],
     },
 
     talk: {
       title: 'Dites-\u2060lui ce qui vous amène.',
-      steps: [
+      lead: 'Fairuz parcourt d’abord votre livre, puis elle en parle avec vous.',
+      moments: [
         [
-          'Répondre à ses questions',
-          'Fairuz parcourt vos fichiers, puis vous demande ce que vous voulez en faire. Cliquez sur une réponse, ou écrivez la vôtre.',
+          'Elle demande',
+          'ce que vous voulez faire de votre livre. Cliquez sur une réponse, ou écrivez la vôtre.',
         ],
+        ['Elle propose', 'un nom et un but pour votre projet. Vous pouvez changer chaque mot.'],
         [
-          'Lire ce qu’elle propose',
-          'Un nom pour le projet, et à quoi il sert. Vous pouvez en changer chaque mot.',
-        ],
-        [
-          'Choisir par où commencer',
-          'Le projet s’ouvre avec le livre, et votre première discussion à côté.',
-        ],
-        [
-          'Lire, et demander',
-          'Sélectionnez une ligne que vous ne comprenez pas, ou tracez un cadre autour d’une figure, et posez votre question. Dans un livre numérique, cliquez sur la figure.',
+          'Tout s’ouvre',
+          'votre livre et, à côté, votre première discussion. À vous de lire et de demander.',
         ],
       ],
-      hurry:
-        'Pas le temps ? Cliquez sur <strong>Passer</strong>, et le projet s’ouvre sans aucune question.',
+      other: 'Essayez avec autre chose :',
       books: 'Essayer avec',
-      over: 'Avec votre propre livre, le projet s’ouvre à ce moment-là, et Fairuz répond.',
       again: 'Recommencer',
+      hurry: [
+        'Pas le temps ?',
+        'Cliquez sur <strong>Passer</strong> : votre projet s’ouvre sans questions.',
+      ],
+      places: {
+        hand: '(222 sur 1402)',
+        shoulder: '(438 sur 1402)',
+        sheet: '(1 sur 1)',
+      },
+      pictures: {
+        hand: 'La page 222 de Gray’s Anatomy, avec les os d’une main',
+        shoulder:
+          'La page 438 de Gray’s Anatomy, avec les muscles profonds de la poitrine et du bras',
+        sheet: 'La feuille avec l’échelle, le mur et le calcul',
+      },
       list: {
         gray: {
           title: 'Gray’s Anatomy',
-          says: 'C’est Gray’s Anatomy, l’édition de 1918 : le corps entier, en 1 402 pages. Vous n’aurez sans doute pas besoin de tout.',
-          asks: 'À quoi va-t-il vous servir ?',
+          file: 'Gray’s Anatomy',
+          says: 'Bonjour, je suis Fairuz. C’est Gray’s Anatomy, en anglais, l’édition de 1918 : tout le corps, en 1 402 pages. Vous n’aurez sans doute pas besoin de tout.',
+          asks: 'Pour quoi en avez-vous besoin ?',
           answers: [
             {
-              say: 'Un examen dans trois semaines, seulement le bras',
+              say: 'J’ai un examen sur le bras dans trois semaines',
               reply:
-                'Alors je commencerais par la main. Elle a vingt-sept os, et presque tout le bras travaille pour elle.',
+                'Commençons par la main : elle a 27 os, et beaucoup de muscles du bras la font bouger.',
               name: 'Anatomie du bras',
-              purpose: 'Réussir l’examen dans trois semaines. Seulement le bras.',
+              purpose: 'Préparer mon examen sur le bras, dans trois semaines.',
               starts: [
                 [
                   'Interroge-moi sur les os de la main',
-                  'Dix questions, puis un programme pour les trois semaines',
+                  'Dix questions, puis un programme de trois semaines',
                 ],
-                ['Lis avec moi ce qui concerne la main', 'Pages 222 à 227, une partie à la fois'],
+                ['Lis avec moi les pages sur la main', 'Pages 222 à 227, partie par partie'],
+              ],
+              first: [
+                {
+                  says: 'Voici les os de la main, avec leurs noms. Regardez-les aussi longtemps que vous voulez, puis commencez.',
+                  made: ['Les os de la main', '10 questions'],
+                },
+                {
+                  look: 'Quelle rangée touche l’avant-bras ?',
+                  says: 'J’ai partagé les six pages en trois parties. On commence par le poignet : huit petits os, sur deux rangées. Lisez jusqu’à la marque, et arrêtez-vous quand vous voulez pour m’en parler.',
+                },
               ],
             },
             {
-              say: 'Je dessine, et je veux savoir ce qu’il y a sous la peau',
+              say: 'Je dessine, et je veux voir ce qu’il y a sous la peau',
               reply:
-                'Alors la plus grande partie du texte peut attendre. Ce sont les planches qu’il vous faut.',
-              name: 'L’anatomie pour le dessin',
+                'Alors ce sont surtout les planches qui vont vous servir. Presque tout le texte peut attendre.',
+              name: 'Anatomie pour le dessin',
               purpose: 'Comprendre ce qui donne sa forme au corps, pour le dessiner.',
               starts: [
                 [
                   'Montre-moi ce qui forme l’épaule',
-                  'Les muscles qui se voient de l’extérieur, planche par planche',
+                  'Les muscles visibles de l’extérieur, un par un',
                 ],
                 ['Commençons par la main', 'Ce qui bouge quand elle se ferme'],
               ],
+              first: [
+                {
+                  says: 'Partons de l’intérieur. Voici les muscles profonds de la poitrine et du bras. Le muscle rond qui donne sa forme à l’épaule n’y est pas : il a été enlevé sur cette planche.',
+                },
+                {
+                  says: 'Fermez le poing et regardez les articulations qui ressortent. Ce sont les bouts des os longs de la paume.',
+                },
+              ],
             },
             {
-              say: 'À chercher des choses précises',
+              say: 'Je veux l’ouvrir quand j’ai une question',
               reply:
-                'Alors il n’y a rien à prévoir. Demandez, et j’ouvre la page où cela se trouve.',
+                'Alors pas besoin de programme. Posez votre question, et j’ouvre la page où est la réponse.',
               name: 'Gray’s Anatomy',
-              purpose: 'Chercher des choses précises, avec la page où elles se trouvent.',
+              purpose: 'Trouver vite la bonne page.',
               starts: [
-                ['Où est le canal carpien ?', 'Une réponse avec des liens vers les pages'],
+                [
+                  'Où est le canal carpien ?',
+                  'Une réponse, avec des liens vers les pages du livre',
+                ],
                 ['Ouvre simplement le livre', 'Je suis là si vous avez une question'],
+              ],
+              first: [
+                {
+                  says: 'Au poignet, côté paume, comme sur cette planche. Les petits os forment un creux, et un ligament tendu par-dessus en fait un tunnel. Ici, on ne voit que les os.',
+                },
+                { says: 'Voilà, il est ouvert. Posez-moi une question quand vous voulez.' },
               ],
             },
           ],
         },
         quixote: {
           title: 'Don Quichotte',
-          says: 'Don Quichotte, le premier volume, dans la traduction anglaise de John Ormsby. L’histoire d’un homme qui a trop lu.',
+          file: 'Don Quixote',
+          says: 'Bonjour, je suis Fairuz. Don Quichotte, le premier volume, dans la traduction anglaise de John Ormsby. L’histoire d’un homme qui a trop lu.',
           asks: 'Comment voulez-vous le lire ?',
           answers: [
             {
-              say: 'Pour le plaisir, et je ne l’ai jamais lu',
+              say: 'Pour le plaisir, c’est la première fois',
               reply:
-                'Alors je ne dis rien de la suite. Nous pourrions lire le premier chapitre ensemble.',
+                'Alors je ne vous dirai rien de la suite. Je vous propose de lire le premier chapitre ensemble.',
               name: 'Don Quichotte',
-              purpose: 'Le lire pour la première fois, pour le plaisir. Sans rien dévoiler.',
+              purpose: 'Première lecture, pour le plaisir, sans rien savoir de la suite.',
               starts: [
-                [
-                  'Lis le chapitre 1 avec moi',
-                  'En plusieurs parties, chacune avec un détail à guetter',
-                ],
-                ['Laisse-moi simplement lire', 'Je suis là si vous avez une question'],
+                ['Lis le chapitre 1 avec moi', 'Partie par partie, avec un détail à repérer'],
+                ['Laisse-moi lire de mon côté', 'Je suis là si vous avez une question'],
+              ],
+              first: [
+                {
+                  look: 'À quoi dépense-t-il son argent ?',
+                  says: 'J’ai partagé le chapitre en trois parties. Lisez jusqu’à la marque, puis continuez quand vous voulez. Si un passage vous donne envie d’en parler, dites-le-moi.',
+                },
+                {
+                  says: 'D’accord, je me tais. Et si vous me posez une question, je ne dirai rien de la suite.',
+                },
               ],
             },
             {
-              say: 'Je dois écrire une dissertation dessus',
+              say: 'J’ai une dissertation à faire, mais pas de sujet',
               reply:
-                'Alors cherchons d’abord une question. On ne lit pas de la même façon quand on cherche quelque chose.',
+                'Trouvons d’abord une question. On lit autrement quand on cherche une réponse.',
               name: 'Dissertation sur Don Quichotte',
-              purpose: 'Écrire une dissertation pour un cours. Le sujet reste à trouver.',
+              purpose: 'Trouver une question, lire pour y répondre, écrire ma dissertation.',
               starts: [
-                [
-                  'Aide-moi à trouver une question',
-                  'À partir de ce qui vous frappe dans les premiers chapitres',
-                ],
+                ['Aide-moi à trouver une question', 'À partir de ce qui vous étonne en lisant'],
                 [
                   'Lis le chapitre 1 avec moi',
-                  'En plusieurs parties, avec des notes qui resserviront',
+                  'Partie par partie, avec des notes utiles pour écrire',
                 ],
+              ],
+              first: [
+                {
+                  says: 'Lisez d’abord ces pages, puis dites-moi ce qui vous étonne, même un petit détail. Beaucoup de bonnes questions commencent comme ça.',
+                },
+                {
+                  look: 'Qu’est-ce que le narrateur ignore ?',
+                  says: 'J’ai partagé le chapitre en trois, avec une note partout où quelque chose peut vous servir. Cherchez ce que le narrateur ne sait pas : cela peut faire une bonne question.',
+                },
               ],
             },
             {
               say: 'Je l’ai lu il y a des années, et je veux y revenir',
-              reply: 'Voyons ce qu’il vous en reste. Les moulins, sans doute. Et à part eux ?',
-              name: 'Don Quichotte, de nouveau',
+              reply:
+                'Voyons d’abord ce qu’il vous en reste. Les moulins à vent, sans doute. Et peut-être bien plus.',
+              name: 'Retour à Don Quichotte',
               purpose: 'Revenir à un livre lu il y a des années.',
               starts: [
-                ['Demande-moi ce que je sais encore', 'Quelques questions, avec des indices'],
-                ['Emmène-moi aux moulins à vent', 'Le chapitre 8, avec la page ouverte'],
+                [
+                  'Demande-moi ce que j’en ai retenu',
+                  'Quelques questions, et des indices au besoin',
+                ],
+                ['Emmène-moi aux moulins à vent', 'Au chapitre 8, ouvert à la bonne page'],
+              ],
+              first: [
+                {
+                  says: 'Voici cinq questions, sans piège. Si vous ne savez plus, demandez-moi un indice.',
+                  made: ['Don Quichotte, de mémoire', '5 questions'],
+                },
+                {
+                  says: 'Les voici : ils sont trente ou quarante. Lisez à partir d’ici, et arrêtez-vous quand vous voulez pour m’en parler.',
+                },
               ],
             },
           ],
         },
-        young: {
-          title: 'Un manuel d’astronomie',
-          says: 'Un manuel d’astronomie de 1902. Personne n’avait encore vu Pluton.',
-          asks: 'Qu’est-ce qui vous y amène ?',
+        notes: {
+          title: 'Vos notes',
+          file: 'L’échelle',
+          says: 'Bonjour, je suis Fairuz. Je vois un exercice de votre cahier : une échelle contre un mur, et la hauteur qu’elle atteint. Le dessin est bon.',
+          asks: 'Que voulez-vous en faire ?',
           answers: [
             {
-              say: 'Je veux comprendre le ciel',
+              say: 'Je veux savoir si mon résultat est juste',
               reply:
-                'Pas d’examen, donc ni programme ni quiz. Nous pourrions commencer par une chose étrange.',
-              name: 'Le ciel',
-              purpose: 'Comprendre ce que l’on voit dans le ciel, par curiosité.',
+                'Reprenons les étapes ensemble. Je vous montre où regarder, et c’est vous qui me direz s’il est juste.',
+              name: 'Mes devoirs',
+              purpose: 'Relire mon travail, et trouver mes erreurs s’il y en a.',
               starts: [
-                [
-                  'Pourquoi les planètes font-elles des boucles ?',
-                  'Page 317, avec quelque chose à essayer',
-                ],
-                [
-                  'Lis le premier chapitre avec moi',
-                  'En plusieurs parties, aussi loin que vous voulez',
-                ],
+                ['Reprends l’exercice avec moi', 'Ligne par ligne, avec le dessin à côté'],
+                ['Donne-moi juste un indice', 'Un seul, puis un autre si vous le demandez'],
+              ],
+              first: [
+                {
+                  says: 'Partons du dessin. Quelle est la longueur de l’échelle ? Et d’après votre réponse, jusqu’à quelle hauteur monte-t-elle ?',
+                },
+                { says: 'Comparez votre réponse à la longueur de l’échelle.' },
               ],
             },
             {
-              say: 'J’ai un cours d’astronomie',
+              say: 'J’ai un contrôle et je veux m’entraîner',
               reply:
-                'Les planètes tournent comme avant, mais le livre a vieilli. Je vous dirai ce qui a changé depuis.',
-              name: 'Cours d’astronomie',
-              purpose: 'Suivre le cours, et voir ce qui a changé depuis 1902.',
+                'Alors faisons des exercices du même genre, un peu plus difficiles à chaque fois.',
+              name: 'Triangles rectangles',
+              purpose: 'M’entraîner sur les triangles rectangles avant le contrôle.',
               starts: [
-                ['Revoyons comment bougent les planètes', 'Avec les figures ouvertes'],
+                ['Donne-moi un exercice à faire', 'Avec des indices, si vous en voulez'],
                 [
-                  'Interroge-moi sur ce que j’ai lu',
-                  'Des questions sur les pages que vous avez ouvertes',
+                  'Fais-moi un programme de révision',
+                  'Je vous demande d’abord la date du contrôle',
                 ],
+              ],
+              first: [
+                {
+                  says: 'D’abord, comparez votre réponse ici à la longueur de l’échelle. Ensuite, essayez ceci : une échelle de 13 mètres, le pied à 5 mètres du mur. À quelle hauteur arrive-t-elle ?',
+                },
+                {
+                  says: 'Quel jour est le contrôle ? Et combien de temps avez-vous, un jour ordinaire ?',
+                },
               ],
             },
             {
-              say: 'J’aime la science ancienne',
-              reply: 'Alors vous allez aimer ses erreurs.',
-              name: 'L’astronomie en 1902',
-              purpose: 'Voir ce que l’on savait en 1902, et ce que l’on ignorait.',
+              say: 'Je veux comprendre pourquoi Pythagore a raison',
+              reply: 'Votre dessin suffit pour le comprendre.',
+              name: 'Le théorème de Pythagore',
+              purpose: 'Comprendre le théorème, et pas seulement l’appliquer.',
               starts: [
-                ['Que pensait-on de Mars ?', 'Avec les pages, et ce que l’on sait aujourd’hui'],
-                ['Lis le premier chapitre avec moi', 'Comme on l’aurait lu en 1902'],
+                ['Montre-le-moi sur mon dessin', 'Je dessine dessus, seulement là où il le faut'],
+                ['Je veux essayer moi-même', 'Avec un triangle à faire bouger à l’écran'],
+              ],
+              first: [
+                {
+                  says: 'Votre triangle a trois côtés : le mur, le sol et l’échelle. Je trace un carré sur chacun, on compare leurs aires, puis on revient à votre calcul.',
+                },
+                {
+                  says: 'Voici un triangle rectangle dont vous pouvez changer les côtés. Regardez ce que deviennent les carrés posés dessus.',
+                },
               ],
             },
           ],
@@ -1021,8 +1023,12 @@ export const fr: SiteText = {
 
     stuck: {
       title: 'Quelque chose bloque ?',
-      body: `Écrivez à <a href="mailto:${CONTACT}">${CONTACT}</a> et dites ce que vous avez fait et ce que vous voyez. Beaucoup de réponses sont déjà dans les <a href="page:questions">Questions</a>.`,
+      body: `Écrivez à <a href="mailto:${CONTACT}">${CONTACT}</a> : dites ce que vous avez fait et ce que vous voyez à l’écran. Vous trouverez aussi beaucoup de réponses sur la page <a href="page:questions">Questions</a>.`,
     },
+    versions: [
+      'Les nouvelles versions',
+      'Quand une nouvelle version sort, Fairuz vous prévient. Cliquez sur <strong>Télécharger</strong>, puis sur <strong>Redémarrer</strong> : seule Fairuz redémarre, pas votre ordinateur.',
+    ],
   },
 
   privacy: {
@@ -1100,7 +1106,7 @@ export const fr: SiteText = {
         ],
       ],
       instead:
-        '<span>Vous ne voulez pas que vos pages arrivent chez une entreprise ?</span> <span>Utilisez <a href="page:get-started#opencode">une IA qui tourne sur votre ordinateur</a>.</span>',
+        '<span>Vous ne voulez pas que vos pages arrivent chez une entreprise ?</span> <span>Utilisez <a href="page:get-started#opencode">une IA qui tourne sur votre ordinateur</a>. Il faut s’y connaître un peu pour l’installer.</span>',
     },
 
     delete: {

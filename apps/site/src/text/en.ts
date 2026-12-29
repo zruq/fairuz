@@ -1,6 +1,6 @@
 import type { ItemId } from '../book/arm.ts';
 import type { PaintingName } from '../pictures/index.ts';
-import { CONTACT, download, FILES, FOLDERS, LINES, PLUGIN_GUIDE, REPO, X } from '../site.ts';
+import { CONTACT, download, FOLDERS, LINES, PLUGIN_GUIDE, REPO, type System, X } from '../site.ts';
 
 /** What to do, how, and a line for the terminal where there is one. */
 export type Step = [what: string, how: string, line?: string];
@@ -10,6 +10,14 @@ export interface Way {
   steps: Step[];
 }
 export type Part = [title: string, words: string];
+/** What Fairuz says first in a new project. */
+export interface First {
+  /** What to look out for, over the page, when they read together. */
+  look?: string;
+  says: string;
+  /** What it made for that, and how much is in it. */
+  made?: Part;
+}
 
 /**
  * Every word of the site. A translation is a file like this one with the same shape, added to
@@ -103,17 +111,31 @@ export const en = {
     whichAi: 'Which AI do you already use?',
     accounts: {
       gemini: 'Your Google account',
-      claude: 'Your Claude Pro or Max plan',
       chatgpt: 'Your ChatGPT account',
+      claude: 'Your paid Claude plan',
       opencode: 'Your API keys or local models',
     },
     setUp: 'Set up',
     settingUp: 'Setting it up, only this once',
     signIn: 'Sign in in your browser',
-    ready: 'Ready',
     project: 'Project',
     purpose: 'Purpose',
     whereStart: 'Where do you want to start?',
+    settings: 'Settings',
+    addAnother: 'Add another file',
+    whichToUse: 'Which AI should Fairuz use?',
+    model: 'Model',
+    stop: 'Stop',
+    goOn: 'Continue',
+    checkAgain: 'Check again',
+    howToInstall: 'How to install it',
+    noPage: 'The page didn’t open?',
+    pasteCode: 'If the page shows a code, paste it here',
+    submit: 'Submit',
+    noModel:
+      'OpenCode has no model yet. Connect a service in a terminal, or start a model in Ollama or LM Studio.',
+    ownWords: 'Or in your own words',
+    change: 'Or say what to change',
     /** A study plan. What is in curly brackets is filled in. */
     plan: {
       today: 'Today',
@@ -570,21 +592,38 @@ export const en = {
     description:
       'Every step from the download to your first book, on Windows, Mac and Linux, and with the AI you have.',
     heading: 'Get started.',
-    lead: 'Keep this page open. It goes with you from the download to your first book.',
-    /** In place of the button, when the download began with the page. */
+    lead: 'Fairuz is free. Here is all you need, step by step, up to your first book.',
+    /** In place of what a file needs, once it was pressed or came with the page. */
     begun: {
       windows: `<strong>The download has started.</strong> Nothing there? <a href="${download('windows')}">Here is the file</a>`,
       mac: `<strong>The download has started.</strong> It is for a Mac with a chip from Apple. If yours has one from Intel, <a href="${download('macIntel')}">take this file</a> instead. Nothing there? <a href="${download('mac')}">Here it is again</a>`,
+      macIntel: `<strong>The download has started.</strong> Nothing there? <a href="${download('macIntel')}">Here is the file</a>`,
+      deb: `<strong>The download has started.</strong> Nothing there? <a href="${download('deb')}">Here is the file</a>`,
+      appImage: `<strong>The download has started.</strong> Nothing there? <a href="${download('appImage')}">Here is the file</a>`,
     },
-    next: 'Next: install it',
     painting:
       'A painting of a girl in a blue dress who points at a line in a book with a long pin. A small child beside her has a finger on the same page.',
     label: 'Jean Siméon Chardin, <cite>The Little Schoolmistress</cite>, after 1740',
+    files: {
+      /** Read out before the names of the three. */
+      systems: 'Your system',
+      /** The one for Windows says `shared.downloadFor`. */
+      names: {
+        mac: ['Apple chip', 'M1 or later'],
+        macIntel: ['Intel chip', 'Older Macs'],
+        deb: ['.deb', 'Ubuntu, Debian, Mint'],
+        appImage: ['AppImage', 'Any other Linux'],
+      } as Record<'mac' | 'macIntel' | 'deb' | 'appImage', Part>,
+      /** Under the buttons, until one was pressed. For a Mac there are two things to look up, which the
+       * first step says. */
+      needs: {
+        windows: 'For Windows 10 and 11.',
+        linux: 'For a processor from Intel or AMD.',
+      } as Partial<Record<System, string>>,
+    },
 
     install: {
       title: 'First, install it.',
-      /** Read out before the names of the three. */
-      systems: 'Your system',
       copy: 'Copy',
       copied: 'Copied',
       /** The names of buttons are those that the systems and the browsers have in that language. */
@@ -592,106 +631,93 @@ export const en = {
         ways: [
           {
             steps: [
-              [
-                'Download it',
-                `<a href="${download('windows')}">${FILES.windows}</a> is for Windows 10 and 11.`,
-              ],
+              ['Download the file', 'It is for Windows 10 and 11.'],
               [
                 'Keep the file',
-                'Not many people have it yet, so your browser may hold it back. In Chrome, choose <strong>Download suspicious file</strong>. In Edge, click the three dots beside the file, then <strong>Keep</strong>, <strong>Show more</strong> and <strong>Keep anyway</strong>.',
+                'Your browser may hold it back, because not many people have it yet. In Chrome, click <strong>Download suspicious file</strong>. In Edge, click the three dots beside the file, then <strong>Keep</strong>, <strong>Show more</strong> and <strong>Keep anyway</strong>.',
               ],
-              ['Open it', 'It is in your downloads.'],
+              ['Open the file', 'It is in your Downloads folder. Double-click it.'],
               [
                 'Get past the warning',
-                'Windows doesn’t know Fairuz, because nobody has paid for a certificate. Choose <strong>More info</strong>, then <strong>Run anyway</strong>.',
+                'Windows warns you because it doesn’t know Fairuz. For that it wants a certificate that costs money, and Fairuz has none. Click <strong>More info</strong>, then <strong>Run anyway</strong>.',
               ],
               [
                 'Wait a moment',
-                'Fairuz installs itself and opens. There is nothing to choose. From then on, it is in the Start menu.',
+                'There is nothing to choose: Fairuz installs itself and opens. Next time, you find it in the Start menu.',
               ],
             ],
           },
         ] as Way[],
-        notes: [
-          [
-            'No “Run anyway”?',
-            'Then Smart App Control is on, and Windows only lets in apps it knows. While it is on, Fairuz can’t be installed. You find it in Windows Security, under App &amp; browser control.',
-          ],
-          [
-            'New versions',
-            'Fairuz tells you when there is one. Press <strong>Download</strong>, then <strong>Restart</strong>, and it installs it.',
-          ],
-        ] as Part[],
       },
       mac: {
         ways: [
           {
             steps: [
               [
-                'Download it',
-                `Open the Apple menu and choose <strong>About This Mac</strong>. If the chip is an M1 or later, take <a href="${download('mac')}">the file for Apple chips</a>. If it says Intel, take <a href="${download('macIntel')}">the one for Intel</a>. You need macOS 13 or later.`,
+                'Download the file for your Mac',
+                'Open the Apple menu, at the top left of the screen, then <strong>About This Mac</strong>. It says M1 or later, or it says Intel. You need macOS 13 or later.',
               ],
               [
-                'Put it in Applications',
-                'Open the file. In its window, drag Fairuz onto Applications.',
+                'Drag it to Applications',
+                'Open the file you downloaded, and a window appears. In it, drag Fairuz onto Applications.',
               ],
               [
-                'Open it',
-                'Open Fairuz from Applications. The first time, your Mac asks whether you really want to open an app from the internet. Press <strong>Open</strong>.',
+                'Open Fairuz',
+                'Go to your Applications folder and double-click Fairuz. The first time, your Mac asks whether you want to open an app from the internet. Press <strong>Open</strong>.',
               ],
             ],
           },
         ] as Way[],
-        notes: [
-          [
-            'New versions',
-            'Fairuz tells you when there is one. Press <strong>Download</strong>, then <strong>Restart</strong>, and it installs it.',
-          ],
-        ] as Part[],
       },
       linux: {
         ways: [
           {
             name: 'Ubuntu, Debian, Mint',
             steps: [
+              ['Download the file', 'You need a computer with a processor from Intel or AMD.'],
               [
-                'Download it',
-                `Take <a href="${download('deb')}">${FILES.deb}</a>. You need a processor from Intel or AMD.`,
-              ],
-              [
-                'Enter one line',
-                'Open a terminal in the folder with the file, and enter this line. It asks for your password, and shows nothing while you type it.',
+                'Type this line',
+                'Open a terminal in the folder with the file: most often, a right-click in the folder offers it. Type the line below and press Enter. It asks for your password and shows nothing while you type it. That is normal.',
                 LINES.deb,
               ],
-              ['Open it', 'Fairuz is now among your apps.'],
+              ['Open Fairuz', 'It is now among your apps.'],
             ],
           },
           {
             name: 'Any other Linux',
             steps: [
               [
-                'Download it',
-                `Take <a href="${download('appImage')}">${FILES.appImage}</a> and move it to a folder where it can stay. It needs a processor from Intel or AMD too.`,
+                'Download the file',
+                'Move it to a folder where it can stay. You need a computer with a processor from Intel or AMD.',
               ],
-              ['Open it', 'Open a terminal in that folder, and enter this line.', LINES.appImage],
               [
-                'Put it in the menu',
-                '<a href="https://github.com/mijorus/gearlever">Gear Lever</a> gives it an icon and a place among your apps.',
+                'Type this line',
+                'Open a terminal in that folder. Type the line below and press Enter.',
+                LINES.appImage,
+              ],
+              [
+                'Give it an icon',
+                'The app <a href="https://github.com/mijorus/gearlever">Gear Lever</a> gives Fairuz an icon and a place in your menu, like any other app.',
               ],
             ],
           },
         ] as Way[],
-        notes: [
-          [
-            'Two things that can go wrong',
-            'If there is no such file, the terminal is in another folder. Enter <code>cd ~/Downloads</code> first, or wherever your browser puts its files. And on Ubuntu 24.04 or later, take the .deb: the AppImage opens there too, but without the sandbox that protects you from harmful files.',
-          ],
-          [
-            'New versions',
-            'Fairuz tells you when there is one. Press <strong>Download</strong>, then <strong>Restart</strong>, and it installs it.',
-          ],
-        ] as Part[],
       },
+      /** Each under the step where somebody needs it. */
+      asides: {
+        noRunAnyway: [
+          'No “Run anyway”?',
+          'Then Smart App Control is on. While it is, Windows only accepts apps it knows, and you can’t install Fairuz. You find it in the Windows Security app, under “App &amp; browser control”.',
+        ],
+        noSuchFile: [
+          'If that doesn’t work',
+          'If the terminal says that there is no such file, it is open in another folder. Type <code>cd ~/Downloads</code> first, or <code>cd</code> and the folder where your browser saves its files.',
+        ],
+        takeDeb: [
+          'You have Ubuntu 24.04 or later?',
+          'Then take the .deb. The AppImage works there too, but without the sandbox that protects you from harmful files.',
+        ],
+      } as Record<'noRunAnyway' | 'noSuchFile' | 'takeDeb', Part>,
     },
 
     /** What the systems say about a file they don’t know, to try it out before the real one. */
@@ -709,215 +735,137 @@ export const en = {
         dont: 'Don’t run',
         /** What comes of each button. */
         after: {
-          more: 'Now “Run anyway” is there.',
-          dont: 'That closes it, and nothing is installed. You would have to open the file again.',
+          more: 'Now the button “Run anyway” is there.',
+          dont: 'The window closes and nothing is installed. To try again, you would have to open the file once more.',
           run: 'That’s it. Fairuz installs itself and opens.',
         },
       },
       mac: {
-        about: 'Your Mac asks this once. Try it here first.',
+        about: 'Your Mac asks this only once. Try it here first.',
         title: '“Fairuz” is an app downloaded from the Internet. Are you sure you want to open it?',
         cancel: 'Cancel',
         open: 'Open',
         after: {
-          cancel: 'Fairuz stays closed. You can open it again whenever you like.',
+          cancel: 'Fairuz stays closed. You can open it later.',
           open: 'That’s it. Fairuz opens.',
         },
-      },
-      linux: {
-        about: 'This is how it looks.',
-        title: 'Terminal',
       },
     },
 
     book: {
       title: 'Then, give it a book.',
-      parts: [
-        [
-          'How it gets in',
-          'Drag it into the window, or press <strong>Choose files</strong>. You can also drop a whole folder or a zip, or paste the link of a web page. More can come later.',
+      lead: 'Drag it into the window of Fairuz, or press <strong>Choose files</strong>.',
+      /** What they are called, and what somebody has to do with them. Somebody new sees here what works,
+       * and what doesn’t is under the questions. */
+      things: {
+        pdf: ['PDF'],
+        epub: ['E-book'],
+        photos: ['Photos'],
+        web: ['Web page', 'Copy its link, go to the window of Fairuz and paste it there.'],
+        slides: [
+          'Slides, Word',
+          'For these, Fairuz needs LibreOffice, which is free. If you don’t have it, Fairuz offers to download it, and you can go on meanwhile.',
         ],
-        [
-          'What opens',
-          'PDFs, e-books (EPUB), scans, photos, slides, Word files, plain text and web pages, in any language. What doesn’t: copy-protected books, audio, video and spreadsheets.',
-        ],
-        [
-          'Slides and Word files',
-          'They need LibreOffice, which is free. If you don’t have it, Fairuz offers to download it, between 210 and 380 MB. You can go on meanwhile.',
-        ],
-      ] as Part[],
+        folder: ['Folder, zip', 'Drag in all of it.'],
+      } as Record<
+        'pdf' | 'epub' | 'photos' | 'web' | 'slides' | 'folder',
+        [name: string, words?: string]
+      >,
+      /** For who cannot see them. */
+      pictures: {
+        pdf: 'A page of an old anatomy book, with the bones of a hand',
+        photos: 'A sheet of squared paper: a ladder against a wall, and a calculation beside it',
+      },
+      /** What stands on the slide. */
+      slide: 'The Moon',
     },
 
     ai: {
       title: 'Now, choose your AI.',
-      lead: 'Fairuz has none of its own. It works with the account you already have, and asks for it once your book is in. Press yours to see what to do.',
-      none: 'I have none of these',
+      lead: 'Fairuz has no AI of its own. It works with the account you have.',
+      try: 'Press the one you have, and go through it here first.',
+      /** What one has to have, in one large word and a few small ones; what happens then; and what the page in the browser asks, which is only drawn. */
       list: {
         gemini: {
           name: 'Gemini',
-          lead: 'A Google account of your own is enough, if you are 18 or older. It costs nothing up to a limit, which starts anew every week. With a paid plan, Google AI Pro or larger, there is more.',
-          ways: [
-            {
-              steps: [
-                [
-                  'Press Gemini',
-                  'Fairuz gets Google’s program for it, which is called Antigravity.',
-                ],
-                [
-                  'Sign in',
-                  'Your browser opens the page for it. Sign in with your Google account and allow it. If the page then shows a code, copy it and paste it into Fairuz.',
-                ],
-                [
-                  'Go back to Fairuz',
-                  'Once it says <strong>Ready</strong>, press <strong>Continue</strong>. All of this is only for the first time.',
-                ],
-              ],
-            },
-          ] as Way[],
-        },
-        claude: {
-          name: 'Claude',
-          lead: 'You need a paid plan, Pro or larger. What you ask counts toward its limits.',
-          ways: [
-            {
-              steps: [
-                [
-                  'Press Claude',
-                  'Fairuz gets Anthropic’s program for it, which is called Claude Code.',
-                ],
-                [
-                  'Sign in',
-                  'Your browser opens the page for it. Sign in with your Claude account and allow it. If the page then shows a code, copy it and paste it into Fairuz.',
-                ],
-                [
-                  'Go back to Fairuz',
-                  'Once it says <strong>Ready</strong>, press <strong>Continue</strong>. All of this is only for the first time.',
-                ],
-              ],
-            },
-          ] as Way[],
+          big: 'Free',
+          small: 'All you need is a Google account.',
+          says: 'Fairuz downloads Google’s program, which is called Antigravity, and opens a page in your browser. Sign in there with your Google account and allow it. If the page shows you a code, copy it and paste it into Fairuz. Then press <strong>Continue</strong>.',
+          page: ['Your Google account', 'Allow Antigravity to use it?'] as Part,
         },
         chatgpt: {
           name: 'ChatGPT',
-          lead: 'You need a paid plan, Plus or larger. Free and Go are not enough. What you ask counts toward the limits of your plan.',
-          ways: [
-            {
-              steps: [
-                [
-                  'Press ChatGPT',
-                  'Fairuz gets OpenAI’s program for it, which is called Codex. It is about 200 MB, so on a slow connection it takes ten minutes or more.',
-                ],
-                [
-                  'Sign in',
-                  'Your browser opens the page for it. Sign in with your ChatGPT account and allow it. If the page then shows a code, copy it and paste it into Fairuz.',
-                ],
-                [
-                  'Go back to Fairuz',
-                  'Once it says <strong>Ready</strong>, press <strong>Continue</strong>. All of this is only for the first time.',
-                ],
-              ],
-            },
-          ] as Way[],
+          big: 'Free',
+          small: 'All you need is a ChatGPT account.',
+          says: 'Fairuz downloads OpenAI’s program, which is called Codex, and opens a page in your browser. Sign in there with your ChatGPT account and allow it. If the page shows you a code, copy it and paste it into Fairuz. Then press <strong>Continue</strong>.',
+          page: ['Your ChatGPT account', 'Allow Codex to use it?'] as Part,
+        },
+        claude: {
+          name: 'Claude',
+          big: 'Paid',
+          small: 'Pro or higher.',
+          says: 'Fairuz downloads Anthropic’s program, which is called Claude Code, and opens a page in your browser. Sign in there with your Claude account and allow it. If the page shows you a code, copy it and paste it into Fairuz. Then press <strong>Continue</strong>.',
+          page: ['Your Claude account', 'Allow Claude Code to use it?'] as Part,
         },
         opencode: {
           name: 'OpenCode',
-          lead: 'A free app that reaches many services, and models on your own computer. With a key, you pay your service for what you ask. A model of your own costs nothing, but needs a strong computer.',
-          ways: [
-            {
-              name: 'With an API key',
-              steps: [
-                [
-                  'Press OpenCode',
-                  'On Mac and Linux, Fairuz gets it, about 130 MB. On Windows, <a href="https://opencode.ai/docs">download its CLI</a> yourself and unpack it into this folder: <code>%USERPROFILE%\\.opencode\\bin</code>',
-                ],
-                [
-                  'Connect your service',
-                  'Open a new terminal and enter this line. Choose your service there, and paste the key. Fairuz never sees it.',
-                  LINES.openCode,
-                ],
-                [
-                  'Go back to Fairuz',
-                  'Press <strong>Check again</strong>, choose a model, then press <strong>Continue</strong>.',
-                ],
-              ],
-            },
-            {
-              name: 'With a model on your computer',
-              steps: [
-                [
-                  'Start the model',
-                  'Get one in Ollama or LM Studio that can use tools, or it can’t look into your files.',
-                ],
-                [
-                  'Give it room',
-                  'In the settings of Ollama, set the context length to 64k or more. With less, the model misses most of what Fairuz sends it. In LM Studio, start the server.',
-                ],
-                [
-                  'Press OpenCode in Fairuz',
-                  'Fairuz gets it, or you do on Windows, as with a key. Then the model shows up by itself.',
-                ],
-              ],
-            },
-          ] as Way[],
-        },
-        none: {
-          name: 'None of these',
-          lead: 'Then start with Gemini. A Google account of your own is enough if you are 18 or older, and you may already have one. It costs nothing up to a limit, which starts anew every week.',
-          ways: [
-            {
-              steps: [
-                [
-                  'Press Gemini',
-                  'Fairuz gets Google’s program for it, which is called Antigravity.',
-                ],
-                [
-                  'Sign in',
-                  'Your browser opens the page for it. Sign in with your Google account and allow it. If the page then shows a code, copy it and paste it into Fairuz.',
-                ],
-                [
-                  'Go back to Fairuz',
-                  'Once it says <strong>Ready</strong>, press <strong>Continue</strong>. Or press <strong>Skip</strong> instead of all this: then you can read and take notes, but nobody answers.',
-                ],
-              ],
-            },
-          ] as Way[],
+          big: 'API key',
+          small: 'For advanced users.',
+          says: 'This one is for people who are at home with API keys and a terminal. Whatever you have set up in OpenCode, Fairuz can use: AI services, and models on your own computer.',
         },
       },
-      later:
-        'You can change it later, in the settings under <strong>AI</strong>. Your books, notes and chats stay as they are.',
+      allow: 'Allow',
+      /** About OpenCode, which Fairuz can’t install on Windows. */
+      byHand:
+        'You install it yourself first. <a href="https://opencode.ai/docs">Its guide</a> says how.',
+      byItself:
+        'If you don’t have it yet, Fairuz downloads it. All the rest is in <a href="https://opencode.ai/docs">its guide</a>.',
+      asides: [
+        [
+          'You have none of these?',
+          'Take Gemini: you may already have a Google account. Or press <strong>Skip</strong> in Fairuz. You can read and take notes then, but nobody answers your questions.',
+        ],
+        [
+          'Another one later?',
+          'Open the settings, then <strong>AI</strong>. Your books, notes and chats stay as they are.',
+        ],
+      ] as Part[],
     },
 
     talk: {
       title: 'Last, say what it is for.',
-      steps: [
-        [
-          'Answer its questions',
-          'Fairuz looks through your files, then asks. Press an answer, or write one of your own.',
-        ],
-        [
-          'Read what it proposes',
-          'A name for the project, and what it is for. You can change every word of it.',
-        ],
-        [
-          'Choose where to start',
-          'The project opens with the book, and your first chat beside it.',
-        ],
-        [
-          'Read, and ask',
-          'Select a line you don’t follow, or draw a box around a figure, and ask. In an e-book, click the figure.',
-        ],
-      ] as Step[],
-      hurry:
-        'In a hurry? Press <strong>Skip</strong>, and the project opens without any questions.',
+      lead: 'Fairuz looks through your book first, and then it talks with you.',
+      /** Under the window, with the one marked that somebody is at. */
+      moments: [
+        ['It asks', 'what you want to do with your book. Press an answer, or write your own.'],
+        ['It proposes', 'a name and an aim for your project. You can change every word.'],
+        ['It opens', 'with your book and your first chat. From here on, you read and ask.'],
+      ] as Part[],
+      other: 'Try it with another one:',
       /** Read out before the names of the books. */
       books: 'Try it with',
-      over: 'With your own book, the project opens now, and Fairuz answers.',
       again: 'Start over',
-      /** What Fairuz says about a book and asks, and for each answer what it proposes. */
+      hurry: [
+        'In a hurry?',
+        'Press <strong>Skip</strong>, and your project opens without questions.',
+      ] as Part,
+      /** Where the page is in its file, as the app says it. */
+      places: {
+        hand: '(222 of 1402)',
+        shoulder: '(438 of 1402)',
+        sheet: '(1 of 1)',
+      },
+      pictures: {
+        hand: 'Page 222 of Gray’s Anatomy, with the bones of a hand',
+        shoulder: 'Page 438 of Gray’s Anatomy, with the deep muscles of the chest and the arm',
+        sheet: 'The sheet with the ladder, the wall and the calculation',
+      },
+      /** What Fairuz says about a book and asks, and for each answer what it proposes. `first` is what it says when the project is open, for each of the two starts. */
       list: {
         gray: {
           title: 'Gray’s Anatomy',
-          says: 'This is Gray’s Anatomy, the edition of 1918: the whole body, on 1,402 pages. I doubt you need all of them.',
+          file: 'Gray’s Anatomy',
+          says: 'Hello, I’m Fairuz. This is Gray’s Anatomy, the edition of 1918: the whole body, on 1,402 pages. I doubt you need all of them.',
           asks: 'What do you need it for?',
           answers: [
             {
@@ -933,6 +881,16 @@ export const en = {
                 ],
                 ['Read about the hand with me', 'Pages 222 to 227, one part at a time'],
               ] as Part[],
+              first: [
+                {
+                  says: 'Ten questions, from the pages about the hand. Look at the plate as long as you like, and then begin.',
+                  made: ['The bones of the hand', '10 questions'],
+                },
+                {
+                  look: 'Which row touches the forearm?',
+                  says: 'Six pages, in three parts. We begin at the wrist: eight small bones, in two rows. Read up to my mark, and stop me whenever you want.',
+                },
+              ] as First[],
             },
             {
               say: 'I draw, and want to know what is under the skin',
@@ -946,6 +904,14 @@ export const en = {
                 ],
                 ['Start with the hand', 'What moves when it closes'],
               ] as Part[],
+              first: [
+                {
+                  says: 'From the inside to the outside, then. These are the deep muscles. The round one on top, which gives the shoulder its shape, has been taken away here.',
+                },
+                {
+                  says: 'Close your hand and look at the knuckles. Those are the ends of the long bones in the palm.',
+                },
+              ] as First[],
             },
             {
               say: 'To look things up',
@@ -956,12 +922,19 @@ export const en = {
                 ['Where is the carpal tunnel?', 'An answer with links to the pages'],
                 ['Just open the book', 'I am here when you ask'],
               ] as Part[],
+              first: [
+                {
+                  says: 'At the wrist, on this side. The small bones form a hollow there, and a band across it makes the tunnel. This plate shows only the bones.',
+                },
+                { says: 'It is open. Ask whenever you like.' },
+              ] as First[],
             },
           ],
         },
         quixote: {
           title: 'Don Quixote',
-          says: 'Don Quixote, the first volume, in the translation by John Ormsby.',
+          file: 'Don Quixote',
+          says: 'Hello, I’m Fairuz. Don Quixote, the first volume, in the translation by John Ormsby.',
           asks: 'How do you want to read it?',
           answers: [
             {
@@ -974,6 +947,13 @@ export const en = {
                 ['Read chapter 1 with me', 'In parts, each with something to look out for'],
                 ['Just let me read', 'I am here when you ask'],
               ] as Part[],
+              first: [
+                {
+                  look: 'What does he spend his money on?',
+                  says: 'I have split the chapter into three parts. Read up to my mark, go on when you are ready, and stop me whenever you want to talk about something.',
+                },
+                { says: 'Then I am quiet. I won’t say anything about what comes later.' },
+              ] as First[],
             },
             {
               say: 'I have to write an essay about it',
@@ -985,6 +965,15 @@ export const en = {
                 ['Help me find a question', 'From what strikes you in the first chapters'],
                 ['Read chapter 1 with me', 'In parts, with notes you can use later'],
               ] as Part[],
+              first: [
+                {
+                  says: 'Read these pages first, and tell me what strikes you. A good question often begins there.',
+                },
+                {
+                  look: 'What is the narrator not sure about?',
+                  says: 'Three parts, and a note wherever something could be of use for your essay. What the narrator doesn’t know can become a question.',
+                },
+              ] as First[],
             },
             {
               say: 'I read it years ago, and want to come back',
@@ -995,44 +984,74 @@ export const en = {
                 ['Ask me what I still know', 'A few questions, with hints'],
                 ['Take me to the windmills', 'Chapter 8, with the page open'],
               ] as Part[],
+              first: [
+                {
+                  says: 'Five questions, and none of them is a trick. Take a hint whenever you want one.',
+                  made: ['What I still know', '5 questions'],
+                },
+                {
+                  says: 'Here they are, thirty or forty of them. Read on from here, and stop me whenever you want to talk about something.',
+                },
+              ] as First[],
             },
           ],
         },
-        young: {
-          title: 'A manual of astronomy',
-          says: 'A manual of astronomy from 1902. Nobody had seen Pluto yet.',
-          asks: 'What brings you to it?',
+        notes: {
+          title: 'Your notes',
+          file: 'The ladder',
+          says: 'Hello, I’m Fairuz. This is a photo of your own work: a ladder against a wall, and how high it reaches. The drawing is good.',
+          asks: 'What would you like to do with it?',
           answers: [
             {
-              say: 'I want to understand the sky',
-              reply: 'No exam, so no plan and no quizzes. We could begin with something odd.',
-              name: 'The sky',
-              purpose: 'Understand what one sees in the sky, out of curiosity.',
-              starts: [
-                ['Why do planets go in loops?', 'Page 317, with something to try out'],
-                ['Read the first chapter with me', 'In parts, as far as you like'],
-              ] as Part[],
-            },
-            {
-              say: 'I am taking a class',
+              say: 'See if I got it right',
               reply:
-                'The motions are still right, much of the rest is not. I will say when something has changed since.',
-              name: 'Astronomy class',
-              purpose: 'Keep up with the class, and see what has changed since 1902.',
+                'Then I look at your steps with you. I say where to look, and you find what is there.',
+              name: 'Homework',
+              purpose: 'Go over my own work, and find my mistakes myself.',
               starts: [
-                ['Go over how the planets move', 'With the figures open'],
-                ['Ask me about what I read', 'Questions from the pages you had open'],
+                ['Go over it with me', 'Line by line, with your drawing beside it'],
+                ['Just give me a hint', 'One, and no more unless you ask'],
               ] as Part[],
+              first: [
+                {
+                  says: 'Begin with your drawing. How long is the ladder, and how high does your answer say it reaches?',
+                },
+                { says: 'Compare your answer with the length of the ladder.' },
+              ] as First[],
             },
             {
-              say: 'I like old science',
-              reply: 'Then what they got wrong is the best part of it.',
-              name: 'Astronomy in 1902',
-              purpose: 'See what was known in 1902, and what was not.',
+              say: 'Practice for a test on this',
+              reply: 'Then we do a few of the same kind, each a little harder than the one before.',
+              name: 'Right triangles',
+              purpose: 'Be ready for the test on right triangles.',
               starts: [
-                ['What did they think about Mars?', 'With the pages, and what we know now'],
-                ['Read the first chapter with me', 'As somebody would have in 1902'],
+                ['Give me one to solve', 'With hints, if you want them'],
+                ['Make a plan until the test', 'You say when it is'],
               ] as Part[],
+              first: [
+                {
+                  says: 'First, compare your answer here with the length of the ladder. Then try this: a ladder of 13 meters, 5 meters from the wall. How high does it reach?',
+                },
+                { says: 'When is the test, and how much time do you have on a normal day?' },
+              ] as First[],
+            },
+            {
+              say: 'Understand why it works',
+              reply: 'Good. The drawing already has everything in it that we need for that.',
+              name: 'Why the rule works',
+              purpose: 'Understand the rule, and not only use it.',
+              starts: [
+                ['Show me on my drawing', 'I draw on it, right where it matters'],
+                ['Let me try it out', 'With something to move yourself'],
+              ] as Part[],
+              first: [
+                {
+                  says: 'Look at the three sides. I draw a square on each of them, we compare how large they are, and then we go back to your calculation.',
+                },
+                {
+                  says: 'I make you a right triangle whose sides you can change. Watch the squares on them.',
+                },
+              ] as First[],
             },
           ],
         },
@@ -1041,8 +1060,13 @@ export const en = {
 
     stuck: {
       title: 'Stuck somewhere?',
-      body: `Write to <a href="mailto:${CONTACT}">${CONTACT}</a> and say what you did and what you see. Many answers are already under <a href="page:questions">Questions</a>.`,
+      body: `Write to <a href="mailto:${CONTACT}">${CONTACT}</a> and say what you did and what you see on your screen. You also find many answers under <a href="page:questions">Questions</a>.`,
     },
+    /** The same on every system. */
+    versions: [
+      'New versions',
+      'Fairuz tells you when there is one. Press <strong>Download</strong>, then <strong>Restart</strong>: only Fairuz restarts, not your computer.',
+    ] as Part,
   },
 
   /**
@@ -1115,7 +1139,7 @@ export const en = {
       ],
       /** Under the table: what somebody can do who wants none of it at a company. */
       instead:
-        '<span>Don’t want your pages to go to any company?</span> <span>Use <a href="page:get-started#opencode">an AI on your own computer</a>.</span>',
+        '<span>Don’t want your pages to go to any company?</span> <span>Use <a href="page:get-started#opencode">an AI on your own computer</a>. It takes some experience to set up.</span>',
     },
 
     delete: {

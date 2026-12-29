@@ -1,0 +1,162 @@
+/* The first steps in the app, as they look there (`onboarding.css`): the head of the window without a
+   project, and the large mark. */
+.setup-head {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 18px;
+  height: 42px;
+  padding-inline: 18px 16px;
+  color: var(--app-700);
+}
+.setup-head .app-word {
+  margin-inline-end: auto;
+  color: #0d1518;
+}
+.setup-head span {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+/* The mark on one side, and what is asked on the other. */
+.setup-in {
+  display: grid;
+  grid-template-columns: minmax(0, 0.62fr) minmax(0, 1fr);
+  align-items: center;
+  gap: 8px;
+  padding-inline: 14px 22px;
+  border-top: 1px solid var(--app-200);
+  background: #fff;
+}
+.setup-in > .ring {
+  width: clamp(150px, 12.7vw, 236px);
+  margin-inline: auto;
+}
+
+.ring {
+  /* Which way reading goes. */
+  --along: 1;
+
+  position: relative;
+  flex: none;
+  aspect-ratio: 1;
+  /* Only seen: what can be pressed is under it. */
+  pointer-events: none;
+  color: #0d1518;
+  transform-origin: 50% 40%;
+  transition: scale 0.45s cubic-bezier(0.6, 0, 0.15, 1);
+}
+.ring:dir(rtl) {
+  --along: -1;
+}
+.ring > * {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.ring-arc {
+  fill: currentColor;
+  transform-origin: 12px 13px;
+  transform: rotate(var(--tilt, 0deg));
+  transition: transform 0.4s cubic-bezier(0.2, 0.8, 0.3, 1);
+}
+.ring[data-full] .ring-arc {
+  transform: none;
+}
+.ring[data-dragging] .ring-arc {
+  transform: translateY(-1.2px) rotate(var(--tilt, 0deg));
+}
+.ring-look {
+  transform: translate(var(--x, 0), var(--y, 0));
+  transition: transform 0.32s cubic-bezier(0.2, 0.8, 0.3, 1);
+}
+.ring-size {
+  transform-origin: 11.8px 17.08px;
+  transition: scale 0.4s cubic-bezier(0.3, 1.4, 0.5, 1);
+}
+.ring polygon {
+  fill: var(--app-stone);
+  stroke: #fff;
+  stroke-width: 1.1;
+  paint-order: stroke;
+  transform-origin: 11.8px 17.08px;
+  animation: ring-blinks 5.2s infinite;
+}
+@keyframes ring-blinks {
+  0%,
+  94%,
+  100% {
+    scale: 1;
+  }
+  97% {
+    scale: 1 0.08;
+  }
+}
+.ring[data-dragging]:not([data-full]) .ring-size {
+  scale: 1.25;
+}
+/* Beside what it holds. */
+.ring[data-full] .ring-look {
+  transform: translate(calc(6.8px * var(--along) - 0.2px), 1.8px);
+}
+.ring[data-full] .ring-size {
+  scale: 0.5;
+}
+/* While something is under way, it swings under the arc. */
+:is(.ring[data-busy], .talk-thinks) polygon {
+  transform-origin: 12px 13px;
+  animation: ring-swings 1.7s infinite;
+}
+@keyframes ring-swings {
+  0%,
+  100% {
+    transform: rotate(0deg);
+    animation-timing-function: ease-out;
+  }
+  25% {
+    transform: rotate(42deg);
+    animation-timing-function: ease-in-out;
+  }
+  75% {
+    transform: rotate(-42deg);
+    animation-timing-function: ease-in;
+  }
+}
+.ring-held {
+  display: grid;
+  place-items: center;
+  translate: -1.7% 19.2%;
+}
+.ring-held > .thing {
+  grid-area: 1 / 1;
+  width: calc(36.5% * var(--root));
+  rotate: calc(var(--i) * 7deg);
+  translate: calc(var(--i) * 34%) calc(var(--i) * 10%);
+  transition:
+    rotate 0.3s,
+    translate 0.3s;
+}
+
+@media (max-width: 640px) {
+  /* As the app itself does it in a narrow window: the mark goes above the question. */
+  .setup-in {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    padding: 14px 14px 20px;
+  }
+  .setup-in > .ring {
+    width: 100px;
+    margin-bottom: 14px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ring,
+  .ring *,
+  .talk-thinks polygon {
+    transition: none;
+    animation: none;
+  }
+}

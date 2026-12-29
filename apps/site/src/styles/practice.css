@@ -1,20 +1,20 @@
-/* The warnings of Windows and of a Mac, to practice on, and a terminal. They look as they do there,
-   so their fonts and colors are those of the systems. */
+/* The warnings of Windows and of a Mac, to practice on. They look as they do there, so their fonts
+   and colors are those of the systems. They stand in a step, but are no text of it. */
 
-.practice-says {
+.way .steps .practice-says {
   max-width: none;
   /* It changes, and nothing may move with it. */
   min-height: calc(1.25em * var(--leading));
-  margin-bottom: 0.7rem;
+  margin-block: 0 0.7rem;
   font-family: var(--font-display);
   font-weight: 800;
-  font-size: 1.4375rem;
+  font-size: 1.1875rem;
   line-height: calc(1.25 * var(--leading));
 }
 .screen {
   display: grid;
   place-items: center;
-  min-height: clamp(440px, 31vw, 640px);
+  min-height: 430px;
   padding: 28px;
   background: #3d2d52;
 }
@@ -24,8 +24,11 @@
 .screen > div > * {
   margin-inline: auto;
 }
-.screen p {
+.way .steps .screen p {
   max-width: none;
+  margin: 0;
+  font-size: inherit;
+  line-height: inherit;
   text-wrap: auto;
 }
 .screen button {
@@ -66,7 +69,7 @@
     system-ui,
     sans-serif;
 }
-.smart .smart-title {
+.way .steps .smart-title {
   margin-bottom: 0.6em;
   padding-inline-end: 24px;
   font-size: 1.625rem;
@@ -147,7 +150,7 @@
   width: 62px;
   margin: 0 auto 14px;
 }
-.mac-alert .mac-title {
+.way .steps .mac-title {
   margin-bottom: 8px;
   font-size: 0.9375rem;
   font-weight: 700;
@@ -169,47 +172,49 @@
   color: #fff;
 }
 
-/* Linux */
-.terminal {
-  max-width: 560px;
-  overflow: hidden;
-  border-radius: 12px;
-  background: #1d1a22;
-  box-shadow: 0 18px 50px -12px rgb(0 0 0 / 0.55);
-  color: #ece6f2;
-  font:
-    400 0.875rem/1.7 ui-monospace,
-    monospace;
-}
-.terminal-bar {
-  padding: 8px 14px;
-  background: #322c3a;
-  font:
-    500 0.8125rem/1.4 system-ui,
-    sans-serif;
+/* What comes of it: a project with nothing in it yet */
+.new-project {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 20px;
+  min-height: 250px;
+  padding: 30px 20px;
+  border-top: 1px solid var(--app-200);
+  background: #fff;
   text-align: center;
 }
-.terminal > div {
-  min-height: 150px;
-  padding: 16px 18px 20px;
-  text-align: left;
+.way .steps .app-asks {
+  color: #0d1518;
+  font-size: 1.5rem;
+  font-weight: 600;
+  letter-spacing: calc(-0.02em * var(--tracking));
+  line-height: 1.25;
+  text-wrap: balance;
 }
-.terminal > div p {
-  overflow-wrap: anywhere;
+.app-window .new-keys {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
 }
-.terminal b {
-  color: #8fd6a5;
-  font-weight: 400;
+.new-keys span {
+  padding: 6px 14px;
+  border-radius: 11px;
+  font-weight: 500;
+}
+.new-keys span:first-child {
+  background: var(--app-main);
+  color: #fff;
 }
 
 @media (min-width: 1800px) {
-  .practice-says {
-    font-size: 1.625rem;
+  .way .steps .practice-says {
+    font-size: 1.375rem;
   }
 }
 @media (max-width: 760px) {
   .screen {
-    margin-inline: calc(-1 * var(--pad));
     padding: 24px 14px;
   }
 }

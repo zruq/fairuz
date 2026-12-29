@@ -1,0 +1,28 @@
+---
+import { OPTICAL_SCALE, WORDMARKS } from '@fairuz/brand';
+import { textIn } from '../text/index.ts';
+import AppIcon from './AppIcon.astro';
+import '../styles/setup.css';
+
+/** The head of the window as long as there is no project: the name, the language, the settings. */
+const { app, name, script } = textIn(Astro.currentLocale);
+const word = WORDMARKS[script];
+const scale = 0.105 * OPTICAL_SCALE[script];
+---
+
+<div class="setup-head" aria-hidden="true">
+  <svg
+    class="app-word"
+    width={(word.width * scale).toFixed(2)}
+    height={(word.height * scale).toFixed(2)}
+    viewBox={word.viewBox}
+  >
+    <path fill="currentColor" d={word.ink}></path>
+    <path class="app-stone" d={word.stone}></path>
+  </svg>
+  <span>
+    {name}
+    <AppIcon name="down" size={11} />
+  </span>
+  <span>{app.settings}</span>
+</div>

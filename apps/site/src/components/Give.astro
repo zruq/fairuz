@@ -1,0 +1,49 @@
+---
+import { textIn } from '../text/index.ts';
+import AppWindow from './AppWindow.astro';
+import SetupHead from './SetupHead.astro';
+import SetupMark from './SetupMark.astro';
+import Thing from './Thing.astro';
+import '../styles/give.css';
+
+/**
+ * The first step in the app, to try out: things that people have lie under its window, and they drag
+ * one into it, or press it. What there is to know about such a file is said then (`scripts/give.ts`).
+ */
+const { app, start } = textIn(Astro.currentLocale);
+const { book } = start;
+const things = Object.entries(book.things) as [keyof typeof book.things, [string, string?]][];
+---
+
+<div class="give" data-setup="give">
+  <AppWindow>
+    <SetupHead />
+    <div class="give-in" data-part="stage">
+      <SetupMark />
+      <p class="app-asks" data-part="empty">
+        {app.drop}
+      </p>
+      <p class="give-keys">
+        <button type="button" data-part="choose" data-more={app.addAnother}>
+          {app.chooseFiles}
+        </button>
+        <span data-part="none">{app.noFile}</span>
+      </p>
+    </div>
+  </AppWindow>
+  <ul class="desk">
+    {things.map(([id, [name]]) => (
+      <li>
+        <button type="button" data-thing={id} aria-pressed="false">
+          <span class="desk-place">
+            <Thing {id} />
+          </span>
+          <span class="chosen-name">{name}</span>
+        </button>
+      </li>
+    ))}
+  </ul>
+  <div class="give-says" aria-live="polite">
+    {things.map(([id, [, words]]) => words && <p data-note={id} set:html={words} />)}
+  </div>
+</div>

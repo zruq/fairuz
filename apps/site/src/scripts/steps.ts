@@ -4,6 +4,10 @@ export const all = (what: string, within: ParentNode = document) => [
   ...within.querySelectorAll<HTMLElement>(what),
 ];
 
+/** What a script changes has a name in `data-part`. */
+export const part = (name: string, within: ParentNode = document) =>
+  within.querySelector<HTMLElement>(`[data-part="${name}"]`)!;
+
 /** The address goes along, so that it leads others to the same, but the page stays where it is. */
 export const name = (id: string) => history.replaceState(history.state, '', `#${id}`);
 

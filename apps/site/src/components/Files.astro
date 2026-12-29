@@ -1,0 +1,38 @@
+---
+import { download, type File, FILES_FOR, type System } from '../site.ts';
+import { textIn } from '../text/index.ts';
+import Glyph from './Glyph.astro';
+
+/** The files for one system, as buttons that lead straight to them. */
+interface Props {
+  system: System;
+  /** Only this one of them. */
+  only?: File;
+}
+const { system, only } = Astro.props;
+const { shared, start } = textIn(Astro.currentLocale);
+const files = FILES_FOR[system].filter((file) => !only || file === only);
+---
+
+<div class="files">
+  {files.map((file) => (
+    <a class="file" href={download(file)} data-file={file} data-on={system}>
+      {file === 'windows' ? (
+        <>
+          <Glyph name="windows" />
+          <b>{shared.downloadFor.windows}</b>
+        </>
+      ) : (
+        <span>
+          <b>
+            <bdi>{start.files.names[file][0]}</bdi>
+          </b>
+          <small>{start.files.names[file][1]}</small>
+        </span>
+      )}
+      <svg class="drawn file-comes" viewBox="0 0 20 20" aria-hidden="true">
+        <path d="M10 3v9.2M6.2 8.8 10 12.6l3.8-3.8M4 16.6h12"></path>
+      </svg>
+    </a>
+  ))}
+</div>

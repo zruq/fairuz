@@ -1,0 +1,74 @@
+---
+import type { Part } from '../text/en.ts';
+import type { File, System } from '../site.ts';
+import { textIn } from '../text/index.ts';
+import '../styles/ways.css';
+import Files from './Files.astro';
+import Practice from './Practice.astro';
+
+/**
+ * The steps to install it on one system. What is about a single step stands under that: its files,
+ * the warning to practice on, and what somebody may ask there.
+ */
+interface Props {
+  system: System;
+}
+const { system } = Astro.props;
+const { install } = textIn(Astro.currentLocale).start;
+const { noRunAnyway, noSuchFile, takeDeb } = install.asides;
+interface Under {
+  /** For the first step. The file for this way, where each has one. */
+  file?: File;
+  /** At which step the system warns. */
+  warns?: number;
+  asides: Record<number, Part>;
+}
+const UNDER: Record<System, Under[]> = {
+  windows: [{ warns: 3, asides: { 3: noRunAnyway } }],
+  mac: [{ warns: 2, asides: {} }],
+  linux: [
+    { file: 'deb', asides: { 1: noSuchFile } },
+    { file: 'appImage', asides: { 0: takeDeb } },
+  ],
+};
+const ways = install[system].ways.map((way, i) => ({ ...way, ...UNDER[system][i]! }));
+---
+
+{ways.length > 1 && (
+  <div class="tabs tabs-small" role="group">
+    {ways.map(({ name, file }) => (
+      <button type="button" data-way={file}>
+        {name}
+      </button>
+    ))}
+  </div>
+)}
+{ways.map(({ name, steps, file, warns, asides }) => (
+  <div class="way" data-way-of={file}>
+    {name && <h3 class="way-name">{name}</h3>}
+    <ol class="steps">
+      {steps.map(([what, how, line], i) => (
+        <li>
+          <strong>{what}</strong>
+          <p set:html={how} />
+          {i === 0 && <Files {system} only={file} />}
+          {line && (
+            <div class="line">
+              <code>{line}</code>
+              <button type="button" data-copy={line} data-copied={install.copied}>
+                {install.copy}
+              </button>
+            </div>
+          )}
+          {i === warns && system !== 'linux' && <Practice {system} />}
+          {asides[i] && (
+            <div class="aside">
+              <h3>{asides[i][0]}</h3>
+              <p set:html={asides[i][1]} />
+            </div>
+          )}
+        </li>
+      ))}
+    </ol>
+  </div>
+))}

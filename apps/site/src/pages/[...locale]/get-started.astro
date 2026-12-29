@@ -1,31 +1,32 @@
 ---
-import AiPicker from '../../components/AiPicker.astro';
-import Download from '../../components/Download.astro';
+import Choose from '../../components/Choose.astro';
+import Files from '../../components/Files.astro';
 import FirstTalk from '../../components/FirstTalk.astro';
 import Foot from '../../components/Foot.astro';
-import Glyph from '../../components/Glyph.astro';
+import Give from '../../components/Give.astro';
 import Header from '../../components/Header.astro';
-import NewProject from '../../components/NewProject.astro';
+import Install from '../../components/Install.astro';
 import Painting from '../../components/Painting.astro';
-import Practice from '../../components/Practice.astro';
-import Ways from '../../components/Ways.astro';
+import SystemTabs from '../../components/SystemTabs.astro';
 import Page from '../../layouts/Page.astro';
 import { sizesOf } from '../../layout.ts';
-import { languagePaths, linked } from '../../paths.ts';
+import { languagePaths, linked, pathTo } from '../../paths.ts';
 import { PAINTINGS } from '../../pictures/index.ts';
-import { download } from '../../site.ts';
+import { download, FILES_FOR, SYSTEM_NAMES, SYSTEMS } from '../../site.ts';
+import type { Part } from '../../text/en.ts';
 import { textIn } from '../../text/index.ts';
+import '../../styles/guide.css';
 import '../../styles/get-started.css';
 
 export const getStaticPaths = () => languagePaths();
 
-const { start } = textIn(Astro.currentLocale);
-const { begun, install, book, ai, talk, stuck } = start;
-const SYSTEMS = [
-  ['windows', 'Windows'],
-  ['mac', 'Mac'],
-  ['linux', 'Linux'],
-] as const;
+const { shared, start } = textIn(Astro.currentLocale);
+const { install, book, ai, talk } = start;
+const parts = { install, book, ai, talk };
+const last: Part[] = [
+  [start.stuck.title, linked(start.stuck.body, Astro.currentLocale)],
+  start.versions,
+];
 /** What comes by itself, where one file is right for nearly everyone. */
 const files = { windows: download('windows'), mac: download('mac') };
 ---
@@ -47,6 +48,7 @@ const files = { windows: download('windows'), mac: download('mac') };
       [location.hash.slice(1), file, dataset.system].find((name) =>
         ['windows', 'mac', 'linux'].includes(name),
       ) ?? 'windows';
+    dataset.way = 'deb';
     if (file in files) {
       dataset.begun = file;
       history.replaceState(null, '', location.pathname);
@@ -60,23 +62,46 @@ const files = { windows: download('windows'), mac: download('mac') };
     }
   </script>
   <main>
-    <section class="room front">
-      <div class="front-words">
+    {/* It stays while everything else goes by beside it. */}
+    <div class="room side">
+      <div class="side-in">
         <Header />
-        <div class="words">
+        <div class="side-title">
           <h1>{start.heading}</h1>
           <p class="lead">{start.lead}</p>
-          <Download />
-          <div class="begun">
-            <a class="button" href="#install">
-              {start.next}
-            </a>
-            {Object.entries(begun).map(([system, words]) => (
-              <p data-with={system} set:html={words} />
-            ))}
-          </div>
+        </div>
+        <button
+          class="button side-send"
+          type="button"
+          data-send={pathTo('home', Astro.currentLocale)}
+        >
+          {shared.send}
+        </button>
+        <div class="side-files">
+          <SystemTabs />
+          {SYSTEMS.map((system) => (
+            <div data-only={system} aria-live="polite">
+              <Files {system} />
+              {/* Its room stays free without words too, or all of it would move once a file is pressed. */}
+              <p class="side-needs" set:html={start.files.needs[system] ?? ''} />
+              {FILES_FOR[system].map((file) => (
+                <p data-with={file} set:html={start.begun[file]} />
+              ))}
+            </div>
+          ))}
         </div>
       </div>
+      <nav class="side-parts">
+        {Object.entries(parts).map(([id, { title }]) => (
+          <a href={`#${id}`}>
+            <i></i>
+            <span>{title}</span>
+          </a>
+        ))}
+      </nav>
+    </div>
+
+    <div class="goes">
       <Painting
         painting={PAINTINGS.schoolmistress}
         sizes={sizesOf('116vw', 'max(127.5vh, 58vw)')}
@@ -85,100 +110,55 @@ const files = { windows: download('windows'), mac: download('mac') };
         isSigned
         isFirst
       />
-    </section>
-
-    <section class="room install" id="install">
-      <div class="install-title">
+      <section class="room part install" id="install">
         <h2>{install.title}</h2>
-        <div class="tabs" role="group" aria-label={install.systems}>
-          {SYSTEMS.map(([id, name]) => (
-            <a href={`#${id}`} data-system={id}>
-              <Glyph name={id} />
-              {name}
-            </a>
-          ))}
-        </div>
-      </div>
-      <div class="beside-steps">
-        <div>
-          {SYSTEMS.map(([id, name]) => (
-            <div class="system" id={id} data-only={id}>
-              <h3 class="system-name">{name}</h3>
-              <Ways ways={install[id].ways} heading="h3" />
-            </div>
-          ))}
-        </div>
-        <div class="stays">
-          <Practice />
-        </div>
-      </div>
-      {SYSTEMS.map(([id]) => (
-        <div class="notes" data-only={id}>
-          {install[id].notes.map(([title, words]) => (
-            <div>
+        {SYSTEMS.map((system) => (
+          <div class="system" id={system} data-only={system}>
+            <h3 class="system-name">{SYSTEM_NAMES[system]}</h3>
+            <Install {system} />
+          </div>
+        ))}
+      </section>
+      <section class="room part book" id="book">
+        <h2>{book.title}</h2>
+        <p class="lead" set:html={book.lead} />
+        <Give />
+      </section>
+      <section class="room part ai" id="ai">
+        <h2>{ai.title}</h2>
+        <p class="lead">{ai.lead}</p>
+        <Choose />
+        <div class="asides">
+          {ai.asides.map(([title, words]) => (
+            <div class="aside">
               <h3>{title}</h3>
               <p set:html={words} />
             </div>
           ))}
         </div>
-      ))}
-    </section>
-
-    <section class="room book" id="book">
-      <NewProject hasMark />
-      <div class="words">
-        <h2>{book.title}</h2>
-        {book.parts.map(([title, words]) => (
-          <div>
-            <h3>{title}</h3>
-            <p set:html={words} />
-          </div>
-        ))}
-      </div>
-    </section>
-
-    <section class="room ai" id="ai">
-      <div class="words">
-        <h2>{ai.title}</h2>
-        <p>{ai.lead}</p>
-      </div>
-      <div class="stays">
-        <AiPicker />
-        <a class="ai-none" href="#none" data-ai="none">
-          {ai.none}
-        </a>
-      </div>
-      <div class="ai-answers" aria-live="polite">
-        {Object.entries(ai.list).map(([id, { name, lead, ways }], i) => (
-          <div class="ai-answer" id={id} data-chosen={i === 0 ? '' : undefined}>
-            <h3>{name}</h3>
-            <p>{lead}</p>
-            <div class="ai-ways">
-              <Ways {ways} heading="h4" />
-            </div>
-          </div>
-        ))}
-        <p set:html={ai.later} />
-      </div>
-    </section>
-
-    <section class="room talks" id="talk">
-      <div class="words">
+      </section>
+      <section class="room part talks" id="talk">
         <h2>{talk.title}</h2>
-        <Ways ways={[{ steps: talk.steps }]} heading="h3" />
-        <p set:html={talk.hurry} />
-      </div>
-      <div class="talks-window">
+        <p class="lead">{talk.lead}</p>
         <FirstTalk />
-      </div>
-    </section>
-
-    <section class="stuck">
-      <h2>{stuck.title}</h2>
-      <p set:html={linked(stuck.body, Astro.currentLocale)} />
-    </section>
+        <div class="aside">
+          <h3>{talk.hurry[0]}</h3>
+          <p set:html={talk.hurry[1]} />
+        </div>
+      </section>
+    </div>
   </main>
-  <Foot page="get-started" />
+  <div class="room last-room">
+    <div class="last-parts">
+      {last.map(([title, words]) => (
+        <section>
+          <h2>{title}</h2>
+          <p set:html={words} />
+        </section>
+      ))}
+    </div>
+    <Foot page="get-started" />
+  </div>
   <script>
     import { begin } from '../../scripts/get-started.ts';
     begin();
