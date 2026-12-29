@@ -503,7 +503,7 @@ export const en = {
     list: {
       cost: [
         'What do you cost?',
-        'Nothing, and there is nothing to buy later. But I need an AI, and that is an account of its own. Gemini is free, with a limit that starts anew every week. ChatGPT and Claude need a paid plan.',
+        'Nothing, and there is nothing to buy later. But I need an AI, and that is an account of its own. Gemini and ChatGPT are free, up to a limit. Claude needs a paid plan.',
       ],
       ai: [
         'Which AI do you work with?',

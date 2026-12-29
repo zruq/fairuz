@@ -465,7 +465,7 @@ export const fr: SiteText = {
     list: {
       cost: [
         'C’est gratuit ?',
-        'Moi, oui, et il n’y a rien à acheter plus tard. Mais il me faut une IA, et c’est un compte à part. Gemini est gratuit, avec une limite qui se renouvelle chaque semaine. Pour ChatGPT ou Claude, il faut un abonnement payant.',
+        'Moi, oui, et il n’y a rien à acheter plus tard. Mais il me faut une IA, et c’est un compte à part. Gemini et ChatGPT sont gratuits, jusqu’à une certaine limite. Pour Claude, il faut un abonnement payant.',
       ],
       ai: [
         'Vous marchez avec quelle IA ?',

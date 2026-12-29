@@ -83,6 +83,7 @@ Only the program is removed. Chats, settings and the sign-in stay in the folder 
 - **The person's own `~/.codex/AGENTS.md` still counts,** and so do rules that an administrator set.
 - **Descriptions of tools get lost** when the schema of the input is larger than 5,000 bytes. A setting raises that limit from 0.158.0 on, and Fairuz sets it to 16,384. Read in the source of 0.180.0.
 - **Pictures** arrive as they were sent, up to 6000 pixels, from 0.170.0 on. Older versions make large ones smaller. Read in the source of 0.180.0.
+- **A free account works.** One got an answer from GPT-6 Luna, which had read a page of the file (2026-12-29). OpenAI says that [all plans include Codex](https://help.openai.com/en/articles/11369540-using-codex-with-your-chatgpt-plan), while its [prices](https://learn.chatgpt.com/docs/pricing) name the command line only from Plus on.
 - **Installing** downloads about 200 MB. The script stops the first download after 300 seconds and begins again from somewhere else, so on a slow line part of it is downloaded twice (0.179.0, 2026-12-21).
 
 ## Antigravity
