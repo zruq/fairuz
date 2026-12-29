@@ -22,8 +22,8 @@ interface ReplyActionsProps {
 }
 
 /**
- * Icon actions under a tutor reply: copy, regenerate (latest reply), ask in a side chat, save to
- * the highlight's note. Shown on hover or keyboard focus, and always for the latest reply.
+ * Icon actions under a tutor reply: copy, ask in a side chat, save to the highlight's note, regenerate
+ * (latest reply). Shown on hover or keyboard focus, and always for the latest reply.
  */
 export function ReplyActions({ content, pinned, note, regenerate, onSideChat }: ReplyActionsProps) {
   const { t } = useLingui();
@@ -62,17 +62,6 @@ export function ReplyActions({ content, pinned, note, regenerate, onSideChat }: 
         />
       ) : null}
 
-      {regenerate ? (
-        <Button
-          variant="ghost"
-          icon={<RetryIcon size={16} />}
-          disabled={regenerate.disabled}
-          onClick={regenerate.onRegenerate}
-          aria-label={t`Regenerate reply`}
-          title={t`Regenerate reply`}
-        />
-      ) : null}
-
       {onSideChat ? (
         <Button
           variant="ghost"
@@ -102,6 +91,18 @@ export function ReplyActions({ content, pinned, note, regenerate, onSideChat }: 
         >
           <Trans>Saved as a comment on page {notePage}</Trans>
         </button>
+      ) : null}
+
+      {/* Last: only the latest reply has it, and the others stay where they are. */}
+      {regenerate ? (
+        <Button
+          variant="ghost"
+          icon={<RetryIcon size={16} />}
+          disabled={regenerate.disabled}
+          onClick={regenerate.onRegenerate}
+          aria-label={t`Regenerate reply`}
+          title={t`Regenerate reply`}
+        />
       ) : null}
     </div>
   );
