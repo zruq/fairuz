@@ -1,4 +1,5 @@
-import { useLocation, useSearch } from '@tanstack/react-router';
+import { useSearch } from '@tanstack/react-router';
+import { useShownPath } from '../lib/shown-location.ts';
 import { isFullPage } from '../lib/workbench-search.ts';
 import { useNewProject } from './new-project.ts';
 import { useProjectsData } from './use-workbench-data.ts';
@@ -12,7 +13,7 @@ export function useShowsOnboarding(): boolean | null {
   const { projects, isReady, query } = useProjectsData();
   const offline = useWorkbenchStore((s) => s.connection.status === 'error');
   const projectId = useSearch({ from: '__root__', select: (s) => s.projectId });
-  const fullPage = useLocation({ select: (loc) => isFullPage(loc.pathname) });
+  const fullPage = isFullPage(useShownPath());
   const isUnderWay = useNewProject((s) => s.open);
   if (projectId || fullPage) return false;
   if (isUnderWay) return true;

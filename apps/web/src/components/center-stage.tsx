@@ -5,20 +5,21 @@ import { itemKind } from '../plugins/plugins.ts';
 import { itemDisplayTitle } from '../lib/default-titles.ts';
 import { letterOf } from '../lib/shortcuts.ts';
 import { chatDisplayTitle } from '../lib/side-chat.ts';
-import { useLocation, useNavigate, useSearch } from '@tanstack/react-router';
+import { useNavigate, useSearch } from '@tanstack/react-router';
 import {
   type DragEvent,
   type KeyboardEvent,
   type PointerEvent,
   type ReactNode,
   type RefObject,
-  lazy,
   Suspense,
   useEffect,
   useRef,
   useState,
   useMemo,
 } from 'react';
+import { lazyPart } from '../lib/lazy-part.tsx';
+import { useShownPath } from '../lib/shown-location.ts';
 import { TAB_PATHS } from '../lib/workbench-search.ts';
 import {
   useArtifactsData,
@@ -69,15 +70,12 @@ import {
 import { WorkGuide } from './guide/work-guide.tsx';
 import { ContextMenuPopup, MenuItem, MenuSeparator, MenuTrigger } from './ui/menu.tsx';
 import { artifactIcon } from './primitive-icons.ts';
+import { Opening } from './ui/opening.tsx';
 
 // Each kind of tab loads its code on first use (the PDF engine is large).
-const PdfStage = lazy(() => import('./pdf-stage.tsx').then((m) => ({ default: m.PdfStage })));
-const ArtifactStage = lazy(() =>
-  import('./artifact-stage.tsx').then((m) => ({ default: m.ArtifactStage })),
-);
-const NoteStage = lazy(() =>
-  import('./notes/note-stage.tsx').then((m) => ({ default: m.NoteStage })),
-);
+const PdfStage = lazyPart(() => import('./pdf-stage.tsx').then((m) => m.PdfStage));
+const ArtifactStage = lazyPart(() => import('./artifact-stage.tsx').then((m) => m.ArtifactStage));
+const NoteStage = lazyPart(() => import('./notes/note-stage.tsx').then((m) => m.NoteStage));
 
 const KIND_ICONS: Record<Exclude<TabKind, 'plugin_item' | 'page'>, typeof FileIcon> = {
   pdf: FileIcon,
@@ -301,7 +299,7 @@ function TabGroupView({
               <Suspense
                 fallback={
                   <p className="p-4 text-xs text-stone-500">
-                    <Trans>Opening…</Trans>
+                    <Opening />
                   </p>
                 }
               >
@@ -597,7 +595,7 @@ function TabContent({ tab, focused }: { tab: WorkbenchTab; focused: boolean }) {
   const navigate = useNavigate();
   const actions = useTabActions();
   const key = tabKey(tab);
-  const pathname = useLocation({ select: (loc) => loc.pathname });
+  const pathname = useShownPath();
   const urlResourceId = useSearch({ from: '__root__', select: (s) => s.resourceId });
   const urlPage = useSearch({ from: '__root__', select: (s) => s.page });
 

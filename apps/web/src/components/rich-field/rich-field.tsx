@@ -1,7 +1,8 @@
 import { useLingui } from '@lingui/react/macro';
 import type { AttachmentRef, MentionKind } from '@fairuz/contracts';
 import type { MessageDescriptor } from '@lingui/core';
-import { type ReactNode, type Ref, Suspense, lazy } from 'react';
+import { type ReactNode, type Ref, Suspense } from 'react';
+import { lazyPart } from '../../lib/lazy-part.tsx';
 import type { BlockCommand } from '../notes/note-blocks.ts';
 import {
   DEFAULT_RICH_FIELD_MAX_HEIGHT_CLASS,
@@ -70,7 +71,9 @@ export interface MentionOption {
   of?: { key: string; plural: MessageDescriptor };
 }
 
-const LazyRichFieldEditor = lazy(() => import('./rich-field-editor.tsx'));
+const LazyRichFieldEditor = lazyPart(() =>
+  import('./rich-field-editor.tsx').then((m) => m.default),
+);
 
 /**
  * Compact, borderless rich-text input controlled by Markdown.
@@ -131,7 +134,7 @@ export function RichField(props: RichFieldProps) {
           disabled ? 'text-stone-500' : value ? 'text-stone-900' : 'text-stone-500'
         }`}
       >
-        {value || placeholder || ''}
+        {value || <span className="fairuz-field-hint">{placeholder}</span>}
       </div>
       {placement === 'bottom' ? toolbarFallback : null}
     </div>

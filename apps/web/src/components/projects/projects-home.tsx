@@ -1,10 +1,12 @@
 import { ph } from '@lingui/core/macro';
 import { Trans, useLingui } from '@lingui/react/macro';
+import { useQueryClient } from '@tanstack/react-query';
 import { useNavigate } from '@tanstack/react-router';
 import { useState } from 'react';
 import { SETTINGS_SHORTCUT } from '../../lib/shortcuts.ts';
 import { settingsAt } from '../../lib/workbench-search.ts';
 import { useHomeWidgets } from '../../plugins/use-plugins.ts';
+import { loadProject } from '../../state/load-project.ts';
 import { useDayNow } from '../../state/use-day-now.ts';
 import { useStartNewProject } from '../../state/use-start-new-project.ts';
 import {
@@ -62,6 +64,12 @@ export function ProjectsHome() {
   // The next morning starts on today again. So it does without a widget to pick a day with.
   const canPick = useHomeWidgets().some(({ homeWidget }) => homeWidget.picksDay);
   const day = canPick && picked?.on === today ? picked.day : today;
+  const queryClient = useQueryClient();
+  // Read as soon as it is pointed at, so that it opens at once.
+  const point = (projectId: string | null) => {
+    setPointed(projectId);
+    if (projectId) void loadProject(queryClient, projectId);
+  };
   const pickDay = (next: string | null) => setPicked(next ? { day: next, on: today } : null);
 
   // Together, so that the page is not drawn once without its plans and again with them, nor with
@@ -93,10 +101,10 @@ export function ProjectsHome() {
               </section>
             ) : (
               <div className="ov-cards">
-                {last ? <LastProject row={last} isAlone={!hasDays} onPoint={setPointed} /> : null}
+                {last ? <LastProject row={last} isAlone={!hasDays} onPoint={point} /> : null}
                 {hasDays ? <DayWork info={days.on(day)} onToday={() => setPicked(null)} /> : null}
                 {others.length > 0 || rows.length < FEW ? (
-                  <ProjectList rows={others} hasNew={rows.length < FEW} onPoint={setPointed} />
+                  <ProjectList rows={others} hasNew={rows.length < FEW} onPoint={point} />
                 ) : null}
                 <HomeWidgets pointed={pointed} day={day} pickDay={pickDay} />
               </div>

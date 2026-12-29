@@ -5,7 +5,6 @@ import {
   type ReactNode,
   type RefObject,
   Suspense,
-  lazy,
   useCallback,
   useEffect,
   useRef,
@@ -37,15 +36,14 @@ import { useWorkbenchStore } from '../../state/workbench-store.ts';
 import { NoteBeforeDialog, NoteBeforeItem } from '../notes/note-before.tsx';
 import { NoteChangeLine } from '../notes/note-change-line.tsx';
 import { useNotePageSession } from '../notes/use-note-page-session.ts';
+import { lazyPart } from '../../lib/lazy-part.tsx';
 import { RichMarkdown } from '../rich-markdown.tsx';
 import { CloseIcon, MoreIcon, NoteIcon, NuqtaIcon, PlusIcon, TrashIcon } from '../ui/icons.tsx';
 import { MenuItem, MenuPopup, MenuRoot, MenuSeparator, MenuTrigger } from '../ui/menu.tsx';
 import { Button } from '../ui/button.tsx';
 
 // Lazy-load the full NoteEditor so the PDF chunk never pulls Tiptap in statically.
-const LazyNoteEditor = lazy(() =>
-  import('../notes/note-editor.tsx').then((m) => ({ default: m.NoteEditor })),
-);
+const LazyNoteEditor = lazyPart(() => import('../notes/note-editor.tsx').then((m) => m.NoteEditor));
 
 /** What the learner just asked for on a highlight, for its note to act on once. */
 export type NoteIntent = 'write' | 'tutor';

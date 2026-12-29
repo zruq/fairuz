@@ -8,6 +8,7 @@ import { MistakeView } from './artifacts/mistake/mistake-view.tsx';
 import { useCopyToNote } from './notes/use-copy-to-note.ts';
 import { Button } from './ui/button.tsx';
 import { useTabActions } from '../state/use-workbench-tabs.ts';
+import { Opening } from './ui/opening.tsx';
 
 /** One saved-work tab: the quiz or mistake `artifactId` names. */
 export function ArtifactStage({
@@ -48,7 +49,7 @@ export function ArtifactStage({
     return (
       <div className="flex min-h-0 flex-1 flex-col items-center justify-center gap-3 p-6 text-center">
         <p className="text-xs text-stone-600">
-          {gone ? <Trans>This saved item was deleted.</Trans> : <Trans>Opening…</Trans>}
+          {gone ? <Trans>This saved item was deleted.</Trans> : <Opening />}
         </p>
         {gone ? (
           <Button variant="secondary" onClick={onClose}>

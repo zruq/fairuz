@@ -4809,21 +4809,7 @@ msgstr "Opening the {account} sign-in page…"
 msgid "Opening your project…"
 msgstr "Opening your project…"
 
-#: src/components/artifact-stage.tsx
-#: src/components/center-stage.tsx
-#: src/components/pdf-stage.tsx
-#: src/components/pdf/pdf-reader.tsx
-#: src/components/reading/text-reader.tsx
-#: src/components/tutor-pane.tsx
-msgid "Opening…"
-msgstr "Opening…"
-
-#: src/components/artifacts/assessment-view.tsx
-#: src/components/notes/extensions/plugin-item.tsx
-#: src/components/notes/note-before.tsx
-#: src/components/notes/note-stage.tsx
-#: src/plugins/items/item-editor.tsx
-#: src/plugins/items/item-stage.tsx
+#: src/components/ui/opening.tsx
 msgctxt "loading"
 msgid "Opening…"
 msgstr "Opening…"

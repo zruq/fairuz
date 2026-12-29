@@ -44,6 +44,11 @@
 [data-theme='dark'] .projects-cover:not(.is-missing, .is-new) {
   filter: brightness(0.88);
 }
+.projects-cover.is-coming {
+  width: var(--cover);
+  height: calc(var(--cover) * 1.4);
+  opacity: 0;
+}
 .projects-cover:is(.is-missing, .is-new) {
   display: grid;
   width: var(--cover);

@@ -1,5 +1,6 @@
 import { type NormalizedBBox, pageOfPlace, type Resource, startOfPlace } from '@fairuz/contracts';
 import { useLayoutEffect, useRef, useState } from 'react';
+import { usePicture } from '../../lib/use-picture.ts';
 import { usePageToReadUrlBuilder, useReadingTextData } from '../../state/use-workbench-data.ts';
 import { AreaCorners, TextStrips } from '../pdf/page-marks.tsx';
 import { ResourceIcon } from '../resource-icon.tsx';
@@ -35,11 +36,9 @@ export function PageLook({
 }) {
   const box = useRef<HTMLSpanElement>(null);
   const [room, setRoom] = useState({ width: 0, height: 0 });
-  /** Height for a width of 1, once the picture is there. */
-  const [aspect, setAspect] = useState<number | null>(null);
-  const [isMissing, setMissing] = useState(false);
   const urlOf = usePageToReadUrlBuilder();
   const src = urlOf(file, page, marks.map(({ key }) => key).join(' '), isSmall);
+  const { aspect, isMissing, img } = usePicture(src);
 
   useLayoutEffect(() => {
     const element = box.current;
@@ -83,19 +82,10 @@ export function PageLook({
     >
       <span
         className="ov-look-page"
-        data-shown={(aspect !== null && room.width > 0) || undefined}
+        data-shown={aspect !== null || undefined}
         style={{ width, transform: `translate(${(room.width - width) / 2}px, ${-up}px)` }}
       >
-        <img
-          src={src}
-          alt=""
-          loading="lazy"
-          draggable={false}
-          onLoad={({ currentTarget: { naturalWidth, naturalHeight } }) =>
-            setAspect(naturalHeight / Math.max(1, naturalWidth))
-          }
-          onError={() => setMissing(true)}
-        />
+        <img src={src} alt="" draggable={false} {...img} />
         {marks.map(({ key, crop }) =>
           // In a text they are in the picture: only the server knows where its lines are.
           crop.spot.in !== 'page' ? null : crop.captureKind === 'crop' ? (

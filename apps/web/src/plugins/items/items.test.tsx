@@ -21,9 +21,12 @@ import { itemLeases } from './item-lease.ts';
 import { ItemStage } from './item-stage.tsx';
 import { TutorChangeButton } from './tutor-change.tsx';
 
+const PLACE = vi.hoisted(() => ({ pathname: '/', state: {} }));
 vi.mock('@tanstack/react-router', () => ({
-  useLocation: ({ select }: { select: (location: object) => unknown }) =>
-    select({ pathname: '/', state: {} }),
+  useMatches: ({ select }: { select: (matches: object[]) => unknown }) =>
+    select([{ pathname: '/' }]),
+  useLocation: ({ select = (all) => all }: { select?: (location: object) => unknown } = {}) =>
+    select(PLACE),
   useNavigate: () => () => Promise.resolve(),
   useRouter: () => ({ state: { location: { pathname: '/' } } }),
   useSearch: ({ select }: { select: (search: object) => unknown }) => select({ projectId: 'p' }),

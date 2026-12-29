@@ -77,6 +77,7 @@ import { PAGE_GAP, TextFrame } from './text-frame.tsx';
 import { type HeldPlace, type OpenPart, useTextColumn } from './use-text-column.ts';
 import { useTextSearch } from './use-text-search.ts';
 import { useTextTheme } from './use-text-theme.ts';
+import { Opening } from '../ui/opening.tsx';
 
 /** Where the learner stopped is written down this long after they did. */
 const KEEP_DELAY_MS = 500;
@@ -1123,7 +1124,7 @@ export function TextReader({
       ) : openParts.size === 0 ? (
         <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
           <p className="text-xs text-stone-600">
-            <Trans>Opening…</Trans>
+            <Opening />
           </p>
         </div>
       ) : null}

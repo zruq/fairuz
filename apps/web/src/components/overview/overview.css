@@ -374,6 +374,10 @@
   height: 100%;
   background: #fff;
 }
+/* No white before the page is there. */
+[data-theme='dark'] .ov-look:not(.is-missing, :has(> [data-shown])) {
+  background: var(--color-stone-100);
+}
 [data-theme='dark'] .ov-look:not(.is-missing) {
   filter: brightness(0.88);
 }

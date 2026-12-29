@@ -2,7 +2,7 @@ import type { Resource } from '@fairuz/contracts';
 import { isFullPage } from '../lib/workbench-search.ts';
 import { Trans } from '@lingui/react/macro';
 import { useQueryClient } from '@tanstack/react-query';
-import { Outlet, useLocation, useNavigate, useSearch } from '@tanstack/react-router';
+import { Outlet, useNavigate, useSearch } from '@tanstack/react-router';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   useMarkProjectOpenedMutation,
@@ -12,8 +12,10 @@ import {
 } from '../state/use-workbench-data.ts';
 import type { Incoming } from '../lib/incoming-files.ts';
 import { letterOf } from '../lib/shortcuts.ts';
+import { useShownPath } from '../lib/shown-location.ts';
 import { chatDisplayTitle } from '../lib/side-chat.ts';
 import { endSetup } from '../state/end-setup.ts';
+import { chatToOpen } from '../state/load-project.ts';
 import { takeNotAdded, useFollowingFiles } from '../state/following-files.ts';
 import { useNewProject } from '../state/new-project.ts';
 import { useWaitingFiles } from '../state/opened-files.ts';
@@ -52,7 +54,7 @@ export function WorkbenchLayout() {
 
   const queryClient = useQueryClient();
   const navigate = useNavigate();
-  const pathname = useLocation({ select: (loc) => loc.pathname });
+  const pathname = useShownPath();
   const projectId = useSearch({ from: '__root__', select: (s) => s.projectId });
   const threadId = useSearch({ from: '__root__', select: (s) => s.threadId });
   const draftThread = useSearch({ from: '__root__', select: (s) => s.draftThread });
@@ -146,9 +148,7 @@ export function WorkbenchLayout() {
         // The one in front when the window opens, else the last one.
         const tabs = getProjectTabs(projectId);
         const front = tabs ? chatInFront(tabs)?.tab.id : undefined;
-        const desiredThreadId = validThread
-          ? threadId
-          : (threads.find((t) => t.id === front) ?? threads[0])?.id;
+        const desiredThreadId = chatToOpen(projectId, threads, threadId);
         if (front === DRAFT_CHAT_ID && !validThread) {
           nextThreadId = undefined;
           nextDraftThread = true;

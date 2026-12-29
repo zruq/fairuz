@@ -31,6 +31,8 @@ flowchart LR
 
 The window and the server talk over one WebSocket. The window sends a request such as `threads.sendMessage` and gets one answer. The server also sends events that nobody asked for, such as a piece of a reply. All of both are in `packages/contracts/src/rpc.ts`. Whole files, pictures, the text of e-books and activities go over HTTP instead.
 
+Data comes through TanStack Query, and TanStack Router loads what a page needs before it changes to it: the `loader` of the root route reads a project, or the list of them, and waits 0.3 s at most. Until then the last page stays, so what depends on the page that is drawn asks `useShownPath` and not `useLocation`, which is ahead. Code that the first screen does without is a `lazyPart`, which is loaded when the window is idle.
+
 The window also has a line to the shell, `window.fairuz` (`apps/desktop/src/preload.ts`), for what a page in a browser can't do: where the server is, handing over a file, updates, the spelling, a problem report.
 
 The server asks the shell for things over a channel of their own (`shell-channel.ts`), since the shell started it. When the server runs without the shell, as in most tests, it can do all but those.

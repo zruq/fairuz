@@ -18,7 +18,7 @@ export function createAppRouter(options: CreateAppRouterOptions = {}) {
   return createRouter({
     routeTree,
     history,
-    defaultPreload: 'intent',
+    // TanStack Query decides what is fresh, also when something is preloaded.
     defaultPreloadStaleTime: 0,
     defaultErrorComponent: BrokenPage,
     // What no page catches is for `App`: the router has a page of its own for that, in English.

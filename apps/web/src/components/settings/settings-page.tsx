@@ -1,8 +1,9 @@
 import type { MessageDescriptor } from '@lingui/core';
 import { msg } from '@lingui/core/macro';
 import { Trans, useLingui } from '@lingui/react/macro';
-import { useLocation, useNavigate, useSearch } from '@tanstack/react-router';
+import { useNavigate, useSearch } from '@tanstack/react-router';
 import { useEffect, useRef } from 'react';
+import { useShownLocation } from '../../lib/shown-location.ts';
 import {
   pluginInSettings,
   pluginPage,
@@ -43,7 +44,7 @@ const PAGES = {
 export function SettingsPage() {
   const { t } = useLingui();
   const navigate = useNavigate();
-  const hash = useLocation({ select: (loc) => loc.hash });
+  const { hash } = useShownLocation();
   const { page, plugin } = readSettingsPlace(hash);
   const place = plugin ? pluginInSettings(plugin) : page;
   const pane = useKeyboardPlace(place);

@@ -25,6 +25,8 @@ vi.mock('@tanstack/react-router', () => ({
     },
   useSearch: ({ select }: { select: (search: object) => unknown }) =>
     select(parseWorkbenchSearch(at.search)),
+  useMatches: ({ select }: { select: (matches: object[]) => unknown }) =>
+    select([{ pathname: at.path }]),
   useLocation: ({ select }: { select: (location: object) => unknown }) =>
     select({ pathname: at.path }),
 }));

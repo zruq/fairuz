@@ -33,6 +33,7 @@ import { PdfReader, type ReaderProps } from './pdf/pdf-reader.tsx';
 import { useHighlightActions } from './pdf/use-highlight-actions.ts';
 import { TextReader } from './reading/text-reader.tsx';
 import { Button } from './ui/button.tsx';
+import { Opening } from './ui/opening.tsx';
 
 /** Pages passed through faster than this are not where the learner stopped reading. */
 const VIEW_RECORD_DELAY_MS = 1000;
@@ -195,7 +196,7 @@ export function PdfStage({ resourceId, page, onClose, onPageChange }: PdfStagePr
               deleted.
             </Trans>
           ) : (
-            <Trans>Opening…</Trans>
+            <Opening />
           )}
         </p>
       </div>

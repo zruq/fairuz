@@ -45,6 +45,7 @@ import { TutorChangeButton } from './tutor-change.tsx';
 import { useCopyToSidebar, useNewItem } from './use-item-actions.ts';
 import { useItemLease } from './use-item-lease.ts';
 import { useKeptScroll } from './use-kept-scroll.ts';
+import { Opening } from '../../components/ui/opening.tsx';
 
 /** For so long nothing is shown of one that is being opened. After that it says so. */
 const OPENING_UNSEEN_MS = 150;
@@ -63,8 +64,7 @@ export function ItemStage({ itemId, onClose }: { itemId: string; onClose: () => 
   return (
     <div className="flex flex-1 flex-col items-center justify-center gap-3 p-6 text-center">
       <p className="text-xs text-stone-600">
-        {(item && offText(item)) ??
-          (isReady ? t`This was deleted.` : t({ message: 'Opening…', context: 'loading' }))}
+        {(item && offText(item)) ?? (isReady ? t`This was deleted.` : <Opening />)}
       </p>
       {isReady ? (
         <Button variant="secondary" onClick={onClose}>

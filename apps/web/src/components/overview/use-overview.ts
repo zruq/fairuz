@@ -5,11 +5,11 @@ import { useCallback, useEffect, useMemo } from 'react';
 import { chatDisplayTitle } from '../../lib/side-chat.ts';
 import { itemKind } from '../../plugins/plugins.ts';
 import { useDayNow } from '../../state/use-day-now.ts';
+import { overviewQueryOptions, projectCropsQueryOptions } from '../../state/query-options.ts';
 import { useOpenItemsData, usePluginItemsData } from '../../state/plugin-items.ts';
 import { queryKeys } from '../../state/query-keys.ts';
 import { useReaderFocus } from '../../state/reader-focus.ts';
 import {
-  getReadyRpcClient,
   useArtifactsData,
   useGuidedReadings,
   useMistakesData,
@@ -42,18 +42,8 @@ export function useOverviewData(projectId: string) {
   const readings = useGuidedReadings(projectId);
   const { standings, isSettled: hasStandings } = useStandings(useDayNow());
   // Read again each time the page is shown: much of it changes where no list says so.
-  const crops = useQuery({
-    queryKey: queryKeys.crops(projectId, undefined),
-    queryFn: () => getReadyRpcClient().listCrops({ projectId }),
-    enabled: ready,
-    staleTime: 0,
-  });
-  const overview = useQuery({
-    queryKey: queryKeys.overview(projectId),
-    queryFn: () => getReadyRpcClient().getProjectOverview(projectId),
-    enabled: ready,
-    staleTime: 0,
-  });
+  const crops = useQuery(projectCropsQueryOptions(projectId, ready));
+  const overview = useQuery(overviewQueryOptions(projectId, ready));
 
   // A reply or a quiz that comes in while the page is shown.
   const lists = `${threads.query.dataUpdatedAt} ${artifacts.query.dataUpdatedAt}`;

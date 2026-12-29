@@ -24,6 +24,7 @@ import { useAskChat } from './quiz/use-ask-chat.ts';
 import { useQuizReturn } from './quiz/use-quiz-return.ts';
 import { ItemCover } from './item/item-cover.tsx';
 import { QuizWords } from './quiz/worksheet-frame.tsx';
+import { Opening } from '../ui/opening.tsx';
 
 interface AssessmentViewProps {
   projectId: string;
@@ -79,9 +80,7 @@ export function AssessmentView({
     return (
       <div className="flex flex-col items-center gap-3 py-10 text-center">
         <p className="text-xs text-stone-600">
-          {query.isError
-            ? errorMessage(query.error)
-            : t({ message: 'Opening…', context: 'loading' })}
+          {query.isError ? errorMessage(query.error) : <Opening />}
         </p>
         {query.isError ? (
           <Button variant="secondary" onClick={() => void query.refetch()}>

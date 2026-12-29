@@ -1,6 +1,6 @@
 import { Trans, useLingui } from '@lingui/react/macro';
 import { type Resource, shownWebAddress } from '@fairuz/contracts';
-import { useRef, useState } from 'react';
+import { useRef } from 'react';
 import { chaptersOf } from '../../lib/outline.ts';
 import { usePageNames } from '../../lib/page-names.ts';
 import { usePagePreviewUrlBuilder } from '../../state/use-workbench-data.ts';
@@ -29,6 +29,7 @@ import {
   partIn,
   type Thing,
 } from './things.ts';
+import { usePicture } from '../../lib/use-picture.ts';
 import { Tile } from './tile.tsx';
 import { useFits } from './use-fits.ts';
 
@@ -40,8 +41,8 @@ interface CardProps<T extends Thing> {
 
 /** The first page of a file, or its kind when that can't be shown. */
 export function FileCover({ file }: { file: Resource }) {
-  const [isMissing, setMissing] = useState(false);
   const url = usePagePreviewUrlBuilder()(file.id, 1);
+  const { isMissing, img } = usePicture(url);
   if (!url || isMissing) {
     return (
       <span aria-hidden className="ov-cover is-missing">
@@ -49,16 +50,7 @@ export function FileCover({ file }: { file: Resource }) {
       </span>
     );
   }
-  return (
-    <img
-      src={url}
-      alt=""
-      loading="lazy"
-      draggable={false}
-      onError={() => setMissing(true)}
-      className="ov-cover"
-    />
-  );
+  return <img src={url} alt="" draggable={false} className="ov-cover" {...img} />;
 }
 
 /** How wide a file is on the shelf, with the room after it. */

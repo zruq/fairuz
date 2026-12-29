@@ -2,8 +2,6 @@
 import { OUR_PLUGINS } from '@fairuz/plugins/ours';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vite-plus/test';
 import code from '../../../../plugins/calendar/plugin.tsx';
-// It is loaded with the page, so that React has it at once.
-import '../../../../plugins/calendar/calendar-page.tsx';
 import { useCalendarLook } from '../../../../plugins/calendar/calendar-view.ts';
 import { lastChange, NO_CHANGE } from '../components/days/change-days.ts';
 import { joined } from './added/join.tsx';
@@ -36,7 +34,6 @@ const read = (title: string, minutes = 60) => ({ kind: 'read', title, minutes })
 async function open(server: Plans) {
   layNothingOut();
   const t = await showPlans(server, <PluginPageView pluginId="calendar" />);
-  // Its page is loaded when it is opened.
   await vi.waitFor(async () => {
     await settle();
     expect(t.host.querySelector('.calendar-body section')).not.toBeNull();

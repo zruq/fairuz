@@ -25,6 +25,7 @@ import { ItemPicture } from './item-picture.tsx';
 import { ItemSaver, said, type SaveStatus, unsavedOf } from './item-saver.ts';
 import { handleTheirChanges, useLeaveOutUndo } from './own-undo.ts';
 import { useItemTutor } from './use-tutor.tsx';
+import { Opening } from '../../components/ui/opening.tsx';
 
 /** Between two looks at whether somebody is still at it. */
 const RESTART_DELAY_MS = 250;
@@ -80,16 +81,20 @@ export function ItemEditor(props: ItemEditorProps) {
     <div className="flex h-full w-full flex-col items-center justify-center gap-3 p-4 text-center text-xs text-stone-500">
       {isNewer ? <ItemPicture item={item} className="max-h-[70%]" /> : null}
       <p>
-        {isNewer
-          ? isAdded(item.pluginId)
-            ? t({
-                message: `Update “${ph({ name: pluginName(item.pluginId) })}” to edit this. It was made with a newer version.`,
-                comment: '{name} is a plugin of the app that somebody else made',
-              })
-            : t`Update Fairuz to edit this. It was made with a newer version.`
-          : isError
-            ? t`Could not open this.`
-            : t({ message: 'Opening…', context: 'loading' })}
+        {isNewer ? (
+          isAdded(item.pluginId) ? (
+            t({
+              message: `Update “${ph({ name: pluginName(item.pluginId) })}” to edit this. It was made with a newer version.`,
+              comment: '{name} is a plugin of the app that somebody else made',
+            })
+          ) : (
+            t`Update Fairuz to edit this. It was made with a newer version.`
+          )
+        ) : isError ? (
+          t`Could not open this.`
+        ) : (
+          <Opening />
+        )}
       </p>
     </div>
   );
@@ -111,7 +116,6 @@ function OpenItem({
   expanded,
   ref,
 }: ItemEditorProps & { detail: PluginItemDetail }) {
-  const { t } = useLingui();
   const [detail] = useState(openedWith);
   const [view, setView] = useState<ItemViewHandle | null>(null);
   const viewRef = useRef(view);
@@ -262,7 +266,7 @@ function OpenItem({
       }}
       fallback={
         <p className="flex h-full w-full items-center justify-center text-xs text-stone-500">
-          {t({ message: 'Opening…', context: 'loading' })}
+          <Opening />
         </p>
       }
     >

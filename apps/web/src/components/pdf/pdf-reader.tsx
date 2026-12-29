@@ -51,6 +51,7 @@ import { usePdfSearch } from './use-pdf-search.ts';
 import { useReadPages } from './use-read-pages.ts';
 import { useReaderPanel } from './use-reader-panel.ts';
 import { useWayBack } from './use-way-back.ts';
+import { Opening } from '../ui/opening.tsx';
 
 /** Pages kept ready on either side of the ones on screen. */
 const PAGES_AHEAD = 1;
@@ -750,7 +751,7 @@ export function PdfReader({
       ) : loadingPdf || (pdfBytes && !pdf) ? (
         <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
           <p className="text-xs text-stone-600">
-            <Trans>Opening…</Trans>
+            <Opening />
           </p>
         </div>
       ) : null}

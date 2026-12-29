@@ -17,6 +17,7 @@ import { DialogClose, DialogContent, DialogFooter, DialogRoot } from '../ui/dial
 import { UndoIcon } from '../ui/icons.tsx';
 import { MenuItem } from '../ui/menu.tsx';
 import { Select } from '../ui/select.tsx';
+import { Opening } from '../ui/opening.tsx';
 
 /** The versions of a note from before the tutor changed it, and whether one is being looked at. */
 export interface NotesBefore {
@@ -142,9 +143,7 @@ function Versions({ notePage, before }: { notePage: NotePage; before: NotesBefor
           )
         ) : (
           <p className="text-xs text-stone-500">
-            {query.isError
-              ? t`Could not open this note.`
-              : t({ message: 'Opening…', context: 'loading' })}
+            {query.isError ? t`Could not open this note.` : <Opening />}
           </p>
         )}
       </div>

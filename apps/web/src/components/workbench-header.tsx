@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { PluginsInHeader } from '../plugins/plugins-in-header.tsx';
 import { useLayoutPreferences } from '../state/layout-preferences.ts';
 import { isMac, letterOf, SEARCH_KEYS } from '../lib/shortcuts.ts';
+import { useShownPath } from '../lib/shown-location.ts';
 import { isFullPage, readSettingsPlace } from '../lib/workbench-search.ts';
 import { useUpdateState } from '../state/update-state.ts';
 import { useSearchRequest } from '../state/search-request.ts';
@@ -22,7 +23,7 @@ import { Button } from './ui/button.tsx';
 export function WorkbenchHeader() {
   const { t } = useLingui();
   const navigate = useNavigate();
-  const pathname = useLocation({ select: (loc) => loc.pathname });
+  const pathname = useShownPath();
   const hash = useLocation({ select: (loc) => loc.hash });
   const projectId = useSearch({ from: '__root__', select: (s) => s.projectId });
   const [searchOpen, setSearchOpen] = useState(false);

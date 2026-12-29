@@ -43,6 +43,7 @@ import { NoteEditor } from './note-editor.tsx';
 import { NoteTitle } from './note-title.tsx';
 import { ToolButton } from './note-toolbar.tsx';
 import { useNotePageSession } from './use-note-page-session.ts';
+import { Opening } from '../ui/opening.tsx';
 
 /** One rich note page tab or an attached highlight note opened as a page. */
 export function NoteStage({ notePageId, onClose }: { notePageId: string; onClose: () => void }) {
@@ -64,7 +65,7 @@ export function NoteStage({ notePageId, onClose }: { notePageId: string; onClose
     return (
       <div className="flex flex-1 flex-col items-center justify-center gap-3 p-6 text-center">
         <p className="text-xs text-stone-600">
-          {isReady ? t`This note was deleted.` : t({ message: 'Opening…', context: 'loading' })}
+          {isReady ? t`This note was deleted.` : <Opening />}
         </p>
         {isReady ? (
           <Button variant="secondary" onClick={onClose}>
@@ -393,9 +394,7 @@ function NotePageView({
           />
         ) : (
           <p className="p-4 text-xs text-stone-500">
-            {session.detailQuery.isError
-              ? t`Could not open this note.`
-              : t({ message: 'Opening…', context: 'loading' })}
+            {session.detailQuery.isError ? t`Could not open this note.` : <Opening />}
           </p>
         )}
       </div>

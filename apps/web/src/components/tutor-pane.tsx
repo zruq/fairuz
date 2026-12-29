@@ -167,6 +167,7 @@ import { RichMarkdown } from './rich-markdown.tsx';
 import { TUTOR_REPLY, TutorSign } from './chat/tutor-sign.tsx';
 import { UserMessageActions } from './chat/user-message-actions.tsx';
 import { sideChatSearch } from '../lib/tab-location.ts';
+import { Opening } from './ui/opening.tsx';
 import './chat/chat.css';
 
 interface TutorPaneProps {
@@ -192,7 +193,7 @@ function NoChat({ threadId, isGone }: { threadId: string; isGone: boolean }) {
   return (
     <div className="flex flex-1 flex-col items-center justify-center gap-3 p-6 text-center">
       <p className="text-xs text-stone-600">
-        {isGone ? <Trans>This chat was deleted.</Trans> : <Trans>Opening…</Trans>}
+        {isGone ? <Trans>This chat was deleted.</Trans> : <Opening />}
       </p>
       {isGone ? (
         <Button

@@ -269,6 +269,33 @@ export function resourceCropsQueryOptions(
   });
 }
 
+/** Every highlight of a project. Read again each time it is shown: no list says when it changes. */
+export function projectCropsQueryOptions(projectId: string, ready: boolean) {
+  return queryOptions({
+    queryKey: queryKeys.crops(projectId, undefined),
+    queryFn: ready ? () => getRequiredRpcClient().listCrops({ projectId }) : skipToken,
+    staleTime: 0,
+  });
+}
+
+/** What the page of a project says of what is in it. Read again each time as well. */
+export function overviewQueryOptions(projectId: string, ready: boolean) {
+  return queryOptions({
+    queryKey: queryKeys.overview(projectId),
+    queryFn: ready ? () => getRequiredRpcClient().getProjectOverview(projectId) : skipToken,
+    staleTime: 0,
+  });
+}
+
+/** What is read together with the tutor in a project. */
+export function guidedReadingsQueryOptions(projectId: string | undefined, ready: boolean) {
+  return queryOptions({
+    queryKey: queryKeys.guidedReadings(projectId),
+    queryFn:
+      ready && projectId ? () => getRequiredRpcClient().listGuidedReadings(projectId) : skipToken,
+  });
+}
+
 /** The items of plugins in a project, without their data. */
 export function pluginItemsQueryOptions(
   projectId: string | undefined,

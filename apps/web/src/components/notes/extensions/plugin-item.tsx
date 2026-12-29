@@ -53,6 +53,7 @@ import {
   type TargetLike,
 } from './plugin-item-logic.ts';
 import { decideItemSync } from './plugin-item-sync.ts';
+import { Opening } from '../../ui/opening.tsx';
 
 const RESIZE_KEY_STEP = 24;
 /** The frame around the view has a border of 1 px on each side. */
@@ -592,7 +593,6 @@ function OpenBlock({
   onClose: () => void;
   onRemove: () => void;
 }) {
-  const { t } = useLingui();
   const {
     projectId,
     noteTitle = '',
@@ -827,7 +827,7 @@ function OpenBlock({
             />
           ) : (
             <p className="flex h-full items-center justify-center text-xs text-stone-500">
-              {t({ message: 'Opening…', context: 'loading' })}
+              <Opening />
             </p>
           )}
         </div>

@@ -6,6 +6,7 @@ import {
   settingsAt,
   type SettingsPlace,
 } from '../lib/workbench-search.ts';
+import { useShownLocation } from '../lib/shown-location.ts';
 import type { Plugin } from '../plugins/plugin.ts';
 import { usePlugins } from '../plugins/use-plugins.ts';
 import { useTabActions } from './use-workbench-tabs.ts';
@@ -23,7 +24,7 @@ export function useSettingsNavigation() {
   const { goToFocused } = useTabActions();
   const onPlugin = useLocation({ select: (loc) => pluginOfPage(loc.pathname) ?? undefined });
   const isInSettings = useLocation({ select: (loc) => loc.pathname === '/settings' });
-  const fromPlugin = useLocation({ select: (loc) => loc.state.fromPlugin });
+  const fromPlugin = useShownLocation().state.fromPlugin;
   // It can have been turned off just now.
   const cameFrom: Plugin | null = usePlugins().find(({ id }) => id === fromPlugin) ?? null;
 

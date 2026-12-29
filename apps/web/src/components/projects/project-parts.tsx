@@ -1,7 +1,7 @@
 import { plural, ph } from '@lingui/core/macro';
 import { Trans, useLingui } from '@lingui/react/macro';
 import type { Project } from '@fairuz/contracts';
-import { useState } from 'react';
+import { usePicture } from '../../lib/use-picture.ts';
 import { useAgo } from '../../lib/use-ago.ts';
 import { useOpenProject } from '../../state/use-open-project.ts';
 import { usePagePreviewUrlBuilder } from '../../state/use-workbench-data.ts';
@@ -11,17 +11,17 @@ import './projects.css';
 
 /** The first page of a file; an empty sheet when there is none, or its file is missing. */
 export function Cover({ pdfId }: { pdfId: string | null }) {
-  const [missing, setMissing] = useState(false);
   const urlOf = usePagePreviewUrlBuilder();
-  const url = pdfId && !missing ? urlOf(pdfId, 1) : null;
-  return url ? (
+  const url = pdfId ? urlOf(pdfId, 1) : null;
+  const { aspect, isMissing, img } = usePicture(url);
+  return url && !isMissing ? (
     <img
       src={url}
       alt=""
-      loading="lazy"
       draggable={false}
-      onError={() => setMissing(true)}
-      className="projects-cover"
+      {...img}
+      // Room for it, or what is beside it moves over when it comes.
+      className={`projects-cover ${aspect === null ? 'is-coming' : ''}`}
     />
   ) : (
     <span className="projects-cover is-missing" />

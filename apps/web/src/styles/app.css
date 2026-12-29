@@ -1048,7 +1048,7 @@ body {
   line-height: 1.7;
 }
 
-.fairuz-field-prose .is-empty::before {
+.fairuz-field-prose :is(.is-empty::before, .fairuz-field-hint) {
   font-family: var(--font-sans);
   font-size: var(--text-sm);
 }
@@ -1087,6 +1087,19 @@ body {
   float: inline-start;
   height: 0;
   pointer-events: none;
+}
+/* What says that something loads would only flicker where that is done at once. */
+.fairuz-late {
+  animation: fairuz-late 0s 0.3s both;
+}
+@keyframes fairuz-late {
+  from {
+    visibility: hidden;
+  }
+}
+/* The same words, until the editor is loaded. */
+.fairuz-field-hint {
+  display: block;
 }
 
 .fairuz-note-editor > * + * {

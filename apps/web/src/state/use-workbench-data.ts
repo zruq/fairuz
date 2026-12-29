@@ -116,6 +116,7 @@ import {
   artifactsQueryOptions,
   quizRunQueryOptions,
   topicsQueryOptions,
+  guidedReadingsQueryOptions,
   mistakesQueryOptions,
   pdfFileQueryOptions,
   projectsQueryOptions,
@@ -2344,11 +2345,7 @@ export function useGreetMutation() {
 /** What is read together with the tutor in a project. */
 export function useGuidedReadings(projectId: string | undefined): readonly GuidedReading[] {
   const ready = useRpcReady();
-  const { data } = useQuery({
-    queryKey: queryKeys.guidedReadings(projectId),
-    queryFn: () => getReadyRpcClient().listGuidedReadings(projectId!),
-    enabled: ready && Boolean(projectId),
-  });
+  const { data } = useQuery(guidedReadingsQueryOptions(projectId, ready));
   return data ?? NO_READINGS;
 }
 
