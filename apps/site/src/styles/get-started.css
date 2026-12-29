@@ -122,6 +122,12 @@
 .steps .aside {
   margin-top: 0.9rem;
 }
+.steps .aside + [aria-live] > .aside {
+  margin-top: 2px;
+}
+.start .aside p + p {
+  margin-top: 0.6rem;
+}
 
 /* The side that stays, and what goes by */
 .start main {
@@ -183,8 +189,11 @@
   line-height: calc(1.5 * var(--leading));
   text-wrap: pretty;
 }
-/* Once a file was pressed or came with the page, that is said in place of what it needs. */
+/* Once a file was pressed or came with the page, that is said in place of what it needs. What to do about the .exe
+   comes then too, and without script it is always there. */
 :root[data-begun='windows'] [data-with='windows'],
+:root[data-begun='exe'] [data-with='exe'],
+:root:not([data-about]) [data-with='exe'],
 :root[data-begun='mac'] [data-with='mac'],
 :root[data-begun='macIntel'] [data-with='macIntel'],
 :root[data-begun='deb'] [data-with='deb'],

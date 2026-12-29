@@ -1,7 +1,7 @@
 /**
  * What the page to get started needs once somebody is past its front: which part they are at, the
- * warnings to practice on, and the three steps in the app. Those come together, since what somebody
- * gives Fairuz in the first is what the others go on with.
+ * question of a Mac to practice on, and the three steps in the app. Those come together, since what
+ * somebody gives Fairuz in the first is what the others go on with.
  */
 import { choose } from './choose.ts';
 import { firstTalk } from './first-talk.ts';

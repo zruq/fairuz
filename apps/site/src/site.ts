@@ -6,17 +6,18 @@ export const ADDRESS = 'https://fairuz.app';
 
 export const REPO = 'https://github.com/zruq/fairuz';
 /**
- * What there is to download, by the names that `artifactName` in `apps/desktop/electron-builder.yml`
+ * What a release has, by the names that `artifactName` in `apps/desktop/electron-builder.yml`
  * gives them. `scripts/check-release.ts` stops a release that lacks one of them.
  */
 export const FILES = {
-  windows: 'Fairuz-win-x64.exe',
+  exe: 'Fairuz-win-x64.exe',
   mac: 'Fairuz-mac-arm64.dmg',
   macIntel: 'Fairuz-mac-x64.dmg',
   deb: 'Fairuz-linux-amd64.deb',
   appImage: 'Fairuz-linux-x86_64.AppImage',
 };
-export type File = keyof typeof FILES;
+/** What the buttons fetch. The one for Windows is from the Microsoft Store. */
+export type File = 'windows' | Exclude<keyof typeof FILES, 'exe'>;
 export const SYSTEMS = ['windows', 'mac', 'linux'] as const;
 export type System = (typeof SYSTEMS)[number];
 export const SYSTEM_NAMES: Record<System, string> = {
@@ -44,7 +45,8 @@ export const LINES = {
 };
 /** All that somebody has in Fairuz (`docs/architecture.md`), for whoever has removed the app already. */
 export const FOLDERS = {
-  windows: '%LOCALAPPDATA%\\Fairuz',
+  windows: '%USERPROFILE%\\Fairuz',
+  exe: '%LOCALAPPDATA%\\Fairuz',
   mac: '~/Library/Application Support/Fairuz',
   linux: '~/.config/Fairuz',
 };
@@ -52,7 +54,18 @@ export const FOLDERS = {
  * Straight to the file, so that nobody has to find it at GitHub. It is that of the newest release;
  * GitHub leaves out drafts and prereleases, and answers “Not Found” when there is nothing else.
  */
-export const download = (file: File) => `${REPO}/releases/latest/download/${FILES[file]}`;
+const released = (file: keyof typeof FILES) => `${REPO}/releases/latest/download/${FILES[file]}`;
+/**
+ * A small program that Microsoft makes and signs for each app in its Store, so Windows doesn't warn about
+ * it. It installs Fairuz and opens it:
+ * https://learn.microsoft.com/windows/apps/distribute-through-store/how-to-use-store-web-installer-for-distribution
+ */
+const FROM_STORE = 'https://get.microsoft.com/installer/download/9PFX9DD6MGHR';
+/** Its page there. With `mode`, the button on it opens the Store, and doesn't fetch the same program. */
+export const STORE = 'https://apps.microsoft.com/detail/9PFX9DD6MGHR?mode=full';
+export const download = (file: File) => (file === 'windows' ? FROM_STORE : released(file));
+/** For whoever wants nothing from the Store. */
+export const EXE = released('exe');
 /** For whoever writes a plugin, a person or an AI. */
 export const PLUGIN_GUIDE = `${REPO}/blob/main/plugins/AGENTS.md`;
 /** The same without anything around it, as an AI reads it. */

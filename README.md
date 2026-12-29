@@ -34,14 +34,14 @@ There is no version for phones, and copy-protected books don’t open. And like 
 
 | Your system | The file |
 | :-- | :-- |
-| Windows 10 or 11 | `.exe` |
+| Windows 10 or 11 | From the [Microsoft Store](https://apps.microsoft.com/detail/9PFX9DD6MGHR), or the `.exe` |
 | macOS 13 or later | `.dmg`, with `arm64` for a chip from Apple and `x64` for one from Intel |
 | Ubuntu, Debian, Mint | `.deb`, then `sudo apt install ./Fairuz-linux-amd64.deb` |
 | Any other Linux | `.AppImage`. Make it executable, then open it |
 
 On Linux, you need a processor from Intel or AMD. The files are on [fairuz.app](https://fairuz.app) and under [Releases](https://github.com/zruq/fairuz/releases). The first time, your computer asks or warns you:
 
-- **Windows** says that it protected your PC, because I haven’t paid for a certificate there. Choose **More info**, then **Run anyway**. If there is no such button, Smart App Control is on, and Fairuz can’t be installed.
+- **Windows** says nothing if you take Fairuz from the Microsoft Store. For the `.exe`, it says that it protected your PC, because I haven’t paid for a certificate. Choose **More info**, then **Run anyway**. If there is no such button, Smart App Control is on. Take the one from the Store then, or turn that off in the Windows Security app, which turns it off for every app.
 - **macOS** asks whether you want to open an app from the internet. Choose **Open**. Fairuz is signed and notarized there.
 - **Ubuntu 24.04 or later:** take the `.deb`. The AppImage opens there too, but without the sandbox that protects you from harmful files.
 

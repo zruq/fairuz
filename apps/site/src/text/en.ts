@@ -1,6 +1,18 @@
 import type { ItemId } from '../book/arm.ts';
 import type { PaintingName } from '../pictures/index.ts';
-import { CONTACT, download, FOLDERS, LINES, PLUGIN_GUIDE, REPO, type System, X } from '../site.ts';
+import {
+  CONTACT,
+  download,
+  EXE,
+  FILES,
+  FOLDERS,
+  LINES,
+  PLUGIN_GUIDE,
+  REPO,
+  STORE,
+  type System,
+  X,
+} from '../site.ts';
 
 /** What to do, how, and a line for the terminal where there is one. */
 export type Step = [what: string, how: string, line?: string];
@@ -522,15 +534,15 @@ export const en = {
   questions: {
     title: 'Questions about Fairuz',
     description:
-      'What Fairuz costs, which AI is behind it, where your files go, what you can open and what not, and why Windows warns you about the download.',
+      'What Fairuz costs, which AI is behind it, where your files go, and what you can open and what not.',
     heading: 'You have doubts. Good.',
     painting:
       'A print in clear, flat colors. A woman in a dark blue dress sits at an open desk, before a wallpaper with green leaves. She looks down and holds an envelope to her lips to seal it.',
     label: 'Mary Cassatt, <cite>The Letter</cite>, 1890–91. She will have to wait for her answer.',
     /**
      * What somebody asks, and what Fairuz says to that, as “I”. Each has an address of its own, like
-     * `/questions/#cost`, so the first word never changes. They stand in two columns, the first of
-     * them one longer: what it is and works with, then whether to trust it, and help.
+     * `/questions/#cost`, so the first word never changes. They stand in two columns, seven
+     * in each: what it is and works with, then whether to trust it, and help.
      */
     list: {
       cost: [
@@ -581,10 +593,6 @@ export const en = {
         'What if you are gone one day?',
         `Your files are on your computer, and they stay there. You can save your notes and our chats as plain text, to read without me. And <a href="${REPO}">my code is public</a>, under the <a href="${REPO}/blob/main/LICENSE">MIT license</a>, so somebody else can go on.`,
       ],
-      warning: [
-        'Windows warns me. Is that normal?',
-        'Yes. Windows is wary of apps without a certificate, which costs money, and I have none. To open me anyway, <a href="page:get-started#windows">follow these steps</a>. A Mac only asks you once.',
-      ],
       broken: [
         'What if something breaks?',
         `Tell Mehdi, the human who makes me and reads every message. Open the settings and choose Report a problem, at the end of General. If I don’t even open, write to <a href="mailto:${CONTACT}">${CONTACT}</a>.`,
@@ -627,7 +635,7 @@ export const en = {
       /** Under the buttons, until one was pressed. For a Mac there are two things to look up, which the
        * first step says. */
       needs: {
-        windows: 'For Windows 10 and 11.',
+        windows: 'From the Microsoft Store, for Windows 10 and 11.',
         linux: 'For a processor from Intel or AMD.',
       } as Partial<Record<System, string>>,
     },
@@ -641,15 +649,13 @@ export const en = {
         ways: [
           {
             steps: [
-              ['Download the file', 'It is for Windows 10 and 11.'],
               [
-                'Keep the file',
-                'Your browser may hold it back, because not many people have it yet. In Chrome, click <strong>Download suspicious file</strong>. In Edge, click the three dots beside the file, then <strong>Keep</strong>, <strong>Show more</strong> and <strong>Keep anyway</strong>.',
+                'Download the file',
+                'It is small, comes from the Microsoft Store, and is for Windows 10 and 11.',
               ],
-              ['Open the file', 'It is in your Downloads folder. Double-click it.'],
               [
-                'Get past the warning',
-                'Windows warns you because it doesn’t know Fairuz. For that it wants a certificate that costs money, and Fairuz has none. Click <strong>More info</strong>, then <strong>Run anyway</strong>.',
+                'Open the file',
+                'It is in your Downloads folder, and its name is <strong>Fairuz AI Tutor Installer</strong>. Double-click it.',
               ],
               [
                 'Wait a moment',
@@ -715,9 +721,9 @@ export const en = {
       },
       /** Each under the step where somebody needs it. */
       asides: {
-        noRunAnyway: [
-          'No “Run anyway”?',
-          'Then Smart App Control is on. While it is, Windows only accepts apps it knows, and you can’t install Fairuz. You find it in the Windows Security app, under “App &amp; browser control”.',
+        otherWays: [
+          'Other ways to get it',
+          `You can also <a href="${STORE}">install it from the Microsoft Store</a>, or take <a href="${EXE}" data-file="exe" data-on="windows">the&nbsp;.exe</a>.`,
         ],
         noSuchFile: [
           'If that doesn’t work',
@@ -727,38 +733,27 @@ export const en = {
           'You have Ubuntu 24.04 or later?',
           'Then take the .deb. The AppImage works there too, but without the sandbox that protects you from harmful files.',
         ],
-      } as Record<'noRunAnyway' | 'noSuchFile' | 'takeDeb', Part>,
+      } as Record<'otherWays' | 'noSuchFile' | 'takeDeb', Part>,
+      /** Only once somebody takes the .exe. Everybody else would worry about nothing. */
+      exe: {
+        title: 'You may see a warning about this file',
+        says: [
+          'Nothing is wrong with it. Fairuz is new and has no certificate yet.',
+          'If your browser holds it back, click <strong>Download suspicious file</strong> in Chrome. In Edge, click the three dots, then <strong>Keep</strong>, <strong>Show more</strong> and <strong>Keep anyway</strong>.',
+          `If Windows warns you when you open <strong>${FILES.exe}</strong>, click <strong>More info</strong>, then <strong>Run anyway</strong>. If that button isn’t there, turn off Smart App Control first, in the Windows Security app under “App &amp; browser control”.`,
+        ],
+      },
     },
 
-    /** What the systems say about a file they don’t know, to try it out before the real one. */
+    /** What a Mac says about an app from the internet, to try it out before the real one. */
     practice: {
-      windows: {
-        about: 'This is the warning. Try it here first.',
-        title: 'Windows protected your PC',
-        body: 'Microsoft Defender SmartScreen prevented an unrecognized app from starting. Running this app might put your PC at risk.',
-        close: 'Close',
-        more: 'More info',
-        app: 'App:',
-        publisher: 'Publisher:',
-        unknown: 'Unknown publisher',
-        run: 'Run anyway',
-        dont: 'Don’t run',
-        /** What comes of each button. */
-        after: {
-          more: 'Now the button “Run anyway” is there.',
-          dont: 'The window closes and nothing is installed. To try again, you would have to open the file once more.',
-          run: 'That’s it. Fairuz installs itself and opens.',
-        },
-      },
-      mac: {
-        about: 'Your Mac asks this only once. Try it here first.',
-        title: '“Fairuz” is an app downloaded from the Internet. Are you sure you want to open it?',
-        cancel: 'Cancel',
-        open: 'Open',
-        after: {
-          cancel: 'Fairuz stays closed. You can open it later.',
-          open: 'That’s it. Fairuz opens.',
-        },
+      about: 'Your Mac asks this only once. Try it here first.',
+      title: '“Fairuz” is an app downloaded from the Internet. Are you sure you want to open it?',
+      cancel: 'Cancel',
+      open: 'Open',
+      after: {
+        cancel: 'Fairuz stays closed. You can open it later.',
+        open: 'That’s it. Fairuz opens.',
       },
     },
 
@@ -1072,10 +1067,9 @@ export const en = {
       title: 'Stuck somewhere?',
       body: `Write to <a href="mailto:${CONTACT}">${CONTACT}</a> and say what you did and what you see on your screen. You also find many answers under <a href="page:questions">Questions</a>.`,
     },
-    /** The same on every system. */
     versions: [
       'New versions',
-      'Fairuz tells you when there is one. Press <strong>Download</strong>, then <strong>Restart</strong>: only Fairuz restarts, not your computer.',
+      'Fairuz tells you when there is one. Press <strong>Download</strong>, then <strong>Restart</strong>: only Fairuz restarts, not your computer. If you have it from the Microsoft Store, they come by themselves.',
     ] as Part,
   },
 
@@ -1137,7 +1131,7 @@ export const en = {
         ],
         [
           'you open Fairuz',
-          'the question whether there is a new version, and again every four hours',
+          'the question whether there is a new version, and again every four hours. The Fairuz from the Microsoft Store doesn’t ask',
           'GitHub',
         ],
         ['you open Fairuz', 'the question which models you can use', 'the company behind your AI'],
@@ -1157,16 +1151,17 @@ export const en = {
       body: 'There is no account to close, and no server that has your files. If you made a backup, it is where you put it, and no password protects it.',
       windows: [
         [
-          'Remove Fairuz',
-          'In the settings of Windows, under <strong>Apps</strong>. You are asked whether to delete your files, notes and chats too: choose <strong>Yes</strong>. If Fairuz installed the app of your AI, you are asked about that as well.',
+          'Delete what is in Fairuz',
+          'Open the settings of Fairuz, then <strong>General</strong>, and choose <strong>Delete everything</strong>. Your files, notes and chats go, and so does the app of your AI, if Fairuz installed it.',
         ],
+        ['Remove Fairuz', 'In the settings of Windows, under <strong>Apps</strong>.'],
         [
           'Delete it at your AI',
           'Its program has a copy of each chat in a folder of its own on your computer. And the company behind it keeps what it got for as long as its terms say, unless you have it deleted there.',
         ],
         [
           'Did you remove Fairuz before?',
-          'Its folder may still be there. Paste this into the address bar of any folder, and delete everything you find. If nothing opens, nothing is left.',
+          `Its folder may still be there. Paste this into the address bar of any folder, and delete everything you find. If nothing opens, nothing is left. If you had the .exe, it is <code>${FOLDERS.exe}</code>.`,
           FOLDERS.windows,
         ],
       ] as Step[],
@@ -1214,7 +1209,7 @@ export const en = {
       ],
       website: [
         'This website',
-        `<p>It doesn’t count its visitors, and it loads nothing from anywhere else. When you choose a language, only your browser remembers it.</p><p>It is at Cloudflare, and the downloads and <a href="${REPO}">the code</a> are at GitHub. Like any website, both see the address that your computer has on the internet.</p>`,
+        `<p>It doesn’t count its visitors, and it loads nothing from anywhere else. When you choose a language, only your browser remembers it.</p><p>It is at Cloudflare, the download for Windows is at Microsoft, and the others and <a href="${REPO}">the code</a> are at GitHub. Like any website, all three see the address that your computer has on the internet.</p>`,
       ],
     },
   },

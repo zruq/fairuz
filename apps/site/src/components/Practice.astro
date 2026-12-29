@@ -1,116 +1,47 @@
 ---
-import { FILES } from '../site.ts';
 import { textIn } from '../text/index.ts';
 import NewProject from './NewProject.astro';
 import '../styles/practice.css';
 
 /**
- * What Windows says about a file it doesn't know, and what a Mac asks about one from the internet, to
- * press the right button here before it counts. A button says what comes of it (`data-says`) and
- * what is on the screen then (`data-shows`); `scripts/setups.ts` does the rest.
+ * What a Mac asks about an app from the internet, to press the right button here before it counts. A
+ * button says what comes of it (`data-says`) and what is on the screen then (`data-shows`);
+ * `scripts/setups.ts` does the rest.
  *
- * The one of Windows is drawn after captures from 2023, and has the color that somebody chose for
- * their windows; this is the usual one. The one of a Mac is drawn after a capture from 2026. There,
- * small print says that Apple looked for malware. Leave it out: Apple's agreement forbids us to say
- * so.
+ * It is drawn after a capture from 2026. There, small print says that Apple looked for malware. Leave it
+ * out: Apple's agreement forbids us to say so.
  */
-interface Props {
-  system: 'windows' | 'mac';
-}
-const { system } = Astro.props;
 const { practice, talk } = textIn(Astro.currentLocale).start;
-const { windows, mac } = practice;
 ---
 
-{system === 'windows' ? (
-  <div class="practice">
-    <p class="practice-says" data-part="says" aria-live="polite">
-      {windows.about}
-    </p>
-    <div class="screen">
-      {['first', 'second'].map((at) => (
-        <div data-at={at} hidden={at !== 'first'}>
-          <div class="smart">
-            <button
-              type="button"
-              class="smart-close"
-              aria-label={windows.close}
-              data-says={windows.after.dont}
-            >
-              <svg viewBox="0 0 12 12" aria-hidden="true">
-                <path d="m1.5 1.5 9 9m0-9-9 9"></path>
-              </svg>
-            </button>
-            <p class="smart-title">{windows.title}</p>
-            <p>{windows.body}</p>
-            {at === 'first' ? (
-              <button
-                type="button"
-                class="smart-more"
-                data-says={windows.after.more}
-                data-shows="second"
-              >
-                {windows.more}
-              </button>
-            ) : (
-              <dl>
-                <dt>{windows.app}</dt>
-                <dd dir="ltr">{FILES.windows}</dd>
-                <dt>{windows.publisher}</dt>
-                <dd>{windows.unknown}</dd>
-              </dl>
-            )}
-            <div class="smart-keys">
-              {at === 'second' && (
-                <button type="button" data-says={windows.after.run} data-shows="end">
-                  {windows.run}
-                </button>
-              )}
-              <button type="button" data-says={windows.after.dont}>
-                {windows.dont}
-              </button>
-            </div>
-          </div>
-        </div>
-      ))}
-      <div data-at="end" hidden>
-        <NewProject />
-        <button type="button" class="screen-again" data-says={windows.about} data-shows="first">
-          {talk.again}
-        </button>
-      </div>
-    </div>
-  </div>
-) : (
-  <div class="practice">
-    <p class="practice-says" data-part="says" aria-live="polite">
-      {mac.about}
-    </p>
-    <div class="screen">
-      <div data-at="first">
-        <div class="mac-alert">
-          <svg viewBox="0 0 64 56" aria-hidden="true">
-            <path fill="#8f9ba3" d="M32 3 6 24v27h52V24l-6-5V8h-8v5z"></path>
-            <circle cx="32" cy="32" r="14" fill="#4a5257"></circle>
-            <circle cx="32" cy="32" r="8" fill="#aab4ba"></circle>
-          </svg>
-          <p class="mac-title">{mac.title}</p>
-          <div class="mac-keys">
-            <button type="button" data-says={mac.after.cancel}>
-              {mac.cancel}
-            </button>
-            <button type="button" class="mac-blue" data-says={mac.after.open} data-shows="end">
-              {mac.open}
-            </button>
-          </div>
+<div class="practice">
+  <p class="practice-says" data-part="says" aria-live="polite">
+    {practice.about}
+  </p>
+  <div class="screen">
+    <div data-at="first">
+      <div class="mac-alert">
+        <svg viewBox="0 0 64 56" aria-hidden="true">
+          <path fill="#8f9ba3" d="M32 3 6 24v27h52V24l-6-5V8h-8v5z"></path>
+          <circle cx="32" cy="32" r="14" fill="#4a5257"></circle>
+          <circle cx="32" cy="32" r="8" fill="#aab4ba"></circle>
+        </svg>
+        <p class="mac-title">{practice.title}</p>
+        <div class="mac-keys">
+          <button type="button" data-says={practice.after.cancel}>
+            {practice.cancel}
+          </button>
+          <button type="button" class="mac-blue" data-says={practice.after.open} data-shows="end">
+            {practice.open}
+          </button>
         </div>
       </div>
-      <div data-at="end" hidden>
-        <NewProject />
-        <button type="button" class="screen-again" data-says={mac.about} data-shows="first">
-          {talk.again}
-        </button>
-      </div>
+    </div>
+    <div data-at="end" hidden>
+      <NewProject />
+      <button type="button" class="screen-again" data-says={practice.about} data-shows="first">
+        {talk.again}
+      </button>
     </div>
   </div>
-)}
+</div>

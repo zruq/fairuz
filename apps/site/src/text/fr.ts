@@ -1,4 +1,15 @@
-import { CONTACT, download, FOLDERS, LINES, PLUGIN_GUIDE, REPO, X } from '../site.ts';
+import {
+  CONTACT,
+  download,
+  EXE,
+  FILES,
+  FOLDERS,
+  LINES,
+  PLUGIN_GUIDE,
+  REPO,
+  STORE,
+  X,
+} from '../site.ts';
 import type { SiteText } from './index.ts';
 
 /**
@@ -471,7 +482,7 @@ export const fr: SiteText = {
   questions: {
     title: 'Questions sur Fairuz',
     description:
-      'Ce que coûte Fairuz, avec quelle IA elle fonctionne, où vont vos fichiers, ce que vous pouvez ouvrir ou non, et pourquoi Windows se méfie du téléchargement.',
+      'Ce que coûte Fairuz, avec quelle IA elle fonctionne, où vont vos fichiers, et ce que vous pouvez ouvrir ou non.',
     heading: 'Vous avez des doutes. Tant mieux.',
     painting:
       'Une estampe aux couleurs claires et sans ombres : une femme en robe bleu foncé est assise à un secrétaire ouvert, devant un papier peint à feuilles vertes. Les yeux baissés, elle porte une enveloppe à ses lèvres pour la fermer.',
@@ -525,10 +536,6 @@ export const fr: SiteText = {
         'Et si vous disparaissez un jour ?',
         `Vos fichiers sont sur votre ordinateur, ils y restent. Vous pouvez enregistrer vos notes et nos discussions en texte simple, pour les relire sans moi. Et comme <a href="${REPO}">mon code est public</a>, sous <a href="${REPO}/blob/main/LICENSE">licence MIT</a>, quelqu’un d’autre peut prendre la suite.`,
       ],
-      warning: [
-        'Windows vous bloque, c’est normal ?',
-        'Oui. Windows se méfie des applications qui n’ont pas de certificat payant, et je n’en ai pas. Pour me lancer quand même, <a href="page:get-started#windows">suivez ces étapes</a>. Sur Mac, vous aurez juste à confirmer la première fois.',
-      ],
       broken: [
         'Et si ça ne marche pas ?',
         `Dites-le à Mehdi, l’humain qui me développe : c’est lui qui lit les messages. Dans les paramètres, page « Général », tout en bas, cliquez sur « Signaler un problème ». Si je ne démarre même pas, écrivez à <a href="mailto:${CONTACT}">${CONTACT}</a>.`,
@@ -566,7 +573,7 @@ export const fr: SiteText = {
         appImage: ['AppImage', 'Tout autre Linux'],
       },
       needs: {
-        windows: 'Pour Windows 10 et 11.',
+        windows: 'Depuis le Microsoft Store, pour Windows 10 et 11.',
         linux: 'Pour un processeur Intel ou AMD.',
       },
     },
@@ -579,18 +586,13 @@ export const fr: SiteText = {
         ways: [
           {
             steps: [
-              ['Téléchargez Fairuz', 'Le fichier convient à Windows 10 et 11.'],
               [
-                'Gardez le fichier',
-                'Votre navigateur va peut-être le bloquer, parce que peu de gens l’ont déjà téléchargé. Dans Chrome, cliquez sur <strong>Télécharger le fichier suspect</strong>. Dans Edge, cliquez sur les trois points à côté du fichier, puis sur <strong>Conserver</strong>, <strong>Afficher plus</strong> et <strong>Conserver quand même</strong>.',
+                'Téléchargez Fairuz',
+                'C’est un petit fichier du Microsoft Store, pour Windows 10 et 11.',
               ],
               [
                 'Ouvrez le fichier',
-                'Il est dans votre dossier Téléchargements. Double-cliquez dessus.',
-              ],
-              [
-                'Passez l’avertissement',
-                'Windows vous avertit qu’il ne connaît pas Fairuz : il faudrait pour cela un certificat payant, et elle n’en a pas. Cliquez sur <strong>Informations complémentaires</strong>, puis sur <strong>Exécuter quand même</strong>.',
+                'Il est dans votre dossier Téléchargements et s’appelle <strong>Fairuz AI Tutor Installer</strong>. Double-cliquez dessus.',
               ],
               [
                 'Laissez faire Fairuz',
@@ -655,9 +657,9 @@ export const fr: SiteText = {
         ],
       },
       asides: {
-        noRunAnyway: [
-          'Pas de bouton « Exécuter quand même » ?',
-          'C’est que le contrôle intelligent des applications (Smart App Control) est actif. Tant qu’il l’est, Windows n’accepte que les applications qu’il connaît, et vous ne pouvez pas installer Fairuz. Ce réglage se trouve dans l’application Sécurité Windows, à la rubrique « Contrôle des applications et du navigateur ».',
+        otherWays: [
+          'D’autres façons de l’installer',
+          `Vous pouvez aussi <a href="${STORE}">l’installer depuis le Microsoft Store</a>, ou prendre <a href="${EXE}" data-file="exe" data-on="windows">le fichier .exe</a>.`,
         ],
         noSuchFile: [
           'Si ça ne marche pas',
@@ -668,36 +670,25 @@ export const fr: SiteText = {
           'Prenez plutôt le fichier .deb. L’AppImage y marche aussi, mais sans le « bac à sable », qui vous protège des fichiers malveillants.',
         ],
       },
+      exe: {
+        title: 'Vous verrez peut-être un avertissement',
+        says: [
+          'Le fichier n’a rien d’anormal. Fairuz est nouvelle et n’a pas encore de certificat.',
+          'Si votre navigateur le bloque, cliquez sur <strong>Télécharger le fichier suspect</strong> dans Chrome. Dans Edge, cliquez sur les trois points, puis sur <strong>Conserver</strong>, <strong>Afficher plus</strong> et <strong>Conserver quand même</strong>.',
+          `Si Windows vous avertit quand vous ouvrez <strong>${FILES.exe}</strong>, cliquez sur <strong>Informations complémentaires</strong>, puis sur <strong>Exécuter quand même</strong>. Si ce bouton n’y est pas, désactivez d’abord le contrôle intelligent des applications (Smart App Control), dans l’application Sécurité Windows, à la rubrique « Contrôle des applications et du navigateur ».`,
+        ],
+      },
     },
 
     practice: {
-      windows: {
-        about: 'Voici l’avertissement. Entraînez-vous ici, avant le vrai.',
-        title: 'Windows a protégé votre ordinateur',
-        body: 'Microsoft Defender SmartScreen a empêché le démarrage d’une application non reconnue. L’exécution de cette application peut mettre votre ordinateur en danger.',
-        close: 'Fermer',
-        more: 'Informations complémentaires',
-        app: 'Application :',
-        publisher: 'Éditeur :',
-        unknown: 'Éditeur inconnu',
-        run: 'Exécuter quand même',
-        dont: 'Ne pas exécuter',
-        after: {
-          more: 'Le bouton « Exécuter quand même » est apparu.',
-          dont: 'La fenêtre se ferme et rien n’est installé. Pour recommencer, il faudra rouvrir le fichier.',
-          run: 'C’est tout : Fairuz s’installe et s’ouvre.',
-        },
-      },
-      mac: {
-        about:
-          'Votre Mac ne pose cette question qu’une seule fois. Entraînez-vous ici, avant la vraie.',
-        title: '« Fairuz » est une app téléchargée d’Internet. Voulez-vous vraiment l’ouvrir ?',
-        cancel: 'Annuler',
-        open: 'Ouvrir',
-        after: {
-          cancel: 'Fairuz reste fermée. Vous pourrez l’ouvrir plus tard.',
-          open: 'C’est tout : Fairuz s’ouvre.',
-        },
+      about:
+        'Votre Mac ne pose cette question qu’une seule fois. Entraînez-vous ici, avant la vraie.',
+      title: '« Fairuz » est une app téléchargée d’Internet. Voulez-vous vraiment l’ouvrir ?',
+      cancel: 'Annuler',
+      open: 'Ouvrir',
+      after: {
+        cancel: 'Fairuz reste fermée. Vous pourrez l’ouvrir plus tard.',
+        open: 'C’est tout : Fairuz s’ouvre.',
       },
     },
 
@@ -1027,7 +1018,7 @@ export const fr: SiteText = {
     },
     versions: [
       'Les nouvelles versions',
-      'Quand une nouvelle version sort, Fairuz vous prévient. Cliquez sur <strong>Télécharger</strong>, puis sur <strong>Redémarrer</strong> : seule Fairuz redémarre, pas votre ordinateur.',
+      'Quand une nouvelle version sort, Fairuz vous prévient. Cliquez sur <strong>Télécharger</strong>, puis sur <strong>Redémarrer</strong> : seule Fairuz redémarre, pas votre ordinateur. Si vous l’avez prise dans le Microsoft Store, elle se met à jour toute seule.',
     ],
   },
 
@@ -1091,7 +1082,7 @@ export const fr: SiteText = {
         ],
         [
           'vous ouvrez Fairuz',
-          'une question : existe-t-il une nouvelle version ? Elle revient toutes les quatre heures',
+          'une question : existe-t-il une nouvelle version ? Elle revient toutes les quatre heures. La Fairuz du Microsoft Store ne la pose pas',
           'GitHub',
         ],
         [
@@ -1114,8 +1105,12 @@ export const fr: SiteText = {
       body: 'Il n’y a pas de compte à fermer, et aucun serveur n’a vos fichiers. Si vous avez fait une sauvegarde, elle est là où vous l’avez mise, et aucun mot de passe ne la protège.',
       windows: [
         [
+          'Supprimer ce qu’il y a dans Fairuz',
+          'Ouvrez les paramètres de Fairuz, page <strong>Général</strong>, et choisissez <strong>Tout supprimer</strong>. Vos fichiers, vos notes et vos discussions disparaissent, et l’application de votre IA aussi, si c’est Fairuz qui l’a installée.',
+        ],
+        [
           'Désinstaller Fairuz',
-          'Dans les paramètres de Windows, sous <strong>Applications</strong>. On vous demande si vous voulez supprimer aussi vos fichiers, vos notes et vos discussions : choisissez <strong>Oui</strong>. Si c’est Fairuz qui a installé l’application de votre IA, on vous pose aussi la question pour elle.',
+          'Dans les paramètres de Windows, sous <strong>Applications</strong>.',
         ],
         [
           'Supprimer aussi du côté de votre IA',
@@ -1123,7 +1118,7 @@ export const fr: SiteText = {
         ],
         [
           'Fairuz n’est déjà plus là ?',
-          'Son dossier est peut-être resté. Collez ceci dans la barre d’adresse d’un dossier, et supprimez tout ce que vous y trouvez. Si rien ne s’ouvre, il ne reste rien.',
+          `Son dossier est peut-être resté. Collez ceci dans la barre d’adresse d’un dossier, et supprimez tout ce que vous y trouvez. Si rien ne s’ouvre, il ne reste rien. Si vous aviez pris le fichier .exe, c’est <code>${FOLDERS.exe}</code>.`,
           FOLDERS.windows,
         ],
       ],
@@ -1171,7 +1166,7 @@ export const fr: SiteText = {
       ],
       website: [
         'Ce site',
-        `<p>Il ne compte pas ses visiteurs, et ne charge rien qui vienne d’ailleurs. Si vous choisissez une langue, seul votre navigateur s’en souvient.</p><p>Il est chez Cloudflare, et les téléchargements et <a href="${REPO}">le code</a> sont chez GitHub. Comme pour tout site web, les deux voient l’adresse de votre ordinateur sur internet.</p>`,
+        `<p>Il ne compte pas ses visiteurs, et ne charge rien qui vienne d’ailleurs. Si vous choisissez une langue, seul votre navigateur s’en souvient.</p><p>Il est chez Cloudflare, le téléchargement pour Windows est chez Microsoft, et les autres sont chez GitHub, avec <a href="${REPO}">le code</a>. Comme pour tout site web, tous les trois voient l’adresse de votre ordinateur sur internet.</p>`,
       ],
     },
   },

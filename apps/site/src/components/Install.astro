@@ -8,24 +8,24 @@ import Practice from './Practice.astro';
 
 /**
  * The steps to install it on one system. What is about a single step stands under that: its files,
- * the warning to practice on, and what somebody may ask there.
+ * the question to practice on, and what somebody may ask there.
  */
 interface Props {
   system: System;
 }
 const { system } = Astro.props;
 const { install } = textIn(Astro.currentLocale).start;
-const { noRunAnyway, noSuchFile, takeDeb } = install.asides;
+const { otherWays, noSuchFile, takeDeb } = install.asides;
 interface Under {
   /** For the first step. The file for this way, where each has one. */
   file?: File;
-  /** At which step the system warns. */
-  warns?: number;
+  /** At which step a Mac asks. */
+  asks?: number;
   asides: Record<number, Part>;
 }
 const UNDER: Record<System, Under[]> = {
-  windows: [{ warns: 3, asides: { 3: noRunAnyway } }],
-  mac: [{ warns: 2, asides: {} }],
+  windows: [{ asides: { 0: otherWays } }],
+  mac: [{ asks: 2, asides: {} }],
   linux: [
     { file: 'deb', asides: { 1: noSuchFile } },
     { file: 'appImage', asides: { 0: takeDeb } },
@@ -43,7 +43,7 @@ const ways = install[system].ways.map((way, i) => ({ ...way, ...UNDER[system][i]
     ))}
   </div>
 )}
-{ways.map(({ name, steps, file, warns, asides }) => (
+{ways.map(({ name, steps, file, asks, asides }) => (
   <div class="way" data-way-of={file}>
     {name && <h3 class="way-name">{name}</h3>}
     <ol class="steps">
@@ -60,11 +60,21 @@ const ways = install[system].ways.map((way, i) => ({ ...way, ...UNDER[system][i]
               </button>
             </div>
           )}
-          {i === warns && system !== 'linux' && <Practice {system} />}
+          {i === asks && <Practice />}
           {asides[i] && (
             <div class="aside">
               <h3>{asides[i][0]}</h3>
               <p set:html={asides[i][1]} />
+            </div>
+          )}
+          {i === 0 && system === 'windows' && (
+            <div aria-live="polite">
+              <div class="aside" data-with="exe">
+                <h3>{install.exe.title}</h3>
+                {install.exe.says.map((words) => (
+                  <p set:html={words} />
+                ))}
+              </div>
             </div>
           )}
         </li>
