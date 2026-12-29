@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { OUR_PLUGINS } from '@fairuz/plugins/ours';
-import { PluginJsonSchema } from '@fairuz/contracts';
+import { dayOf, PluginJsonSchema } from '@fairuz/contracts';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vite-plus/test';
 import { useCalendarLook } from '../../../../plugins/calendar/calendar-view.ts';
 // It is loaded with the page, so that React has it at once.
@@ -54,12 +54,15 @@ const [MON, TUE, WED, THU, FRI] = [
   '2026-12-25',
 ] as const;
 const DAY: Record<string, string> = {
-  [MON]: 'Today',
+  [MON]: 'Monday, December 21',
   [TUE]: 'Tuesday, December 22',
   [WED]: 'Wednesday, December 23',
   [THU]: 'Thursday, December 24',
   [FRI]: 'Friday, December 25',
 };
+
+/** What a day is called on the page now. */
+const nameOf = (day: string) => (day === dayOf(new Date()) ? 'Today' : DAY[day]);
 
 const goTo = (date: Date) =>
   settle(() => {
@@ -133,7 +136,7 @@ async function open(
   await settle();
   const day = (date: string) =>
     [...t.host.querySelectorAll<HTMLElement>('section')].find(
-      (s) => s.getAttribute('aria-label') === DAY[date],
+      (s) => s.getAttribute('aria-label') === nameOf(date),
     );
   return {
     ...t,
@@ -263,7 +266,7 @@ describe('homework among study plans', () => {
     await t.change({ kind: 'move', ids: ['Essay'], day: WED });
     expect(t.undo()).toBeDefined();
     await t.changeData(({ tasks }) => ({ tasks: [...tasks, task('From the tutor')] }));
-    expect(t.undo()).toBeUndefined();
+    await vi.waitFor(() => expect(t.undo()).toBeUndefined());
     // The next change is made of what is there now.
     await t.change({ kind: 'tick', id: 'Essay', isDone: true });
     expect(t.tasks()).toMatchObject([
@@ -387,19 +390,16 @@ describe('homework among study plans', () => {
 
   it('can go to another day when it is overdue', async () => {
     const t = await open([task('Sheet 4', { due: MON })]);
-    DAY[WED] = 'Today';
     await goTo(new Date(2026, 11, 23, 9));
     expect(t.on(WED)).toContain('Sheet 4');
     expect(await t.change({ kind: 'move', ids: ['Sheet 4'], day: THU })).toBeNull();
     expect(t.on(THU)).toContain('Sheet 4');
-    DAY[WED] = 'Wednesday, December 23';
   });
 
   it('is still to do the next morning, and stays ticked', async () => {
     const t = await open([task('Essay', { on: MON }), task('Sheet 4', { on: MON })]);
     await t.change({ kind: 'tick', id: 'Sheet 4', isDone: true });
     const saved = t.data.get(LIST);
-    DAY[TUE] = 'Today';
     await goTo(new Date(2026, 11, 22, 0, 1));
     expect(t.on(TUE)).toContain('Essay');
     expect(t.on(TUE)).not.toContain('Sheet 4');
@@ -408,7 +408,6 @@ describe('homework among study plans', () => {
     // It is ticked off on the day it is, and there it stays.
     await t.change({ kind: 'tick', id: 'Essay', isDone: true });
     expect(t.tasks().map(({ doneOn }) => doneOn)).toEqual([TUE, MON]);
-    DAY[TUE] = 'Tuesday, December 22';
   });
 
   it('stays off a day that is kept free, which goes back with it', async () => {
@@ -445,13 +444,11 @@ describe('homework among study plans', () => {
     expect(t.undo()).toBeUndefined();
     expect(t.on(MON)).toContain('Groups');
 
-    DAY[THU] = 'Today';
     await goTo(new Date(2026, 11, 24, 9));
     await t.press('Homework');
     await settle();
     expect(t.on(THU)).toContain('Essay');
     expect(t.data.get(LIST)).toBe(saved);
-    DAY[THU] = 'Thursday, December 24';
   });
 });
 

@@ -15,12 +15,16 @@ const NAMES = [long('A'), long('B'), long('C')];
 
 let close = () => {};
 let items = 0;
+/** What the window goes by to know a double click, so that a slow computer makes none of one. */
+let now = 0;
 beforeEach(() => {
   vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', true);
+  vi.spyOn(performance, 'now').mockImplementation(() => now);
   notePress(Number.NEGATIVE_INFINITY);
 });
 afterEach(() => {
   close();
+  vi.restoreAllMocks();
   vi.unstubAllGlobals();
 });
 
@@ -87,7 +91,9 @@ async function shown(names: string[], before = '', onAnswer = (_ids: readonly st
 }
 
 /** After this a press is one of its own, not the second of a double click. */
-const PAUSE = 520;
+const pause = () => {
+  now += 520;
+};
 
 describe('the offer to remember what they know', () => {
   it('writes only the line that was read, also with a double click', async () => {
@@ -97,7 +103,7 @@ describe('the offer to remember what they know', () => {
     expect(note()).toContain(NAMES[1]);
     expect(note()).not.toContain(NAMES[2]);
     expect(text()).toContain(`you know this: ${NAMES[2]}?`);
-    await wait(PAUSE);
+    pause();
     await press('Remember');
     expect(note()).toContain(NAMES[2]);
   });
@@ -107,7 +113,7 @@ describe('the offer to remember what they know', () => {
     await press('No, thanks');
     await press('No, thanks');
     expect(text()).toContain(`you know this: ${NAMES[2]}?`);
-    await wait(PAUSE);
+    pause();
     await press('Remember');
     await press('Undo');
     expect(note()).toContain(NAMES[2]);
@@ -117,10 +123,10 @@ describe('the offer to remember what they know', () => {
     const { place, note, press, text } = await shown(NAMES, 'I read slowly.');
     await press('Remember');
     expect(text()).toMatch(/Remembered in every project: A+ and B+/);
-    await wait(PAUSE);
+    pause();
     await press('Remember');
     expect(text()).toMatch(/Remembered in every project: A+, B+, and C+/);
-    await wait(PAUSE);
+    pause();
     await press('Undo');
     expect(note()).toBe('I read slowly.');
     expect(text()).toBe('');
@@ -132,10 +138,10 @@ describe('the offer to remember what they know', () => {
   it('keeps the way back after the next offer is turned down', async () => {
     const { note, press, text } = await shown(NAMES);
     await press('Remember');
-    await wait(PAUSE);
+    pause();
     await press('No, thanks');
     expect(text()).toMatch(/^Remembered in every project: A+ and B+Undo$/);
-    await wait(PAUSE);
+    pause();
     await press('Undo');
     expect(note()).toBe('');
   });
@@ -150,7 +156,7 @@ describe('the offer to remember what they know', () => {
     expect(text()).toContain('Remembered in every project');
     // It is nothing that the learner could do anything about.
     expect(workbenchStore.getState().globalError).toBeNull();
-    await wait(PAUSE);
+    pause();
     await press('Undo');
     expect(note()).toBe('');
   });
@@ -160,9 +166,9 @@ describe('the offer to remember what they know', () => {
     const { note, press, text } = await shown(NAMES, own);
     await press('Remember');
     expect(await press('Undo')).toBe(false);
-    await wait(PAUSE);
+    pause();
     await press('Remember');
-    await wait(PAUSE);
+    pause();
     await press('Undo');
     expect(note()).toBe(own);
     expect(text()).toMatch(/^Remembered in every project: A+ and B+$/);

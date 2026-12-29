@@ -163,16 +163,22 @@ it('asks after a longer break whether the new days suit them', async () => {
   const plans = new Plans();
   const algebra = plans.add('Algebra', [read('One'), read('Two'), read('Three')]);
   const t = await showPlans(plans, null);
-  const text = () => t.host.querySelector('.study-plan [role="status"]')!.textContent;
+  const says = () => t.host.querySelector('.study-plan [role="status"]');
+  const text = () => says()!.textContent;
+  const openAnew = async () => {
+    await t.render(null);
+    await t.render(page(algebra));
+    await vi.waitFor(async () => {
+      await settle();
+      expect(says()).not.toBeNull();
+    });
+  };
   vi.setSystemTime(new Date(2026, 11, 23, 9));
-  await t.render(page(algebra));
-  await settle();
+  await openAnew();
   expect(text()).toContain('What was left from earlier days has a new day.');
   expect(text()).not.toContain('suit');
   vi.setSystemTime(new Date(2026, 11, 28, 9));
-  await t.render(null);
-  await t.render(page(algebra));
-  await settle();
+  await openAnew();
   expect(text()).toContain('Do they suit you?');
   expect(text()).toContain('Change it in a chat');
   await t.press('Keep it like this');

@@ -19,9 +19,14 @@ import './api/fairuz.ts';
 /** The head of the page of a study plan: its time, its exam, and the month the page is at. */
 
 let close = () => {};
-beforeEach(() => vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', true));
+beforeEach(() => {
+  vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', true);
+  // The day that is `today`: a calendar without a day in it opens at the month of now.
+  vi.useFakeTimers({ toFake: ['Date'], now: new Date(2027, 0, 6, 9) });
+});
 afterEach(() => {
   close();
+  vi.useRealTimers();
   vi.unstubAllGlobals();
 });
 

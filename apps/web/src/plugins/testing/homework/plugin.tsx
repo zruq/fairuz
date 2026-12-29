@@ -93,7 +93,7 @@ function WhenDue({ data, entryId }: DayViewProps<Homework>) {
   const { say, date } = useWords();
   const task = data.tasks.find(({ id }) => id === entryId);
   if (!task?.due) return null;
-  const day = date(`${task.due}T12:00:00Z`, { weekday: 'long', day: 'numeric', month: 'long' });
+  const day = date(task.due, { weekday: 'long', day: 'numeric', month: 'long' });
   return <p style={{ marginBlockStart: 12, fontSize: 14 }}>{say(dueOn, { day })}</p>;
 }
 
@@ -151,7 +151,7 @@ function ListView({ item, data, readOnly, onChange, onReady }: ItemViewProps<Hom
           />
           <bdi style={{ flex: 1 }}>{task.title}</bdi>
           <Button disabled={readOnly} onClick={() => setAsking(task.id)}>
-            {task.due ? date(`${task.due}T12:00:00Z`) : say(pick)}
+            {task.due ? date(task.due) : say(pick)}
           </Button>
         </label>
       ))}

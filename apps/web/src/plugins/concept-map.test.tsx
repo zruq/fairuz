@@ -1,11 +1,12 @@
 // @vitest-environment jsdom
 import type { PluginItem, Project, Resource, TopicRecord } from '@fairuz/contracts';
 import { OUR_PLUGINS } from '@fairuz/plugins/ours';
-import { afterEach, describe, expect, it, vi } from 'vite-plus/test';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vite-plus/test';
 import type { ConceptMap } from '../../../../plugins/concept-map/map.ts';
 import code from '../../../../plugins/concept-map/plugin.tsx';
 import { forget, restore } from '../../../../plugins/concept-map/sight.ts';
 import type { FairuzRpcClient } from '../lib/rpc-client.ts';
+import { saveAllEditors } from '../state/autosave.ts';
 import { workbenchStore } from '../state/workbench-store.ts';
 import { joined } from './added/join.tsx';
 import { ItemStage } from './items/item-stage.tsx';
@@ -20,6 +21,12 @@ vi.mock('@tanstack/react-router', () => ({
 
 const json = OUR_PLUGINS.find(({ id }) => id === 'concept-map')!;
 setUpWindow([joined({ json, icons: {} }, code)]);
+/** Another map in each test: the window knows how one was left, with the card that was open. */
+let ID = '';
+let maps = 0;
+beforeEach(() => {
+  ID = `pi_map${String(++maps).padStart(8, '0')}`;
+});
 afterEach(() => {
   navigate.mockClear();
   vi.restoreAllMocks();
@@ -27,7 +34,6 @@ afterEach(() => {
   forget(ID);
 });
 
-const ID = 'pi_map00000001';
 const item = (more: Partial<PluginItem> = {}) =>
   deckItem({ id: ID, pluginId: 'concept-map', kind: 'map', title: 'Eigenvalues', ...more });
 const BOOK = {
@@ -690,15 +696,22 @@ describe('what the learner moves', () => {
   type Map = Awaited<ReturnType<typeof open>>;
   const left = (t: Map, name: string) => parseFloat(t.idea(name).style.left);
   const top = (t: Map, name: string) => parseFloat(t.idea(name).style.top);
+  /** Until this is saved, without the pause that comes before that. */
   const saved = async (t: Map, isIt: (map: ConceptMap) => boolean) => {
-    for (let i = 0; i < 400 && !isIt(t.now()); i++) await settle();
+    for (let i = 0; i < 400 && !isIt(t.now()); i++) await settle(() => void saveAllEditors());
     expect(isIt(t.now())).toBe(true);
   };
-  const pointer = (on: EventTarget, type: string, clientX: number, clientY: number) =>
+  const point = (on: EventTarget, type: string, clientX: number, clientY: number) => {
+    const buttons = type === 'pointerup' ? 0 : 1;
+    const more = { bubbles: true, button: 0, buttons, pointerId: 1, pointerType: 'mouse' };
+    on.dispatchEvent(new PointerEvent(type, { ...more, clientX, clientY }));
+  };
+  const pointer = (...what: Parameters<typeof point>) => settle(() => point(...what));
+  /** The click comes right after that, before anything else runs, as in a browser. */
+  const letGo = (t: Map, name: string, clientX: number, clientY: number) =>
     settle(() => {
-      const buttons = type === 'pointerup' ? 0 : 1;
-      const more = { bubbles: true, button: 0, buttons, pointerId: 1, pointerType: 'mouse' };
-      on.dispatchEvent(new PointerEvent(type, { ...more, clientX, clientY }));
+      point(window, 'pointerup', clientX, clientY);
+      t.idea(name).click();
     });
   const key = (on: Element, name: string, more: KeyboardEventInit = {}) =>
     settle(() => {
@@ -707,8 +720,7 @@ describe('what the learner moves', () => {
   const drag = async (t: Map, name: string, x: number, y: number) => {
     await pointer(t.idea(name), 'pointerdown', 300, 300);
     await pointer(window, 'pointermove', 300 + x, 300 + y);
-    await pointer(window, 'pointerup', 300 + x, 300 + y);
-    await press(t.idea(name));
+    await letGo(t, name, 300 + x, 300 + y);
   };
 
   it('is where they let it go, which is saved and opens no card', async () => {
@@ -720,8 +732,7 @@ describe('what the learner moves', () => {
     // The outline says where the others leave it.
     const place = parseFloat(t.host.querySelector<HTMLElement>('.concept-map-place')!.style.left);
     expect(Math.abs(place - was - far)).toBeLessThan(60);
-    await pointer(window, 'pointerup', 300 + far, 304);
-    await press(t.idea('Eigenvalue'));
+    await letGo(t, 'Eigenvalue', 300 + far, 304);
     expect(left(t, 'Eigenvalue')).toBeCloseTo(place, 0);
     expect(left(t, 'Minimal polynomial')).toBeCloseTo(other, 0);
     expect(t.card()).toBeNull();
@@ -751,8 +762,7 @@ describe('what the learner moves', () => {
     expect(left(t, 'Eigenvalue')).toBe(was);
     // Whenever they let go of the button then, it is no click.
     await new Promise((done) => setTimeout(done, 60));
-    await pointer(window, 'pointerup', 340, 380);
-    await press(t.idea('Eigenvalue'));
+    await letGo(t, 'Eigenvalue', 340, 380);
     expect(t.card()).toBeNull();
     expect(left(t, 'Eigenvalue')).toBe(was);
     // A click is still one.

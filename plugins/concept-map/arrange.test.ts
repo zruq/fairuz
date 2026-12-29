@@ -182,17 +182,22 @@ it('holds for any map, however it is arranged, and in whatever window', () => {
       // It comes to be where it was shown to go.
       expect(
         Math.abs(middle(lay(ideas, links, options, spots), id)[0] - moved.middle),
+        `map ${seed}, move ${count}`,
       ).toBeLessThan(1);
     }
     for (const options of [...windows, NARROW]) {
       const { layout } = lay(ideas, links, options, spots);
+      const which = `map ${seed}, ${options.width} wide`;
       const rects = ideas.map((one) => layout.ideas.get(one.id)!);
       rects.forEach((rect, i) => {
-        expect(rect.x).toBeGreaterThanOrEqual(-1);
-        expect(rect.x + rect.w).toBeLessThanOrEqual(options.width + 1);
-        expect(rects.slice(i + 1).filter((other) => touch(rect, other, 6))).toEqual([]);
+        expect(rect.x, which).toBeGreaterThanOrEqual(-1);
+        expect(rect.x + rect.w, which).toBeLessThanOrEqual(options.width + 1);
+        expect(
+          rects.slice(i + 1).filter((other) => touch(rect, other, 6)),
+          which,
+        ).toEqual([]);
         const later = rects.filter((_, j) => ideas[j]!.band > ideas[i]!.band);
-        for (const other of later) expect(other.y + other.h / 2).toBeGreaterThan(rect.y);
+        for (const other of later) expect(other.y + other.h / 2, which).toBeGreaterThan(rect.y);
       });
     }
   }

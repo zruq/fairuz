@@ -22,6 +22,7 @@ import { tryIt, withEdits } from '../../../../plugins/interactive/page-tools.ts'
 import code from '../../../../plugins/interactive/plugin.tsx';
 import { i18n } from '../i18n/i18n.ts';
 import { RpcError } from '../lib/server-messages.ts';
+import { saveAllEditors } from '../state/autosave.ts';
 import { DEFAULT_APP_SETTINGS } from '../state/provider-selection.ts';
 import { useStudyAids } from '../state/use-study-aids.ts';
 import { workbenchStore } from '../state/workbench-store.ts';
@@ -135,13 +136,13 @@ async function open(saved: string | null, { isOpen = true, items = [item()] } = 
         frame!.onSave(JSON.stringify(value));
       });
     },
-    /** Waits until this is what is saved, which takes longer on a busy computer. */
+    /** Until this is what is saved, without the pause that comes before that. */
     saved: async (value: unknown) => {
       const isSaved = () => {
         const { saved: json } = JSON.parse(t.data.get(ID)!) as { saved: string | null };
         return json === (value === null ? null : JSON.stringify(value));
       };
-      for (let i = 0; i < 400 && !isSaved(); i++) await settle();
+      for (let i = 0; i < 400 && !isSaved(); i++) await settle(() => void saveAllEditors());
       expect(isSaved()).toBe(true);
       await settle();
     },
@@ -713,7 +714,9 @@ describe('what the page tells', () => {
       expect(sent).toHaveLength(count);
       // Saved, so that it is known the next time.
       const last = count === 2 ? 'Go on to bases' : 'Ask why';
-      for (let i = 0; i < 400 && taken(again) !== last; i++) await settle();
+      for (let i = 0; i < 400 && taken(again) !== last; i++) {
+        await settle(() => void saveAllEditors());
+      }
       expect(taken(again)).toBe(last);
       await again.render(null);
     }
@@ -806,7 +809,9 @@ describe('what the page tells', () => {
     expect(sent.mock.calls.map(([{ threadId }]) => threadId)).toEqual(['thr_made', 'thr_made']);
     expect(workbenchStore.getState().queuedMessages).toEqual({});
     await settle(() => answers.forEach((answer) => answer()));
-    for (let i = 0; i < 400 && taken().length === 0; i++) await settle();
+    for (let i = 0; i < 400 && taken().length === 0; i++) {
+      await settle(() => void saveAllEditors());
+    }
     expect(taken()).toEqual(['Ask why']);
   });
 

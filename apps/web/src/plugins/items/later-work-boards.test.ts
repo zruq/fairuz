@@ -197,8 +197,9 @@ function runAtRandom(seed: number) {
     if ('item' in done) return;
     // They drew between two changes of one reply. A board can always keep that.
     const before = carriedOver(board, done.later);
-    expect(before).not.toBeNull();
-    expect(store.changeByTutor(id, { ...change, before: before! })).toHaveProperty('item');
+    expect(before, `seed ${seed}`).not.toBeNull();
+    const again = store.changeByTutor(id, { ...change, before: before! });
+    expect(again, `seed ${seed}`).toHaveProperty('item');
   };
 
   /** Presses the button. Returns whether they were told that work of theirs goes. */
@@ -211,7 +212,7 @@ function runAtRandom(seed: number) {
     const { later } = first;
     const carried = carriedOver(board, later);
     // A board can always keep it, where it is known what they went on from.
-    expect(carried === null).toBe(later.since === null);
+    expect(carried === null, `seed ${seed}`).toBe(later.since === null);
     store.setTutorChange({ itemId: id, tutorChange, later: carried ?? 'goes' });
     if (!carried) return true;
 
@@ -224,19 +225,19 @@ function runAtRandom(seed: number) {
     );
     expect(
       missing.map((el) => el.id),
-      'the change is there',
+      `seed ${seed}: the change is there`,
     ).toEqual([]);
     const left = is.filter(
       (el) => ids(was).has(el.id) && !ids(wanted).has(el.id) && theirsIn(el).length === 0,
     );
     expect(
       left.map((el) => el.id),
-      'nothing of it is left',
+      `seed ${seed}: nothing of it is left`,
     ).toEqual([]);
     const gone = [...drawingsIn(was)].filter((group) => !drawingsIn(wanted).has(group));
     expect(
       gone.filter((group) => drawingsIn(is).has(group)),
-      'nor its group',
+      `seed ${seed}: nor its group`,
     ).toEqual([]);
     const ties = is.flatMap((el) => [
       el.containerId,
@@ -246,7 +247,7 @@ function runAtRandom(seed: number) {
     ]);
     expect(
       ties.filter((to) => to && !ids(is).has(to)),
-      'tied to nothing',
+      `seed ${seed}: tied to nothing`,
     ).toEqual([]);
     return false;
   };

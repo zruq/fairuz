@@ -19,7 +19,7 @@ import { OUR_PLUGINS } from '@fairuz/plugins/ours';
 import type { ItemViewProps } from 'fairuz';
 import type { NextOfItemKind, Now } from 'fairuz/next';
 import type { ReactNode } from 'react';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vite-plus/test';
+import { afterEach, beforeEach, describe, expect, it, onTestFinished, vi } from 'vite-plus/test';
 import { type Reply, setUp } from '../../../server/src/testing/plan-work.ts';
 import { useLayoutPreferences } from '../state/layout-preferences.ts';
 import { queryKeys } from '../state/query-keys.ts';
@@ -324,7 +324,10 @@ describe('an exercise they are in the middle of', () => {
       // The tutor has spoken there, and it is the same day.
       tutor: [],
     });
-    expect(t.place()).toEqual(place);
+    // It goes on counting the seconds that they are there, and a slow computer needs more of them.
+    const { seconds } = t.place()!;
+    expect(t.place()).toEqual({ ...place, seconds });
+    expect(seconds).toBeGreaterThanOrEqual(place!.seconds);
   });
 
   it('stays at its step when a change of the tutor’s is undone', async () => {
@@ -533,11 +536,13 @@ it('says where they are to code that is no component, and takes a tick from ther
 
   await finishWork(t.sheet.id, 'a');
   await t.window().quiet();
+  // None on a quick computer.
+  const { seconds } = t.place()!;
   expect((await getWork(t.sheet.id)).get('a')).toEqual({
     stepId: null,
     isUnderWay: false,
     review: null,
-    tookMinutes: null,
+    tookMinutes: seconds > 0 ? 1 : null,
   });
   // The tutor is not told, and one that was never begun is ticked just as well.
   expect(t.look()).toMatchObject({ bar: null, tutor: ['to “Lay them out”'] });
@@ -625,6 +630,9 @@ describe('an exercise with a quiz at the end', () => {
   });
 
   it('gets what day it is and what they keep free, with Done and with the quiz', async () => {
+    // The day stays the same until the end, also just before midnight.
+    vi.useFakeTimers({ toFake: ['Date'] });
+    onTestFinished(() => void vi.useRealTimers());
     const t = await atTheQuiz();
     const work = sheetKind.next!.work!;
     const { finish, quizTaken } = work;
@@ -741,7 +749,8 @@ describe('an exercise with a quiz at the end', () => {
     const t = await atTheQuiz();
     await t.press('Turn it off');
     await t.take(RIGHT);
-    t.db.db.exec("UPDATE assessment_runs SET submitted_at = '2026-12-20T12:00:00.000Z'");
+    const then = new Date(2026, 11, 20, 12).toISOString();
+    t.db.db.prepare('UPDATE assessment_runs SET submitted_at = ?').run(then);
     await t.press('Turn it on');
     expect(t.saved()[0]!.doneOn).toBe('2026-12-20');
   });

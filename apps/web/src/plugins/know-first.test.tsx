@@ -7,6 +7,7 @@ import { marginNotesOf } from '../../../../plugins/know-first/margin-notes.ts';
 import code from '../../../../plugins/know-first/plugin.tsx';
 import { WorkbenchDialogsProvider } from '../components/workbench-dialogs-context.tsx';
 import type { FairuzRpcClient } from '../lib/rpc-client.ts';
+import { saveAllEditors } from '../state/autosave.ts';
 import { workbenchStore } from '../state/workbench-store.ts';
 import { joined } from './added/join.tsx';
 import { ItemStage } from './items/item-stage.tsx';
@@ -121,10 +122,10 @@ async function open(
         : { error: answer?.error ?? 'no answer' };
     },
     text: () => t.host.textContent ?? '',
-    /** Waits until this is saved, which takes longer on a busy computer. */
+    /** Until this is saved, without the pause that comes before that. */
     saved: (isIt: (list: List) => boolean) =>
       vi.waitFor(async () => {
-        await settle();
+        await settle(() => void saveAllEditors());
         expect(isIt(now())).toBe(true);
       }),
   };
@@ -415,7 +416,6 @@ describe('the list in its tab', () => {
     expect(sendMessage.mock.lastCall![0].content.replace(/[\u2068\u2069]/g, '')).toBe(
       `Go over “Roman law” with me, as I need it for ${name}.`,
     );
-    await new Promise((done) => setTimeout(done, 950));
     await t.press('Make a plan');
     await vi.waitFor(() => expect(sendMessage).toHaveBeenCalledTimes(2));
     // The plugins never lead to each other: the tutor finds the recipe for it by the words.

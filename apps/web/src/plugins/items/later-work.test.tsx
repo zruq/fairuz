@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { act, useEffect, useRef, useState } from 'react';
-import { describe, expect, it, vi } from 'vite-plus/test';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vite-plus/test';
 import { NoteEditor } from '../../components/notes/note-editor.tsx';
 import { saveAllEditors } from '../../state/autosave.ts';
 import type { ItemData, ItemViewProps, Plugin } from '../plugin.ts';
@@ -25,9 +25,19 @@ vi.mock('@tanstack/react-router', () => ({
 }));
 
 setUpWindow();
+/**
+ * On a clock that goes on to the next timer by itself. On the real one, how fast the computer is
+ * decides what comes first, and the same seed would be another run each time.
+ */
+beforeEach(() => {
+  const toFake = ['setTimeout', 'clearTimeout', 'setInterval', 'clearInterval'] as const;
+  vi.useFakeTimers({ toFake: [...toFake, 'performance', 'Date'] });
+  vi.setTimerTickMode('nextTimerAsync');
+});
+afterEach(() => vi.useRealTimers());
 
-/** For a long run once: `SEEDS=20 pnpm exec vp test run <this file>`. */
-const SEEDS = Number(process.env.SEEDS ?? 1);
+/** For a long run once: `SEEDS=100 pnpm exec vp test run <this file>`. */
+const SEEDS = Number(process.env.SEEDS ?? 5);
 
 const cardsOf = (data: ItemData | null) => (data?.cards as string[] | undefined) ?? [];
 let made = 0;

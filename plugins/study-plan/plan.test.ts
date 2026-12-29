@@ -592,7 +592,7 @@ describe('what comes back after a wait', () => {
       const without = (p: Plan) => p.items.filter((i) => i.date === null).length;
       const p = schedulePlan(plan({ ...input, items }), at());
       const least = items.map((i) => ({ ...i, waitDays: 2, daysBeforeExam: undefined }));
-      expect(without(p)).toBeLessThanOrEqual(
+      expect(without(p), `round ${round}`).toBeLessThanOrEqual(
         without(schedulePlan(plan({ ...input, items: least }), at())),
       );
       const last = new Map<string, number>();
@@ -601,7 +601,7 @@ describe('what comes back after a wait', () => {
         const before = topicId && last.get(topicId);
         if (on === null || on === undefined || !topicId) continue;
         if (typeof before === 'number') {
-          expect(on - before).toBeGreaterThanOrEqual(again ? 2 : 0);
+          expect(on - before, `round ${round}, ${id}`).toBeGreaterThanOrEqual(again ? 2 : 0);
           if (again && on - before < waitDays) shorter++;
         }
         last.set(topicId, on);
@@ -1265,17 +1265,21 @@ it('never asks in vain, however a plan came to be', () => {
       p = editPlan(p, [edits[random(edits.length)]!], now, 'learner');
       if (daysAhead(p, now).length === 0) continue;
       asked++;
+      const which = `round ${round}, step ${step}`;
       const dayOf = (one: Plan) => new Map(one.items.map(({ id, date }) => [id, date ?? '9']));
       const [was, up] = [dayOf(p), dayOf(editPlan(p, [{ kind: 'move_up' }], now, 'learner'))];
       const open = p.items.filter((i) => !i.doneOn && !i.leftOut);
-      expect(open.some(({ id }) => up.get(id)! < was.get(id)!)).toBe(true);
+      expect(
+        open.some(({ id }) => up.get(id)! < was.get(id)!),
+        which,
+      ).toBe(true);
       // What comes back can be later, as its wait may have been cut short, and never without a day.
       const isNoWorse = ({ id, again }: (typeof open)[number]) =>
         up.get(id)! <= (again && was.get(id) !== '9' ? '8' : was.get(id)!);
-      expect(open.every(isNoWorse)).toBe(true);
+      expect(open.every(isNoWorse), which).toBe(true);
       const stays = editPlan(p, [{ kind: 'stay' }], now, 'learner');
-      expect(daysAhead(stays, now)).toEqual([]);
-      expect(dayOf(stays)).toEqual(was);
+      expect(daysAhead(stays, now), which).toEqual([]);
+      expect(dayOf(stays), which).toEqual(was);
     }
   }
   expect(asked).toBeGreaterThan(50);

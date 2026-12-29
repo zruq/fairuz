@@ -64,18 +64,15 @@ beforeEach(() => {
   layNothingOut();
   useWorkbenchTabs.setState({ byProject: { p: emptyProjectTabs() } });
   showTab('plugin_item', id);
-  workbenchStore.setState({
-    lastActiveThreadId: CHAT,
-    lastActiveProjectId: 'p',
-    composerTexts: {},
-    composerReports: {},
-    composerDrawings: {},
-    queuedMessages: {},
-    removedAttachments: {},
-    streamingTurns: {},
-    sendingChats: {},
-    itemsOnScreen: {},
-  });
+  // All of it: a message that failed keeps what waits in its chat back, also in the next test.
+  workbenchStore.setState(
+    {
+      ...workbenchStore.getInitialState(),
+      lastActiveThreadId: CHAT,
+      lastActiveProjectId: 'p',
+    },
+    true,
+  );
 });
 
 /** A deck in its tab with its cards being studied, and the message box of the open chat. */
@@ -128,6 +125,15 @@ async function study(
     await settle();
   };
   return { ...t, sent, write, box: () => store().composerTexts[chat ?? 'draft/p'] ?? '' };
+}
+
+/** The view says that they came to its end. Gives whether the tutor was told. */
+async function reachedEnd(tutor: () => Tutor | null): Promise<boolean> {
+  let isTold: Promise<boolean> | undefined;
+  await settle(() => {
+    isTold = tutor()!.next.reachedEnd();
+  });
+  return isTold!;
 }
 
 describe('what a plugin tells the tutor', () => {
@@ -480,7 +486,7 @@ describe('starting something with the tutor', () => {
     };
     replacePlugins([{ ...notable, items: { deck: { ...notable.items!.deck!, View } } }]);
     await study({ sendMessage: async () => Promise.reject(new Error('No connection')) });
-    await settle(async () => expect(await tutor!.next.reachedEnd()).toBe(false));
+    expect(await reachedEnd(() => tutor)).toBe(false);
     // They write something else in that chat, and come to the end again meanwhile.
     await settle(() =>
       workbenchStore.setState({
@@ -489,7 +495,7 @@ describe('starting something with the tutor', () => {
         },
       }),
     );
-    await settle(async () => expect(await tutor!.next.reachedEnd()).toBe(true));
+    expect(await reachedEnd(() => tutor)).toBe(true);
     expect(store().queuedMessages[CHAT]).toMatchObject([
       { content: '', reports: [{ about: 'finished' }] },
     ]);
@@ -765,9 +771,11 @@ describe('the button that makes a new item', () => {
         },
       },
     );
+    // A double click. The clock stands still, or a slow computer would make two clicks of it.
+    const clock = vi.spyOn(performance, 'now').mockReturnValue(performance.now());
     await t.press('New deck');
-    // A double click.
     await t.press('New deck');
+    clock.mockRestore();
     return { made, sent: sent.map((s) => [s.threadId, s.content, s.skillId]) };
   };
 
@@ -870,8 +878,8 @@ describe('what uses the learner’s plan', () => {
     // At the end of something it needs no click, once.
     const ended = sent.mock.calls.length;
     await settle(() => tutor!.happened('All of it'));
-    await settle(async () => expect(await tutor!.next.reachedEnd()).toBe(true));
-    await settle(async () => expect(await tutor!.next.reachedEnd()).toBe(false));
+    expect(await reachedEnd(() => tutor)).toBe(true);
+    expect(await reachedEnd(() => tutor)).toBe(false);
     expect(sent).toHaveBeenCalledTimes(ended + 1);
 
     // While the tutor is on it, nothing goes out twice.

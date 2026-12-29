@@ -17,7 +17,7 @@ import { PlanSchema } from '../../../../../plugins/study-plan/plan.ts';
 import type { FairuzRpcClient } from '../../lib/rpc-client.ts';
 import { DECK, flashcards } from '../testing/deck.tsx';
 import { Plans, showPlans, STUDY_PLAN } from '../testing/plans.tsx';
-import { deckItem, setUpWindow, settle, show } from '../testing/window.tsx';
+import { deckItem, holdSaving, setUpWindow, settle, show } from '../testing/window.tsx';
 import { changeItem } from '../items/change-item.ts';
 import { ItemStage } from '../items/item-stage.tsx';
 import { changeOwnDataOfLearner } from '../items/own-data.ts';
@@ -457,6 +457,7 @@ describe('one item by its id', () => {
 
   it('has what the learner did last, saved or not', async () => {
     const t = await show([deckItem()], <ItemStage itemId={id} onClose={() => undefined} />, SAVED);
+    holdSaving();
     await t.press('Add a card');
     expect(t.updates).toEqual([]);
     const item = await api.getItemWithData<{ cards: string[] }>(id);
@@ -489,6 +490,7 @@ describe('one item by its id', () => {
 
   it('has what the learner did last also in a list, saved or not', async () => {
     const t = await show([deckItem()], <ItemStage itemId={id} onClose={() => undefined} />, SAVED);
+    holdSaving();
     await t.press('Add a card');
     expect(t.updates).toEqual([]);
     const [item] = await api.getItemsWithData<{ cards: string[] }>();
@@ -661,10 +663,12 @@ describe('the days they keep free', () => {
       const t = await showPlans(server, <Now />);
       await settle(() => void next.keepDayFree('2026-12-21', true));
       await settle(() => void next.keepDayFree('2026-12-24', true));
-      expect(JSON.parse(t.host.textContent)).toEqual({
-        today: '2026-12-21',
-        freeDays: ['2026-12-21', '2026-12-24'],
-      });
+      await vi.waitFor(() =>
+        expect(JSON.parse(t.host.textContent)).toEqual({
+          today: '2026-12-21',
+          freeDays: ['2026-12-21', '2026-12-24'],
+        }),
+      );
       expect(t.days(plan)).toEqual({ One: '2026-12-22' });
 
       vi.setSystemTime(new Date(2026, 11, 22, 0, 1));
@@ -800,13 +804,15 @@ describe('what takes a click of theirs', () => {
       content: 'Go over [Verbs [1]](fairuz-ref:plugin_item/pi_1) with me',
       skillId: 'flashcards/make',
     });
-    // A double click is one wish.
+    // A double click is one wish. The clock stands still, or a slow computer would make two of it.
+    const clock = vi.spyOn(performance, 'now').mockReturnValue(performance.now());
     await settle(() => {
       t.button('Practice')!.click();
       t.button('Practice')!.click();
     });
     await vi.waitFor(() => expect(sendMessage).toHaveBeenCalledTimes(2));
     await t.press('Practice');
+    clock.mockRestore();
     expect(sendMessage).toHaveBeenCalledTimes(2);
     expect(sendMessage.mock.lastCall![0]).toMatchObject({ skillId: 'practice-drill' });
 

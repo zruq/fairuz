@@ -13,7 +13,7 @@ import { QuizQuestion } from '../components/artifacts/quiz/quiz-question.tsx';
 import { Contained, StartsAgain } from '../components/contained.tsx';
 import { NoteEditor } from '../components/notes/note-editor.tsx';
 import { PluginSwitches } from './testing/switches.tsx';
-import { saveAllEditors } from '../state/autosave.ts';
+import { saveAllEditors, saveUnsavedItems } from '../state/autosave.ts';
 import { saveBeforeClose } from '../state/save-before-close.ts';
 import { isItemData } from './items/item-content.ts';
 import { ItemStage } from './items/item-stage.tsx';
@@ -372,13 +372,19 @@ describe('a view that throws', () => {
 });
 
 describe('a view that says something late', () => {
+  /** What it still has to say. */
+  let late: (() => void)[] = [];
+  beforeEach(() => {
+    late = [];
+  });
   /** Waits for a pause itself, as core does already. */
   const Late = ({ data, onChange }: ItemViewProps) => {
     const [cards, setCards] = useState(() => data?.cards as string[]);
-    const change = (next: string[], ms: number) => {
+    const change = (next: string[], isLate: boolean) => {
       setCards(next);
-      if (ms === 0) onChange(() => ({ cards: next }));
-      else setTimeout(() => onChange(() => ({ cards: next })), ms);
+      const say = () => onChange(() => ({ cards: next }));
+      if (isLate) late.push(say);
+      else say();
     };
     return (
       <>
@@ -387,18 +393,21 @@ describe('a view that says something late', () => {
             <li key={card}>{card}</li>
           ))}
         </ul>
-        <button type="button" onClick={() => change([...cards, 'late'], 100)}>
+        <button type="button" onClick={() => change([...cards, 'late'], true)}>
           Add late
         </button>
-        <button type="button" onClick={() => change([...cards, 'at once'], 0)}>
+        <button type="button" onClick={() => change([...cards, 'at once'], false)}>
           Add at once
         </button>
       </>
     );
   };
-  const wait = async () => {
-    await new Promise((done) => setTimeout(done, 150));
-    await settle(saveAllEditors);
+  /** The pause is over, and what came of it is saved, also of an item that has closed. */
+  const sayAndSave = async () => {
+    await settle(() => {
+      for (const say of late.splice(0)) say();
+    });
+    await settle(() => void saveUnsavedItems());
   };
 
   it('is not heard once it started again', async () => {
@@ -407,7 +416,7 @@ describe('a view that says something late', () => {
     await t.press('Add late');
     await t.toolAnswer('flashcards_add', { itemId: id, cards: ['ir'] });
     await t.press('Add at once');
-    await wait();
+    await sayAndSave();
     expect(t.data.get(id)).toBe('{"cards":["ser","ir","at once"]}');
     expect([...t.host.querySelectorAll('li')].map((li) => li.textContent)).toEqual([
       'ser',
@@ -421,8 +430,8 @@ describe('a view that says something late', () => {
     const t = await openTab();
     await t.press('Add late');
     await t.render(null);
-    await wait();
-    await vi.waitFor(() => expect(t.data.get(id)).toBe('{"cards":["ser","late"]}'));
+    await sayAndSave();
+    expect(t.data.get(id)).toBe('{"cards":["ser","late"]}');
 
     await t.render(tab);
     await vi.waitFor(async () => {
@@ -432,7 +441,7 @@ describe('a view that says something late', () => {
     await t.press('Add late');
     await t.render(null);
     await t.toolAnswer('flashcards_add', { itemId: id, cards: ['ir'] });
-    await wait();
+    await sayAndSave();
     expect(t.data.get(id)).toBe('{"cards":["ser","late","ir"]}');
   });
 });

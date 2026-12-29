@@ -83,7 +83,10 @@ it('has room for the words of a link between two ideas that stand side by side',
         // Straight from one to the other.
         if (Math.abs(a.y + a.h / 2 - y) > 1 || Math.abs(b.y + b.h / 2 - y) > 1) return;
         const box = { x: x - w / 2, y: y - h / 2, w, h };
-        expect(rects.filter((rect) => touch(rect, box))).toEqual([]);
+        expect(
+          rects.filter((rect) => touch(rect, box)),
+          `map ${seed}, ${options.width} wide`,
+        ).toEqual([]);
       });
     }
   }
@@ -163,12 +166,19 @@ it('goes around an idea that stands between two others in their row', () => {
   expect(below[0]!.words.y + 10).toBeLessThanOrEqual(layout.height);
 });
 
+/** Of Node, which runs the tests. A plugin itself has none of it. */
+declare const process: {
+  cpuUsage: (since?: object) => { user: number; system: number };
+};
+
 it('is quick enough to follow a window that is made smaller, and never takes long', () => {
+  /** What it works for that, in ms. How long it waits for a busy computer is not its doing. */
   const timeOf = (count: number, linksEach: number, width: number) => {
     const { ideas, links } = someMap(5, count, linksEach);
-    const start = performance.now();
+    const start = process.cpuUsage();
     layoutMap(ideas, links, { ...NARROW, width });
-    return performance.now() - start;
+    const { user, system } = process.cpuUsage(start);
+    return (user + system) / 1000;
   };
   timeOf(20, 1.3, 440);
   expect(timeOf(25, 1.3, 440)).toBeLessThan(200);

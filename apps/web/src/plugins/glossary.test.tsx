@@ -5,6 +5,7 @@ import { afterEach, describe, expect, it, vi } from 'vite-plus/test';
 import code from '../../../../plugins/glossary/plugin.tsx';
 import type { Term } from '../../../../plugins/glossary/term.ts';
 import type { FairuzRpcClient } from '../lib/rpc-client.ts';
+import { saveAllEditors } from '../state/autosave.ts';
 import { useReaderFocus } from '../state/reader-focus.ts';
 import { workbenchStore } from '../state/workbench-store.ts';
 import { joined } from './added/join.tsx';
@@ -102,9 +103,9 @@ async function open(
     names: () =>
       [...t.host.querySelectorAll('.glossary-term')].map(({ textContent }) => textContent),
     entry: (id: string) => t.host.querySelector<HTMLElement>(`[data-term="${id}"]`)!,
-    /** Waits until this is saved, which takes longer on a busy computer. */
+    /** Until this is saved, without the pause that comes before that. */
     saved: async (isIt: (terms: Term[]) => boolean) => {
-      for (let i = 0; i < 400 && !isIt(now()); i++) await settle();
+      for (let i = 0; i < 400 && !isIt(now()); i++) await settle(() => void saveAllEditors());
       expect(isIt(now())).toBe(true);
     },
   };

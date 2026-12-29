@@ -9,7 +9,7 @@ import { ItemStage } from '../items/item-stage.tsx';
 import { addPlugins } from '../plugins.ts';
 import { PluginsInHeader } from '../plugins-in-header.tsx';
 import { serveFiles } from '../testing/added-files.ts';
-import { deckItem, setUpWindow, show } from '../testing/window.tsx';
+import { deckItem, holdSaving, setUpWindow, show } from '../testing/window.tsx';
 import { joined, mismatchOf } from './join.tsx';
 import { runPlugin } from './modules.ts';
 import { withReactErrors } from './react-errors.ts';
@@ -142,6 +142,7 @@ export const List = ({ onChange }: any) => (
     <button onClick={() => void changeOwnData((all: any) => { all; }).catch(() => {})}>Keep</button>
   </>
 );`);
+  holdSaving();
   await press('Change');
   await saveAllEditors();
   expect(told).toMatchObject([{ text: expect.stringMatching(/no data of an item: undefined/) }]);

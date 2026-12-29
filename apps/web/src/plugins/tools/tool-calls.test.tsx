@@ -7,7 +7,7 @@ import { ItemStage } from '../items/item-stage.tsx';
 import type { ItemViewProps, Plugin, PluginTool } from '../plugin.ts';
 import { replacePlugins } from '../plugins.ts';
 import { carryCards, DECK, flashcards, notable } from '../testing/deck.tsx';
-import { deckItem, setUpWindow, settle, show } from '../testing/window.tsx';
+import { deckItem, holdSaving, setUpWindow, settle, show } from '../testing/window.tsx';
 
 vi.mock('@tanstack/react-router', () => ({
   useNavigate: () => () => Promise.resolve(),
@@ -313,6 +313,7 @@ describe('a tool of a plugin, on an item that is open', () => {
 
   it('goes through the view, with what the learner did a moment ago', async () => {
     const t = await show([deckItem()], tab, SAVED);
+    holdSaving();
     await t.press('Add a card');
     await t.toolAnswer(ADD, { cards: ['ir'], itemId: id });
     expect(cardsShown(t.host)).toEqual(['ser', 'Card 2', 'ir']);
@@ -342,6 +343,7 @@ describe('a tool of a plugin, on an item that is open', () => {
     };
     replacePlugins([{ ...flashcards, tools }]);
     const t = await show([deckItem()], tab, SAVED);
+    holdSaving();
     await t.press('Add a card');
     await t.toolAnswer(ADD, {});
     expect(t.toolSaves[0]).toMatchObject({

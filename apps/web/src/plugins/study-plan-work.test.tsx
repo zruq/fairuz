@@ -2,7 +2,7 @@
 import { openWindow } from '../testing/whole-window.tsx';
 import { type AssessmentPayload, asResponse, dayOf, rightChoices } from '@fairuz/contracts';
 import { OUR_PLUGINS } from '@fairuz/plugins/ours';
-import { afterEach, beforeEach, expect, it } from 'vite-plus/test';
+import { afterEach, beforeEach, expect, it, onTestFinished, vi } from 'vite-plus/test';
 import {
   type ItemAtWork,
   NUMBERS,
@@ -285,6 +285,9 @@ it('puts a part back whose quiz was deleted, and links none to what is left out'
 });
 
 it('leaves the rest where it is now when a part is finished, by the bar or by its quiz', async () => {
+  // The day stays the same until the end, also just before midnight.
+  vi.useFakeTimers({ toFake: ['Date'] });
+  onTestFinished(() => void vi.useRealTimers());
   const today = dayOf(new Date());
   const day = (offset: number) => addDays(today, offset);
   const quizStep = { kind: 'quiz', text: 'Take the quiz' };
