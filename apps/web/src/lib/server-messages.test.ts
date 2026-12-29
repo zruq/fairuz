@@ -40,7 +40,6 @@ const SAMPLES: Record<string, [unknown, unknown]> = {
   version: ['1.2.3', null],
   found: ['1.2.3', '1.2.3'],
   oldest: ['1.3.0', '1.3.0'],
-  downloadMb: [200, null],
   exitCode: [1, null],
   pdfs: [1, 3],
   pages: [12, 120],

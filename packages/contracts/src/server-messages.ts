@@ -198,10 +198,7 @@ export const SERVER_MESSAGE_PARAMS = {
   setup_checking: tool,
   setup_already_installed: tool.extend({ version: z.string().nullable() }),
   /** `account` is set when the tool is named differently from the account it signs in to. */
-  setup_installing: tool.extend({
-    account: z.string().nullable(),
-    downloadMb: z.number().positive().nullable(),
-  }),
+  setup_installing: tool.extend({ account: z.string().nullable() }),
   setup_verifying: tool,
   /** `account` is what comes next to sign in to. Null when Fairuz cannot do that. */
   setup_installed: tool.extend({

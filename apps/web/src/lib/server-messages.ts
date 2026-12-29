@@ -373,19 +373,14 @@ const WORDING: { [C in ServerMessageCode]: Wording<C> } = {
     }),
   setup_already_installed: ({ tool, version }) =>
     version ? msg`${tool} is already installed (v${version}).` : msg`${tool} is already installed.`,
-  setup_installing: ({ tool, account, downloadMb }) => [
+  setup_installing: ({ tool, account }) => [
     account
       ? msg({
           message: `Installing ${tool}, the app Fairuz uses for ${account}.`,
           comment: 'e.g. “Installing Codex, the app Fairuz uses for ChatGPT.”',
         })
       : msg`Installing ${tool}.`,
-    downloadMb
-      ? msg({
-          message: `It’s a download of about ${downloadMb} MB, which can take ten minutes or more on a slow connection.`,
-          comment: 'downloadMb is a number of megabytes',
-        })
-      : msg`This can take a few minutes on a slow connection.`,
+    msg`This can take a few minutes on a slow connection.`,
     msg`You can keep using Fairuz while it runs.`,
   ],
   setup_verifying: ({ tool }) => msg`Making sure ${tool} starts…`,

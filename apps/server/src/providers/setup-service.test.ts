@@ -206,11 +206,10 @@ describe('ProviderSetupService', () => {
     expect(attempts).toBe(2);
   });
 
-  it('warns about a large download before it starts', async () => {
+  it('says before it starts that it can take a while', async () => {
     const { service, events } = makeService(writeFakeCli('succeed'));
     const started = await service.install('codex_cli');
-    expect(started.message?.message).toContain('about 200 MB');
-    expect(started.message?.message).toContain('ten minutes or more');
+    expect(started.message?.message).toContain('This can take a few minutes');
     await waitFor(events, 'codex_cli', (s) => s.phase === 'succeeded');
   });
 

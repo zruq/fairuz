@@ -1,5 +1,5 @@
 import type { MessageDescriptor } from '@lingui/core';
-import { msg, ph } from '@lingui/core/macro';
+import { msg } from '@lingui/core/macro';
 import { Trans, useLingui } from '@lingui/react/macro';
 import {
   type ProviderDescriptor,
@@ -8,7 +8,6 @@ import {
 } from '@fairuz/contracts';
 import { useIsFetching } from '@tanstack/react-query';
 import { type ReactNode, useEffect, useEffectEvent, useRef, useState } from 'react';
-import { useFormatters } from '../../i18n/format.ts';
 import { describeServerMessage } from '../../lib/server-messages.ts';
 import { connectAi, useConnectAiStore } from '../../state/connect-ai.ts';
 import { queryKeys } from '../../state/query-keys.ts';
@@ -333,21 +332,12 @@ function Ready() {
 }
 
 function Progress({ setup }: { setup: ProviderSetupState | undefined }) {
-  const format = useFormatters();
   const isInstalling = setup?.phase === 'running' && setup.operation === 'install';
   const elapsed = useElapsed(setup?.startedAt, isInstalling);
   if (isInstalling) {
-    const { message } = setup;
-    const megabytes = message?.code === 'setup_installing' ? message.params.downloadMb : null;
     return (
       <>
-        {typeof megabytes === 'number' ? (
-          <Trans comment="While an AI app is installed; size is a number of megabytes">
-            Setting it up, only this once: about {ph({ size: format.number(megabytes) })} MB
-          </Trans>
-        ) : (
-          <Trans comment="While an AI app is installed">Setting it up, only this once</Trans>
-        )}
+        <Trans comment="While an AI app is installed">Setting it up, only this once</Trans>
         {elapsed ? (
           // Outside the live announcement: a screen reader should not read out every second.
           <span aria-live="off" dir="ltr" className="ai-time">

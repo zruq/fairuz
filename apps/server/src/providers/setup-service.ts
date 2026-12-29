@@ -47,8 +47,6 @@ interface VendorSetup {
     posixShell: 'bash' | 'sh';
     /** Variables the vendor documents for a non-interactive install. */
     env?: Record<string, string>;
-    /** Rough download size when it is big enough to set expectations (as of Dec 2026). */
-    downloadMb?: number;
   };
   /** Left out when its sign-in asks questions, which only a terminal can answer. */
   account?: {
@@ -103,9 +101,6 @@ const VENDORS: Record<SetupProviderId, VendorSetup> = {
       posixShell: 'sh',
       // Skips the script's "Start Codex now?" prompt.
       env: { CODEX_NON_INTERACTIVE: '1' },
-      // 198 MB for 0.179.0 on Linux x64. The script caps its first download at 5 minutes and
-      // then starts over from a mirror, so a slow connection pays for part of it twice.
-      downloadMb: 200,
     },
     account: {
       signInArgs: ['login'],
@@ -121,8 +116,6 @@ const VENDORS: Record<SetupProviderId, VendorSetup> = {
       posixUrl: 'https://opencode.ai/v2/install',
       windowsUrl: null,
       posixShell: 'bash',
-      // 129 MB for 2.6.7 on Linux x64.
-      downloadMb: 130,
     },
     guideUrl: 'https://opencode.ai/docs',
   },
@@ -222,18 +215,15 @@ export function vendorInstallScript(
 
 /**
  * The line shown for the whole install. The scripts download silently, so there is no progress
- * to relay: say how big the wait can be and that it does not need watching (the card adds a timer).
+ * to relay: say that it can take a while and does not need watching (the card adds a timer).
  */
 function installingMessage(vendor: VendorSetup): ServerMessage {
-  const { downloadMb } = vendor.install;
   const account = accountIfDifferent(vendor);
   const what = account ? `${vendor.toolName}, the app Fairuz uses for ${account}` : vendor.toolName;
   return serverMessage(
     'setup_installing',
-    { tool: vendor.toolName, account, downloadMb: downloadMb ?? null },
-    downloadMb
-      ? `Installing ${what}. It is a download of about ${downloadMb} MB, which can take ten minutes or more on a slow connection. You can keep using Fairuz while it runs.`
-      : `Installing ${what}. This can take a few minutes on a slow connection. You can keep using Fairuz while it runs.`,
+    { tool: vendor.toolName, account },
+    `Installing ${what}. This can take a few minutes on a slow connection. You can keep using Fairuz while it runs.`,
   );
 }
 

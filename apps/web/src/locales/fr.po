@@ -3621,11 +3621,6 @@ msgstr "Elle devrait déjà être levée. Réessayez."
 msgid "It takes the place of everything in Fairuz. What you have now is set aside: you can go back to it in Settings."
 msgstr "Elle remplace tout ce qui est dans Fairuz. Ce que vous avez maintenant est mis de côté : vous pourrez y revenir dans les paramètres."
 
-#. downloadMb is a number of megabytes
-#: src/lib/server-messages.ts
-msgid "It’s a download of about {downloadMb} MB, which can take ten minutes or more on a slow connection."
-msgstr "Le téléchargement fait environ {downloadMb} Mo et peut prendre dix minutes ou plus avec une connexion lente."
-
 #: src/components/onboarding/office-step.tsx
 msgid "It’s free, and Fairuz sets it up for you while you go on."
 msgstr "C’est gratuit, et Fairuz l’installe pour vous pendant que vous continuez."
@@ -6102,11 +6097,6 @@ msgstr "Configurer"
 #: src/components/ai/ai-picker.tsx
 msgid "Setting it up, only this once"
 msgstr "Installation, une seule fois"
-
-#. While an AI app is installed; size is a number of megabytes
-#: src/components/ai/ai-picker.tsx
-msgid "Setting it up, only this once: about {size} MB"
-msgstr "Installation, une seule fois : environ {size} Mo"
 
 #: src/components/office-progress.tsx
 msgid "Setting up LibreOffice…"
