@@ -13,12 +13,21 @@ overrides:
   # Excalidraw asks for 2.2.2, which brings a Mermaid 11 of its own. It uses only the one function.
   '@excalidraw/excalidraw>@excalidraw/mermaid-to-excalidraw': 3.6.0
   vite@*: npm:@voidzero-dev/vite-plus-core@8.4.4001
-  # For `pnpm audit`: each parent asks for a version with a known weakness, and none has a release yet
-  # that does not (as of 2026-12-27). An entry can go once its parent asks for that version itself.
+  # For `pnpm audit`: each parent asks for a version with a known weakness, and has no stable release
+  # that does not, or none that fits here (as of 2026-12-29). An entry can go once the parent we have
+  # asks for that version itself.
   '@excalidraw/excalidraw>nanoid': ^3.3.18
   '@excalidraw/mermaid-to-excalidraw>nanoid': ^5.1.16
   electron-updater>semver: ^7.8.6
   app-builder-lib>semver: ^7.8.6
+  # electron-builder brings these, to build the installers. Its 27 needs only the one for node-gyp, but
+  # is still an alpha.
+  app-builder-lib>tar: ^8.0.2
+  app-builder-lib>minimatch: ^11.0.8
+  '@electron/universal>minimatch': ^11.0.8
+  # Not tar 8 for node-gyp 12, which can't unpack with it. No build of ours would show that, because
+  # none runs node-gyp. 13.2 asks for tar 8 itself.
+  '@electron/rebuild>node-gyp': ^13.2.0
   # linkedom takes only the parser of htmlparser2 10, which itself uses domutils for nothing but feeds.
   # Not htmlparser2 12 for linkedom: another parser could move the pages of what was saved.
   htmlparser2@10>domutils: ^4.1.0
