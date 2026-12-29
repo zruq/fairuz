@@ -18,11 +18,13 @@ import {
   AidsCard,
   ChatsCard,
   ContentsCard,
+  FEW_FILES,
   FilesCard,
   HighlightsCard,
   MistakesCard,
   NotesCard,
 } from './cards.tsx';
+import { inColumns, type CardId } from './columns.ts';
 import { DayList } from './days.tsx';
 import { GoOn } from './go-on.tsx';
 import { ChatList, FileList, MistakeList, Notebook, TileList } from './lists.tsx';
@@ -276,9 +278,26 @@ function Cards({
   const hasContents =
     file !== null &&
     chaptersOf(file.toc, file.pageCount).filter(({ title }) => title !== null).length > 1;
-  const isFull = Object.values(of).every((list) => list.length > 0);
+  const filled = (['highlights', 'chats', 'aids', 'notes', 'mistakes'] as const).filter(
+    (id) => of[id].length > 0,
+  );
+  const isFull = filled.length === 5;
+  const filesHere = files.length + following.length;
+  const hasFiles = files.length > 1 || following.length > 0;
+  // A few are a card among the others, and would leave most of a row of their own empty.
+  const areFew = hasFiles && filesHere <= FEW_FILES && filled.length > 0;
   const shared = { onOpen: actions.open };
-  const cards: Record<ThingSection, ReactNode> = {
+  const cards: Record<CardId, ReactNode> = {
+    files: (
+      <FilesCard
+        key="files"
+        isSmall={areFew}
+        following={following}
+        files={files}
+        onOpen={actions.openFile}
+        onAll={() => onSection('files')}
+      />
+    ),
     highlights: (
       <HighlightsCard
         key="highlights"
@@ -298,7 +317,7 @@ function Cards({
         {...shared}
         title={t(PROJECT_PAGES.notes.name)}
         things={of.notes}
-        isWide={isFull}
+        isWide={isFull && !areFew}
         onAll={() => onSection('notes')}
       />
     ),
@@ -312,8 +331,9 @@ function Cards({
       />
     ),
   };
-  const filled = (['highlights', 'chats', 'aids', 'notes', 'mistakes'] as const).filter(
-    (id) => of[id].length > 0,
+  const small: CardId[] = areFew ? ['files', ...filled] : filled;
+  const { wide, narrow } = inColumns(
+    small.map((id) => ({ id, count: id === 'files' ? filesHere : of[id].length })),
   );
   return (
     <div className="ov-cards">
@@ -333,28 +353,19 @@ function Cards({
       ) : file && hasContents ? (
         <ContentsCard file={file} onOpen={actions.openFile} />
       ) : null}
-      {files.length > 1 || following.length > 0 ? (
-        <FilesCard
-          projectId={projectId}
-          files={files}
-          onOpen={actions.openFile}
-          onAll={() => onSection('files')}
-        />
-      ) : null}
+      {hasFiles && !areFew ? cards.files : null}
       {isFull ? (
-        filled.map((id) => cards[id])
+        small.map((id) => cards[id])
       ) : (
         // With fewer they are of all heights, and would leave holes in rows.
         <>
-          {filled.length > 0 ? (
-            <div className={`ov-stack ${filled.length > 1 ? 'is-wide' : 'is-full'}`}>
-              {filled.filter((_, i) => i % 3 === 0).map((id) => cards[id])}
+          {wide.length > 0 ? (
+            <div className={`ov-stack ${narrow.length > 0 ? 'is-wide' : 'is-full'}`}>
+              {wide.map((id) => cards[id])}
             </div>
           ) : null}
-          {filled.length > 1 ? (
-            <div className="ov-stack">
-              {filled.filter((_, i) => i % 3 !== 0).map((id) => cards[id])}
-            </div>
+          {narrow.length > 0 ? (
+            <div className="ov-stack">{narrow.map((id) => cards[id])}</div>
           ) : null}
         </>
       )}

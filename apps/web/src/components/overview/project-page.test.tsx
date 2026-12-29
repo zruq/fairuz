@@ -264,12 +264,13 @@ const at = (section: string) => `/overview?projectId=p&section=${section}`;
 describe('the overview of a project', () => {
   it('has a card for what there is, and none for what there is not', async () => {
     const page = await show(FULL);
+    // What there is of the files is among the others, on the narrow side.
     expect(page.cards()).toEqual([
       'Loops',
       'Contents',
-      'Files',
       'Highlights',
       'Chats',
+      'Files',
       'Study aids',
     ]);
   });
@@ -295,6 +296,30 @@ describe('the overview of a project', () => {
     expect(page.cards()).not.toContain('Contents');
     await page.click('Answer Fairuz');
     expect(page.location()).toMatchObject({ pathname: TAB_PATHS.chat, search: { chatTab: 'c1' } });
+  });
+
+  it('has a few files with how far they are in each, and more on a shelf of their own', async () => {
+    const card = () =>
+      [...document.querySelectorAll('.ov-card')].find(
+        (one) => one.querySelector('h2')?.textContent === 'Files',
+      )!;
+    const all = () =>
+      [...card().querySelectorAll('button')].some((one) => one.textContent === 'Show all');
+    const page = await show(FULL);
+    expect([...card().querySelectorAll('li')].map((li) => li.textContent)).toEqual([
+      'The Living HeartPage 63 of 100',
+      'Lecture 4Not opened yet',
+    ]);
+    expect(card().querySelectorAll('.ov-bar')).toHaveLength(1);
+    // They are all there.
+    expect(all()).toBe(false);
+    await page.click('Lecture 4');
+    expect(page.location().search).toMatchObject({ resourceId: 'slides' });
+    close();
+    const more = ['Lecture 5', 'Lecture 6'].map((title) => file(title, title));
+    await show({ ...FULL, files: [...FULL.files, ...more] });
+    expect(card().className).toContain('is-full');
+    expect(all()).toBe(true);
   });
 
   it('asks for something to read when there is nothing', async () => {

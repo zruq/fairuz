@@ -4,13 +4,14 @@ import { useRef } from 'react';
 import { chaptersOf } from '../../lib/outline.ts';
 import { usePageNames } from '../../lib/page-names.ts';
 import { usePagePreviewUrlBuilder } from '../../state/use-workbench-data.ts';
-import { useFollowingFiles, followingInto } from '../../state/following-files.ts';
+import type { FollowingFile } from '../../state/following-files.ts';
 import { ResourceIcon } from '../resource-icon.tsx';
 import { Button } from '../ui/button.tsx';
 import { PlusIcon } from '../ui/icons.tsx';
 import { Stone } from '../ui/stone.tsx';
 import { useWorkbenchDialogs } from '../workbench-dialogs-context.tsx';
 import { Card } from './card.tsx';
+import { Progress } from './go-on.tsx';
 import { Passage } from './passage.tsx';
 import {
   Marks,
@@ -53,82 +54,142 @@ export function FileCover({ file }: { file: Resource }) {
   return <img src={url} alt="" draggable={false} className="ov-cover" {...img} />;
 }
 
-/** How wide a file is on the shelf, with the room after it. */
-const ON_SHELF = 122;
+/** Up to so many are rows in a card like the others. With more there is a shelf over the whole width. */
+export const FEW_FILES = 3;
 
-export function FilesCard({
-  projectId,
-  files,
-  onOpen,
-  onAll,
-}: {
-  projectId: string;
+interface FilesProps {
+  /** Those that are being added. */
+  following: readonly FollowingFile[];
   /** Those they were in last come first. */
   files: readonly Resource[];
   onOpen: (file: Resource) => void;
-  onAll: () => void;
-}) {
+}
+
+export function FilesCard({
+  isSmall,
+  onAll,
+  ...props
+}: FilesProps & { isSmall: boolean; onAll: () => void }) {
   const { t } = useLingui();
   const { openAddFiles } = useWorkbenchDialogs();
-  const following = useFollowingFiles(followingInto(projectId));
-  const pageOfFile = usePageOfFile();
-  const shelf = useRef<HTMLUListElement>(null);
-  const fits = useFits(shelf, ON_SHELF);
-  const shown = files.slice(0, Math.max(0, fits - following.length));
   return (
     <Card
       title={t({ message: 'Files', context: 'sidebar section' })}
-      count={files.length}
-      className="is-full"
-      onAll={onAll}
+      count={props.files.length}
+      className={isSmall ? '' : 'is-full'}
+      // In a small one they are all there.
+      onAll={isSmall ? undefined : onAll}
       end={
         <Button variant="ghost" icon={<PlusIcon size={13} />} onClick={() => openAddFiles()}>
           <Trans>Add files</Trans>
         </Button>
       }
     >
-      <ul
-        ref={shelf}
-        className="ov-shelf"
-        style={{ gridTemplateColumns: `repeat(${fits}, minmax(0, 1fr))` }}
-      >
-        {following.slice(0, fits).map((item) => (
-          <li key={item.id}>
-            <span className="ov-shelf-cover">
-              <span className="ov-cover is-missing">
-                <ResourceIcon kind={item.kind} size={20} />
-              </span>
-            </span>
-            <bdi className="ov-shelf-title">
-              {item.title || (item.kind === 'web' ? shownWebAddress(item.address) : '')}
-            </bdi>
-            <span className="ov-meta">
-              <Stone />
-              <Trans>Adding…</Trans>
-            </span>
-          </li>
-        ))}
-        {shown.map((file) => (
-          <li key={file.id}>
-            <button type="button" onClick={() => onOpen(file)}>
-              <span className="ov-shelf-cover">
-                <FileCover file={file} />
-              </span>
-              <bdi className="ov-shelf-title">{file.title}</bdi>
-              <span className="ov-meta">
-                {file.lastPage === null ? (
-                  <Trans>Not opened yet</Trans>
-                ) : (
-                  pageOfFile(file, pageOf(file))
-                )}
-              </span>
-            </button>
-          </li>
-        ))}
-      </ul>
+      {isSmall ? <FileRows {...props} /> : <Shelf {...props} />}
     </Card>
   );
 }
+
+/** Each with its cover, and beside that how far they are in it. */
+function FileRows({ following, files, onOpen }: FilesProps) {
+  return (
+    <ul
+      className="ov-rows ov-few-files"
+      data-many={following.length + files.length > 2 || undefined}
+    >
+      {following.map((item) => (
+        <li key={item.id}>
+          <span className="ov-row">
+            <span className="ov-few-cover">
+              <CoverToCome item={item} />
+            </span>
+            <span>
+              <TitleToCome item={item} />
+            </span>
+          </span>
+        </li>
+      ))}
+      {files.map((file) => (
+        <li key={file.id}>
+          <button type="button" className="ov-row" onClick={() => onOpen(file)}>
+            <span className="ov-few-cover">
+              <FileCover file={file} />
+            </span>
+            <span>
+              <bdi className="ov-shelf-title">{file.title}</bdi>
+              <WhereInFile file={file} />
+              {file.lastPage === null ? null : (
+                <Progress page={pageOf(file)} pageCount={file.pageCount} />
+              )}
+            </span>
+          </button>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+/** How wide a file is on the shelf, with the room after it. */
+const ON_SHELF = 122;
+
+function Shelf({ following, files, onOpen }: FilesProps) {
+  const shelf = useRef<HTMLUListElement>(null);
+  const fits = useFits(shelf, ON_SHELF);
+  return (
+    <ul
+      ref={shelf}
+      className="ov-shelf"
+      style={{ gridTemplateColumns: `repeat(${fits}, minmax(0, 1fr))` }}
+    >
+      {following.slice(0, fits).map((item) => (
+        <li key={item.id}>
+          <span className="ov-shelf-cover">
+            <CoverToCome item={item} />
+          </span>
+          <TitleToCome item={item} />
+        </li>
+      ))}
+      {files.slice(0, Math.max(0, fits - following.length)).map((file) => (
+        <li key={file.id}>
+          <button type="button" onClick={() => onOpen(file)}>
+            <span className="ov-shelf-cover">
+              <FileCover file={file} />
+            </span>
+            <bdi className="ov-shelf-title">{file.title}</bdi>
+            <WhereInFile file={file} />
+          </button>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+function WhereInFile({ file }: { file: Resource }) {
+  const pageOfFile = usePageOfFile();
+  return (
+    <span className="ov-meta">
+      {file.lastPage === null ? <Trans>Not opened yet</Trans> : pageOfFile(file, pageOf(file))}
+    </span>
+  );
+}
+
+const CoverToCome = ({ item }: { item: FollowingFile }) => (
+  <span className="ov-cover is-missing">
+    <ResourceIcon kind={item.kind} size={20} />
+  </span>
+);
+
+const TitleToCome = ({ item }: { item: FollowingFile }) => (
+  <>
+    <bdi className="ov-shelf-title">
+      {item.title || (item.kind === 'web' ? shownWebAddress(item.address) : '')}
+    </bdi>
+    <span className="ov-meta">
+      <Stone />
+      <Trans>Adding…</Trans>
+    </span>
+  </>
+);
 
 export function HighlightsCard({
   things,

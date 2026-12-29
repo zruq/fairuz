@@ -7,6 +7,9 @@ import { queryKeys } from './query-keys.ts';
 import type { NotAdded } from './use-add-files.ts';
 import { getReadyRpcClient } from './use-workbench-data.ts';
 
+/** A document on its way into a project. */
+export type FollowingFile = IntakeItem;
+
 /** Both by project. */
 interface FollowingFilesState {
   /** Documents still on their way into a project that is there already. */

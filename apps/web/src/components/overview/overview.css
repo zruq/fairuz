@@ -633,6 +633,48 @@
   font-size: 11.5px;
 }
 
+/* A few files, one under the other. With two the covers are larger, so that the card is as full. */
+.ov-few-files {
+  --cover: 90px;
+  flex: 1;
+}
+.ov-few-files[data-many] {
+  --cover: 58px;
+}
+.ov-few-files > li {
+  display: flex;
+  flex: 1;
+}
+.ov-few-files .ov-row {
+  display: grid;
+  grid-template-columns: var(--cover) minmax(0, 1fr);
+  align-items: center;
+  gap: 16px;
+}
+.ov-few-files span.ov-row {
+  background: none;
+  cursor: default;
+}
+.ov-few-cover {
+  display: flex;
+  height: calc(var(--cover) * 1.33);
+  align-items: center;
+}
+.ov-few-files .ov-shelf-title {
+  -webkit-line-clamp: 3;
+  font-size: 13.5px;
+  line-height: 19px;
+}
+.ov-few-files .ov-meta {
+  align-items: center;
+  gap: 6px;
+  margin-top: 2px;
+}
+.ov-few-files .ov-bar {
+  max-width: 150px;
+  margin-top: 8px;
+}
+
 .ov-files {
   padding-block: 6px;
 }
@@ -778,7 +820,7 @@
   gap: 24px 16px;
 }
 .ov-tiles[data-few] {
-  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(118px, 1fr));
 }
 /* One alone does not get the width of the card. */
 .ov-tiles[data-few] > .ov-tile:only-child {
@@ -1181,6 +1223,10 @@
   }
   .ov-cards > :is(.ov-go-on, .ov-today, .ov-contents) {
     grid-column: 1 / -1;
+  }
+  /* The two sides are as wide as each other. */
+  .ov-cards > .ov-stack.is-wide {
+    grid-column: span 1;
   }
   /* Alone in its row: what is planned and what was begun side by side. */
   .ov-today:has(> ul + h2) {
