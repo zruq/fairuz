@@ -2,6 +2,7 @@
 import { PLUGINS } from '../plugins.ts';
 import { localeOf, textIn } from '../text/index.ts';
 import '../styles/cards.css';
+import AppIcon from './AppIcon.astro';
 
 /** The plugins in the settings of the app, scrolled to the end, where a new one stands. */
 const { settings } = textIn(Astro.currentLocale).plugins.wishes;
@@ -12,11 +13,19 @@ const shelf = [calendar, whiteboards, interactive, glossary, ...Object.values(re
 const { tabs } = settings;
 ---
 
-<div class="app-strip">
+<div class="app-strip shelf-strip">
   <span>{tabs.general}</span>
   <span>{tabs.ai}</span>
   <span data-current>{tabs.plugins}</span>
   <span>{tabs.shortcuts}</span>
+  <span class="shelf-do">
+    <AppIcon name="folder" />
+    {settings.folder}
+  </span>
+  <span class="shelf-do">
+    <AppIcon name="plus" />
+    {settings.add}
+  </span>
 </div>
 <div class="shelf">
   {shelf.map(({ name, about, picture }) => (
@@ -50,16 +59,6 @@ const { tabs } = settings;
       <p data-part="does" data-does={settings.does} dir="auto">
         {settings.does}
       </p>
-    </div>
-  </div>
-  <div class="app-card shelf-add">
-    <div>
-      <p class="app-card-name">{settings.add}</p>
-      <p>{settings.from}</p>
-      <span class="app-push">{settings.file}</span>
-      <span class="app-push" data-quiet>
-        {settings.folder}
-      </span>
     </div>
   </div>
 </div>

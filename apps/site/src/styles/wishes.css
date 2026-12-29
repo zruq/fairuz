@@ -313,8 +313,27 @@
   width: 100%;
   height: auto;
 }
+.shelf .app-card {
+  position: relative;
+  container-type: inline-size;
+}
 .shelf .app-card > div {
   padding: 11px 18px 16px;
+}
+/* A narrow card keeps its width for the name, and has the switch in the corner under all of it. */
+@container (max-width: 205px) {
+  .app-window .shelf .app-card > div {
+    padding-bottom: 46px;
+  }
+  .app-window .shelf .app-card-name {
+    flex-wrap: wrap;
+    gap: 0 8px;
+  }
+  .shelf .app-switch {
+    position: absolute;
+    inset-block-end: 14px;
+    inset-inline-end: 16px;
+  }
 }
 .shelf-blank {
   fill: none;
@@ -330,13 +349,20 @@
   font-size: 0.6875rem;
   font-weight: 500;
 }
-.shelf-add {
-  align-self: start;
+/* What can be done there, where there is room for it beside the tabs. */
+.shelf-strip {
+  container-type: inline-size;
 }
-
-.shelf-add .app-push {
-  margin-top: 12px;
-  white-space: normal;
+.shelf-do {
+  gap: 7px;
+}
+.app-strip > :not(.shelf-do) + .shelf-do {
+  margin-inline-start: auto;
+}
+@container (max-width: 630px) {
+  .shelf-strip > .shelf-do {
+    display: none;
+  }
 }
 
 .projects {
@@ -554,7 +580,7 @@
   .app-window .app-card-name {
     gap: 6px;
   }
-  :is(.shelf-add, .shelf-new) {
+  .shelf-new {
     display: none;
   }
   .project-last {

@@ -1285,15 +1285,13 @@ export const en = {
         does: 'Does what you want.',
         isNew: 'New',
         add: 'Add a plugin',
-        from: 'From a file you were sent, or made yourself.',
-        file: 'Add from a file…',
-        folder: 'Open plugins folder',
+        folder: 'Open folder',
       },
     },
     steps: [
       [
         'Open the folder.',
-        'In the settings of Fairuz, under Plugins, press <strong>Open plugins folder</strong>.',
+        'In the settings of Fairuz, under Plugins, press <strong>Open folder</strong>.',
       ],
       [
         'Paste the line.',

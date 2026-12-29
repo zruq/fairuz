@@ -1230,15 +1230,13 @@ export const fr: SiteText = {
         does: 'Fait ce que vous voulez.',
         isNew: 'Nouvelle',
         add: 'Ajouter une extension',
-        from: 'À partir d’un fichier que vous avez reçu ou créé.',
-        file: 'Ajouter depuis un fichier…',
-        folder: 'Ouvrir le dossier des extensions',
+        folder: 'Ouvrir le dossier',
       },
     },
     steps: [
       [
         'Ouvrez le dossier.',
-        'Dans les paramètres de Fairuz, à la page Extensions, choisissez <strong>Ouvrir le dossier des extensions</strong>.',
+        'Dans les paramètres de Fairuz, à la page Extensions, choisissez <strong>Ouvrir le dossier</strong>.',
       ],
       [
         'Collez la ligne.',
