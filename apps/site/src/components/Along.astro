@@ -13,7 +13,7 @@ import '../styles/along.css';
  * A chapter that is read together, in three parts, as an e-book: its words are large enough on a
  * phone too. A marked passage opens its note, and Next goes on: `scripts/along.ts`, which also shows
  * the first of that as somebody scrolls by. What can be pressed is only what does something here, so
- * Ask and Remove are not in the note.
+ * Remove, and what puts a comment in the chat, are not in it.
  */
 const { app, home } = textIn(Astro.currentLocale);
 const { along } = home;
@@ -100,7 +100,7 @@ const isLater = (i: number) => i > 0;
                           class="along-note"
                           id={`note-${i + 1}`}
                           role="group"
-                          aria-label={app.note}
+                          aria-label={app.comment}
                           lang={Astro.currentLocale}
                           dir="auto"
                           hidden={isLater(i)}

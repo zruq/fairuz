@@ -60,7 +60,7 @@ export const fr: SiteText = {
     fit: 'Ajuster à la largeur',
     of: '(<b>1</b><b>2</b> sur 2)',
     highlight: 'Surligner',
-    ask: 'Demander',
+    addToChat: 'Ajouter à la discussion',
     newChat: 'Nouvelle discussion',
     thinking: 'Réflexion',
     making: 'Prépare une activité',
@@ -68,7 +68,7 @@ export const fr: SiteText = {
     activity: 'Activité',
     open: 'Ouvrir',
     together: 'Lecture avec Fairuz',
-    note: 'Note de Fairuz',
+    comment: 'Commentaire de Fairuz',
     back: 'Retour',
     onward: 'Suivant',
     play: 'Lancer',
@@ -240,7 +240,7 @@ export const fr: SiteText = {
     along: {
       title: 'On lit ensemble ?',
       project: 'Don Quichotte',
-      body: 'Fairuz a déjà lu le chapitre. À chaque partie, elle vous dit à quoi faire attention, mais pas pourquoi. Une vieille coutume, un jeu de mots ? Il y a une note.',
+      body: 'Fairuz a déjà lu le chapitre. À chaque partie, elle vous dit à quoi faire attention, mais pas pourquoi. Une vieille coutume, un jeu de mots ? Il y a un commentaire.',
       painting:
         'Une estampe japonaise : un vieil homme au bonnet bleu sourit à son livre, assis de côté sur un buffle sombre. Derrière lui, sur le dos du buffle, le logo de Fairuz lit par-dessus son épaule.',
       label:
@@ -906,7 +906,7 @@ export const fr: SiteText = {
                 ['Aide-moi à trouver une question', 'À partir de ce qui vous étonne en lisant'],
                 [
                   'Lis le chapitre 1 avec moi',
-                  'Partie par partie, avec des notes utiles pour écrire',
+                  'Partie par partie, avec des commentaires utiles pour écrire',
                 ],
               ],
               first: [
@@ -915,7 +915,7 @@ export const fr: SiteText = {
                 },
                 {
                   look: 'Qu’est-ce que le narrateur ignore ?',
-                  says: 'J’ai partagé le chapitre en trois, avec une note partout où quelque chose peut vous servir. Cherchez ce que le narrateur ne sait pas : cela peut faire une bonne question.',
+                  says: 'J’ai partagé le chapitre en trois, avec un commentaire partout où quelque chose peut vous servir. Cherchez ce que le narrateur ne sait pas : cela peut faire une bonne question.',
                 },
               ],
             },

@@ -136,6 +136,16 @@
   margin-inline: 2px;
   background: var(--app-tint-over);
 }
+/* In French the whole bar is wider than the window on a phone. */
+@media (width < 27rem) {
+  .app-bar > span {
+    padding-inline: 8px;
+  }
+  .app-bar > i,
+  .app-bar > i ~ span {
+    display: none;
+  }
+}
 .scene-play:not([data-offered]) .app-bar {
   opacity: 0;
   translate: 0 -4px;

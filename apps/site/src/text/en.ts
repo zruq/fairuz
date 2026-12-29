@@ -109,7 +109,7 @@ export const en = {
     fit: 'Fit width',
     of: '(<b>1</b><b>2</b> of 2)',
     highlight: 'Highlight',
-    ask: 'Ask',
+    addToChat: 'Add to chat',
     newChat: 'New chat',
     thinking: 'Thinking',
     /** What the tutor makes to try something out: while it does, then, and what it is. */
@@ -119,7 +119,7 @@ export const en = {
     open: 'Open',
     /** A chapter that is read in parts: the bar above it, and what is in the margin. */
     together: 'Reading with Fairuz',
-    note: 'Note from Fairuz',
+    comment: 'Comment from Fairuz',
     back: 'Back',
     onward: 'Next',
     play: 'Play',
@@ -302,7 +302,7 @@ export const en = {
       title: 'Fairuz reads along.',
       /** What the project in the window is called. */
       project: 'Don Quixote',
-      body: 'Fairuz reads the chapter first and knows the way. You go through it together, part by part, with a note in the margin where a line is worth a stop.',
+      body: 'Fairuz reads the chapter first and knows the way. You go through it together, part by part, with a comment in the margin where a line is worth a stop.',
       painting:
         'A Japanese print of an old man in a blue hat, smiling at a book while he sits sideways on a dark buffalo. Behind him, on the buffalo’s back, stands the logo of Fairuz and reads along.',
       label:
@@ -970,7 +970,7 @@ export const en = {
               purpose: 'Write an essay for a class. The topic is still open.',
               starts: [
                 ['Help me find a question', 'From what strikes you in the first chapters'],
-                ['Read chapter 1 with me', 'In parts, with notes you can use later'],
+                ['Read chapter 1 with me', 'In parts, with comments you can use later'],
               ] as Part[],
               first: [
                 {
@@ -978,7 +978,7 @@ export const en = {
                 },
                 {
                   look: 'What is the narrator not sure about?',
-                  says: 'Three parts, and a note wherever something could be of use for your essay. What the narrator doesn’t know can become a question.',
+                  says: 'Three parts, and a comment wherever something could be of use for your essay. What the narrator doesn’t know can become a question.',
                 },
               ] as First[],
             },
