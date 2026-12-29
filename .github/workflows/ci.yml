@@ -3,7 +3,15 @@ name: CI
 on:
   push:
     branches: [main]
+    # No test reads these, and `site.yml` checks the website. Never `**/*.md`: the Markdown in `skills/`
+    # and `plugins/` is part of the app, and tests read some of it.
+    paths-ignore: &not-the-app
+      - docs/**
+      - apps/site/**
+      - README.md
+      - AGENTS.md
   pull_request:
+    paths-ignore: *not-the-app
   # The release workflow runs these checks before it publishes anything.
   workflow_call:
 
