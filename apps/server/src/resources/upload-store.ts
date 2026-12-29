@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto';
-import { createWriteStream, existsSync, mkdirSync, readdirSync, statSync } from 'node:fs';
+import { createWriteStream, existsSync, mkdirSync, openSync, readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import type { Readable } from 'node:stream';
 import { pipeline } from 'node:stream/promises';
@@ -42,7 +42,8 @@ export class UploadStore {
             yield chunk;
           }
         },
-        createWriteStream(path, { flags: 'wx' }),
+        // Opened by itself, the stream could make the file only after it was removed below.
+        createWriteStream(path, { fd: openSync(path, 'wx') }),
       );
     } catch (err) {
       await removeLeftover(path);

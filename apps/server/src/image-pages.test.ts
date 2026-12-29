@@ -1,4 +1,4 @@
-import {
+import fs, {
   mkdirSync,
   mkdtempSync,
   readdirSync,
@@ -11,7 +11,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { Readable } from 'node:stream';
 import jpeg from 'jpeg-js';
-import { afterEach, beforeEach, describe, expect, it } from 'vite-plus/test';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vite-plus/test';
 import { FairuzDatabase } from './db.ts';
 import { resolveStoragePaths } from './paths.ts';
 import { placeImage, readImageHeader } from './pdf/image-pages.ts';
@@ -252,6 +252,24 @@ describe('importing pictures', () => {
     );
     await expect(store.receive(Readable.from([big]), null)).rejects.toMatchObject(tooLarge);
     expect(readdirSync(join(dir, 'small'))).toEqual([]);
+  });
+
+  it('leaves nothing of a refused upload, also where the disk is slow to make its file', async () => {
+    const { open } = fs;
+    const made: Promise<void>[] = [];
+    const slow = vi.spyOn(fs, 'open').mockImplementation(((...args: Parameters<typeof open>) => {
+      made.push(new Promise((done) => setTimeout(done, 20)).then(() => open(...args)));
+    }) as typeof open);
+    try {
+      const store = new UploadStore(join(dir, 'slow'), { maxMb: 1 });
+      const big = Buffer.alloc(1024 * 1024 + 1);
+      await expect(store.receive(Readable.from([big]), null)).rejects.toThrow();
+      await Promise.all(made);
+      await new Promise((done) => setTimeout(done, 20));
+      expect(readdirSync(join(dir, 'slow'))).toEqual([]);
+    } finally {
+      slow.mockRestore();
+    }
   });
 
   it('removes uploads nobody imported after a day', () => {
