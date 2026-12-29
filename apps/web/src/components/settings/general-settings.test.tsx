@@ -52,7 +52,7 @@ async function open(more: Partial<FairuzRpcClient> = {}, shell: object = {}) {
     },
   );
   await settle();
-  const row = (name: string) => document.querySelector<HTMLElement>(`[aria-label^="${name}"]`);
+  const row = (name: string) => t.host.querySelector<HTMLElement>(`[aria-label^="${name}"]`);
   const choices = () =>
     [...document.querySelectorAll<HTMLElement>('[role="menuitemcheckbox"]')].map((one) => ({
       name: one.textContent,

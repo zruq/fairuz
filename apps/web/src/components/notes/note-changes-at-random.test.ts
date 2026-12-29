@@ -98,6 +98,7 @@ describe.each(KINDS)('a %s note written anew', (kind, isRich) => {
         }
       }
       say(`${kind}, ${name}: ${tried} tried, ${refused} refused`);
+      expect(tried).toBeGreaterThan(0);
       expect(refused).toBeLessThanOrEqual(Math.max(1, tried * mostRefused(name)));
     },
     120_000,
@@ -147,6 +148,7 @@ describe.each(KINDS)('a %s note written anew without a backslash', (kind, isRich
       ).toEqual([]);
     }
     say(`${kind}, no backslash: ${tried} tried, ${refused} refused`);
+    expect(refused).toBeLessThan(tried);
   }, 120_000);
 });
 
@@ -209,6 +211,7 @@ describe.each(KINDS)('one line of a list in a %s note', (kind, isRich) => {
         expect(back.doc.eq(doc), is).toBe(true);
       }
       say(`${kind}, ${name}: ${tried} tried, ${refused} refused`);
+      expect(refused).toBeLessThan(tried);
     },
     120_000,
   );

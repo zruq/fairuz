@@ -7,9 +7,14 @@ import { i18n } from '../../i18n/i18n.ts';
 import { DayPicker } from './day-picker.tsx';
 
 let close = () => {};
-beforeEach(() => vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', true));
+beforeEach(() => {
+  vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', true);
+  // It opens at the month of today.
+  vi.useFakeTimers({ toFake: ['Date'], now: new Date(2026, 11, 26, 9) });
+});
 afterEach(() => {
   close();
+  vi.useRealTimers();
   vi.unstubAllGlobals();
 });
 

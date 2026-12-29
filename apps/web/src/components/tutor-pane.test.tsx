@@ -316,7 +316,6 @@ it('names the plugin for what happened beside a passage, where there is no item 
   };
   const t = await chat({ message });
   const line = t.host.querySelector('.chat-news')!;
-  expect(line.textContent).toMatch(/^Fairuz saw what you did in /);
-  expect(line.textContent).not.toContain('12 cards');
+  expect(line.textContent).toBe('Fairuz saw what you did in Decks');
   expect(line.querySelector('[role="link"]')).toBeNull();
 });

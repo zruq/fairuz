@@ -1,8 +1,8 @@
 // @vitest-environment jsdom
 import { Editor, EditorContent } from '@tiptap/react';
-import { act } from 'react';
 import { beforeEach, expect, it, vi } from 'vite-plus/test';
 import { layNothingOut, setUpWindow, settle, show } from '../../../plugins/testing/window.tsx';
+import { saveAllEditors } from '../../../state/autosave.ts';
 import { insertInlineMath } from '../note-blocks.ts';
 import { NoteEditor } from '../note-editor.tsx';
 import { NOTE_CONTENT_EXTENSIONS } from '../note-extensions.ts';
@@ -297,6 +297,6 @@ it('keeps its keys to itself in the note of a highlight', async () => {
   expect(source()).toBeNull();
   expect(onEscape).not.toHaveBeenCalled();
   expect(onSubmit).not.toHaveBeenCalled();
-  await act(() => new Promise((done) => setTimeout(done, 900)));
+  await settle(saveAllEditors);
   expect(saves.at(-1)).toMatchObject({ markdown: 'so $c$', byLearner: true });
 });

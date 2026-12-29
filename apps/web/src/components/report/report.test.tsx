@@ -167,11 +167,9 @@ it('begins with the words, also where a link comes first, and gives the keyboard
   const from = page().appendChild(document.createElement('button'));
   from.focus();
   await act(() => openReport('idea'));
-  await act(() => new Promise((done) => setTimeout(done, 50)));
-  expect(document.activeElement).toBe(fields()[0]);
+  await vi.waitFor(() => expect(document.activeElement).toBe(fields()[0]));
   await press('Cancel');
-  await act(() => new Promise((done) => setTimeout(done, 50)));
-  expect(document.activeElement).toBe(from);
+  await vi.waitFor(() => expect(document.activeElement).toBe(from));
 });
 
 it('stays where it was opened when the cover of a stopped server comes', async () => {

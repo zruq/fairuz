@@ -334,9 +334,10 @@ describe('rich-text delimiter normalization, block splitting, and Bidi/LaTeX ren
       );
       const dollars = `[prices ${'$5 or '.repeat(300)}(`;
       const brackets = `[a ${'[$('.repeat(300)}`;
-      const began = performance.now();
+      // The time of the processor. On a busy computer, the clock goes on without it.
+      const began = process.threadCpuUsage();
       for (const hostile of [nested, dollars, brackets]) render(hostile, true);
-      expect(performance.now() - began).toBeLessThan(1000);
+      expect(process.threadCpuUsage(began).user).toBeLessThan(1_000_000);
     });
 
     it('cannot be faked with HTML', () => {

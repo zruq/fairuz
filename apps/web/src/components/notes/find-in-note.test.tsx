@@ -10,6 +10,7 @@ import {
   show,
   tintsOf,
 } from '../../plugins/testing/window.tsx';
+import { saveAllEditors } from '../../state/autosave.ts';
 import { FindBar } from '../pdf/find-bar.tsx';
 import { useFindOnScreen } from '../pdf/use-find-on-screen.ts';
 import { NoteEditor, type NoteEditorHandle } from './note-editor.tsx';
@@ -111,6 +112,8 @@ it('leaves the note as it is, and the caret where the match is', async () => {
   expect(tintsOf('found')).toEqual([]);
   expect(t.caret()).toBe('Its Cell| wall and cells.');
   expect(document.activeElement).toBe(t.dom);
+  // Whatever would be saved in a moment.
+  await settle(saveAllEditors);
   expect(onSave).not.toHaveBeenCalled();
 });
 

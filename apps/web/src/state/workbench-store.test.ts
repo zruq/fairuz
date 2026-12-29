@@ -2,7 +2,6 @@ import { useMistakeDrafts } from './mistake-drafts.ts';
 import {
   type HealthPingResult,
   type Drawing,
-  type PermissionRequest,
   type Project,
   type ProviderEvent,
   type Resource,
@@ -736,6 +735,8 @@ describe('@fairuz/web workbench-store', () => {
       optionId: 'ok',
     });
     expect(store.getState().pendingPermissions.map((p) => p.request.requestId)).toEqual(['perm_b']);
+    // The buttons of the next one can be pressed.
+    expect(store.getState().decidingPermission).toBe(false);
 
     // A chat's turn ending drops its prompt.
     store.getState().handleServerEvent(
@@ -989,59 +990,6 @@ describe('@fairuz/web workbench-store', () => {
     expect(queryClient.getQueryData<Thread[]>(queryKeys.threads('proj_1'))?.[0]?.updatedAt).toBe(
       '2026-12-21T10:00:00.000Z',
     );
-  });
-
-  it('handles permission.request and respondPermission cleanly', async () => {
-    const queryClient = createAppQueryClient();
-    const client = makeMockRpcClient();
-    const store = createWorkbenchStore({
-      createClient: () => client,
-      getDesktopBridge: () => ({ getBootstrap: async () => SAMPLE_BOOTSTRAP }),
-    });
-    await store.getState().connectOnce(queryClient);
-
-    const request: PermissionRequest = {
-      requestId: 'perm_1',
-      sessionId: 'sess_1',
-      turnId: 'turn_1',
-      providerId: 'antigravity_cli',
-      toolName: 'read_file',
-      summary: 'Read project crop',
-      targetPath: '/workspace/crop.png',
-      outsideWorkspace: false,
-      command: null,
-      options: [
-        { optionId: 'opt_allow', label: 'Allow once', kind: 'allow_once' },
-        { optionId: 'opt_deny', label: 'Deny', kind: 'deny' },
-      ],
-    };
-
-    store.getState().handleServerEvent(
-      {
-        kind: 'provider.event',
-        threadId: 'thr_1',
-        event: {
-          kind: 'permission.request',
-          turnId: 'turn_1',
-          request,
-          sessionId: 'sess_1',
-          sequence: 0,
-          timestamp: '2026-12-19T20:00:00.000Z',
-        },
-      },
-      queryClient,
-    );
-    expect(store.getState().pendingPermissions[0]?.request.requestId).toBe('perm_1');
-    expect(store.getState().pendingPermissions[0]?.threadId).toBe('thr_1');
-
-    await store.getState().respondPermission('allow_once', 'opt_allow');
-    expect(client.respondPermission).toHaveBeenCalledWith({
-      requestId: 'perm_1',
-      decision: 'allow_once',
-      optionId: 'opt_allow',
-    });
-    expect(store.getState().pendingPermissions).toEqual([]);
-    expect(store.getState().decidingPermission).toBe(false);
   });
 
   it('opens what the tutor opens only for chats this window asked in', () => {

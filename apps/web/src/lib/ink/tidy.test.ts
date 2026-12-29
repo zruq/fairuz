@@ -138,10 +138,12 @@ describe('tidying a stroke', () => {
   });
 
   it('ends at the edge of the paper', () => {
-    const places = ring(0.3, 0.29).map(([x, y]): [number, number] => [x + 0.36, y]);
+    // Higher than wide, so the circle made of it is wider and would go past the side.
+    const places = ring(0.3, 0.33).map(([x, y]): [number, number] => [x + 0.35, y]);
     const cut = hand(places).map(([x, y, p]): InkPoint => [Math.min(1, x), y, p]);
-    const shape = tidy(cut, 4.2, ASPECT);
-    for (const [x, y] of shape?.points ?? []) {
+    const { points } = tidy(cut, 4.2, ASPECT)!;
+    expect(Math.max(...points.map(([x]) => x))).toBe(1);
+    for (const [x, y] of points) {
       expect(x >= 0 && x <= 1 && y >= 0 && y <= 1).toBe(true);
     }
   });

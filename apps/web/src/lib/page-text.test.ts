@@ -114,10 +114,11 @@ describe('reading order', () => {
       text: `w${i}`,
       bbox: { x: 0.1 + (i % 7) * 0.001, y: i / 1200, width: 0.7, height: 0.0003 },
     }));
-    const started = performance.now();
+    // The time of the processor. On a busy computer, the clock goes on without it.
+    const started = process.threadCpuUsage();
     expect(readingOrder(words).words).toHaveLength(1200);
     // Trying every block of lines took seconds.
-    expect(performance.now() - started).toBeLessThan(1000);
+    expect(process.threadCpuUsage(started).user).toBeLessThan(1_000_000);
   });
 
   it('keeps the stored order of a right-to-left line, and restores it around a formula', () => {

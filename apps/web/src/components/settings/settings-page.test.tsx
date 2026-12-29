@@ -8,7 +8,8 @@ import {
   Outlet,
   RouterProvider,
 } from '@tanstack/react-router';
-import { beforeEach, describe, expect, it, vi } from 'vite-plus/test';
+import { act } from 'react';
+import { beforeAll, beforeEach, describe, expect, it, vi } from 'vite-plus/test';
 import { parseWorkbenchSearch, settingsAt } from '../../lib/workbench-search.ts';
 import type { FairuzRpcClient } from '../../lib/rpc-client.ts';
 import type { Plugin } from '../../plugins/plugin.ts';
@@ -24,6 +25,8 @@ const stars: Plugin = {
   page: { View: () => null, icon: () => null },
 };
 setUpWindow([stars]);
+// The note loads its editor when it is first shown, which can take longer than a test may.
+beforeAll(() => import('../rich-field/rich-field-editor.tsx'), 60_000);
 beforeEach(() => {
   vi.stubGlobal('scrollTo', () => undefined);
   useUpdateState.setState({ state: { phase: 'off' } });
@@ -180,6 +183,9 @@ describe('the note about them', () => {
     };
   }
 
+  /** The note takes the keyboard with the next one. */
+  const frame = () => act(() => new Promise<void>((done) => requestAnimationFrame(() => done())));
+
   it('says nothing of saving while that works', async () => {
     const t = await openNote();
     await t.press(short!);
@@ -209,9 +215,8 @@ describe('the note about them', () => {
     // Whoever can't see the words go is told.
     expect(t.host.querySelector('#about-you [role="status"]')?.textContent).toBe('Saved');
     // The button is gone, and the keyboard goes on in the note.
-    await vi.waitFor(() =>
-      expect(document.activeElement?.getAttribute('aria-label')).toBe('Note to Fairuz'),
-    );
+    await frame();
+    expect(document.activeElement?.getAttribute('aria-label')).toBe('Note to Fairuz');
   });
 
   it('leaves the keyboard where they went meanwhile', async () => {
@@ -227,8 +232,7 @@ describe('the note about them', () => {
     await settle(() => t.button('AI')!.focus());
     await t.answer();
     expect(t.button('Try again')).toBeUndefined();
-    // The note would take it with the next frame.
-    await new Promise((done) => setTimeout(done, 50));
+    await frame();
     expect(document.activeElement?.textContent).toBe('AI');
   });
 

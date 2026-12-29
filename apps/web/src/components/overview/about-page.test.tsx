@@ -2,13 +2,15 @@
 // Before the window, which brings the server.
 import { openWindow } from '../../testing/whole-window.tsx';
 import type { ThreadMessage } from '@fairuz/contracts';
-import { beforeEach, expect, it, vi } from 'vite-plus/test';
+import { beforeAll, beforeEach, expect, it, vi } from 'vite-plus/test';
 import { setUp } from '../../../../server/src/testing/plan-work.ts';
 import { projectNote } from '../../state/project-notes.ts';
 import { ProjectPage } from './project-page.tsx';
 
 /** What the learner tells the tutor about a project, in a window on the server itself. */
 
+// The notes load their editor when they are first shown, which can take longer than a test may.
+beforeAll(() => import('../rich-field/rich-field-editor.tsx'), 60_000);
 beforeEach(() => {
   // The editor asks where its words are.
   const nowhere = () => ({ top: 0, bottom: 0, left: 0, right: 0, width: 0, height: 0 }) as DOMRect;
@@ -91,10 +93,10 @@ it('shows both versions when it was changed elsewhere while they wrote', async (
   const t = await open({ purpose: 'The test is on 14 January.' });
   t.purpose.write('The test is on 14 January. Mostly verbs.');
   await t.change({ purpose: 'The test is on 20 January.' });
-  await vi.waitFor(async () => {
-    await t.settle();
-    expect(t.host.textContent).toContain('This was also changed somewhere else');
-  });
+  // Counted in turns and not in time: on a busy computer a turn takes longer.
+  const isSaid = () => t.host.textContent.includes('This was also changed somewhere else');
+  for (let i = 0; i < 100 && !isSaid(); i++) await t.settle();
+  expect(isSaid()).toBe(true);
   expect(t.host.textContent).toContain('The test is on 20 January.');
   // Nothing goes to a tutor that would read the other one.
   await t.press('Talk it through with Fairuz');

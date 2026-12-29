@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import { type BackupState, type FoundBackup, type Project, serverMessage } from '@fairuz/contracts';
 import { zipSync } from 'fflate';
+import { act } from 'react';
 import { beforeEach, expect, it, vi } from 'vite-plus/test';
 import { filesChosen } from '../../lib/incoming-files.ts';
 import type { FairuzRpcClient } from '../../lib/rpc-client.ts';
@@ -130,7 +131,7 @@ it('saves to the place they choose, and says how far it is and what came of it',
   expect(t.dialog()).toBeNull();
   await t.press('Stop');
   expect(t.asked.at(-1)).toEqual(['stop']);
-  await t.tell({ lastSavedAt: '2026-12-26T14:05:00.000Z', missing: 2 });
+  await t.tell({ lastSavedAt: new Date(2026, 11, 26, 14, 5).toISOString(), missing: 2 });
   // A second one on the same day has another time.
   expect(t.page()).toMatch(/Last one: Dec 26, 2026, \d/);
   expect(t.page()).toContain('2 files are missing in Fairuz');
@@ -172,7 +173,9 @@ it('does nothing when they choose no place', async () => {
 /** What is left of a file for the project. */
 async function takenIn(file: File) {
   let incoming!: Awaited<ReturnType<typeof filesChosen>>;
-  await settle(() => void chosen(file).then((files) => (incoming = files)));
+  await act(async () => {
+    incoming = await chosen(file);
+  });
   await settle();
   return incoming;
 }

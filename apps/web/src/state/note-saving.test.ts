@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { NOTE_PAGE_TITLE_MAX_CHARS } from '@fairuz/contracts';
 import type { Editor } from '@tiptap/react';
-import { afterAll, describe, expect, it, vi } from 'vite-plus/test';
+import { afterAll, afterEach, describe, expect, it, vi } from 'vite-plus/test';
 import { layNothingOut } from '../plugins/testing/window.tsx';
 import { type Kind, SlowServer } from '../testing/slow-server.ts';
 import type { Place } from '../testing/typing-window.tsx';
@@ -29,7 +29,12 @@ const NOT_SAVED = 'Something went wrong.';
 
 const pass = (ms: number) => vi.advanceTimersByTimeAsync(ms);
 
+/** A window that stays open goes on by the same clock, and slows down all that come after it. */
+let closeLast = async () => {};
+afterEach(() => closeLast());
+
 async function write(kind: Kind, places: readonly Place[]) {
+  await closeLast();
   const server = new SlowServer();
   const written = server.makeNew(kind);
   search.projectId = written.projectId;
@@ -41,6 +46,14 @@ async function write(kind: Kind, places: readonly Place[]) {
     getBootstrap: () => server.bootstrap,
     reload: () => undefined,
   });
+  closeLast = async () => {
+    closeLast = async () => {};
+    window.leave();
+    server.leavePage();
+    // It is kept by what it still has in mind to do later.
+    await pass(10 * 60_000);
+    server.db.close();
+  };
   await pass(50);
   const show = async (next: readonly Place[], ms = 100) => {
     window.show(next);
@@ -281,7 +294,7 @@ describe('a note that opens', () => {
     vi.resetModules();
     vi.stubGlobal('WebSocket', t.server.openPage());
     const { openWindow } = await import('../testing/typing-window.tsx');
-    const { host, show } = openWindow(
+    const { host, show, leave } = openWindow(
       { ...t.server.makeNew('highlight'), projectId: search.projectId },
       { canShow: true, getBootstrap: () => t.server.bootstrap, reload: () => undefined },
     );
@@ -290,6 +303,7 @@ describe('a note that opens', () => {
     await pass(100);
     list.mockRestore();
     expect(host.querySelector('.fairuz-note-editor')).toBeNull();
+    leave();
   });
 
   it('has what was put in it from elsewhere just then', async () => {

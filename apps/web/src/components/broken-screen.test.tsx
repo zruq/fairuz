@@ -1,9 +1,10 @@
 // @vitest-environment jsdom
 import { act } from 'react';
 import { createRoot } from 'react-dom/client';
-import { afterEach, expect, it, vi } from 'vite-plus/test';
+import { afterEach, beforeAll, expect, it, vi } from 'vite-plus/test';
 import { App } from '../app.tsx';
 import { applyLocalePreference } from '../lib/locale.ts';
+import { createAppRouter } from '../router.tsx';
 
 vi.mock('./workbench-layout.tsx', () => ({
   WorkbenchLayout: () => {
@@ -11,6 +12,11 @@ vi.mock('./workbench-layout.tsx', () => ({
   },
 }));
 
+// The page is loaded when it is first shown, which can take longer than this waits for it.
+beforeAll(async () => {
+  const router = createAppRouter();
+  await router.loadRouteChunk(router.routesById['/']);
+}, 60_000);
 afterEach(() => {
   applyLocalePreference('en');
   vi.unstubAllGlobals();

@@ -37,8 +37,12 @@ const checkMistakeWords = vi.fn(async () => ({
 }));
 const recallMistake = vi.fn(async () => ({}));
 
+/** What was tried today is asked anew tomorrow, so no midnight comes in between. */
+const NOW = '2026-12-24T10:00:00.000Z';
+
 let close = () => {};
 beforeEach(() => {
+  vi.useFakeTimers({ toFake: ['Date'], now: new Date(NOW) });
   vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', true);
   vi.stubGlobal(
     'ResizeObserver',
@@ -54,13 +58,13 @@ beforeEach(() => {
 });
 afterEach(() => {
   close();
+  vi.useRealTimers();
   vi.clearAllMocks();
   vi.unstubAllGlobals();
   opened.length = 0;
   workbenchStore.setState({ composerFocus: null });
 });
 
-const NOW = new Date().toISOString();
 const mistake: Mistake = MistakeSchema.parse({
   id: 'm',
   projectId: 'p',

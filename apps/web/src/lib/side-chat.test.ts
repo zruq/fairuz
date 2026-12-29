@@ -74,8 +74,8 @@ describe('side chats', () => {
     expect(withoutOpenMath('so $a+b$ and $\\ker f = \\{ v')).toBe('so $a+b$ and ');
     expect(withoutOpenMath('see $$x^2$$ then $$\\int_0')).toBe('see $$x^2$$ then ');
     expect(withoutOpenMath('costs \\$5 and $x$')).toBe('costs \\$5 and $x$');
-    const long = `${'word '.repeat(20)}$\\frac{a}{b} + c$`;
-    expect(clampQuote(long, 110).endsWith('$…')).toBe(false);
+    const words = 'word '.repeat(20);
+    expect(clampQuote(`${words}$a + b + c + d$`, 110)).toBe(`${words.trimEnd()}…`);
   });
 
   it('keeps the bar for a selection in view, and off the message box', () => {

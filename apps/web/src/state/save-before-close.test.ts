@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vite-plus/test';
 import { addPlugins } from '../plugins/plugins.ts';
 import { Autosave, registerEditor } from './autosave.ts';
-import { isWindowClosing, saveAndClose, saveBeforeClose } from './save-before-close.ts';
+import { saveAndClose, saveBeforeClose } from './save-before-close.ts';
 import { followWork, saveAll, untilSaved } from './work-under-way.ts';
 import { type RpcClientLike, workbenchStore } from './workbench-store.ts';
 
@@ -228,7 +228,17 @@ describe('saveBeforeClose', () => {
 });
 
 describe('saveAndClose', () => {
+  afterEach(() => {
+    vi.useRealTimers();
+    vi.restoreAllMocks();
+  });
+
   it('saves again when the server stops on the way, and keeps the page from reloading', async () => {
+    // Loaded anew: a window that is closing stays so, also for the next test.
+    vi.resetModules();
+    const { isWindowClosing, saveAndClose } = await import('./save-before-close.ts');
+    const { registerEditor } = await import('./autosave.ts');
+    const { workbenchStore } = await import('./workbench-store.ts');
     const log: string[] = [];
     const ping = vi.fn(async () => log.push('ping'));
     ping.mockRejectedValueOnce(new Error('closed'));
@@ -240,7 +250,6 @@ describe('saveAndClose', () => {
     expect(isWindowClosing()).toBe(false);
     await saveAndClose();
     unregister();
-    vi.restoreAllMocks();
     expect(log).toEqual(['save', 'save', 'ping', 'save', 'ping']);
     expect(isWindowClosing()).toBe(true);
   });
@@ -261,7 +270,5 @@ describe('saveAndClose', () => {
     await vi.advanceTimersByTimeAsync(9_100);
     expect(pluginsClosed).toHaveBeenCalledOnce();
     expect(done).toHaveBeenCalledOnce();
-    vi.useRealTimers();
-    vi.restoreAllMocks();
   });
 });

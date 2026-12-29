@@ -27,8 +27,9 @@ it('copies the picture and nothing of its address', async () => {
 it('leaves the clipboard alone when there is no picture', async () => {
   vi.stubGlobal(
     'fetch',
-    vi.fn(async () => new Response('gone', { status: 404 })),
+    // Also when what came instead says that it is one.
+    vi.fn(async () => new Response(new Blob(['gone'], { type: 'image/png' }), { status: 404 })),
   );
-  await expect(copyPicture('http://127.0.0.1:4000/drawings/1')).rejects.toThrow();
+  await expect(copyPicture('http://127.0.0.1:4000/drawings/1')).rejects.toThrow('404');
   expect(write).not.toHaveBeenCalled();
 });

@@ -7,7 +7,7 @@ import type {
   ProviderModelOption,
 } from '@fairuz/contracts';
 import { act, useState } from 'react';
-import { beforeEach, expect, it, vi } from 'vite-plus/test';
+import { beforeEach, expect, it, onTestFinished, vi } from 'vite-plus/test';
 import { setUpWindow, settle, show } from '../../plugins/testing/window.tsx';
 import { DEFAULT_APP_SETTINGS } from '../../state/provider-selection.ts';
 import { queryKeys } from '../../state/query-keys.ts';
@@ -277,9 +277,12 @@ it('goes the other way with the arrows from right to left', async () => {
 
 it('goes back to the old level when the new one could not be saved', async () => {
   const t = await open('big', { isSaved: false });
-  await t.key('ArrowRight');
+  vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+  onTestFinished(() => void vi.useRealTimers());
+  const right = new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true });
+  await act(async () => void t.search().dispatchEvent(right));
   expect([t.level(), ...t.last()]).toEqual(['Extra high', 'claude_code', null, 'xhigh']);
-  await act(() => new Promise((done) => setTimeout(done, 200)));
+  await act(() => vi.advanceTimersByTimeAsync(200));
   expect(t.level()).toBe('High (default)');
 });
 

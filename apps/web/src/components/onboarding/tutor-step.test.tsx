@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import type { ProviderDescriptor } from '@fairuz/contracts';
-import { expect, it, vi } from 'vite-plus/test';
+import { act } from 'react';
+import { expect, it, onTestFinished, vi } from 'vite-plus/test';
 import { setUpWindow, settle, show } from '../../plugins/testing/window.tsx';
 import { useConnectAiStore } from '../../state/connect-ai.ts';
 import { TutorStep } from './tutor-step.tsx';
@@ -41,14 +42,16 @@ it('waits after a sign-in, with the model there to change and Continue at hand',
   const button = () =>
     [...host.querySelectorAll('button')].find((b) => b.textContent === 'Continue');
   expect(button()).toBeUndefined();
-  await settle(() =>
+  vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+  onTestFinished(() => void vi.useRealTimers());
+  await act(async () =>
     useConnectAiStore.setState({
       connecting: null,
       connected: { providerId: 'claude_code' } as never,
     }),
   );
-  await new Promise((done) => setTimeout(done, 1_000));
-  await settle();
+  await act(() => vi.advanceTimersByTimeAsync(60_000));
+  vi.useRealTimers();
   expect(onNext).not.toHaveBeenCalled();
   expect(host.querySelector('[aria-label^="Model:"]')?.textContent).toContain('Big');
   expect(document.activeElement).toBe(button());

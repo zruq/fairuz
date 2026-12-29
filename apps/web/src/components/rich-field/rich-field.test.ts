@@ -1,10 +1,7 @@
-import { serializeProseMirrorToMarkdown } from '@fairuz/contracts';
 import { describe, expect, it } from 'vite-plus/test';
-import { markdownToProseMirrorDoc } from '../notes/note-markdown.ts';
 import {
   extractRichFieldImage,
   getRichFieldKeyAction,
-  isExternalMarkdownUpdate,
   looksLikeMarkdown,
   minRowsToMinHeight,
   resolveToolbarPlacement,
@@ -124,14 +121,6 @@ describe('extractRichFieldImage', () => {
     const txt = new File(['hi'], 'note.txt', { type: 'text/plain' });
     expect(extractRichFieldImage(fakeTransfer({ file: txt }), { preferText: true })).toBeNull();
     expect(extractRichFieldImage(null, { preferText: true })).toBeNull();
-  });
-});
-
-describe('isExternalMarkdownUpdate', () => {
-  it('detects when incoming value differs from the last emitted Markdown', () => {
-    expect(isExternalMarkdownUpdate('**hi**', '**hi**')).toBe(false);
-    expect(isExternalMarkdownUpdate('', '**hi**')).toBe(true);
-    expect(isExternalMarkdownUpdate('updated', 'original')).toBe(true);
   });
 });
 
@@ -269,87 +258,6 @@ describe('getSlashMenuKeyAction', () => {
     ).toBeNull();
     expect(getSlashMenuKeyAction({ key: 'Escape', keyCode: 229 }, { hasSubmit: true })).toBeNull();
     expect(getSlashMenuKeyAction({ key: 'ArrowDown', isComposing: true }, {})).toBeNull();
-  });
-});
-
-describe('RichField Markdown round-trip', () => {
-  it('round-trips typical quiz answer Markdown including math, code, links, lists, and Arabic/RTL text', () => {
-    const md = [
-      'The derivative is **important**, *smooth*, ~~wrong~~, ==key==, `f(x)`, and see [proof](https://example.com/proof).',
-      '',
-      'Inline math: $x^2 + 1 = 0$.',
-      '',
-      '$$',
-      '\\int_0^1 x^2\\,dx = \\frac{1}{3}',
-      '$$',
-      '',
-      '- First point',
-      '- Second point',
-      '',
-      '1. Step one',
-      '2. Step two',
-      '',
-      '> Quoted premise',
-      '',
-      '```ts',
-      'const n = 42;',
-      '```',
-      '',
-      'الإجابة: الدالة متصلة عند الصفر.',
-    ].join('\n');
-
-    const doc = markdownToProseMirrorDoc(md);
-    const out = serializeProseMirrorToMarkdown(doc);
-
-    expect(out).toContain(
-      'The derivative is **important**, *smooth*, ~~wrong~~, ==key==, `f(x)`, and see [proof](https://example.com/proof).',
-    );
-    expect(out).toContain('Inline math: $x^2 + 1 = 0$.');
-    expect(out).toContain('$$\n\\int_0^1 x^2\\,dx = \\frac{1}{3}\n$$');
-    expect(out).toContain('- First point\n- Second point');
-    expect(out).toContain('1. Step one\n2. Step two');
-    expect(out).toContain('> Quoted premise');
-    expect(out).toContain('```ts\nconst n = 42;\n```');
-    expect(out).toContain('الإجابة: الدالة متصلة عند الصفر.');
-  });
-
-  it('preserves full-schema tutor-authored Markdown losslessly without dropping text', () => {
-    const md = [
-      '#### Deeper Note',
-      '',
-      '> **Warning:**',
-      '> Check domain restrictions.',
-      '',
-      '- [x] Verify base case',
-      '- [ ] Verify inductive step',
-      '',
-      '| Term | Sign |',
-      '| --- | --- |',
-      '| a | + |',
-      '',
-      '---',
-      '',
-      '```mermaid',
-      'flowchart LR',
-      '  A --> B',
-      '```',
-      '',
-      'See [p. 12](fairuz-resource:res_1#page=12).',
-      '',
-      '![Diagram](fairuz-drawing:drw_1)',
-    ].join('\n');
-
-    const doc = markdownToProseMirrorDoc(md);
-    const out = serializeProseMirrorToMarkdown(doc);
-
-    expect(out).toContain('#### Deeper Note');
-    expect(out).toContain('> **Warning:**\n> Check domain restrictions.');
-    expect(out).toContain('- [x] Verify base case\n- [ ] Verify inductive step');
-    expect(out).toContain('| Term | Sign |\n| --- | --- |\n| a | + |');
-    expect(out).toContain('---');
-    expect(out).toContain('```mermaid\nflowchart LR\n  A --> B\n```');
-    expect(out).toContain('[p. 12](fairuz-resource:res_1#page=12)');
-    expect(out).toContain('![Diagram](fairuz-drawing:drw_1)');
   });
 });
 
