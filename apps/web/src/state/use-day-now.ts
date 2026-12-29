@@ -22,7 +22,7 @@ export function useDayNow(): Now {
 
 /** For what is no component. Free days that are known already are not asked for again. */
 export async function getDayNow(queryClient: QueryClient): Promise<Now> {
-  const freeDays = await queryClient.fetchQuery({ ...freeDaysQueryOptions, staleTime: Infinity });
+  const freeDays = await queryClient.query({ ...freeDaysQueryOptions, staleTime: Infinity });
   return { today: dayOf(new Date()), freeDays };
 }
 

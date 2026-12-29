@@ -70,13 +70,13 @@ export function useLabels(files: readonly Resource[]) {
 /** With their labels, which a file that can't be read has none of. */
 export async function filesNow(projectId: string) {
   const { queryClient } = theApp();
-  const files = await queryClient.fetchQuery({
+  const files = await queryClient.query({
     ...resourcesQueryOptions(projectId, true),
     staleTime: 0,
   });
   const labels = await Promise.all(
     files.map((file) =>
-      queryClient.fetchQuery(pageLabelsQueryOptions(file, true)).catch(() => undefined),
+      queryClient.query(pageLabelsQueryOptions(file, true)).catch(() => undefined),
     ),
   );
   return { files, labels };

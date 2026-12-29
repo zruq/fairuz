@@ -245,8 +245,9 @@ export function useTutor({
     if (!madeIn || madeIn === last) return last;
     const isGone = await queryClient
       // It can have been deleted a moment ago, which is no error to show.
-      .ensureQueryData({
+      .query({
         ...threadDetailQueryOptions(madeIn, true),
+        staleTime: 'static',
         meta: { suppressGlobalError: true },
       })
       // With another error, such as no connection, no other chat is the right one either.
@@ -276,7 +277,7 @@ export function useTutor({
     }
     // What else waits in the message box is for a message of their own.
     const detail = await queryClient
-      .ensureQueryData(threadDetailQueryOptions(threadId, true))
+      .query({ ...threadDetailQueryOptions(threadId, true), staleTime: 'static' })
       .catch(() => null);
     const { streamingTurns, sendingChats, queuedMessages, setQueuedMessages, takeNews } =
       workbenchStore.getState();

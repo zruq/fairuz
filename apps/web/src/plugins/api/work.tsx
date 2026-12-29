@@ -46,7 +46,7 @@ export function useWork(itemId: string): ReadonlyMap<string, WorkProgress> | und
 
 export async function getWork(itemId: string): Promise<ReadonlyMap<string, WorkProgress>> {
   const known = { ...workPlacesQueryOptions, staleTime: Infinity };
-  const places = await theApp().queryClient.fetchQuery(known);
+  const places = await theApp().queryClient.query(known);
   return progressOf(
     places.filter(({ source }) => source.kind === 'plugin_item' && source.id === itemId),
   );

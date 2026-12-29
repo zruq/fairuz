@@ -263,7 +263,7 @@ export async function addToProject(
       ?.places.find((place) => place.projectId === projectId);
   };
   // A list with only the new files in it would pass for all that the project has.
-  await queryClient.ensureQueryData(resourcesQueryOptions(projectId, true));
+  await queryClient.query({ ...resourcesQueryOptions(projectId, true), staleTime: 'static' });
   const places = new Map(items.map((item) => [item.id, placeOf(item)]));
   const missing = items.filter(({ id }) => !places.get(id));
   const office = missing.some(needsOffice) && (await hasOffice());

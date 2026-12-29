@@ -191,23 +191,23 @@ async function highlightsNow(projectId: string, { fileId }: HighlightFilter = {}
   const { queryClient } = theApp();
   const all = await filesNow(projectId);
   const [notes, ...records] = await Promise.all([
-    queryClient.fetchQuery({ ...notePagesQueryOptions(projectId, true), ...fresh }),
+    queryClient.query({ ...notePagesQueryOptions(projectId, true), ...fresh }),
     ...all.files
       .filter(({ id }) => fileId === undefined || id === fileId)
       .map(async (file): Promise<FileRecord> => {
         const [crops, state] = await Promise.all([
-          queryClient.fetchQuery({
+          queryClient.query({
             ...resourceCropsQueryOptions(projectId, file.id, true),
             ...fresh,
           }),
           queryClient
-            .fetchQuery({ ...readPagesQueryOptions(file, true), ...fresh })
+            .query({ ...readPagesQueryOptions(file, true), ...fresh })
             .catch(() => undefined),
         ]);
         const read = await Promise.all(
           readPagesWith(crops, state).map(async (page) => {
             const options = readPlacesQueryOptions(file, page, true);
-            return [page, await queryClient.fetchQuery(options).catch(() => undefined)] as const;
+            return [page, await queryClient.query(options).catch(() => undefined)] as const;
           }),
         );
         return { file, crops, read: new Map(read) };
@@ -284,7 +284,7 @@ export function useNotePages(projectId: string): readonly NotePage[] | undefined
 export async function getNotePages(projectId: string): Promise<readonly NotePage[]> {
   const { queryClient } = theApp();
   const [notes, { files, labels }] = await Promise.all([
-    queryClient.fetchQuery({ ...notePagesQueryOptions(projectId, true), ...fresh }),
+    queryClient.query({ ...notePagesQueryOptions(projectId, true), ...fresh }),
     filesNow(projectId),
   ]);
   return lastFirst(notes, pageNamesOf(files, labels));
@@ -431,8 +431,8 @@ export function useMistakes(projectId: string): readonly Mistake[] | undefined {
 export async function getMistakes(projectId: string): Promise<readonly Mistake[]> {
   const { queryClient } = theApp();
   const [mistakes, artifacts, { files, labels }] = await Promise.all([
-    queryClient.fetchQuery({ ...mistakesQueryOptions(projectId, true), ...fresh }),
-    queryClient.fetchQuery({ ...artifactsQueryOptions(projectId, true), ...fresh }),
+    queryClient.query({ ...mistakesQueryOptions(projectId, true), ...fresh }),
+    queryClient.query({ ...artifactsQueryOptions(projectId, true), ...fresh }),
     filesNow(projectId),
   ]);
   const runs = await Promise.all(

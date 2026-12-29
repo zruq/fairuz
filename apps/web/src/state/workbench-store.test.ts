@@ -410,7 +410,7 @@ describe('@fairuz/web workbench-store', () => {
 
     // Unhandled query error surfaces in globalError via QueryCache
     await expect(
-      queryClient.fetchQuery({
+      queryClient.query({
         queryKey: ['failing-list-projects'],
         queryFn: async () => {
           throw new Error('SQLite busy during listProjects');

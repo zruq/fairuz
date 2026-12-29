@@ -113,7 +113,7 @@ async function saveItem<Made extends { after: ItemData }>(
 ): Promise<{ before: string; after: string; made: Made }> {
   const mutationFn = async () => {
     const item = await findItem(queryClient, itemId);
-    const { plugins } = await queryClient.fetchQuery({ ...settingsQueryOptions(true), ...known });
+    const { plugins } = await queryClient.query({ ...settingsQueryOptions(true), ...known });
     const plugin = allPlugins().find(({ id }) => id === item.pluginId);
     const kind = plugin?.items?.[item.kind];
     // What is of a plugin that is off is out of sight, and stays as it is.

@@ -9,7 +9,7 @@ it('looks for the CLIs again even while a routine refresh is under way', async (
   workbenchStore.setState({ rpcClient: { listProviders } as unknown as RpcClientLike });
   const queryClient = new QueryClient();
   void queryClient
-    .fetchQuery({ queryKey: queryKeys.providers, queryFn: () => new Promise(() => {}) })
+    .query({ queryKey: queryKeys.providers, queryFn: () => new Promise(() => {}) })
     .catch(() => undefined);
 
   await Promise.race([recheckProviders(queryClient), new Promise((r) => setTimeout(r, 1000))]);

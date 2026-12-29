@@ -41,7 +41,7 @@ export function useGreeting() {
       // From Projects Home or a calendar, the chat was not on screen yet, and who answers there is not
       // known without it.
       await queryClient
-        .ensureQueryData(threadDetailQueryOptions(threadId, true))
+        .query({ ...threadDetailQueryOptions(threadId, true), staleTime: 'static' })
         .catch(() => undefined);
       const ai = aiFor(threadId);
       if (!ai) {

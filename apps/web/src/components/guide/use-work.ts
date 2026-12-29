@@ -132,7 +132,7 @@ export function useWork() {
     await navigate({ to: '.', search: (prev) => ({ ...prev, ...sideChatSearch(chat) }) });
     // What waits in its message box has to be known before anything is said there.
     await queryClient
-      .ensureQueryData(threadDetailQueryOptions(threadId, true))
+      .query({ ...threadDetailQueryOptions(threadId, true), staleTime: 'static' })
       .catch(() => undefined);
   }
 

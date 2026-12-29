@@ -86,7 +86,7 @@ export async function findFile(fileId: string): Promise<Resource | null> {
   const open = knownFile(fileId);
   if (open) return open;
   for (const { id } of await getReadyRpcClient().listProjects()) {
-    const files = await queryClient.fetchQuery({
+    const files = await queryClient.query({
       ...resourcesQueryOptions(id, true),
       staleTime: 0,
     });

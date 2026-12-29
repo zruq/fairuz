@@ -94,7 +94,7 @@ it('shows the page once nothing is loading any more and nothing is added', async
   vi.stubGlobal('fairuz', { look: { uncover } });
   const queryClient = new QueryClient();
   const loaded = Promise.withResolvers<string>();
-  void queryClient.fetchQuery({ queryKey: ['plugins'], queryFn: () => loaded.promise });
+  void queryClient.query({ queryKey: ['plugins'], queryFn: () => loaded.promise });
   const isOver = follow(uncoverWhenQuiet(queryClient));
   expect(await isOver(400)).toBe(false);
   loaded.resolve('three');
@@ -110,7 +110,7 @@ it('shows a page that never comes to rest all the same', async () => {
   const uncover = vi.fn();
   vi.stubGlobal('fairuz', { look: { uncover } });
   const queryClient = new QueryClient();
-  void queryClient.fetchQuery({ queryKey: ['plugins'], queryFn: () => new Promise(() => {}) });
+  void queryClient.query({ queryKey: ['plugins'], queryFn: () => new Promise(() => {}) });
   const isOver = follow(uncoverWhenQuiet(queryClient));
   expect(await isOver(950)).toBe(false);
   expect(await isOver(60)).toBe(true);
@@ -121,9 +121,9 @@ it('does not wait for what the AI tools answer', async () => {
   vi.stubGlobal('fairuz', { look: { uncover: () => undefined } });
   const queryClient = new QueryClient();
   const queryFn = () => new Promise<never>(() => {});
-  void queryClient.fetchQuery({ ...providersQueryOptions(true), queryFn });
+  void queryClient.query({ ...providersQueryOptions(true), queryFn });
   const { queryKey, meta } = providerModelsQueryOptions('claude_code', true);
-  void queryClient.fetchQuery({ queryKey, meta, queryFn });
+  void queryClient.query({ queryKey, meta, queryFn });
   expect(queryClient.isFetching()).toBe(2);
   expect(await follow(uncoverWhenQuiet(queryClient))(100)).toBe(true);
 });

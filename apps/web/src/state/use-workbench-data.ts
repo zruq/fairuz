@@ -391,9 +391,7 @@ export function useLoadNoteBefore() {
   const queryClient = useQueryClient();
   return useCallback(
     async (notePageId: string, id: string): Promise<unknown[] | null> => {
-      const { content } = await queryClient.fetchQuery(
-        noteBeforeTextQueryOptions(notePageId, id, true),
-      );
+      const { content } = await queryClient.query(noteBeforeTextQueryOptions(notePageId, id, true));
       return (JSON.parse(content) as { content?: unknown[] }).content ?? null;
     },
     [queryClient],
@@ -1090,7 +1088,7 @@ export async function recheckProviders(queryClient: QueryClient): Promise<void> 
   // A routine refresh already on its way would be joined, and it does not look again.
   await queryClient.cancelQueries({ queryKey: queryKeys.providers });
   try {
-    await queryClient.fetchQuery({
+    await queryClient.query({
       queryKey: queryKeys.providers,
       queryFn: () => getReadyRpcClient().listProviders(true),
       staleTime: 0,

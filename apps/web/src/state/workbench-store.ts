@@ -32,7 +32,7 @@ import {
   type Spot,
   type GuidedReading,
 } from '@fairuz/contracts';
-import type { QueryClient } from '@tanstack/react-query';
+import { noop, type QueryClient } from '@tanstack/react-query';
 import { z } from 'zod';
 import { useStore } from 'zustand';
 import { createStore } from 'zustand/vanilla';
@@ -613,7 +613,7 @@ export function createWorkbenchStore(deps: WorkbenchStoreDependencies = {}) {
         const models = providerModelsQueryOptions(event.providerId, true);
         void queryClient.invalidateQueries({ queryKey: models.queryKey });
         // Also when nothing on screen would ask by itself. The server has the list at hand.
-        void queryClient.prefetchQuery(models);
+        void queryClient.query(models).catch(noop);
         // The server may have saved the first one in Settings (`nameFirstModel`).
         const settings = queryClient.getQueryData<AppSettings>(queryKeys.settings);
         if (!settings?.preferredModels[event.providerId]) {

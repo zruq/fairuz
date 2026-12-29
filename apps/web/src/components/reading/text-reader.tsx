@@ -492,7 +492,7 @@ export function TextReader({
   /** The note a link leads to, to be shown beside it. */
   async function noteOfLink(target: TextStart & { id: string }) {
     if (!target.id) return null;
-    const content = await queryClient.fetchQuery(readingPartQueryOptions(text, target.part));
+    const content = await queryClient.query(readingPartQueryOptions(text, target.part));
     const parsed =
       openParts.get(target.part)?.document ??
       new DOMParser().parseFromString(content.body, 'text/html');
