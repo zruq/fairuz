@@ -8,6 +8,9 @@ import type { SiteText } from '../text/index.ts';
  */
 type Seven = SiteText['plugins']['seven'];
 
+/** Its number in the book, and the page it begins on. */
+export const CHAPTER = { number: 'VII', page: 166 };
+
 /** The page that says what a word means. */
 export const WORDS: [name: keyof Seven['words']['terms'], page: number][] = [
   ['conjunction', 167],

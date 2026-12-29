@@ -1,0 +1,111 @@
+---
+import * as says from '../../../../plugins/know-first/words.ts';
+import { CHAPTER } from '../book/moon.ts';
+import { fill } from '../scripts/plan-words.ts';
+import { localeOf, textIn } from '../text/index.ts';
+import AppIcon from './AppIcon.astro';
+import ItemCover from './ItemCover.astro';
+import Sign from './Sign.astro';
+import '../styles/know-first.css';
+
+/**
+ * What a chapter takes for granted, as the app shows it (`plugins/know-first`), with the words that it
+ * has there. What somebody knows closes the gap before the chapter, and what they don't Fairuz goes
+ * over with them in a chat: `scripts/seven-items.ts`. What it says there was written for this page.
+ */
+const locale = localeOf(Astro.currentLocale);
+const { app, plugins } = textIn(locale);
+const { first, map } = plugins.seven;
+/** The first is known already, and the one after it lies open, as at the start in the app. */
+const [KNOWN, OPEN] = [0, 1];
+/** In the same marks as the subject, since here it is no link to the list. */
+const message = says.pleaseGoOver[locale]!;
+const [, before, after] = /(\S\s?)\{subject\}(\s?\S)/.exec(message)!;
+const item = `${before}${first.title}${after}`;
+---
+
+<div data-view="know-first" class="know-first" hidden>
+  <div class="item-stage">
+    <div class="item-page">
+      <ItemCover title={first.title}>
+        <p slot="about">
+          <bdi lang="en">Charles A. Young</bdi>
+        </p>
+        <button slot="tools" type="button" data-part="to-plan">
+          {says.plan[locale]}
+        </button>
+      </ItemCover>
+      <ol class="item-sheet know-list">
+        {first.subjects.map(([name, uses], i) => (
+          <li
+            class="know-subject"
+            data-known={i === KNOWN ? '' : undefined}
+            data-open={i === OPEN ? '' : undefined}
+          >
+            <span class="know-check">
+              <AppIcon name="tick" size={14} />
+            </span>
+            <div>
+              <p class="know-name">
+                <button
+                  type="button"
+                  data-does="open"
+                  aria-expanded={i === OPEN ? 'true' : 'false'}
+                >
+                  {name}
+                  <AppIcon name="down" size={13} />
+                </button>
+              </p>
+              <p class="know-uses">{uses}</p>
+              <button
+                type="button"
+                class="app-push know-over"
+                data-does="over"
+                data-asks={fill(message, { subject: name!, item })}
+              >
+                {says.goOver[locale]}
+              </button>
+            </div>
+            <button
+              type="button"
+              class="app-push"
+              data-quiet
+              data-does="know"
+              aria-pressed={i === KNOWN ? 'true' : 'false'}
+              aria-label={fill(says.knowThis[locale]!, { subject: name! })}
+            >
+              {says.know[locale]}
+            </button>
+          </li>
+        ))}
+        <li class="know-chapter">
+          <span>{CHAPTER.number}</span>
+          <div>
+            <p>{map.ideas.moon}</p>
+            <span class="app-push" data-part="start">
+              {says.start[locale]}
+            </span>
+          </div>
+          <span>{CHAPTER.page}</span>
+        </li>
+      </ol>
+    </div>
+  </div>
+  <aside class="know-chat" data-part="chat" aria-live="polite" hidden>
+    <button type="button" data-part="close" aria-label={app.plan.dismiss}>
+      <AppIcon name="close" size={12} />
+    </button>
+    <p class="app-said" data-part="asks"></p>
+    <div class="app-reply">
+      <Sign class="app-tutor" />
+      <p class="app-step" data-part="thinks">
+        {app.thinking}
+      </p>
+      {first.subjects.map(([, , reply]) => (
+        <p data-reply hidden>
+          {reply}
+        </p>
+      ))}
+    </div>
+  </aside>
+</div>

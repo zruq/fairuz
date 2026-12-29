@@ -9,7 +9,8 @@ import type { Face } from '../book/arm.ts';
  * or a drawing. Those are drawn, because words of that size could not be read.
  */
 interface Props {
-  face: Face;
+  /** `moon` is a page too, of a book that there are no pictures of. */
+  face: Face | 'moon';
   front?: number;
 }
 const { face, front } = Astro.props;
@@ -19,6 +20,7 @@ const pages = import.meta.glob<{ default: ImageMetadata }>('../pictures/gray-*.j
   eager: true,
 });
 const isBook = typeof face !== 'string';
+const isPaper = isBook || face === 'moon';
 const number = isBook ? (front ?? face[0]) : 0;
 const page =
   isBook &&
@@ -30,8 +32,8 @@ const page =
   }));
 ---
 
-<span class="plan-stack" data-face={isBook ? 'book' : face} aria-hidden="true">
-  {isBook && (
+<span class="plan-stack" data-face={isPaper ? 'book' : face} aria-hidden="true">
+  {isPaper && (
     <>
       <i />
       <i />
@@ -48,6 +50,14 @@ const page =
         decoding="async"
         draggable="false"
       />
+    )}
+    {face === 'moon' && (
+      <svg viewBox="0 0 100 128">
+        <path class="line" d="M14 15h72M14 25h72M14 35h50M14 99h72M14 109h72M14 119h38"></path>
+        <circle class="orbit" cx="50" cy="67" r="21"></circle>
+        <circle class="ink" cx="50" cy="67" r="7"></circle>
+        <circle class="orbit moon" cx="66.5" cy="54" r="4"></circle>
+      </svg>
     )}
     {face === 'talk' && (
       <svg viewBox="0 0 100 128">

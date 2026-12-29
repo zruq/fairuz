@@ -1,0 +1,227 @@
+/* The glossary, as it is in the app (`plugins/glossary/glossary.css`): a term is a word of the book, in the
+   letters one reads in, and what it means is said by Fairuz. */
+.glossary-about {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.glossary-about > span {
+  margin-inline-start: 10px;
+}
+.glossary-find {
+  display: flex;
+  min-width: 0;
+  height: 34px;
+  flex: 1 1 10rem;
+  align-items: center;
+  gap: 8px;
+  margin-inline-end: 4px;
+  padding-inline: 11px;
+  border-radius: 11px;
+  corner-shape: squircle;
+  background: rgb(255 255 255 / 0.13);
+  color: var(--app-on-ink);
+  cursor: text;
+}
+.glossary-find:focus-within {
+  background: rgb(255 255 255 / 0.17);
+  box-shadow: inset 0 0 0 1.5px #6fd6ea;
+}
+.app-window .glossary-find input {
+  width: 100%;
+  min-width: 0;
+  appearance: none;
+  outline: none;
+  background: none;
+  color: #fff;
+  font: inherit;
+  font-size: 0.875rem;
+}
+.glossary-find input::placeholder {
+  color: inherit;
+  opacity: 1;
+}
+.glossary-find input::-webkit-search-cancel-button {
+  filter: invert(1);
+}
+/* What stands beside it on the ink. */
+.app-window .item-tools > button {
+  display: inline-flex;
+  min-height: 32px;
+  align-items: center;
+  gap: 7px;
+  padding: 4px 11px;
+  border-radius: 11px;
+  corner-shape: squircle;
+  color: #fff;
+  font-weight: 500;
+}
+.app-window .item-tools > button:hover {
+  background: rgb(255 255 255 / 0.13);
+}
+.app-window .item-tools > button[aria-pressed='true'] {
+  background: #fff;
+  color: var(--app-chosen-words);
+}
+
+.term {
+  position: relative;
+  display: grid;
+  grid-template-columns: 11rem minmax(0, 1fr) auto;
+  align-items: baseline;
+  column-gap: 20px;
+  padding: 15px 22px;
+  transition: background-color 0.6s;
+}
+/* What was gone to lights up. */
+.app-window .item-rows > .term[data-lit] {
+  background: var(--app-chosen-wide);
+  transition-duration: 0.12s;
+}
+.app-window :is(.term-name button, .term-peek strong) {
+  color: #0d1518;
+  font: 400 1.1875rem/1.3 var(--font-text);
+}
+.app-window .term-name button {
+  -webkit-text-stroke: 0.3px;
+  cursor: default;
+}
+/* While meanings are hidden, a press anywhere on the row shows its own. */
+.app-window .term-name button:enabled {
+  cursor: pointer;
+}
+.term-name button:enabled::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+}
+.term-name > span {
+  display: block;
+  color: var(--app-600);
+}
+.term-means {
+  max-width: 34rem;
+  color: var(--app-900);
+  font-size: 0.875rem;
+  line-height: 1.65;
+}
+.term-means p + p {
+  display: grid;
+  grid-template-columns: minmax(4.75rem, max-content) minmax(0, 1fr);
+  align-items: baseline;
+  gap: 8px;
+  margin-top: 5px;
+  color: var(--app-700);
+}
+.seven-views .term-means b {
+  font-size: 0.8125rem;
+}
+.seven-views .term-means [data-warning] b {
+  color: #03667c;
+}
+/* Covered line by line, in its place, so that nothing moves when it is shown. */
+.term-said,
+.term-link {
+  transition:
+    color 0.16s,
+    background-color 0.16s;
+}
+.term[data-covered] .term-said {
+  background: var(--app-200);
+  color: transparent;
+  user-select: none;
+}
+.app-window .term[data-covered] .term-link {
+  color: transparent;
+  text-decoration-color: transparent;
+}
+.term[data-covered]:hover .term-said {
+  background: #cfe6ea;
+}
+.app-window .term-link {
+  position: relative;
+  z-index: 1;
+  display: inline;
+  text-decoration: underline;
+  text-decoration-color: #6bbbd3;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+}
+.app-window .term-link:hover {
+  color: #035366;
+  text-decoration-color: var(--app-stone);
+}
+/* Pointing at it says what it is. */
+.term-peek {
+  position: absolute;
+  z-index: 2;
+  top: calc(100% + 6px);
+  inset-inline-start: -14px;
+  display: block;
+  width: 16rem;
+  padding: 11px 14px 12px;
+  border-radius: 14px;
+  corner-shape: squircle;
+  background: #fff;
+  box-shadow:
+    0 0 1px rgb(15 40 48 / 0.35),
+    0 12px 28px -8px rgb(15 40 48 / 0.32);
+  color: var(--app-900);
+  font-size: 0.8125rem;
+  line-height: 1.55;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.12s 0.1s;
+}
+.app-window .term-peek strong {
+  display: block;
+  font-size: 1.0625rem;
+}
+.term-link:is(:hover, :focus-visible) > .term-peek {
+  opacity: 1;
+}
+.term:has(.term-link:is(:hover, :focus-visible)) {
+  z-index: 1;
+}
+.term-page {
+  padding: 1px 7px 2px;
+  border-radius: 7px;
+  background: var(--app-chosen-wide);
+  color: var(--app-chosen-words);
+  font-size: 0.75rem;
+  font-weight: 500;
+  white-space: nowrap;
+}
+.app-window .glossary-none {
+  padding: 2.5rem 22px;
+  color: var(--app-600);
+}
+
+/* Beside a book or in a narrow window, the meaning goes under its word. */
+@container (max-width: 616px) {
+  .term {
+    grid-template-columns: minmax(0, 1fr) auto;
+    row-gap: 4px;
+    padding-inline: 18px;
+  }
+  .term-name {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    column-gap: 10px;
+  }
+  .term-means {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+  .glossary-find {
+    flex-basis: 100%;
+    margin: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .term,
+  .term * {
+    transition: none;
+  }
+}

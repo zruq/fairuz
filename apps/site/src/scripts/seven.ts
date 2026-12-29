@@ -1,6 +1,8 @@
 import { daysFrom, monthFrom, moonOn } from '../book/moon.ts';
 import { fill, formatOf } from './plan-words.ts';
 import { partsOf } from './scene.ts';
+import { addDays } from './schedule.ts';
+import { glossary, knowFirst, plan } from './seven-items.ts';
 
 /** What is on has a tab in the window, and what is shown there is at the front. */
 export function seven(room: HTMLElement): void {
@@ -36,11 +38,21 @@ export function seven(room: HTMLElement): void {
     }
     draw();
   };
+  /** On a phone the window is under the list, and what comes to the front there would be out of sight. */
+  const see = () => {
+    const [list, stage] = [rows[0]!.parentElement!, room.querySelector('.seven-window')!];
+    if (stage.getBoundingClientRect().top < list.getBoundingClientRect().bottom) return;
+    const isStill = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    stage.scrollIntoView({ block: 'nearest', behavior: isStill ? 'auto' : 'smooth' });
+  };
   // From then on, what comes to the front moves a little.
   room.addEventListener('click', () => room.toggleAttribute('data-used', true), { once: true });
   for (const row of rows) {
     switchOf(row).onclick = () => turn(row, switchOf(row).ariaChecked !== 'true');
-    row.querySelector<HTMLElement>('[data-show]')!.onclick = () => turn(row, true);
+    row.querySelector<HTMLElement>('[data-show]')!.onclick = () => {
+      turn(row, true);
+      see();
+    };
   }
   for (const tab of tabs) {
     tab.onclick = () => {
@@ -51,6 +63,15 @@ export function seven(room: HTMLElement): void {
   draw();
   turnMoon(room);
   bringUpToDate(room);
+  const viewOf = (id: string) => views.find(({ dataset }) => dataset['view'] === id)!;
+  glossary(viewOf('glossary'));
+  knowFirst(viewOf('know-first'));
+  plan(viewOf('study-plan'));
+  partsOf(room)('to-plan').onclick = () =>
+    turn(
+      rows.find(({ dataset }) => dataset['plugin'] === 'study-plan')!,
+      true,
+    );
 }
 
 /** The slider moves the Moon, as it is seen and from above. */
@@ -77,7 +98,7 @@ function turnMoon(room: HTMLElement): void {
 function bringUpToDate(room: HTMLElement): void {
   const part = partsOf(room);
   const calendar = room.querySelector<HTMLElement>('[data-words]')!;
-  const { month, plan, app } = JSON.parse(calendar.dataset['words']!);
+  const { month, plan: title, app } = JSON.parse(calendar.dataset['words']!);
   const format = formatOf(document.documentElement.lang);
   const now = new Date();
   const today = [now.getFullYear(), now.getMonth() + 1, now.getDate()]
@@ -87,9 +108,12 @@ function bringUpToDate(room: HTMLElement): void {
   part('month').textContent = format.month(today);
   part('weeks').innerHTML = monthFrom(today, month, app, format);
   for (const el of room.querySelectorAll<HTMLElement>('[data-day]')) {
-    el.textContent = format.day(days[Number(el.dataset['day'])]!);
+    const day = el.dataset['day'] === 'exam' ? exam : days[Number(el.dataset['day'])]!;
+    const isNext = day === addDays(today, 1);
+    el.textContent = day === today ? app.today : isNext ? app.tomorrow : format.day(day);
   }
-  room.querySelector('[data-view="study-plan"] .item-title')!.textContent = fill(plan, {
+  part('exam-on').textContent = fill(app.examOn, { day: format.day(exam) });
+  room.querySelector('[data-view="study-plan"] .item-title')!.textContent = fill(title, {
     day: format.monthDay(exam),
   });
 }

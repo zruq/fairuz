@@ -103,6 +103,8 @@
 /* The window ------------------------------------------------------------------------------------- */
 .seven-window {
   min-width: 0;
+  /* Around it, when a name in the list leads here. */
+  scroll-margin-block: 16px;
 }
 .seven-window button.app-tab {
   min-width: 0;
@@ -352,48 +354,13 @@
   font-size: 14px;
 }
 
-/* Rows */
-.words-of li {
-  display: grid;
-  grid-template-columns: 11rem minmax(0, 1fr) auto;
-  align-items: baseline;
-  gap: 20px;
-  padding: 15px 22px;
-  color: var(--app-700);
-  font-size: 0.875rem;
+/* The days of the plan are no titles of this page. */
+.seven-window .plan-day h3 {
+  font-family: inherit;
+  font-weight: 600;
 }
-.app-window .words-of b {
-  font-family: var(--font-text);
-  font-size: 1.1875rem;
-  font-weight: 400;
-}
-:is(.known, .days) li {
-  display: grid;
-  grid-template-columns: 24px minmax(0, 1fr) auto;
-  align-items: center;
-  gap: 18px;
-  min-height: 68px;
-  padding: 12px 22px;
-  color: var(--app-600);
-}
-.days li {
-  grid-template-columns: 7.5rem minmax(0, 1fr) auto;
-}
-.known i {
-  display: grid;
-  place-items: center;
-  width: 22px;
-  height: 22px;
-  border-radius: 50%;
-  box-shadow: inset 0 0 0 1.5px var(--app-edge);
-  color: #fff;
-}
-.known [data-known] i {
-  background: var(--app-stone);
-  box-shadow: none;
-}
-.app-window .days > li:first-child {
-  background: var(--app-chosen-wide);
+.seven-window .plan-exam {
+  padding-block: 9px;
 }
 
 /* The calendar covers the tabs, because it is no part of a project. */

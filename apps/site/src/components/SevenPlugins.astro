@@ -1,5 +1,5 @@
 ---
-import { DAYS, daysFrom, IDEAS, LINKS, monthFrom, moonOn, WORDS } from '../book/moon.ts';
+import { IDEAS, LINKS, monthFrom, moonOn } from '../book/moon.ts';
 import { sizesOf } from '../layout.ts';
 import paper from '../pictures/young-317.jpg';
 import { type PluginId, PLUGINS } from '../plugins.ts';
@@ -11,6 +11,9 @@ import AppWindow from './AppWindow.astro';
 import ItemCover from './ItemCover.astro';
 import Picture from './Picture.astro';
 import PluginIcon from './PluginIcon.astro';
+import SevenGlossary from './SevenGlossary.astro';
+import SevenKnowFirst from './SevenKnowFirst.astro';
+import SevenPlan from './SevenPlan.astro';
 import '../styles/cards.css';
 import '../styles/item.css';
 import '../styles/seven.css';
@@ -22,7 +25,7 @@ import '../styles/seven.css';
 const locale = localeOf(Astro.currentLocale);
 const { app, dir, home, plugins } = textIn(locale);
 const { seven, wishes } = plugins;
-const { board, first, map, moon, plan, words } = seven;
+const { board, map, moon, plan } = seven;
 const ids = Object.keys(PLUGINS) as PluginId[];
 /** Calendar has no tab, but a page of its own beside the projects. */
 const tabs = ids.filter((id) => id !== 'calendar');
@@ -34,7 +37,6 @@ const itemOf = (id: PluginId) => {
 const format = formatOf(locale);
 /** The script brings this up to date. */
 const today = new Date().toISOString().slice(0, 10);
-const { days, exam } = daysFrom(today);
 const DAY = 10;
 const { at, lit, phase, share } = moonOn(DAY);
 
@@ -289,69 +291,9 @@ const PHASES = [
           </svg>
         </div>
 
-        <div data-view="glossary" class="item-stage" hidden>
-          <div class="item-page">
-            <ItemCover title={words.title}>
-              <p slot="about">{words.about}</p>
-            </ItemCover>
-            <ul class="item-sheet item-rows words-of">
-              {WORDS.map(([id, page]) => (
-                <li>
-                  <b>{words.terms[id][0]}</b>
-                  <span>{words.terms[id][1]}</span>
-                  <span class="app-link">
-                    {app.page} {page}
-                  </span>
-                </li>
-              ))}
-            </ul>
-          </div>
-        </div>
-
-        <div data-view="know-first" class="item-stage" hidden>
-          <div class="item-page">
-            <ItemCover title={first.title} />
-            <ul class="item-sheet item-rows known">
-              {first.subjects.map(([name, what], i) => (
-                <li data-known={i < 2 ? '' : undefined}>
-                  <i>{i < 2 && <AppIcon name="tick" size={12} />}</i>
-                  <div>
-                    <b>{name}</b>
-                    <p>{what}</p>
-                  </div>
-                  <span class="app-push" data-quiet>
-                    {i < 2 ? first.know : first.goOver}
-                  </span>
-                </li>
-              ))}
-            </ul>
-          </div>
-        </div>
-
-        <div data-view="study-plan" class="item-stage" hidden>
-          <div class="item-page">
-            <ItemCover title={fill(plan.title, { day: format.monthDay(exam) })} />
-            <ul class="item-sheet item-rows days">
-              {DAYS.map(([step, pages, minutes], i) => (
-                <li>
-                  <span data-day={i}>{format.day(days[i]!)}</span>
-                  <div>
-                    <b>{plan.steps[step]}</b>
-                    <p>
-                      {pages ? `${app.plan.pages} ${pages}` : app.plan.quiz} ·{' '}
-                      {format.duration(minutes)}
-                    </p>
-                  </div>
-                  {i === 0 && (
-                    <span class="app-push" data-main>
-                      {plan.start}
-                    </span>
-                  )}
-                </li>
-              ))}
-            </ul>
-          </div>
-        </div>
+        <SevenGlossary />
+        <SevenKnowFirst />
+        <SevenPlan {today} />
 
         <div
           data-view="calendar"

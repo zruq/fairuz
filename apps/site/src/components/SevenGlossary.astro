@@ -1,0 +1,125 @@
+---
+import * as says from '../../../../plugins/glossary/words.ts';
+import { WORDS } from '../book/moon.ts';
+import type { Word } from '../text/en.ts';
+import { localeOf, textIn } from '../text/index.ts';
+import AppIcon from './AppIcon.astro';
+import ItemCover from './ItemCover.astro';
+import '../styles/glossary.css';
+
+/**
+ * A glossary, as the app shows it (`plugins/glossary`), with the words that it has there. One can
+ * look for a term, put them in another order, go from one to the next, and hide what they mean to
+ * recall it: `scripts/seven-items.ts`.
+ */
+const locale = localeOf(Astro.currentLocale);
+const { app, plugins } = textIn(locale);
+const { title, terms } = plugins.seven.words;
+const many = says.terms[locale]!;
+const counted = (many[new Intl.PluralRules(locale).select(WORDS.length)] ?? many.other!).replace(
+  '{count}',
+  new Intl.NumberFormat(locale).format(WORDS.length),
+);
+const example = says.examplesOf[locale]!;
+
+/** A text in pieces, of which some lead to another term. */
+const piecesOf = (text: string) =>
+  text.split(/(\[\[\w+\|[^\]]+\]\])/).map((piece) => {
+    const [, to, words] = /^\[\[(\w+)\|(.+)\]\]$/.exec(piece) ?? [];
+    if (to && !(to in terms)) throw new Error(`No term “${to}” in the glossary on the site`);
+    return { words: words ?? piece, to: to as keyof typeof terms | undefined };
+  });
+const all: [id: string, page: number, word: Word][] = WORDS.map(([id, page]) => [
+  id,
+  page,
+  terms[id],
+]);
+---
+
+<div data-view="glossary" class="item-stage" hidden>
+  <div class="item-page">
+    <ItemCover title={title}>
+      <p slot="about" class="glossary-about">
+        <AppIcon name="file" size={13} />
+        <bdi lang="en">Manual of Astronomy</bdi>
+        <span>{counted}</span>
+      </p>
+      <Fragment slot="tools">
+        <label class="glossary-find">
+          <AppIcon name="search" size={15} />
+          <input
+            type="search"
+            data-part="find"
+            placeholder={says.findTerm[locale]}
+            aria-label={says.findTerm[locale]}
+            autocomplete="off"
+            spellcheck="false"
+          />
+        </label>
+        <button type="button" data-part="order" data-other={says.byLetter[locale]}>
+          <AppIcon name="sort" />
+          <span>{says.asInBook[locale]}</span>
+        </button>
+        <button type="button" data-part="hide" aria-pressed="false">
+          <AppIcon name="hide" />
+          {says.hideMeanings[locale]}
+        </button>
+      </Fragment>
+    </ItemCover>
+    <div class="item-sheet">
+      <ul class="item-rows" data-part="terms">
+        {all.map(([id, page, { name, also, means, example: shows, beware }]) => (
+          <li class="term" data-term={id}>
+            <p class="term-name">
+              <button type="button" disabled>
+                {name}
+              </button>
+              {also && <span>{also}</span>}
+            </p>
+            <div class="term-means">
+              {[
+                { words: means },
+                { label: example.one ?? example.other, words: shows },
+                { label: says.watchOut[locale], words: beware, isWarning: true },
+              ].map(
+                ({ label, words, isWarning }) =>
+                  words && (
+                    <p data-warning={isWarning ? '' : undefined}>
+                      {label && (
+                        <b>
+                          <span class="term-said">{label}</span>
+                        </b>
+                      )}
+                      <span>
+                        <span class="term-said">
+                          {piecesOf(words).map(({ words: piece, to }) =>
+                            to ? (
+                              <button type="button" class="term-link" data-to={to}>
+                                {piece}
+                                <span class="term-peek" aria-hidden="true">
+                                  <strong>{terms[to].name}</strong>
+                                  {terms[to].means}
+                                </span>
+                              </button>
+                            ) : (
+                              piece
+                            ),
+                          )}
+                        </span>
+                      </span>
+                    </p>
+                  ),
+              )}
+            </div>
+            <span class="term-page">
+              {app.page} {page}
+            </span>
+          </li>
+        ))}
+      </ul>
+      <p class="glossary-none" data-part="none" hidden>
+        {says.noTerm[locale]}
+      </p>
+    </div>
+  </div>
+</div>

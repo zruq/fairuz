@@ -1,0 +1,109 @@
+---
+import { DAYS, daysFrom } from '../book/moon.ts';
+import { fill, formatOf } from '../scripts/plan-words.ts';
+import { addDays } from '../scripts/schedule.ts';
+import { localeOf, textIn } from '../text/index.ts';
+import AppIcon from './AppIcon.astro';
+import ItemCover from './ItemCover.astro';
+import PlanSheet from './PlanSheet.astro';
+import Sign from './Sign.astro';
+import '../styles/plan-days.css';
+
+/**
+ * A study plan, as the app shows it (`plugins/study-plan`). One opens a part and ticks it off
+ * (`scripts/seven-items.ts`). The one on the first page can do more. Start is not there, because the work
+ * itself cannot be done here.
+ */
+interface Props {
+  today: string;
+}
+const { today } = Astro.props;
+const locale = localeOf(Astro.currentLocale);
+const { app, plugins } = textIn(locale);
+const { steps, title, whys } = plugins.seven.plan;
+const format = formatOf(locale);
+const { days, exam } = daysFrom(today);
+const nameOf = (day: string) =>
+  day === today ? app.plan.today : day === addDays(today, 1) ? app.plan.tomorrow : format.day(day);
+/** On weekdays, as `daysFrom` has it. */
+const time = fill(app.plan.onDays, {
+  time: format.duration(Math.max(...DAYS.map(([, , minutes]) => minutes))),
+  days: format.weekdays([1, 2, 3, 4, 5]),
+});
+---
+
+<div data-view="study-plan" class="item-stage plan" hidden>
+  <div class="item-page">
+    <ItemCover title={fill(title, { day: format.monthDay(exam) })}>
+      <div slot="tools" class="plan-facts">
+        <span>
+          <AppIcon name="stopwatch" size={13} />
+          {time}
+        </span>
+        <span>
+          <AppIcon name="flag" size={13} />
+          <span data-part="exam-on">{fill(app.plan.examOn, { day: format.day(exam) })}</span>
+        </span>
+      </div>
+    </ItemCover>
+    <div class="item-sheet item-rows">
+      {DAYS.map(([step, pages, minutes], i) => {
+        const face = pages ? 'moon' : 'quiz';
+        const uses = pages ? `${app.plan.pages} ${pages}` : app.plan.quiz;
+        const isOpen = i === 0 ? '' : undefined;
+        return (
+          <section class="plan-day">
+            <h3>
+              <span data-day={i}>{nameOf(days[i]!)}</span>
+            </h3>
+            <div class="plan-item" data-open={isOpen}>
+              <button type="button" class="plan-row" aria-expanded={i === 0 ? 'true' : 'false'}>
+                <PlanSheet {face} />
+                <span class="plan-what">
+                  <span class="plan-name">{steps[step]}</span>
+                  <span class="plan-uses">
+                    <AppIcon name={pages ? 'book' : 'quiz'} size={13} />
+                    {uses}
+                  </span>
+                </span>
+                <span class="plan-time">{format.duration(minutes)}</span>
+                <svg class="plan-tick" viewBox="0 0 44 38" aria-hidden="true">
+                  <path d="M4 21C8 25 11 29 14 33 19 21 27 10 40 3" />
+                </svg>
+              </button>
+              <div class="plan-card" role="group" aria-label={steps[step]} tabindex="-1">
+                <PlanSheet {face} />
+                <div class="plan-about">
+                  <p class="plan-name">{steps[step]}</p>
+                  <p class="plan-why">
+                    <Sign />
+                    <span>{whys[step]}</span>
+                  </p>
+                  <p class="plan-uses">
+                    <AppIcon name={pages ? 'book' : 'quiz'} size={13} />
+                    {uses}
+                    <span class="plan-time">{format.duration(minutes)}</span>
+                  </p>
+                  <div class="plan-does">
+                    <button type="button" class="plan-done" data-does="done">
+                      {app.plan.done}
+                    </button>
+                    <button type="button" class="plan-undone" data-does="undone">
+                      {app.plan.undone}
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </section>
+        );
+      })}
+      <section class="plan-day">
+        <h3>
+          <span data-day="exam">{format.day(exam)}</span>
+        </h3>
+        <p class="plan-exam">{app.plan.exam}</p>
+      </section>
+    </div>
+  </div>
+</div>

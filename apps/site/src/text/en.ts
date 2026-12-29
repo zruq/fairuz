@@ -10,6 +10,16 @@ export interface Way {
   steps: Step[];
 }
 export type Part = [title: string, words: string];
+/** A word in a glossary. `[[month|months]]` leads to another one. */
+export interface Word {
+  name: string;
+  also?: string;
+  means: string;
+  example?: string;
+  /** Where readers go wrong. */
+  beware?: string;
+}
+export type WordId = 'conjunction' | 'month' | 'libration' | 'gibbous' | 'terminator' | 'shine';
 /** What Fairuz says first in a new project. */
 export interface First {
   /** What to look out for, over the page, when they read together. */
@@ -1369,37 +1379,79 @@ export const en = {
         title: 'Words of the Moon',
         about: 'Chapter VII',
         terms: {
-          conjunction: [
-            'Conjunction',
-            'The Moon and the Sun stand in the same direction, at new moon.',
-          ],
-          month: ['Synodic month', 'From one new moon to the next: about 29½ days.'],
-          libration: ['Libration', 'A slight rocking, so that we see a little around the edge.'],
-          gibbous: ['Gibbous', 'More than half of the lit side is in sight, but not all of it.'],
-          terminator: ['Terminator', 'The line between the dark part and the bright one.'],
-          shine: ['Earth-shine', 'Sunlight that the Earth throws onto the dark part of the Moon.'],
-        },
+          conjunction: {
+            name: 'Conjunction',
+            means: 'The Moon and the Sun stand in the same direction. That is new moon.',
+          },
+          month: {
+            name: 'Synodic month',
+            also: 'Lunation',
+            means: 'From one [[conjunction|conjunction]] to the next: about 29½ days.',
+            beware: 'It is about two days longer than one turn around the Earth.',
+          },
+          libration: {
+            name: 'Libration',
+            means: 'A slight rocking, so that we see a little around the edge.',
+            example: 'In all, 59% of the surface comes into sight.',
+          },
+          gibbous: {
+            name: 'Gibbous',
+            means: 'More than half of the lit side is in sight, but not all of it.',
+          },
+          terminator: {
+            name: 'Terminator',
+            means: 'The line between the dark part and the bright one.',
+            example: 'When the Moon is [[gibbous|gibbous]], it bulges toward the dark part.',
+          },
+          shine: {
+            name: 'Earth-shine',
+            means: 'Sunlight that the Earth throws onto the dark part of the Moon.',
+            example: 'It is seen best beside a thin crescent.',
+          },
+        } as Record<WordId, Word>,
       },
       first: {
         title: 'Before chapter VII, The Moon',
-        know: 'I know this',
-        goOver: 'Go over it with me',
+        /** What it is, why the chapter needs it, and what Fairuz says about it when it is asked. */
         subjects: [
-          ['Ellipse', 'An oval. The Moon’s orbit is one, so it is not always equally far away.'],
-          ['Degrees on the sky', 'How far apart two things look. The Moon is half a degree wide.'],
-          ['The ecliptic', 'The path the Sun seems to take among the stars in a year.'],
-          ['Rotation and revolution', 'Turning on itself, and going around something else.'],
+          [
+            'Ellipse',
+            'An oval. The Moon’s orbit is one, so it is not always equally far away.',
+            'Put two pins in a sheet of paper, lay a loop of thread around them, and pull it tight with a pencil. What you draw on the way around is an ellipse.',
+          ],
+          [
+            'Degrees on the sky',
+            'How far apart two things look. The Moon is half a degree wide.',
+            'Stretch out your arm and look at your little finger. It is about one degree wide, so it covers the Moon twice over.',
+          ],
+          [
+            'The ecliptic',
+            'The path the Sun seems to take among the stars in a year.',
+            'Imagine that the Sun leaves a mark among the stars every day. After a year, the marks make a circle around the whole sky. That is the ecliptic.',
+          ],
+          [
+            'Rotation and revolution',
+            'Turning on itself, and going around something else.',
+            'Walk once around a chair and keep your face toward it. You have gone around the chair, and also turned once yourself. The Moon does just that.',
+          ],
         ],
       },
       plan: {
         title: 'The Moon, by {day}',
-        start: 'Start',
         steps: {
           orbit: 'The month and the orbit',
           size: 'How far, how large, how heavy',
           phases: 'Rotation and phases',
           quiz: 'What you know so far',
           surface: 'What there is on it',
+        },
+        /** What Fairuz says about each. */
+        whys: {
+          orbit: 'Everything after this rests on how the Moon goes around us.',
+          size: 'It is short, and shows how one weighs something without touching it.',
+          phases: 'The hardest part of the chapter. Take your time with the drawings.',
+          quiz: 'Before the last part, to see what has stayed.',
+          surface: 'Craters and mountains. A good end, after all those numbers.',
         },
       },
       /** What stands on a day, in very few letters. */

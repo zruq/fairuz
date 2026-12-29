@@ -1,0 +1,166 @@
+/* What to know first, as it is in the app (`plugins/know-first/know-first.css`): the contents of the book on
+   white, and open on gray where it takes something for granted. */
+.app-window .know-first {
+  flex-direction: row;
+  overflow: hidden;
+}
+.know-first > .item-stage {
+  overflow: auto;
+  scrollbar-width: none;
+}
+.know-list {
+  list-style: none;
+}
+.know-list > li {
+  display: grid;
+  grid-template-columns: 30px minmax(0, 1fr) auto;
+  align-items: baseline;
+  column-gap: 14px;
+  padding-inline: 22px;
+}
+.know-subject {
+  padding-block: 12px;
+  background: var(--app-100);
+}
+.app-window .know-name button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: #0d1518;
+  font-size: 1.0625rem;
+  font-weight: 600;
+  line-height: 1.4;
+}
+.know-name .app-icon {
+  color: var(--app-600);
+}
+.know-subject[data-open] .know-name .app-icon {
+  rotate: 180deg;
+}
+.app-window .know-uses {
+  margin-top: 2px;
+  color: var(--app-700);
+  font-size: 0.875rem;
+  text-wrap: pretty;
+}
+.app-window .know-first .app-push {
+  background: var(--app-tint);
+  color: var(--app-chosen-words);
+  font-weight: 500;
+}
+.app-window .know-first .app-push[data-quiet] {
+  margin-inline-end: -12px;
+  background: none;
+}
+.app-window .know-first button.app-push:hover {
+  background: var(--app-tint-over);
+}
+.app-window .know-first .know-over {
+  margin-block: 11px 3px;
+}
+.app-window .know-first :is([data-next] .know-over, .app-push[data-main]) {
+  background: var(--app-main);
+  color: #fff;
+}
+.app-window .know-first [data-next] .know-over:hover {
+  background: var(--app-chosen-words);
+}
+/* What is known closes the gap, and steps back. */
+.know-check {
+  align-self: center;
+  color: var(--app-stone);
+}
+.know-subject:not([data-known]) .know-check {
+  visibility: hidden;
+}
+.know-subject:not([data-open]) .know-over,
+.know-subject[data-known] :is(.know-uses, .know-over, .know-name .app-icon) {
+  display: none;
+}
+.know-subject[data-known] {
+  align-items: center;
+  padding-block: 5px;
+  background: #fff;
+}
+.app-window .know-subject[data-known] .know-name button {
+  color: var(--app-700);
+  font-size: 0.9375rem;
+  font-weight: 400;
+  cursor: default;
+}
+.app-window .know-subject[data-known] .app-push:not(:hover) {
+  color: var(--app-600);
+}
+.know-list > .know-chapter {
+  padding-block: 15px 18px;
+  color: var(--app-600);
+  font-family: var(--font-text);
+  font-size: 0.9375rem;
+}
+.app-window .know-chapter p {
+  color: #0d1518;
+  font-size: 1.0625rem;
+}
+.know-chapter .app-push {
+  margin-top: 9px;
+  font-family: Onest, 'Noto Sans Arabic', sans-serif;
+  transition: background-color 0.2s;
+}
+
+/* The chat that it is gone over in, beside it as in the app. */
+.know-chat {
+  position: relative;
+  overflow: auto;
+  flex: none;
+  width: min(300px, 40%);
+  padding: 44px 16px 18px;
+  border-inline-start: 1px solid var(--app-200);
+  background: #fff;
+  font-size: 0.875rem;
+  line-height: 1.6;
+  animation: know-comes 0.25s ease-out;
+}
+@keyframes know-comes {
+  from {
+    opacity: 0;
+  }
+}
+.app-window .know-chat [data-part='close'] {
+  position: absolute;
+  top: 10px;
+  inset-inline-end: 10px;
+  display: grid;
+  width: 26px;
+  height: 26px;
+  place-items: center;
+  border-radius: 9px;
+}
+.app-window .know-chat [data-part='close']:hover {
+  background: var(--app-tint);
+}
+
+@container (max-width: 480px) {
+  .know-list > li {
+    grid-template-columns: 20px minmax(0, 1fr) auto;
+    column-gap: 10px;
+    padding-inline: 14px;
+  }
+}
+@media (max-width: 640px) {
+  /* No room beside it, so it comes over the lower half. */
+  .know-chat {
+    position: absolute;
+    bottom: 0;
+    inset-inline: 0;
+    width: auto;
+    max-height: 60%;
+    border-inline-start: 0;
+    border-top: 1px solid var(--app-200);
+    box-shadow: 0 -14px 30px -12px rgb(15 40 48 / 0.3);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .know-chat {
+    animation: none;
+  }
+}

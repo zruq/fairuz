@@ -1327,52 +1327,79 @@ export const fr: SiteText = {
         title: 'Les mots de la Lune',
         about: 'Chapitre VII',
         terms: {
-          conjunction: [
-            'Conjonction',
-            'La Lune et le Soleil sont dans la même direction, à la nouvelle lune.',
-          ],
-          month: [
-            'Mois synodique',
-            'D’une nouvelle lune à la suivante : environ 29 jours et demi.',
-          ],
-          libration: [
-            'Libration',
-            'Un léger balancement, qui laisse voir un peu derrière le bord.',
-          ],
-          gibbous: ['Gibbeuse', 'On voit plus de la moitié du côté éclairé, mais pas tout.'],
-          terminator: ['Terminateur', 'La ligne entre la partie sombre et la partie claire.'],
-          shine: [
-            'Lumière cendrée',
-            'La lumière du Soleil que la Terre renvoie sur la partie sombre de la Lune.',
-          ],
+          conjunction: {
+            name: 'Conjonction',
+            means: 'La Lune et le Soleil sont dans la même direction. C’est la nouvelle lune.',
+          },
+          month: {
+            name: 'Mois synodique',
+            also: 'Lunaison',
+            means: 'D’une [[conjunction|conjonction]] à la suivante : environ 29 jours et demi.',
+            beware: 'Il dure environ deux jours de plus qu’un tour autour de la Terre.',
+          },
+          libration: {
+            name: 'Libration',
+            means: 'Un léger balancement, qui laisse voir un peu derrière le bord.',
+            example: 'En tout, on arrive à voir 59 % de la surface.',
+          },
+          gibbous: {
+            name: 'Gibbeuse',
+            means: 'On voit plus de la moitié du côté éclairé, mais pas tout.',
+          },
+          terminator: {
+            name: 'Terminateur',
+            means: 'La ligne entre la partie sombre et la partie claire.',
+            example:
+              'Quand la Lune est [[gibbous|gibbeuse]], cette ligne se bombe vers la partie sombre.',
+          },
+          shine: {
+            name: 'Lumière cendrée',
+            means: 'La lumière du Soleil que la Terre renvoie sur la partie sombre de la Lune.',
+            example: 'On la voit le mieux à côté d’un fin croissant.',
+          },
         },
       },
       first: {
         title: 'Avant le chapitre VII, La Lune',
-        know: 'Je connais',
-        goOver: 'Regardons ça ensemble',
         subjects: [
           [
             'Ellipse',
             'Un ovale. L’orbite de la Lune a cette forme, donc sa distance n’est pas toujours la même.',
+            'Plantez deux épingles dans une feuille, passez une boucle de fil autour et tendez-la avec un crayon. Ce que vous tracez en faisant le tour est une ellipse.',
           ],
           [
             'Degrés dans le ciel',
             'L’écart apparent entre deux choses. La Lune fait un demi-degré de large.',
+            'Tendez le bras et regardez votre petit doigt. Il fait environ un degré de large : de quoi cacher deux fois la Lune.',
           ],
-          ['L’écliptique', 'Le chemin que le Soleil semble suivre parmi les étoiles en une année.'],
-          ['Rotation et révolution', 'Tourner sur soi-même, et tourner autour d’autre chose.'],
+          [
+            'L’écliptique',
+            'Le chemin que le Soleil semble suivre parmi les étoiles en une année.',
+            'Imaginez que le Soleil laisse chaque jour une marque parmi les étoiles. Au bout d’un an, les marques font un cercle tout autour du ciel. C’est l’écliptique.',
+          ],
+          [
+            'Rotation et révolution',
+            'Tourner sur soi-même, et tourner autour d’autre chose.',
+            'Faites une fois le tour d’une chaise en gardant le visage tourné vers elle. Vous avez fait le tour de la chaise, et aussi un tour sur vous-même. La Lune fait exactement cela.',
+          ],
         ],
       },
       plan: {
         title: 'La Lune, pour le {day}',
-        start: 'Commencer',
         steps: {
           orbit: 'Le mois et l’orbite',
           size: 'Sa distance, sa taille, sa masse',
           phases: 'Rotation et phases',
           quiz: 'Ce que vous savez déjà',
           surface: 'Ce qu’il y a dessus',
+        },
+        whys: {
+          orbit: 'Tout le reste repose sur la façon dont la Lune tourne autour de nous.',
+          size: 'C’est court, et on y voit comment peser une chose sans la toucher.',
+          phases:
+            'La partie la plus difficile du chapitre. Prenez le temps de regarder les dessins.',
+          quiz: 'Avant la dernière partie, pour voir ce qui est resté.',
+          surface: 'Des cratères et des montagnes : une belle fin, après tous ces chiffres.',
         },
       },
       month: {
