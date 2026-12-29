@@ -1290,11 +1290,11 @@ export const en = {
       ],
       [
         'Paste the line.',
-        'Start your AI in that folder, such as Claude Code or Codex, and give it the line you copied.',
+        'Open a terminal in that folder: most often, a right-click offers it. Type <strong>claude</strong> or <strong>codex</strong>, press Enter, and paste the line you copied.',
       ],
       [
         'Turn it on.',
-        'Your plugin is in the settings now, and says <strong>New</strong>. Want it different? Just tell your AI.',
+        'Your plugin is in the settings now, and says <strong>New</strong>. Want it different? Click its name and choose <strong>Allow changes to its files</strong> in the menu. Then tell your AI, and press <strong>Reload</strong> when it is done.',
       ],
     ],
     know: `A plugin can read, change and delete everything you have in Fairuz, and send it anywhere. So only add one from somebody you trust. If you’d rather write it by hand, <a href="${PLUGIN_GUIDE}">the guide</a> has all that a plugin can do.`,

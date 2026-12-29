@@ -1247,11 +1247,11 @@ export const fr: SiteText = {
       ],
       [
         'Collez la ligne.',
-        'Lancez votre IA dans ce dossier, par exemple Claude Code ou Codex, et donnez-lui la ligne que vous avez copiée.',
+        'Ouvrez un terminal dans ce dossier : en général, un clic droit le propose. Tapez <strong>claude</strong> ou <strong>codex</strong>, appuyez sur Entrée, puis collez la ligne que vous avez copiée.',
       ],
       [
         'Activez-la.',
-        'Votre extension est maintenant dans les paramètres, avec la mention <strong>Nouvelle</strong>. Vous voulez la modifier ? Dites-le simplement à votre IA.',
+        'Votre extension est maintenant dans les paramètres, avec la mention <strong>Nouvelle</strong>. Vous voulez la modifier ? Cliquez sur son nom et choisissez <strong>Autoriser la modification de ses fichiers</strong> dans le menu. Dites ensuite à votre IA ce qu’il faut changer, et cliquez sur <strong>Recharger</strong> quand elle a fini.',
       ],
     ],
     know: `Une extension peut lire, modifier et supprimer tout ce que vous avez dans Fairuz, et l’envoyer n’importe où. N’en ajoutez donc que si vous faites confiance à la personne qui l’a faite. Si vous préférez l’écrire à la main, <a href="${PLUGIN_GUIDE}">le guide</a> dit tout ce qu’une extension peut faire.`,
