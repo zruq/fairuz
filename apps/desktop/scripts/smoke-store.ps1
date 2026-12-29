@@ -50,13 +50,14 @@ function WaitFor([scriptblock] $isSo) {
     if (& $isSo) { return $true }
     Start-Sleep -Seconds 1
   }
-  Get-Content $log -ErrorAction SilentlyContinue | Out-Host
+  if (Test-Path $log) { Get-Content $log | Out-Host }
   return $false
 }
 
 Start-Process $start
 $isReady = WaitFor {
-  [bool] (Select-String -Path $log -SimpleMatch 'server: ready' -ErrorAction SilentlyContinue)
+  # While there is no such folder yet, `Select-String` would end this script, whatever `-ErrorAction` says.
+  (Test-Path $log) -and (Select-String -Path $log -SimpleMatch 'server: ready' -Quiet)
 }
 Check $isReady 'it starts, and so does its server'
 
