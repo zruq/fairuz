@@ -169,10 +169,18 @@ async function setUp({
       .toBe(times);
   const lastReply = (threadId: string) =>
     db.listMessages(threadId).findLast((m) => m.role === 'assistant');
+  /** Until the window has heard of the last reply too, which is a moment after it is saved. */
   const settled = (threadId: string, replies: number) =>
     expect
-      .poll(() => db.listMessages(threadId).filter((m) => m.role === 'assistant').length)
-      .toBe(replies);
+      .poll(() => {
+        const saved = db.listMessages(threadId).filter((m) => m.role === 'assistant');
+        const last = saved.at(-1)?.id;
+        const isHeard = events.some(
+          (e) => e.kind === 'thread.message_saved' && e.message.id === last,
+        );
+        return { replies: saved.length, isHeard };
+      })
+      .toEqual({ replies, isHeard: true });
   /** The tutor's first reply in a new project. */
   const start = async (step: Step, filesToCome: string[] = []) => {
     script.push(step);
@@ -1187,6 +1195,7 @@ describe('what a project is for', () => {
           providerId: 'opencode',
         });
         await expect.poll(() => t.lastReply(t.chat)?.id ?? messageId).not.toBe(messageId);
+        await t.settled(t.chat, 1);
         return t.requests.at(-1)!;
       };
       const { systemPrompt } = await retry({ text: 'Fine.' });
