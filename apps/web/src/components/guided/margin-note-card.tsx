@@ -97,7 +97,7 @@ export function MarginNoteCard({
         <ToChatButton hasWords aria-disabled={busy || undefined} onClick={onToChat} />
         <Button
           variant="ghost"
-          icon={<TrashIcon size={14} />}
+          icon={<TrashIcon size={16} />}
           aria-disabled={busy || undefined}
           onClick={onRemove}
         >

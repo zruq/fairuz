@@ -56,7 +56,7 @@ export function TextControls({
           disabled={size <= TEXT_SIZES[0]!}
           onClick={() => onStep(-1)}
         >
-          <MinusIcon size={14} />
+          <MinusIcon size={16} />
         </ToolButton>
       )}
       <MenuRoot>
@@ -155,7 +155,7 @@ export function TextControls({
           disabled={size >= TEXT_SIZES.at(-1)! && !hasNoRoom}
           onClick={() => onStep(1)}
         >
-          <PlusIcon size={14} />
+          <PlusIcon size={16} />
         </ToolButton>
       )}
     </>

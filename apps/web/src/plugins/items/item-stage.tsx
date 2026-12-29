@@ -196,7 +196,7 @@ function ItemTab({
       <MenuTrigger
         aria-label={optionsLabel}
         title={optionsLabel}
-        render={<Button variant="ghost" icon={<MoreIcon size={15} />} />}
+        render={<Button variant="ghost" icon={<MoreIcon size={16} />} />}
       />
       <MenuPopup finalFocus={() => nameRef.current ?? true}>
         <MenuItem disabled={isCreating} onClick={() => void create(item)}>

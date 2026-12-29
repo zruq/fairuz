@@ -52,7 +52,7 @@ export function ReplyActions({ content, pinned, note, regenerate, onSideChat }: 
         <Button
           variant="ghost"
           icon={
-            copied ? <CheckIcon size={14} className="text-indigo-600" /> : <CopyIcon size={14} />
+            copied ? <CheckIcon size={16} className="text-indigo-600" /> : <CopyIcon size={16} />
           }
           aria-label={copied ? t`Copied` : t`Copy reply`}
           title={copied ? t`Copied` : t`Copy`}
@@ -65,7 +65,7 @@ export function ReplyActions({ content, pinned, note, regenerate, onSideChat }: 
       {regenerate ? (
         <Button
           variant="ghost"
-          icon={<RetryIcon size={14} />}
+          icon={<RetryIcon size={16} />}
           disabled={regenerate.disabled}
           onClick={regenerate.onRegenerate}
           aria-label={t`Regenerate reply`}
@@ -76,7 +76,7 @@ export function ReplyActions({ content, pinned, note, regenerate, onSideChat }: 
       {onSideChat ? (
         <Button
           variant="ghost"
-          icon={<SideChatIcon size={14} />}
+          icon={<SideChatIcon size={16} />}
           onClick={onSideChat}
           aria-label={t`Ask in side chat`}
           title={t`Ask in side chat`}
@@ -86,7 +86,7 @@ export function ReplyActions({ content, pinned, note, regenerate, onSideChat }: 
       {note.kind === 'save' ? (
         <Button
           variant="ghost"
-          icon={<CommentIcon size={14} />}
+          icon={<CommentIcon size={16} />}
           disabled={note.busy}
           onClick={note.onSave}
           aria-label={saveNoteLabel}

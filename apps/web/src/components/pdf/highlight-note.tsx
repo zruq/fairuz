@@ -214,7 +214,7 @@ function NoteOnHighlight({
               <MenuTrigger
                 aria-label={t`Comment actions`}
                 title={t`Comment actions`}
-                render={<Button variant="ghost" icon={<MoreIcon size={14} />} className="size-6" />}
+                render={<Button variant="ghost" icon={<MoreIcon size={16} />} className="size-6" />}
               />
               <MenuPopup side="bottom" align="end">
                 <MenuItem onClick={openAsPage}>

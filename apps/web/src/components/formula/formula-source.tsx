@@ -262,7 +262,7 @@ export function FormulaSource({
       </span>
       <Button
         variant="primary"
-        icon={<CheckIcon size={15} />}
+        icon={<CheckIcon size={16} />}
         aria-label={t({ message: 'Done', context: 'finish editing' })}
         title={t({
           message: `Done (${ph({ shortcut: doneKeys })})`,

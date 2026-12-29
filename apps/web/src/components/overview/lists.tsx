@@ -116,7 +116,7 @@ function FileRow({
               comment: 'Shows the chapters of a file; {title} is its name',
             })}
             title={t({ message: 'Contents', context: 'PDF table of contents' })}
-            icon={<ChevronDownIcon size={14} className={isOpen ? 'rotate-180' : ''} />}
+            icon={<ChevronDownIcon size={16} className={isOpen ? 'rotate-180' : ''} />}
             onClick={() => setOpen(!isOpen)}
           />
         ) : (

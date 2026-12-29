@@ -120,7 +120,7 @@ function Added({
         <MenuRoot>
           <MenuTrigger
             aria-label={t`Options for ${ph({ title: face.name })}`}
-            render={<Button variant="ghost" icon={<MoreIcon size={15} />} />}
+            render={<Button variant="ghost" icon={<MoreIcon size={16} />} />}
           />
           <MenuPopup>
             {openFolder ? (
@@ -186,7 +186,7 @@ function Added({
               </Button>
             ) : null}
             {problem.detail && openFolder ? (
-              <Button icon={<FolderIcon size={14} />} onClick={showFolder}>
+              <Button icon={<FolderIcon size={16} />} onClick={showFolder}>
                 <Trans>Open folder</Trans>
               </Button>
             ) : null}

@@ -77,6 +77,8 @@
 }
 .frame-tab > svg {
   flex-shrink: 0;
+  /* Half a pixel up, to the middle of the capitals. */
+  margin-bottom: 1px;
   color: var(--color-tool);
 }
 /* Quieter: one that is open in passing, and the one in the side that is not in use. */

@@ -51,7 +51,7 @@ export function QueuedMessages({
       {content ? (
         <Button
           variant="ghost"
-          icon={<PenIcon size={14} />}
+          icon={<PenIcon size={16} />}
           onClick={() => onEdit(id)}
           aria-label={t`Edit in the composer`}
           title={t`Edit in the composer`}
@@ -59,7 +59,7 @@ export function QueuedMessages({
       ) : null}
       <Button
         variant="ghost"
-        icon={<CloseIcon size={14} />}
+        icon={<CloseIcon size={16} />}
         onClick={() => onRemove(id)}
         aria-label={t`Remove`}
         title={t`Remove`}
@@ -115,7 +115,7 @@ export function QueuedMessages({
                 <span className="flex shrink-0">{editAndRemove(message)}</span>
                 <Button
                   variant={paused ? 'primary' : 'secondary'}
-                  icon={<ArrowUpIcon size={14} />}
+                  icon={<ArrowUpIcon size={16} />}
                   onClick={() => onSendNow(message.id)}
                   title={paused ? undefined : t`Stop reply and send now`}
                 >

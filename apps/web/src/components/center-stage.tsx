@@ -483,7 +483,7 @@ function TabStrip({
                 {dropBefore === key ? (
                   <span aria-hidden className="absolute inset-y-1 start-0 w-0.5 bg-nuqta" />
                 ) : null}
-                <Icon size={14} />
+                <Icon size={16} />
                 {renamedChat && tab.kind === 'chat' && tab.id === renamed ? (
                   <ChatNameField
                     thread={renamedChat}
@@ -567,7 +567,7 @@ function TabStrip({
         {active ? (
           <Button
             variant="ghost"
-            icon={<SplitIcon size={14} />}
+            icon={<SplitIcon size={16} />}
             disabled={!canSplit}
             onClick={() => actions.move(tabKey(active), groupCount > 1 ? other : 1)}
             aria-label={
@@ -588,7 +588,7 @@ function TabStrip({
             <MenuTrigger
               aria-label={t`New tab`}
               title={t({ message: 'New', context: 'create menu' })}
-              render={<Button variant="ghost" icon={<PlusIcon size={14} />} />}
+              render={<Button variant="ghost" icon={<PlusIcon size={16} />} />}
             />
           }
         />

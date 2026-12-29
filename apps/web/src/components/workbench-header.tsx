@@ -169,7 +169,7 @@ export function WorkbenchHeader() {
         onClick={openSearch}
         className={`flex w-full max-w-md min-w-56 cursor-pointer items-center gap-2 rounded-control border border-stone-200 bg-white px-3 py-1.25 text-sm text-stone-500 transition-colors hover:border-stone-300 ${showsOnboarding === false ? '' : 'invisible'}`}
       >
-        <SearchIcon size={14} />
+        <SearchIcon size={16} />
         <span className="truncate">
           {projectId ? <Trans>Search or ask…</Trans> : <Trans>Find a project…</Trans>}
         </span>

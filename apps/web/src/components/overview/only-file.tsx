@@ -39,7 +39,7 @@ export function OnlyFile({ projectId, page }: { projectId: string; page: Overvie
         render={
           <Button
             variant="ghost"
-            icon={<FilesIcon size={15} />}
+            icon={<FilesIcon size={16} />}
             more={<ChevronDownIcon size={12} />}
             className={only ? 'is-file' : 'is-file is-idle'}
           />

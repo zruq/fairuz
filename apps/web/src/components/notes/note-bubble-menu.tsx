@@ -198,7 +198,7 @@ export function NoteBubbleMenu({
               active={state.bold}
               onClick={() => editor.chain().focus().toggleBold().run()}
             >
-              <BoldIcon size={15} />
+              <BoldIcon size={16} />
             </ToolButton>
             <ToolButton
               label={t({ message: 'Italic', context: 'note toolbar' })}
@@ -206,21 +206,21 @@ export function NoteBubbleMenu({
               active={state.italic}
               onClick={() => editor.chain().focus().toggleItalic().run()}
             >
-              <ItalicIcon size={15} />
+              <ItalicIcon size={16} />
             </ToolButton>
             <ToolButton
               label={t`Strikethrough`}
               active={state.strike}
               onClick={() => editor.chain().focus().toggleStrike().run()}
             >
-              <StrikeIcon size={15} />
+              <StrikeIcon size={16} />
             </ToolButton>
             <ToolButton
               label={t({ message: 'Highlight', context: 'note toolbar' })}
               active={state.highlight}
               onClick={() => editor.chain().focus().toggleHighlight().run()}
             >
-              <HighlightIcon size={15} />
+              <HighlightIcon size={16} />
             </ToolButton>
             <ToolButton
               label={t`Inline code`}
@@ -228,7 +228,7 @@ export function NoteBubbleMenu({
               active={state.code}
               onClick={() => editor.chain().focus().toggleCode().run()}
             >
-              <CodeIcon size={15} />
+              <CodeIcon size={16} />
             </ToolButton>
             <ToolDivider />
             <ToolButton
@@ -236,10 +236,10 @@ export function NoteBubbleMenu({
               active={state.link}
               onClick={() => onLinkEditingChange(true)}
             >
-              <LinkIcon size={15} />
+              <LinkIcon size={16} />
             </ToolButton>
             <ToolButton label={t`Inline equation`} onClick={() => insertInlineMath(editor)}>
-              <InlineMathIcon size={15} />
+              <InlineMathIcon size={16} />
             </ToolButton>
             {onToChat ? (
               <>
@@ -311,7 +311,7 @@ function LinkField({
       />
       <Button
         variant="ghost"
-        icon={<CheckIcon size={14} />}
+        icon={<CheckIcon size={16} />}
         type="submit"
         aria-label={t`Apply link`}
         title={t`Apply link (Enter)`}
@@ -319,7 +319,7 @@ function LinkField({
       {hasLink ? (
         <Button
           variant="ghost"
-          icon={<UnlinkIcon size={14} />}
+          icon={<UnlinkIcon size={16} />}
           aria-label={t`Remove link`}
           title={t`Remove link`}
           onClick={() => onSubmit('')}

@@ -112,6 +112,8 @@ button.side-head:hover {
 .side-row > button > svg,
 .side-row > .side-naming > svg {
   flex-shrink: 0;
+  /* Half a pixel up, to the middle of the capitals. */
+  margin-bottom: 1px;
   color: var(--color-tool);
 }
 .side-row[data-on] > button > svg {

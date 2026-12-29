@@ -55,7 +55,7 @@ export function ArtifactMenu({
           title={t(PRIMITIVE_OPTIONS_LABELS[artifact.primitive])}
           className="grid size-7 shrink-0 cursor-pointer place-items-center rounded-control text-stone-500 hover:bg-tint hover:text-tint-words data-popup-open:bg-tint data-popup-open:text-tint-words"
         >
-          <MoreIcon size={14} />
+          <MoreIcon size={16} />
         </MenuTrigger>
         <MenuPopup>
           {children ? (

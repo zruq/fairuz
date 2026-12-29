@@ -105,7 +105,7 @@ export function FindBar({
         disabled={total === 0}
         onClick={() => step(-1)}
       >
-        <ChevronDownIcon size={14} className="rotate-180" />
+        <ChevronDownIcon size={16} className="rotate-180" />
       </ToolButton>
       <ToolButton
         aria-label={t`Next match`}
@@ -113,7 +113,7 @@ export function FindBar({
         disabled={total === 0}
         onClick={() => step(1)}
       >
-        <ChevronDownIcon size={14} />
+        <ChevronDownIcon size={16} />
       </ToolButton>
       <ToolButton aria-label={t`Close search`} title={t`Close search`} onClick={onClose}>
         <CloseIcon size={13} />

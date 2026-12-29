@@ -29,7 +29,7 @@ export function UserMessageActions({
     <div className="chat-own-tools gap-0.5 opacity-0 transition-opacity group-hover/msg:opacity-100 focus-within:opacity-100 [@media(hover:none)]:opacity-100">
       <Button
         variant="ghost"
-        icon={copied ? <CheckIcon size={14} className="text-indigo-600" /> : <CopyIcon size={14} />}
+        icon={copied ? <CheckIcon size={16} className="text-indigo-600" /> : <CopyIcon size={16} />}
         aria-label={copied ? t`Copied` : t`Copy message`}
         title={copied ? t`Copied` : t`Copy`}
         onClick={() => {
@@ -39,7 +39,7 @@ export function UserMessageActions({
       {onEdit ? (
         <Button
           variant="ghost"
-          icon={<PenIcon size={14} />}
+          icon={<PenIcon size={16} />}
           disabled={!canEdit}
           onClick={onEdit}
           aria-label={t`Edit message`}

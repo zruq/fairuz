@@ -88,7 +88,7 @@ export function SelectionBar({
       </Button>
       <Button
         variant="ghost"
-        icon={<SideChatIcon size={14} />}
+        icon={<SideChatIcon size={16} />}
         aria-disabled={busy || undefined}
         onClick={() => !busy && onSideChat()}
       >
@@ -97,7 +97,7 @@ export function SelectionBar({
       <span className="mx-0.5 h-4 w-px bg-tint-over" aria-hidden />
       <Button
         variant="ghost"
-        icon={isCopied ? <CheckIcon size={14} /> : <CopyIcon size={14} />}
+        icon={isCopied ? <CheckIcon size={16} /> : <CopyIcon size={16} />}
         aria-label={isCopied ? t`Copied` : t`Copy`}
         title={isCopied ? t`Copied` : t`Copy`}
         onClick={() => {
@@ -122,7 +122,7 @@ export function SelectionBar({
         <MenuTrigger
           aria-label={t`More actions`}
           title={t`More actions`}
-          render={<Button variant="ghost" icon={<MoreIcon size={14} />} />}
+          render={<Button variant="ghost" icon={<MoreIcon size={16} />} />}
         />
         <MenuPopup align="end" className="max-h-80 max-w-64 overflow-y-auto">
           <NoteTargetItems targets={noteTargets} onCopy={onCopyToNote} />

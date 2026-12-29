@@ -276,7 +276,7 @@ export function SmartComposer({
   const sketchButton = onSketch ? (
     <Button
       variant="ghost"
-      icon={<PenIcon size={15} />}
+      icon={<PenIcon size={16} />}
       disabled={disabled || savingAttachment}
       onClick={onSketch}
       aria-label={t`Add sketch`}
@@ -288,7 +288,7 @@ export function SmartComposer({
     onAttachImage && !menuButton ? (
       <Button
         variant="ghost"
-        icon={<PaperclipIcon size={15} />}
+        icon={<PaperclipIcon size={16} />}
         busy={savingAttachment}
         disabled={disabled || savingAttachment}
         onClick={() => fileInputRef.current?.click()}
@@ -303,7 +303,7 @@ export function SmartComposer({
         <Button
           // With something to send, Send is the main button and Stop steps back.
           variant={effectiveCanSubmit && onSubmit && !hideSubmitButton ? 'secondary' : 'primary'}
-          icon={<StopIcon size={14} />}
+          icon={<StopIcon size={16} />}
           onClick={onCancelStreaming}
           aria-label={t({ message: 'Stop', context: 'stop the tutor’s answer' })}
           title={t`Stop reply`}
@@ -322,7 +322,7 @@ export function SmartComposer({
       iconSubmit ? (
         <Button
           variant="primary"
-          icon={<ArrowUpIcon size={14} />}
+          icon={<ArrowUpIcon size={16} />}
           disabled={!effectiveCanSubmit}
           onClick={() => void onSubmit()}
           aria-label={sendLabel}

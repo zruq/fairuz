@@ -136,7 +136,7 @@ export function ActionBar({
       ) : null}
       <Button
         variant="ghost"
-        icon={isArea ? <CropIcon size={14} /> : <HighlightIcon size={14} />}
+        icon={isArea ? <CropIcon size={16} /> : <HighlightIcon size={16} />}
         aria-disabled={busy || undefined}
         aria-pressed={byTutor ? undefined : isMine}
         title={
@@ -188,7 +188,7 @@ export function ActionBar({
       {text ? (
         <Button
           variant="ghost"
-          icon={copied ? <CheckIcon size={14} /> : <CopyIcon size={14} />}
+          icon={copied ? <CheckIcon size={16} /> : <CopyIcon size={16} />}
           aria-label={copied ? t`Copied` : t`Copy`}
           title={copied ? t`Copied` : t`Copy`}
           onClick={() => {
@@ -211,7 +211,7 @@ export function ActionBar({
           disabled={busy}
           aria-label={t`More actions`}
           title={t`More actions`}
-          render={<Button variant="ghost" icon={<MoreIcon size={14} />} />}
+          render={<Button variant="ghost" icon={<MoreIcon size={16} />} />}
         />
         <MenuPopup align="end" className="max-h-80 max-w-64 overflow-y-auto">
           {aids.map((aid) => {

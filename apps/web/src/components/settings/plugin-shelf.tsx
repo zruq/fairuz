@@ -75,7 +75,7 @@ function AddOne({ addFile }: Pick<PluginChanges, 'addFile'>) {
       {openFolder ? (
         <Button
           variant="ghost"
-          icon={<FolderIcon size={14} />}
+          icon={<FolderIcon size={16} />}
           className="is-folder"
           aria-label={folder}
           title={folder}
@@ -86,7 +86,7 @@ function AddOne({ addFile }: Pick<PluginChanges, 'addFile'>) {
       ) : null}
       <Button
         variant="ghost"
-        icon={<PlusIcon size={14} />}
+        icon={<PlusIcon size={16} />}
         title={t({
           message: 'From a file you were sent, or made yourself.',
           comment: 'Tip of the button “Add a plugin”',

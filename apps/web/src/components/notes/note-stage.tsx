@@ -245,7 +245,7 @@ function NotePageView({
 
         {find.bar || session.blockedByOtherEditor ? null : (
           <ToolButton label={t`Find in this note`} shortcut={`${MOD}F`} onClick={find.open}>
-            <SearchIcon size={15} />
+            <SearchIcon size={16} />
           </ToolButton>
         )}
         <ToChatButton
@@ -263,7 +263,7 @@ function NotePageView({
           <MenuTrigger
             aria-label={optionsLabel}
             title={optionsLabel}
-            render={<Button variant="ghost" icon={<MoreIcon size={15} />} className={besideFind} />}
+            render={<Button variant="ghost" icon={<MoreIcon size={16} />} className={besideFind} />}
           />
           <MenuPopup>
             <MenuItem onClick={onNewNote}>

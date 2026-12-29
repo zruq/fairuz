@@ -39,11 +39,14 @@ function Icon({
   );
 }
 
-/** All there is in a project, seen from a distance: marks of four sizes. */
+/** All there is in a project, seen from a distance. */
 export function OverviewIcon(props: IconProps) {
   return (
     <Icon directional {...props}>
-      <path d="M2.5 2.5h4V9h-4zM9.5 2.5h4v3h-4zM9.5 8.5h4v5h-4zM2.5 12h4v1.5h-4z" />
+      <rect x="2.25" y="2.25" width="4.25" height="5.25" rx="0.75" />
+      <rect x="9.5" y="2.25" width="4.25" height="3.25" rx="0.75" />
+      <rect x="9.5" y="8.5" width="4.25" height="5.25" rx="0.75" />
+      <rect x="2.25" y="10.5" width="4.25" height="3.25" rx="0.75" />
     </Icon>
   );
 }
@@ -88,7 +91,8 @@ export function ShelfIcon(props: IconProps) {
 export function FilesIcon(props: IconProps) {
   return (
     <Icon {...props}>
-      <path d="M5.5 2.5h4.75L13 5.25v5.5H5.5zM10.25 2.5v2.75H13M10.5 13.5H3V5.25" />
+      <path d="M9.5 2.5H6.75A1.25 1.25 0 0 0 5.5 3.75v6A1.25 1.25 0 0 0 6.75 11H12a1.25 1.25 0 0 0 1.25-1.25v-3.5zM9.5 2.5v3.75h3.75" />
+      <path d="M2.75 5v7.25A1.25 1.25 0 0 0 4 13.5h6.5" />
     </Icon>
   );
 }
@@ -155,7 +159,8 @@ export function CloseIcon(props: IconProps) {
 export function CloseOthersIcon(props: IconProps) {
   return (
     <Icon {...props}>
-      <path d="M2.25 6.75h7v7h-7zM10.25 2.25l3.5 3.5M13.75 2.25l-3.5 3.5" />
+      <rect x="2" y="6.25" width="7.5" height="7.5" rx="1.5" />
+      <path d="m10.75 2.25 3 3M13.75 2.25l-3 3" />
     </Icon>
   );
 }
@@ -182,7 +187,7 @@ export function OrderIcon(props: IconProps) {
 export function HiddenIcon(props: IconProps) {
   return (
     <Icon {...props}>
-      <path d="M6.6 3.7A6.6 6.6 0 0 1 8 3.5c3.6 0 5.8 3 6.5 4.5a9 9 0 0 1-1.6 2.3M4.2 4.9A9 9 0 0 0 1.5 8c.7 1.5 2.9 4.5 6.5 4.5 1.3 0 2.4-.4 3.4-1M6.7 6.700a1.9 1.9 0 0 0 2.6 2.600M2.5 2.500l11 11" />
+      <path d="M6.6 3.7A6.6 6.6 0 0 1 8 3.5c3.6 0 5.8 3 6.5 4.5a9 9 0 0 1-1.6 2.3M4.2 4.9A9 9 0 0 0 1.5 8c.7 1.5 2.9 4.5 6.5 4.5 1.3 0 2.4-.4 3.4-1M2.5 2.5l11 11" />
     </Icon>
   );
 }
@@ -199,16 +204,18 @@ export function SettingsIcon(props: IconProps) {
 export function NoteIcon(props: IconProps) {
   return (
     <Icon {...props}>
-      <path d="M3 2.5h10v7l-3.5 4H3Z" />
-      <path d="M9.5 13.5v-4H13M5.5 6h5M5.5 8.5h2.5" />
+      <path d="M13.5 9V4A1.5 1.5 0 0 0 12 2.5H4A1.5 1.5 0 0 0 2.5 4v8A1.5 1.5 0 0 0 4 13.5h5z" />
+      <path d="M13.5 9H9v4.5M5.5 5.75h5" />
     </Icon>
   );
 }
 
+/** A marker, and the ink it leaves. */
 export function HighlightIcon(props: IconProps) {
   return (
     <Icon {...props}>
-      <path d="m6 7.5-3.5 3.5v2h2L8 9.5M6 7.5l4-4 2.5 2.5-4 4M6 7.5l2.5 2.5M9.5 13.5h4.5" />
+      <path d="M9.9 2.1a1.5 1.5 0 0 1 2.1 0l1.65 1.65a1.5 1.5 0 0 1 0 2.1l-4.4 4.4H5.5V6.5z" />
+      <path d="M5.5 7.75 3 10.25h2.5M2.5 13.5h11" />
     </Icon>
   );
 }
@@ -226,7 +233,7 @@ export function CommentIcon(props: IconProps) {
 export function ChatIcon(props: IconProps) {
   return (
     <Icon {...props}>
-      <path d="M14 8a5.5 5.5 0 0 1-8 4.9L2.5 13.5l.7-3.2A5.5 5.5 0 1 1 14 8Z" />
+      <path d="M6.18 12.48A5.5 5.5 0 1 0 3.52 9.82L2.25 13.75Z" />
     </Icon>
   );
 }
@@ -245,8 +252,8 @@ export function AddToChatIcon(props: IconProps) {
 export function SideChatIcon(props: IconProps) {
   return (
     <Icon directional {...props}>
-      <path d="M3 2v5.5A2 2 0 0 0 5 9.5h1.5" />
-      <path d="M8.5 6h4.5A1.5 1.5 0 0 1 14.5 7.5v3.5A1.5 1.5 0 0 1 13 12.5h-.75l-1.75 1.75V12.5H8.5A1.5 1.5 0 0 1 7 11V7.5A1.5 1.5 0 0 1 8.5 6Z" />
+      <path d="M2.25 2v5.5a2 2 0 0 0 2 2h1.5" />
+      <path d="M7.75 6h4.5a1.5 1.5 0 0 1 1.5 1.5V11a1.5 1.5 0 0 1-1.5 1.5h-.75l-1.75 1.75V12.5h-2A1.5 1.5 0 0 1 6.25 11V7.5A1.5 1.5 0 0 1 7.75 6Z" />
     </Icon>
   );
 }
@@ -254,7 +261,8 @@ export function SideChatIcon(props: IconProps) {
 export function TrashIcon(props: IconProps) {
   return (
     <Icon {...props}>
-      <path d="M2.5 4h11M6.5 4V2.5h3V4M4 4l.6 9.5h6.8L12 4" />
+      <path d="M2.5 4.5h11M5.75 4.5V3a1 1 0 0 1 1-1h2.5a1 1 0 0 1 1 1v1.5" />
+      <path d="m3.75 4.5.55 8.05a1 1 0 0 0 1 .95h5.4a1 1 0 0 0 1-.95l.55-8.05" />
     </Icon>
   );
 }
@@ -389,8 +397,8 @@ export function TextCursorIcon(props: IconProps) {
 export function ComposeIcon(props: IconProps) {
   return (
     <Icon {...props}>
-      <path d="M7.5 2.5H4a1.5 1.5 0 0 0-1.5 1.5v8A1.5 1.5 0 0 0 4 13.5h8a1.5 1.5 0 0 0 1.5-1.5V8.5" />
-      <path d="M11.6 2.2a1.4 1.4 0 0 1 2 2L8.4 9.4l-2.6.8.8-2.6z" />
+      <path d="M7.5 3H4a1.5 1.5 0 0 0-1.5 1.5V12A1.5 1.5 0 0 0 4 13.5h7.5A1.5 1.5 0 0 0 13 12V8.75" />
+      <path d="M11.35 2.45a1.4 1.4 0 0 1 2 2l-5.2 5.2-2.6.8.8-2.6z" />
     </Icon>
   );
 }
@@ -494,7 +502,7 @@ export function CopyIcon(props: IconProps) {
   return (
     <Icon {...props}>
       <rect x="5.5" y="5.5" width="8" height="8" rx="1.5" />
-      <path d="M10.5 3.5v-.5A1.5 1.5 0 0 0 9 1.5H4A1.5 1.5 0 0 0 2.5 3v5A1.5 1.5 0 0 0 4 9.5h.5" />
+      <path d="M10.5 5.5V4A1.5 1.5 0 0 0 9 2.5H4A1.5 1.5 0 0 0 2.5 4v5A1.5 1.5 0 0 0 4 10.5h1.5" />
     </Icon>
   );
 }
@@ -529,8 +537,8 @@ export function ArrowDownIcon(props: IconProps) {
 export function MarksIcon(props: IconProps) {
   return (
     <Icon {...props}>
-      <path d="M3 4h10M3 8h7" strokeOpacity={0.45} />
-      <path d="M2 12.5h12" strokeWidth={2.25} />
+      <path d="M3 4h10M3 7.75h7" strokeOpacity={0.45} />
+      <path d="M2.5 12h11" />
     </Icon>
   );
 }
@@ -695,7 +703,7 @@ export function OrderedListIcon(props: IconProps) {
       <path d="M6.5 4h7M6.5 8h7M6.5 12h7" className="origin-center rtl:-scale-x-100" />
       <g strokeWidth={1} className="rtl:translate-x-[9.5px]">
         <path d="M2.25 2.75 3.25 2.25v3.5" />
-        <path d="M2.25 9.6c.15-.5.55-.85 1.05-.85s.95.35.95.85c0 .85-2 1.3-2 2.65h2" />
+        <path d="M2.25 11.1c.15-.5.55-.85 1.05-.85s.95.35.95.85c0 .85-2 1.3-2 2.65h2" />
       </g>
     </Icon>
   );
@@ -705,10 +713,10 @@ export function ChecklistIcon(props: IconProps) {
   return (
     <Icon {...props}>
       <g className="rtl:translate-x-[9px]">
-        <rect x="1.75" y="2.25" width="3.5" height="3.5" rx=".75" />
-        <path d="m2.5 10.25 1 1 1.75-2" />
+        <rect x="1.75" y="2.75" width="3.5" height="3.5" rx=".75" />
+        <path d="m2.25 11.75 1.15 1.15 2-2.3" />
       </g>
-      <path d="M7.5 4h6M7.5 10.5h6" className="origin-center rtl:-scale-x-100" />
+      <path d="M7.5 4.5h6M7.5 11.75h6" className="origin-center rtl:-scale-x-100" />
     </Icon>
   );
 }
@@ -803,9 +811,8 @@ export function DividerIcon(props: IconProps) {
 export function CitePageIcon(props: IconProps) {
   return (
     <Icon {...props}>
-      <path d="M3.25 2.25h6.5l3 3v8.5h-9.5Z" />
-      <path d="M6 2.25v4.25l1.25-1 1.25 1V2.25" />
-      <path d="M5.75 9.5h4.5M5.75 11.75h3" />
+      <rect x="3.25" y="1.75" width="9.5" height="12.5" rx="1.25" />
+      <path d="M7.25 1.75V7L9 5.5 10.75 7V1.75M5.75 11h4.5" />
     </Icon>
   );
 }
@@ -814,9 +821,9 @@ export function CitePageIcon(props: IconProps) {
 export function TurnIcon(props: IconProps) {
   return (
     <Icon {...props}>
-      <rect x="2.25" y="6.75" width="8" height="7" rx="1.25" />
-      <path d="M6 3.75h3.5a4 4 0 0 1 4 4v1" />
-      <path d="m11.5 7 2 2 1.75-2" />
+      <rect x="1.75" y="6" width="6.75" height="7" rx="1.25" />
+      <path d="M5.5 3H9a3.5 3.5 0 0 1 3.5 3.5v2" />
+      <path d="M10.75 6.75 12.5 8.5l1.75-1.75" />
     </Icon>
   );
 }
@@ -834,8 +841,8 @@ export function RetryIcon(props: IconProps) {
 export function UndoIcon(props: IconProps) {
   return (
     <Icon directional {...props}>
-      <path d="M5.5 3.5 2.5 6.5l3 3" />
-      <path d="M2.75 6.5h6.75a4 4 0 0 1 0 8H7" />
+      <path d="m5.5 2.5-3 3 3 3" />
+      <path d="M2.75 5.5H9.5a4 4 0 0 1 0 8H7" />
     </Icon>
   );
 }
@@ -843,8 +850,8 @@ export function UndoIcon(props: IconProps) {
 export function RedoIcon(props: IconProps) {
   return (
     <Icon directional {...props}>
-      <path d="m10.5 3.5 3 3-3 3" />
-      <path d="M13.25 6.5H6.5a4 4 0 0 0 0 8H9" />
+      <path d="m10.5 2.5 3 3-3 3" />
+      <path d="M13.25 5.5H6.5a4 4 0 0 0 0 8H9" />
     </Icon>
   );
 }

@@ -124,7 +124,7 @@ export function ProjectBox({
           message: `Options for ${ph({ title: project.name })}`,
           comment: 'The name of a project',
         })}
-        render={<Button variant="ghost" icon={<MoreIcon size={14} />} className="projects-more" />}
+        render={<Button variant="ghost" icon={<MoreIcon size={16} />} className="projects-more" />}
       />
       <MenuPopup finalFocus={finalFocus}>{items}</MenuPopup>
     </MenuRoot>

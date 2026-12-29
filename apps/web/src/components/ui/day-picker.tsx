@@ -182,7 +182,7 @@ function Month({
             }}
             {...ARROW}
           >
-            <ChevronLeftIcon size={14} />
+            <ChevronLeftIcon size={16} />
           </Button>
           {title(format.year(shown.set({ year }).toString()), () => setYear(null))}
           <Button
@@ -195,7 +195,7 @@ function Month({
             }}
             {...ARROW}
           >
-            <ChevronRightIcon size={14} />
+            <ChevronRightIcon size={16} />
           </Button>
         </div>
         <div className="day-picker-body">
@@ -228,11 +228,11 @@ function Month({
     <>
       <div className="day-picker-head">
         <Button slot="previous" aria-label={t`Previous month`} {...ARROW}>
-          <ChevronLeftIcon size={14} />
+          <ChevronLeftIcon size={16} />
         </Button>
         {title(format.month(shown.toString()), () => setYear(shown.year))}
         <Button slot="next" aria-label={t`Next month`} {...ARROW}>
-          <ChevronRightIcon size={14} />
+          <ChevronRightIcon size={16} />
         </Button>
       </div>
       <div className="day-picker-body">

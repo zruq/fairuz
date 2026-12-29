@@ -491,7 +491,7 @@ export function QuizQuestion({
         {offersHints ? (
           <Button
             variant="ghost"
-            icon={<BulbIcon size={14} />}
+            icon={<BulbIcon size={16} />}
             // Once all are shown it stays, so that nothing slides under the pointer.
             focusableWhenDisabled
             disabled={disabled || hintsShown === item.hints.length}

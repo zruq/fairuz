@@ -82,7 +82,7 @@ export function OwnWords({
         {canSend ? (
           <Button
             variant="primary"
-            icon={<ArrowUpIcon size={14} />}
+            icon={<ArrowUpIcon size={16} />}
             aria-label={t({ message: 'Send', context: 'answers to the tutor’s questions' })}
             onClick={onSend}
           />

@@ -124,7 +124,7 @@ function StripEnd({ hasNew }: { hasNew: boolean }) {
   return (
     <>
       <Button
-        icon={<SettingsIcon size={14} />}
+        icon={<SettingsIcon size={16} />}
         variant="ghost"
         title={t({
           message: `Settings (${ph({ shortcut: SETTINGS_SHORTCUT })})`,
@@ -136,7 +136,7 @@ function StripEnd({ hasNew }: { hasNew: boolean }) {
       </Button>
       {hasNew ? (
         <Button
-          icon={<PlusIcon size={15} />}
+          icon={<PlusIcon size={16} />}
           variant="ghost"
           className="is-main"
           onClick={startNewProject}

@@ -103,7 +103,7 @@ export function Button({ icon, ...props }: ButtonProps) {
   return (
     <AppButton
       {...props}
-      icon={icon ? <Icon name={icon} /> : undefined}
+      icon={icon ? <Icon name={icon} size={16} /> : undefined}
       // The press that keeps it at work turns it off, and the keyboard keeps its place there.
       focusableWhenDisabled={props.busy}
     />
@@ -196,5 +196,5 @@ export function Tabs<Value extends string>({
 }
 
 export function Select<Value extends string>({ icon, ...props }: SelectProps<Value>) {
-  return <ChoiceMenu {...props} icon={icon ? <Icon name={icon} /> : undefined} />;
+  return <ChoiceMenu {...props} icon={icon ? <Icon name={icon} size={16} /> : undefined} />;
 }

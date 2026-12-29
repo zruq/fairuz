@@ -64,7 +64,7 @@ export function ReaderFrame({
               <p className="fairuz-message pointer-events-auto gap-0.5 ps-1">
                 <Button
                   variant="ghost"
-                  icon={<ArrowUpIcon size={14} className={back.below ? 'rotate-180' : undefined} />}
+                  icon={<ArrowUpIcon size={16} className={back.below ? 'rotate-180' : undefined} />}
                   onClick={back.onGo}
                 >
                   <Trans comment="Button that returns to the page a link in the PDF was followed from, or a search started from">

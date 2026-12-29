@@ -178,7 +178,7 @@ export function ReaderToolbar({
             })}
             onClick={onFind}
           >
-            <SearchIcon size={15} />
+            <SearchIcon size={16} />
           </ToolButton>
         )}
 
@@ -208,7 +208,7 @@ export function ZoomControls({
     <>
       {narrow ? null : (
         <ToolButton aria-label={t`Zoom out`} title={t`Zoom out`} onClick={() => onStep(-1)}>
-          <MinusIcon size={14} />
+          <MinusIcon size={16} />
         </ToolButton>
       )}
       <MenuRoot>
@@ -242,7 +242,7 @@ export function ZoomControls({
       </MenuRoot>
       {narrow ? null : (
         <ToolButton aria-label={t`Zoom in`} title={t`Zoom in`} onClick={() => onStep(1)}>
-          <PlusIcon size={14} />
+          <PlusIcon size={16} />
         </ToolButton>
       )}
     </>
@@ -259,7 +259,7 @@ export function AreaButton({ on, onToggle }: { on: boolean; onToggle: () => void
       aria-pressed={on}
       onClick={onToggle}
     >
-      <CropIcon size={15} />
+      <CropIcon size={16} />
     </ToolButton>
   );
 }
@@ -270,7 +270,7 @@ export function DrawButton({ on, onToggle }: { on: boolean; onToggle: () => void
   const label = t({ message: 'Draw', comment: 'Button that turns on the pen to draw on pages' });
   return (
     <ToolButton aria-label={label} title={label} aria-pressed={on} onClick={onToggle}>
-      <PenIcon size={15} />
+      <PenIcon size={16} />
     </ToolButton>
   );
 }

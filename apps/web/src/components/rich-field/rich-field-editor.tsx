@@ -229,7 +229,7 @@ function RichFieldToolbar({
               disabled={marksOff}
               onClick={() => editor?.chain().focus().toggleBold().run()}
             >
-              <BoldIcon size={15} />
+              <BoldIcon size={16} />
             </ToolButton>
             <ToolButton
               label={t({ message: 'Italic', context: 'note toolbar' })}
@@ -238,7 +238,7 @@ function RichFieldToolbar({
               disabled={marksOff}
               onClick={() => editor?.chain().focus().toggleItalic().run()}
             >
-              <ItalicIcon size={15} />
+              <ItalicIcon size={16} />
             </ToolButton>
             {compactBottom ? null : (
               <ToolButton
@@ -248,7 +248,7 @@ function RichFieldToolbar({
                 disabled={marksOff}
                 onClick={() => editor?.chain().focus().toggleCode().run()}
               >
-                <CodeIcon size={15} />
+                <CodeIcon size={16} />
               </ToolButton>
             )}
 
@@ -260,7 +260,7 @@ function RichFieldToolbar({
               disabled={marksOff}
               onClick={() => editor && insertInlineMath(editor)}
             >
-              <InlineMathIcon size={15} />
+              <InlineMathIcon size={16} />
             </ToolButton>
 
             {compactBottom ? null : <ToolDivider />}
@@ -276,7 +276,7 @@ function RichFieldToolbar({
               disabled={!ready}
               onClick={() => editor?.chain().focus().toggleBulletList().run()}
             >
-              <BulletListIcon size={15} />
+              <BulletListIcon size={16} />
             </ToolButton>
             <ToolButton
               label={t({ message: 'Numbered list', context: 'note block' })}
@@ -289,7 +289,7 @@ function RichFieldToolbar({
               disabled={!ready}
               onClick={() => editor?.chain().focus().toggleOrderedList().run()}
             >
-              <OrderedListIcon size={15} />
+              <OrderedListIcon size={16} />
             </ToolButton>
           </>
         ) : null}
@@ -628,7 +628,7 @@ export default function RichFieldEditor({
           <>
             <Button
               variant="ghost"
-              icon={<PlusIcon size={15} />}
+              icon={<PlusIcon size={16} />}
               disabled={disabled}
               aria-label={menuButton}
               title={menuButton}

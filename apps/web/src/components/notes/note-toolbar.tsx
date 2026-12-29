@@ -152,7 +152,7 @@ export function NoteToolbar({
         disabled={!state?.canUndo}
         onClick={() => editor?.chain().focus().undo().run()}
       >
-        <UndoIcon size={15} />
+        <UndoIcon size={16} />
       </ToolButton>
       <ToolButton
         label={t`Redo`}
@@ -160,7 +160,7 @@ export function NoteToolbar({
         disabled={!state?.canRedo}
         onClick={() => editor?.chain().focus().redo().run()}
       >
-        <RedoIcon size={15} />
+        <RedoIcon size={16} />
       </ToolButton>
 
       <ToolDivider />
@@ -176,7 +176,7 @@ export function NoteToolbar({
           render={
             <Button
               variant="ghost"
-              icon={<CurrentIcon size={15} />}
+              icon={<CurrentIcon size={16} />}
               more={<ChevronDownIcon size={11} />}
               className="w-36 px-1.5 [&>span]:flex-1 [&>span]:text-start"
             />
@@ -212,7 +212,7 @@ export function NoteToolbar({
         disabled={marksOff}
         onClick={() => editor?.chain().focus().toggleBold().run()}
       >
-        <BoldIcon size={15} />
+        <BoldIcon size={16} />
       </ToolButton>
       <ToolButton
         label={t({ message: 'Italic', context: 'note toolbar' })}
@@ -221,7 +221,7 @@ export function NoteToolbar({
         disabled={marksOff}
         onClick={() => editor?.chain().focus().toggleItalic().run()}
       >
-        <ItalicIcon size={15} />
+        <ItalicIcon size={16} />
       </ToolButton>
       <ToolButton
         label={t`Strikethrough`}
@@ -230,7 +230,7 @@ export function NoteToolbar({
         disabled={marksOff}
         onClick={() => editor?.chain().focus().toggleStrike().run()}
       >
-        <StrikeIcon size={15} />
+        <StrikeIcon size={16} />
       </ToolButton>
       <ToolButton
         label={t({ message: 'Highlight', context: 'note toolbar' })}
@@ -239,7 +239,7 @@ export function NoteToolbar({
         disabled={marksOff}
         onClick={() => editor?.chain().focus().toggleHighlight().run()}
       >
-        <HighlightIcon size={15} />
+        <HighlightIcon size={16} />
       </ToolButton>
       <ToolButton
         label={t`Inline code`}
@@ -248,7 +248,7 @@ export function NoteToolbar({
         disabled={marksOff}
         onClick={() => editor?.chain().focus().toggleCode().run()}
       >
-        <CodeIcon size={15} />
+        <CodeIcon size={16} />
       </ToolButton>
       <ToolButton
         label={t({ message: 'Link', context: 'note toolbar' })}
@@ -256,7 +256,7 @@ export function NoteToolbar({
         disabled={marksOff}
         onClick={onEditLink}
       >
-        <LinkIcon size={15} />
+        <LinkIcon size={16} />
       </ToolButton>
 
       <ToolDivider />
@@ -267,7 +267,7 @@ export function NoteToolbar({
         disabled={marksOff}
         onClick={() => editor && insertInlineMath(editor)}
       >
-        <InlineMathIcon size={15} />
+        <InlineMathIcon size={16} />
       </ToolButton>
       <ToolButton
         label={t({ message: 'Equation', context: 'note toolbar' })}
@@ -279,7 +279,7 @@ export function NoteToolbar({
         disabled={!ready}
         onClick={() => editor && insertBlockMath(editor)}
       >
-        <SigmaIcon size={15} />
+        <SigmaIcon size={16} />
       </ToolButton>
       <ToolButton
         label={t`Cite a page`}
@@ -287,21 +287,21 @@ export function NoteToolbar({
         disabled={!ready}
         onClick={ctx.openCitation}
       >
-        <CitePageIcon size={15} />
+        <CitePageIcon size={16} />
       </ToolButton>
       <ToolButton
         label={t({ message: 'Image', context: 'note toolbar' })}
         disabled={!ready || uploading}
         onClick={ctx.pickImage}
       >
-        <ImageIcon size={15} />
+        <ImageIcon size={16} />
       </ToolButton>
 
       <MenuRoot>
         <MenuTrigger
           disabled={!ready}
           title={t`Insert block (/)`}
-          render={<Button variant="ghost" icon={<PlusIcon size={14} />} className="ms-0.5" />}
+          render={<Button variant="ghost" icon={<PlusIcon size={16} />} className="ms-0.5" />}
         >
           <Trans context="note toolbar">Insert</Trans>
         </MenuTrigger>
@@ -339,37 +339,37 @@ export function NoteToolbar({
             label={t`Add row below`}
             onClick={() => editor?.chain().focus().addRowAfter().run()}
           >
-            <RowAddIcon size={15} />
+            <RowAddIcon size={16} />
           </ToolButton>
           <ToolButton
             label={t`Add column after`}
             onClick={() => editor?.chain().focus().addColumnAfter().run()}
           >
-            <ColumnAddIcon size={15} />
+            <ColumnAddIcon size={16} />
           </ToolButton>
           <ToolButton
             label={t`Delete row`}
             onClick={() => editor?.chain().focus().deleteRow().run()}
           >
-            <RowRemoveIcon size={15} />
+            <RowRemoveIcon size={16} />
           </ToolButton>
           <ToolButton
             label={t`Delete column`}
             onClick={() => editor?.chain().focus().deleteColumn().run()}
           >
-            <ColumnRemoveIcon size={15} />
+            <ColumnRemoveIcon size={16} />
           </ToolButton>
           <ToolButton
             label={t`Toggle header row`}
             onClick={() => editor?.chain().focus().toggleHeaderRow().run()}
           >
-            <TableHeaderIcon size={15} />
+            <TableHeaderIcon size={16} />
           </ToolButton>
           <ToolButton
             label={t`Delete table`}
             onClick={() => editor?.chain().focus().deleteTable().run()}
           >
-            <TrashIcon size={14} />
+            <TrashIcon size={16} />
           </ToolButton>
         </>
       ) : null}

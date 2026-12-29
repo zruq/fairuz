@@ -96,7 +96,7 @@ export function SideRowWithMenu({
         <MenuRoot>
           <MenuTrigger
             aria-label={menuLabel}
-            render={<Button variant="ghost" icon={<MoreIcon size={14} />} />}
+            render={<Button variant="ghost" icon={<MoreIcon size={16} />} />}
           />
           <MenuPopup align="start" finalFocus={finalFocus}>
             {items}

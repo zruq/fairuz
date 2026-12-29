@@ -33,7 +33,7 @@ export function OnboardingLinks() {
           </MenuRadioGroup>
         </MenuPopup>
       </MenuRoot>
-      <Button icon={<SettingsIcon size={14} />} variant="ghost" onClick={() => openSettings()}>
+      <Button icon={<SettingsIcon size={16} />} variant="ghost" onClick={() => openSettings()}>
         <Trans>Settings</Trans>
       </Button>
     </>

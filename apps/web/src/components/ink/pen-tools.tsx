@@ -131,7 +131,7 @@ export function PenTools({
         aria-pressed={!isPen}
         onClick={() => pen.setTool(isPen ? 'eraser' : 'pen')}
       >
-        <EraserIcon size={15} />
+        <EraserIcon size={16} />
       </ToolButton>
       {isTight ? null : <Line />}
       <ToolButton
@@ -143,7 +143,7 @@ export function PenTools({
         disabled={!pen.undo}
         onClick={() => pen.undo?.()}
       >
-        <UndoIcon size={15} />
+        <UndoIcon size={16} />
       </ToolButton>
       {isTight ? null : (
         <ToolButton
@@ -155,13 +155,13 @@ export function PenTools({
           disabled={!pen.redo}
           onClick={() => pen.redo?.()}
         >
-          <RedoIcon size={15} />
+          <RedoIcon size={16} />
         </ToolButton>
       )}
       <MenuRoot>
         <MenuTrigger
           aria-label={moreLabel}
-          render={<Button variant="ghost" icon={<MoreIcon size={15} />} />}
+          render={<Button variant="ghost" icon={<MoreIcon size={16} />} />}
         />
         <MenuPopup align="end">
           {isTight ? (

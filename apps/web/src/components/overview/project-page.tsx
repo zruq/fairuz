@@ -410,7 +410,7 @@ function NothingToRead({ isAlone }: { isAlone: boolean }) {
         <Button variant="primary" icon={<PlusIcon size={13} />} onClick={() => openAddFiles()}>
           <Trans>Add files</Trans>
         </Button>
-        <Button icon={<ChatIcon size={14} />} onClick={newChat}>
+        <Button icon={<ChatIcon size={16} />} onClick={newChat}>
           <Trans>New chat</Trans>
         </Button>
       </div>

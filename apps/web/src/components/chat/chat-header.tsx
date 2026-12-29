@@ -89,7 +89,7 @@ function ChatMenu({
         <MenuTrigger
           aria-label={t`Chat options`}
           title={t`Chat options`}
-          render={<Button variant="ghost" icon={<MoreIcon size={15} />} />}
+          render={<Button variant="ghost" icon={<MoreIcon size={16} />} />}
         />
         <MenuPopup finalFocus={() => nameInput.current ?? true}>
           {children}
@@ -239,7 +239,7 @@ export function ChatHeader({
       <ShowWorkGuide threadId={threadId} />
       <Button
         variant="ghost"
-        icon={<ExpandIcon size={15} />}
+        icon={<ExpandIcon size={16} />}
         disabled={!projectId}
         onClick={() => tabActions.open(chat, { keep: true })}
         aria-label={t`Open chat in a tab`}
@@ -250,7 +250,7 @@ export function ChatHeader({
       />
       <Button
         variant="ghost"
-        icon={<ComposeIcon size={15} />}
+        icon={<ComposeIcon size={16} />}
         disabled={!projectId}
         onClick={() => onSelect(undefined)}
         aria-label={t`New chat`}

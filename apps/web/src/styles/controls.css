@@ -170,6 +170,11 @@
   .fairuz-btn svg {
     flex-shrink: 0;
   }
+  /* The font has its capitals above the middle of the line. This lowers them by half a pixel, to
+     stand level with the icon. */
+  .fairuz-btn > span {
+    margin-top: 1px;
+  }
   .fairuz-btn:is([data-variant='primary'], [data-variant='danger']) {
     padding-inline: 13px;
   }
@@ -406,6 +411,8 @@
   }
   .fairuz-row > svg {
     flex-shrink: 0;
+    /* Half a pixel up, to the middle of the capitals. */
+    margin-bottom: 1px;
     color: var(--color-tool);
   }
   .fairuz-row:is(:hover, [data-highlighted], [data-popup-open]) {

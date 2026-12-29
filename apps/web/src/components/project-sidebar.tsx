@@ -60,7 +60,7 @@ export function ProjectSidebar() {
             <MenuTrigger
               aria-label={t({ message: 'New', context: 'create menu' })}
               title={t({ message: 'New', context: 'create menu' })}
-              render={<Button variant="ghost" icon={<PlusIcon size={15} />} />}
+              render={<Button variant="ghost" icon={<PlusIcon size={16} />} />}
             />
           }
         />
@@ -133,7 +133,7 @@ function Lists({ projectId }: { projectId: string }) {
           return (
             <SideRow
               key={page}
-              icon={<Icon size={15} />}
+              icon={<Icon size={16} />}
               name={t(name)}
               meta={isOfOneKind ? inSection(things, page).length || null : null}
               isOn={isOnPage(page)}
@@ -154,7 +154,7 @@ function Lists({ projectId }: { projectId: string }) {
           <SideRow
             key={item.id}
             disabled
-            icon={<ResourceIcon kind={item.kind} size={15} />}
+            icon={<ResourceIcon kind={item.kind} size={16} />}
             name={item.title || (item.kind === 'web' ? shownWebAddress(item.address) : '')}
             meta={
               <>
@@ -169,7 +169,7 @@ function Lists({ projectId }: { projectId: string }) {
         ))}
         {files.length + following.length === 0 ? (
           <SideRow
-            icon={<PlusIcon size={15} />}
+            icon={<PlusIcon size={16} />}
             name={t`Add files…`}
             onOpen={() => openAddFiles()}
           />
@@ -219,7 +219,7 @@ function SettingsRow() {
   const { needsProviderSetup } = useEffectiveProvider();
   return (
     <SideRow
-      icon={<SettingsIcon size={15} />}
+      icon={<SettingsIcon size={16} />}
       name={t`Settings`}
       title={
         needsProviderSetup

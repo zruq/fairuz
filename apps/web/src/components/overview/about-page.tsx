@@ -184,7 +184,7 @@ function Talk({ project, isEmpty }: { project: Project; isEmpty: boolean }) {
       </div>
       <Button
         variant={isEmpty ? 'primary' : 'secondary'}
-        icon={<ChatIcon size={14} />}
+        icon={<ChatIcon size={16} />}
         disabled={newChat.busy}
         focusableWhenDisabled
         onClick={() => void talk()}

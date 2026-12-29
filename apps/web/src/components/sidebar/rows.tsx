@@ -112,7 +112,7 @@ export function FileRow({
   ].filter(Boolean);
   return (
     <SideRowWithMenu
-      icon={<ResourceIcon kind={kind} size={15} />}
+      icon={<ResourceIcon kind={kind} size={16} />}
       name={title}
       title={details.join('\n')}
       meta={file.lastPage ? pageText(id, page) : null}
@@ -171,7 +171,7 @@ export function ChatRow({ thing, isOn }: { thing: ChatThing; isOn: boolean }) {
   const isReading = thing.reading !== null && thing.reading.stage !== 'done';
   return (
     <SideRowWithMenu
-      icon={<ThingIcon thing={thing} size={15} />}
+      icon={<ThingIcon thing={thing} size={16} />}
       name={title}
       title={title}
       meta={
@@ -253,7 +253,7 @@ export function RecentRow({ thing, isOn }: { thing: RecentThing; isOn: boolean }
         : t(workLabel(thing.artifact));
   return (
     <SideRowWithMenu
-      icon={<ThingIcon thing={thing} size={15} />}
+      icon={<ThingIcon thing={thing} size={16} />}
       name={title}
       title={[title, what].join('\n')}
       meta={far ? <span className="truncate">{far}</span> : null}

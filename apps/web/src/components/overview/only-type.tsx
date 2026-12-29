@@ -71,7 +71,7 @@ function TypeMenu({ projectId, page }: { projectId: string; page: 'aids' | 'note
         render={
           <Button
             variant="ghost"
-            icon={<OverviewIcon size={15} />}
+            icon={<OverviewIcon size={16} />}
             more={<ChevronDownIcon size={12} />}
             className={only ? 'is-type' : 'is-type is-idle'}
           />

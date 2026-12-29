@@ -101,7 +101,7 @@ export function PassageActionButton({
   return (
     <Button
       variant="ghost"
-      icon={isDone ? <CheckIcon size={14} /> : <Icon size={14} />}
+      icon={isDone ? <CheckIcon size={16} /> : <Icon size={16} />}
       aria-disabled={isBusy || undefined}
       onClick={() => {
         if (!isBusy) void press();
@@ -202,7 +202,7 @@ function InCard({
         <p className="min-w-0 truncate font-medium text-stone-800">{label}</p>
         <Button
           variant="ghost"
-          icon={<CloseIcon size={14} />}
+          icon={<CloseIcon size={16} />}
           aria-label={t`Close`}
           title={t`Close`}
           onClick={onClose}
