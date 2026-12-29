@@ -73,5 +73,5 @@ export async function loadHome(queryClient: QueryClient): Promise<void> {
   await atMost(Promise.allSettled([projects]));
 }
 
-const atMost = (loading: Promise<unknown>) =>
+export const atMost = (loading: Promise<unknown>) =>
   Promise.race([loading, new Promise((done) => setTimeout(done, MOST_MS))]);

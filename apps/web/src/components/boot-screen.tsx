@@ -48,6 +48,16 @@ function Cover({ children }: { children: ReactNode }) {
   );
 }
 
+/** Most starts are done by then, and a mark that comes and goes at once is a flash. */
+const MARK_AFTER_MS = 1000;
+let firstWaitAt: number | null = null;
+
+/** How much longer the mark waits. One count for all of the start, so that it does not go again. */
+function untilMark(): number {
+  firstWaitAt ??= performance.now();
+  return Math.max(0, firstWaitAt + MARK_AFTER_MS - performance.now());
+}
+
 type NotReady = Exclude<StartupState, { phase: 'ready' }>;
 
 /** Failures that have nothing to do with the files, or that opening the folder can't help with. */
@@ -62,9 +72,28 @@ function BootScreen({ state }: { state: NotReady | null }) {
   useEffect(() => {
     if (isKnown) window.fairuz?.look?.uncover?.();
   }, [isKnown]);
+  if (state === null || state.phase === 'starting') return <OpeningWindow />;
   return (
-    <BareWindow isWorking={state !== null && state.phase !== 'failed'}>
-      {state?.phase === 'failed' ? <Failure error={state.error} /> : <Progress state={state} />}
+    <BareWindow isWorking={state.phase !== 'failed'}>
+      {state.phase === 'failed' ? (
+        <Failure error={state.error} />
+      ) : (
+        <Progress phase={state.phase} />
+      )}
+    </BareWindow>
+  );
+}
+
+/** While Fairuz starts. The mark is only there when that takes long. */
+export function OpeningWindow() {
+  const [delay] = useState(untilMark);
+  return (
+    <BareWindow isWorking markDelay={delay}>
+      <p role="status" className="min-h-5 text-sm">
+        <span className="sr-only">
+          <Trans>Opening Fairuz…</Trans>
+        </span>
+      </p>
     </BareWindow>
   );
 }
@@ -72,33 +101,34 @@ function BootScreen({ state }: { state: NotReady | null }) {
 /** The window without the workbench. */
 export function BareWindow({
   isWorking = false,
+  markDelay = 0,
   children,
 }: {
   isWorking?: boolean;
+  /** In milliseconds. */
+  markDelay?: number;
   children: ReactNode;
 }) {
   return (
     <div className="flex h-screen flex-col bg-stone-100 text-stone-900">
       <div className="app-titlebar h-12 shrink-0" />
       <main className="flex min-h-0 flex-1 flex-col items-center justify-center gap-6 overflow-y-auto px-6 pb-12">
-        <FairuzMark size={48} working={isWorking} />
+        <span className="fairuz-late" style={{ animationDelay: `${markDelay}ms` }}>
+          <FairuzMark size={48} working={isWorking} />
+        </span>
         {children}
       </main>
     </div>
   );
 }
 
-function Progress({ state }: { state: NotReady | null }) {
+function Progress({ phase }: { phase: 'backing_up' | 'migrating' }) {
   return (
     <p role="status" className="min-h-5 text-sm text-stone-600">
-      {state?.phase === 'backing_up' ? (
+      {phase === 'backing_up' ? (
         <Trans>Backing up your data…</Trans>
-      ) : state?.phase === 'migrating' ? (
-        <Trans>Updating your data for this version…</Trans>
       ) : (
-        <span className="sr-only">
-          <Trans>Opening Fairuz…</Trans>
-        </span>
+        <Trans>Updating your data for this version…</Trans>
       )}
     </p>
   );

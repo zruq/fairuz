@@ -81,6 +81,7 @@ export const queryKeys = {
   providers: ['providers'] as const,
   providerSetup: ['providerSetup'] as const,
   spellingLanguages: ['spellingLanguages'] as const,
+  interfaceSize: ['interfaceSize'] as const,
   office: ['office'] as const,
   backup: ['backup'] as const,
   providerModels: (providerId: string | null) => ['providerModels', providerId] as const,

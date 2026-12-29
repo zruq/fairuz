@@ -1,19 +1,21 @@
-import { useQuery } from '@tanstack/react-query';
+import { queryOptions, useQuery } from '@tanstack/react-query';
 import { useEffect } from 'react';
 import { queryKeys } from './query-keys.ts';
 import { useSettingsData, useUpdateSettingsMutation } from './use-workbench-data.ts';
 
-/** The languages that spelling is checked in, and those there are. Null where the system decides. */
-export function useSpelling() {
-  const shell = window.fairuz?.spelling;
-  const { settings } = useSettingsData();
-  const update = useUpdateSettingsMutation();
-  const { data: languages } = useQuery({
+export const spellingLanguagesQueryOptions = () =>
+  queryOptions({
     queryKey: queryKeys.spellingLanguages,
-    queryFn: () => shell!.languages(),
-    enabled: shell !== undefined,
+    queryFn: () => window.fairuz!.spelling!.languages(),
+    enabled: window.fairuz?.spelling !== undefined,
     staleTime: Infinity,
   });
+
+/** The languages that spelling is checked in, and those there are. Null where the system decides. */
+export function useSpelling() {
+  const { settings } = useSettingsData();
+  const update = useUpdateSettingsMutation();
+  const { data: languages } = useQuery(spellingLanguagesQueryOptions());
   if (!languages) return null;
   return {
     offered: languages.offered,

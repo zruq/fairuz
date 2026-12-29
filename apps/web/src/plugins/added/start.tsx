@@ -3,7 +3,7 @@ import { Trans } from '@lingui/react/macro';
 import type { QueryClient } from '@tanstack/react-query';
 import type { PluginCode } from 'fairuz';
 import { type ReactNode, useEffect, useState } from 'react';
-import { BareWindow } from '../../components/boot-screen.tsx';
+import { BareWindow, OpeningWindow } from '../../components/boot-screen.tsx';
 import { ReportButton } from '../../components/report/report-button.tsx';
 import { Button } from '../../components/ui/button.tsx';
 import { dismissCrash } from '../../state/report.ts';
@@ -59,7 +59,7 @@ export function PluginGate({
   }, [isLoading, queryClient]);
 
   if (stage === 'ready') return children;
-  if (stage === 'loading') return null;
+  if (stage === 'loading') return <OpeningWindow />;
   const answer = (withAdded: boolean) => {
     setStage('loading');
     const starting = start(queryClient, withAdded);
