@@ -37,6 +37,8 @@ import { useOurSwitch } from './plugin-switch.tsx';
 import { SaveFailed } from './settings-section.tsx';
 
 interface Ways {
+  /** Where the strip over the page has room for buttons: the shelf has some. */
+  bar: HTMLElement | null;
   onShelf: () => void;
   /** The page of another one, here in Settings. */
   onPlugin: (plugin: PluginRef) => void;
@@ -61,7 +63,7 @@ export function PluginPage({ plugin, ...ways }: Ways & { plugin: PluginRef }) {
       ) : // It is not known yet which there are, or it is gone. That can be for a moment, as when a
       // newer version takes the place of its folder, and then its page is back.
       data ? (
-        <Shelf changes={changes} onOpen={ways.onPlugin} />
+        <Shelf changes={changes} bar={ways.bar} onOpen={ways.onPlugin} />
       ) : null}
       {/* Out here: it is still asked when the plugin is gone, or there again. */}
       {question}

@@ -97,8 +97,19 @@
   max-width: 45%;
   flex-shrink: 0;
 }
+/* What the page under it puts there, among the rest. */
+.frame-end-more {
+  display: contents;
+}
+.frame-end:has(> .frame-end-more > *) {
+  max-width: 62%;
+}
+/* Between those and the way back, as before the last button elsewhere. */
+.frame-end-more:not(:empty) + .fairuz-btn {
+  border-inline-start: 1px solid var(--color-stone-200);
+}
 /* As high as the strip, like the tabs at its other end, and up to the corner of the frame. */
-.frame-end > .fairuz-btn {
+:is(.frame-end, .frame-end-more) > .fairuz-btn {
   --words: var(--color-stone-600);
   width: auto;
   min-width: 40px;
@@ -109,10 +120,10 @@
   padding-inline: 13px;
   font-weight: 400;
 }
-.frame-end > .fairuz-btn:is(:hover, [data-popup-open]) {
+:is(.frame-end, .frame-end-more) > .fairuz-btn:is(:hover, [data-popup-open]) {
   --words: var(--color-stone-950);
 }
-.frame-end > .fairuz-btn:is(:disabled, [data-disabled]) {
+:is(.frame-end, .frame-end-more) > .fairuz-btn:is(:disabled, [data-disabled]) {
   --words: var(--color-off-words);
 }
 /* The page a chat is about. */
@@ -146,6 +157,11 @@
 /* In the half of a small window the tabs need the room more than a menu that narrows nothing now. */
 @container strip (max-width: 440px) {
   .frame-end > .fairuz-btn.is-idle {
+    display: none;
+  }
+}
+@container strip (max-width: 800px) {
+  .frame-end-more > .is-folder > span {
     display: none;
   }
 }

@@ -9,7 +9,7 @@ Fairuz is a desktop app for reading and learning with an AI tutor beside the tex
 
 ## A new one
 
-1. **Ask the person for the folder of plugins,** unless you are in it: in Fairuz, **Settings → Plugins → Open plugins folder** shows it. Each plugin is a folder in there.
+1. **Ask the person for the folder of plugins,** unless you are in it: in Fairuz, **Settings → Plugins → Open folder** shows it. Each plugin is a folder in there.
 2. Make a folder named like the id of the plugin, such as `reading-log`, and begin with [the files below](#a-whole-plugin). Put your id wherever they say `new-plugin`, the same with `_` where they say `new_plugin`, and your name for “New plugin”. An id is in small letters, digits and `-`, begins with a letter, and not with `fairuz-`.
 3. Read the API. It is at <https://raw.githubusercontent.com/zruq/fairuz/main/plugins/fairuz.d.ts> until Fairuz has put its own in the folder.
 4. **Tell the person to turn it on** in **Settings → Plugins**, then to click its name and choose **Allow changes to its files** in the menu `⋯` there. Without that, Fairuz turns the plugin off whenever you save, and asks them again. You can do neither for them. When Fairuz says that the plugin can't be used, ask them for the text on that page: until it is on, `errors.txt` does not look at the code.

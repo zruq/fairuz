@@ -906,11 +906,6 @@ msgstr "Add files"
 msgid "Add files…"
 msgstr "Add files…"
 
-#. Adds a plugin
-#: src/components/settings/plugin-shelf.tsx
-msgid "Add from a file…"
-msgstr "Add from a file…"
-
 #: src/components/add-files/add-files-dialog.tsx
 msgid "Add more…"
 msgstr "Add more…"
@@ -3023,7 +3018,7 @@ msgstr "From {parentName}"
 msgid "From a deleted chat"
 msgstr "From a deleted chat"
 
-#. Under “Add a plugin”
+#. Tip of the button “Add a plugin”
 #: src/components/settings/plugin-shelf.tsx
 msgid "From a file you were sent, or made yourself."
 msgstr "From a file you were sent, or made yourself."
@@ -4699,6 +4694,7 @@ msgid "Open file"
 msgstr "Open file"
 
 #: src/components/settings/plugin-page.tsx
+#: src/components/settings/plugin-shelf.tsx
 msgid "Open folder"
 msgstr "Open folder"
 
@@ -4738,10 +4734,6 @@ msgstr "Open note"
 msgctxt "preview of an attachment"
 msgid "Open page {page}"
 msgstr "Open page {page}"
-
-#: src/components/settings/plugin-shelf.tsx
-msgid "Open plugins folder"
-msgstr "Open plugins folder"
 
 #: src/components/onboarding/setup-step.tsx
 msgid "Open project"

@@ -5,13 +5,14 @@ import {
   serverMessage,
   SkillDefinitionSchema,
 } from '@fairuz/contracts';
+import { type ReactNode, useState } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vite-plus/test';
 import type { FairuzRpcClient } from '../../lib/rpc-client.ts';
 import { RpcError } from '../../lib/server-messages.ts';
 import type { Plugin } from '../../plugins/plugin.ts';
 import { replacePlugins } from '../../plugins/plugins.ts';
 import { notable } from '../../plugins/testing/deck.tsx';
-import { setUpWindow, settle, show } from '../../plugins/testing/window.tsx';
+import { layNothingOut, setUpWindow, settle, show } from '../../plugins/testing/window.tsx';
 import { queryKeys } from '../../state/query-keys.ts';
 import { useUpdateState } from '../../state/update-state.ts';
 import { useChosen } from './plugin-changes.tsx';
@@ -91,6 +92,16 @@ const nameplate = (version: string, author: string) => ({
 
 /** Where Settings was asked to go from here. */
 const went: string[] = [];
+/** What the strip over the page has, which the shelf puts its buttons into. */
+function UnderBar({ children }: { children: (bar: HTMLElement | null) => ReactNode }) {
+  const [bar, setBar] = useState<HTMLElement | null>(null);
+  return (
+    <>
+      <div ref={setBar} data-bar />
+      {children(bar)}
+    </>
+  );
+}
 /** On the shelf, or on the page of one. */
 async function open(
   plugins: AddedPlugin[],
@@ -114,17 +125,25 @@ async function open(
       void calls.push([name, ...input]);
   const t = await show(
     [],
-    pageOf ? (
-      <PluginPage
-        plugin={{ id: pageOf, isAdded }}
-        onShelf={() => went.push('shelf')}
-        onPlugin={({ id }) => went.push(id)}
-        onUpdates={() => went.push('updates')}
-        onOpen={(id) => went.push(`the page of ${id}`)}
-      />
-    ) : (
-      <PluginShelf onOpen={(one) => went.push(one.isAdded ? `${one.id}, added` : one.id)} />
-    ),
+    <UnderBar>
+      {(bar) =>
+        pageOf ? (
+          <PluginPage
+            plugin={{ id: pageOf, isAdded }}
+            bar={bar}
+            onShelf={() => went.push('shelf')}
+            onPlugin={({ id }) => went.push(id)}
+            onUpdates={() => went.push('updates')}
+            onOpen={(id) => went.push(`the page of ${id}`)}
+          />
+        ) : (
+          <PluginShelf
+            bar={bar}
+            onOpen={(one) => went.push(one.isAdded ? `${one.id}, added` : one.id)}
+          />
+        )
+      }
+    </UnderBar>,
     {},
     {
       listPlugins: async () => ({ plugins, isPaused, oursWithItems }),
@@ -414,11 +433,19 @@ describe('the plugins from outside, in Settings', () => {
     expect(document.querySelector('[role="menuitemcheckbox"]')).toBeNull();
   });
 
+  it('has the button to add one in the strip, and on the page of one there is none', async () => {
+    const names = (t: { host: Element }) =>
+      [...t.host.querySelectorAll('[data-bar] button')].map((one) => one.textContent);
+    vi.stubGlobal('fairuz', { openFolder: vi.fn() });
+    expect(names(await open([]))).toEqual(['Open folder', 'Add a plugin']);
+    expect(names(await open([added()], { pageOf: 'flashcards' }))).toEqual([]);
+  });
+
   it('opens the folder that plugins go in', async () => {
     const openFolder = vi.fn();
     vi.stubGlobal('fairuz', { openFolder });
     const t = await open([]);
-    await t.press('Open plugins folder');
+    await t.press('Open folder');
     expect(openFolder).toHaveBeenCalledWith('plugins');
   });
 
@@ -486,7 +513,9 @@ describe('the plugins from outside, in Settings', () => {
     expect(restarts).toEqual([{ without: 'flashcards' }]);
   });
 
-  it('says what is wrong with a file', async () => {
+  it('says what is wrong with a file, where they see it', async () => {
+    layNothingOut();
+    const scrolledTo = vi.spyOn(Element.prototype, 'scrollIntoView');
     const problem = serverMessage('plugin_unusable', {}, 'No.', 'There is no plugin.json in it.');
     const t = await open([], {
       openPluginFile: async () => {
@@ -496,6 +525,7 @@ describe('the plugins from outside, in Settings', () => {
     await t.pick();
     expect(t.host.textContent).toContain('This plugin can’t be used.');
     expect(t.host.textContent).toContain('There is no plugin.json in it.');
+    expect(scrolledTo).toHaveBeenCalledOnce();
   });
 
   it('has them all off for this time, and a way back', async () => {
@@ -777,7 +807,7 @@ describe('a plugin in Settings', () => {
 
   it('is the shelf where there is none like it any more', async () => {
     const t = await open([], { pageOf: 'gone' });
-    expect(t.button('Add from a file…')).toBeDefined();
+    expect(t.button('Add a plugin')).toBeDefined();
     await t.press('Stars');
     expect(went).toEqual(['stars']);
   });
@@ -829,7 +859,7 @@ it('is where it was after the window started again', async () => {
   HTMLElement.prototype.scrollBy = ((_: number, by: number) => void scrolled.push(by)) as never;
   const settings = (
     <div data-scrolls>
-      <PluginShelf onOpen={() => undefined} />
+      <PluginShelf bar={null} onOpen={() => undefined} />
     </div>
   );
   const calls = { listPlugins, turnOffPlugin: async () => undefined };
@@ -881,7 +911,7 @@ it.each(['wheel', 'pointerdown', 'keydown'])(
     const settings = (
       <div data-scrolls>
         <div>
-          <PluginShelf onOpen={() => undefined} />
+          <PluginShelf bar={null} onOpen={() => undefined} />
         </div>
       </div>
     );

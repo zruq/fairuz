@@ -2,7 +2,7 @@ import type { MessageDescriptor } from '@lingui/core';
 import { msg } from '@lingui/core/macro';
 import { Trans, useLingui } from '@lingui/react/macro';
 import { useNavigate, useSearch } from '@tanstack/react-router';
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useShownLocation } from '../../lib/shown-location.ts';
 import {
   pluginInSettings,
@@ -48,6 +48,7 @@ export function SettingsPage() {
   const { page, plugin } = readSettingsPlace(hash);
   const place = plugin ? pluginInSettings(plugin) : page;
   const pane = useKeyboardPlace(place);
+  const [bar, setBar] = useState<HTMLElement | null>(null);
   // Where they came from stays the same: closing Settings leads back there.
   const go = (next: SettingsPlace) =>
     navigate({ ...settingsAt(next), search: (prev) => prev, state: (prev) => prev });
@@ -63,6 +64,8 @@ export function SettingsPage() {
         current={page}
         onPage={(id) => void go(id)}
       >
+        {/* Before the way back, which is in the same place on every page. */}
+        <span ref={setBar} className="frame-end-more" />
         <BackButton />
       </PageStrip>
       <div
@@ -76,13 +79,14 @@ export function SettingsPage() {
           {plugin ? (
             <PluginPage
               plugin={plugin}
+              bar={bar}
               onShelf={() => void go('plugins')}
               onPlugin={openPlugin}
               onUpdates={() => void go('updates')}
               onOpen={(id) => void navigate({ ...pluginPage(id), search: (prev) => prev })}
             />
           ) : page === 'plugins' ? (
-            <PluginShelf onOpen={openPlugin} />
+            <PluginShelf bar={bar} onOpen={openPlugin} />
           ) : page === 'ai' ? (
             <AiSettings />
           ) : page === 'shortcuts' ? (
@@ -98,7 +102,8 @@ export function SettingsPage() {
 
 /**
  * What had the keyboard goes with a page. So it is at the first title of the next one, or on the way
- * back from a plugin at its card, which is in sight again with that. The tabs stay, and keep it.
+ * back from a plugin at its card, which is in sight again with that. Where cards have no title over
+ * them, it is at the first one. The tabs stay, and keep it.
  */
 function useKeyboardPlace(place: SettingsPlace) {
   const pane = useRef<HTMLDivElement>(null);
@@ -109,7 +114,7 @@ function useKeyboardPlace(place: SettingsPlace) {
     if (from === place || document.activeElement !== document.body) return;
     const cards = [...(pane.current?.querySelectorAll<HTMLElement>('[data-plugin]') ?? [])];
     const card = cards.find((one) => one.dataset.plugin === from);
-    (card ?? pane.current?.querySelector<HTMLElement>('h2[tabindex]'))?.focus();
+    (card ?? pane.current?.querySelector<HTMLElement>('h2[tabindex], h2 > button'))?.focus();
   }, [place]);
   return pane;
 }

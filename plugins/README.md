@@ -4,7 +4,7 @@ A plugin adds something to Fairuz: a button on a selected passage, a page, somet
 
 ## With a coding agent
 
-1. In Fairuz, open **Settings → Plugins → Open plugins folder**.
+1. In Fairuz, open **Settings → Plugins → Open folder**.
 2. Start your agent in that folder and tell it what you want:
 
    ```text
@@ -32,4 +32,4 @@ A plugin that is on can read, change and delete everything you have in Fairuz, a
 
 ## Give it to others
 
-Give it a line that says what it adds, and a picture: `about` and `picture` in `plugin.json`. Then click its name in **Settings → Plugins** and choose **Save as a file** in the menu `⋯`. They add that file with **Settings → Plugins → Add from a file…**.
+Give it a line that says what it adds, and a picture: `about` and `picture` in `plugin.json`. Then click its name in **Settings → Plugins** and choose **Save as a file** in the menu `⋯`. They add that file with **Settings → Plugins → Add a plugin**.

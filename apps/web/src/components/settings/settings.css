@@ -199,11 +199,6 @@
   line-height: 18px;
   text-wrap: pretty;
 }
-.ov-card.set-plugin-add {
-  align-items: flex-start;
-  align-self: start;
-  padding: 18px 20px 20px;
-}
 
 /* As high as its picture is, so that nothing of that is cut off. */
 .ov-card.set-plugin-page {

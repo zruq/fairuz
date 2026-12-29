@@ -1,6 +1,7 @@
 import type { AddedPlugin } from '@fairuz/contracts';
 import { Trans, useLingui } from '@lingui/react/macro';
-import { type ReactNode, useRef } from 'react';
+import { type ReactNode, useEffect, useRef } from 'react';
+import { createPortal } from 'react-dom';
 import { describeServerMessage } from '../../lib/server-messages.ts';
 import { pluginInSettings, type PluginRef } from '../../lib/workbench-search.ts';
 import { usePlaceInSettings } from '../../plugins/added/place-in-settings.ts';
@@ -8,21 +9,28 @@ import { WhyItIsOff } from '../../plugins/added/turned-off.tsx';
 import type { Plugin } from '../../plugins/plugin.ts';
 import { ourPlugins } from '../../plugins/plugins.ts';
 import { Button } from '../ui/button.tsx';
+import { FolderIcon, PlusIcon } from '../ui/icons.tsx';
 import { isAddedOn, isNewToThem, type PluginChanges, usePluginChanges } from './plugin-changes.tsx';
 import { Problem, useSavedBy } from './plugin-dialogs.tsx';
 import { faceOf, type PluginFace, PluginPicture, useFaceOfOurs } from './plugin-face.tsx';
 import { useOurSwitch } from './plugin-switch.tsx';
 import { SaveFailed, SettingsCard } from './settings-section.tsx';
 
+interface ShelfProps {
+  /** Where the strip over the page has room for buttons. */
+  bar: HTMLElement | null;
+  onOpen: (plugin: PluginRef) => void;
+}
+
 /** All plugins there are: ours, then those from outside. Each leads to a page of its own. */
-export function PluginShelf({ onOpen }: { onOpen: (plugin: PluginRef) => void }) {
+export function PluginShelf(props: ShelfProps) {
   const changes = usePluginChanges({
     place: { keep: () => place.keep(), forget: () => place.forget() },
   });
   const place = usePlaceInSettings(changes.data !== undefined);
   return (
     <div ref={place.ref}>
-      <Shelf changes={changes} onOpen={onOpen} />
+      <Shelf changes={changes} {...props} />
       {changes.question}
     </div>
   );
@@ -31,19 +39,16 @@ export function PluginShelf({ onOpen }: { onOpen: (plugin: PluginRef) => void })
 /** What is asked is beside it, for whoever has it: it can go on without the shelf. */
 export function Shelf({
   changes: { data, switchOf, remove, addFile, notices },
+  bar,
   onOpen,
-}: {
-  changes: PluginChanges;
-  onOpen: (plugin: PluginRef) => void;
-}) {
-  const { t } = useLingui();
-  const picker = useRef<HTMLInputElement>(null);
+}: ShelfProps & { changes: PluginChanges }) {
   const added = data?.plugins.filter(({ isThere }) => isThere) ?? [];
   const gone = data?.plugins.filter(({ isThere }) => !isThere) ?? [];
-  const openFolder = window.fairuz?.openFolder;
   return (
     <>
+      {bar ? createPortal(<AddOne addFile={addFile} />, bar) : null}
       {notices}
+      <NotAdded error={addFile.error} />
 
       <ul className="ov-cards">
         {ourPlugins().map((plugin) => (
@@ -52,48 +57,73 @@ export function Shelf({
         {added.map((plugin) => (
           <Added key={plugin.id} plugin={plugin} control={switchOf(plugin)} onOpen={onOpen} />
         ))}
-        <li className="ov-card set-plugin-add">
-          <h2 tabIndex={-1} className="rounded-sm">
-            <Trans>Add a plugin</Trans>
-          </h2>
-          <p className="set-plugin-about mt-1">
-            <Trans comment="Under “Add a plugin”">
-              From a file you were sent, or made yourself.
-            </Trans>
-          </p>
-          <div className="mt-4 -ms-0.5 flex flex-wrap gap-1.5">
-            <Button
-              busy={addFile.isPending}
-              disabled={addFile.isPending}
-              onClick={() => picker.current?.click()}
-            >
-              <Trans comment="Adds a plugin">Add from a file…</Trans>
-            </Button>
-            {openFolder ? (
-              <Button variant="ghost" onClick={() => void openFolder('plugins')}>
-                <Trans>Open plugins folder</Trans>
-              </Button>
-            ) : null}
-            <input
-              ref={picker}
-              type="file"
-              accept=".zip"
-              hidden
-              aria-label={t`Plugin file`}
-              onChange={(event) => {
-                const file = event.target.files?.[0];
-                event.target.value = '';
-                if (file) addFile.mutate(file);
-              }}
-            />
-          </div>
-          <Problem error={addFile.error} />
-        </li>
       </ul>
 
       {gone.length > 0 ? <LeftBehind plugins={gone} onDelete={remove} /> : null}
     </>
   );
+}
+
+/** In the strip, so that nobody with many plugins has to scroll to it. */
+function AddOne({ addFile }: Pick<PluginChanges, 'addFile'>) {
+  const { t } = useLingui();
+  const picker = useRef<HTMLInputElement>(null);
+  const openFolder = window.fairuz?.openFolder;
+  const folder = t`Open folder`;
+  return (
+    <>
+      {openFolder ? (
+        <Button
+          variant="ghost"
+          icon={<FolderIcon size={14} />}
+          className="is-folder"
+          aria-label={folder}
+          title={folder}
+          onClick={() => void openFolder('plugins')}
+        >
+          {folder}
+        </Button>
+      ) : null}
+      <Button
+        variant="ghost"
+        icon={<PlusIcon size={14} />}
+        title={t({
+          message: 'From a file you were sent, or made yourself.',
+          comment: 'Tip of the button “Add a plugin”',
+        })}
+        busy={addFile.isPending}
+        disabled={addFile.isPending}
+        onClick={() => picker.current?.click()}
+      >
+        <Trans>Add a plugin</Trans>
+      </Button>
+      <input
+        ref={picker}
+        type="file"
+        accept=".zip"
+        hidden
+        aria-label={t`Plugin file`}
+        onChange={(event) => {
+          const file = event.target.files?.[0];
+          event.target.value = '';
+          if (file) addFile.mutate(file);
+        }}
+      />
+    </>
+  );
+}
+
+/** What was wrong with a file. The button is always there, so they can be far down the list. */
+function NotAdded({ error }: { error: Error | null }) {
+  const place = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (error) place.current?.scrollIntoView({ block: 'nearest' });
+  }, [error]);
+  return error ? (
+    <div ref={place} className="mb-5 scroll-mt-5">
+      <Problem error={error} />
+    </div>
+  ) : null;
 }
 
 function Ours({ plugin, onOpen }: { plugin: Plugin; onOpen: (plugin: PluginRef) => void }) {
