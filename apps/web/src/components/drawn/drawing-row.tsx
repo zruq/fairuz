@@ -1,6 +1,7 @@
 import { Trans, useLingui } from '@lingui/react/macro';
 import { ph } from '@lingui/core/macro';
 import { type TutorDrawing, wordsOfDrawing } from '@fairuz/contracts';
+import { directionOfText } from '../../lib/text-direction.ts';
 import { useTutorDrawingUrlBuilder } from '../../state/use-workbench-data.ts';
 import { NuqtaIcon } from '../ui/icons.tsx';
 
@@ -23,6 +24,7 @@ export function TutorDrawingRow({
     <div className="group flex items-start gap-2.5 px-3 py-2 hover:bg-stone-50">
       <button
         type="button"
+        dir={directionOfText(words)}
         onClick={onOpen}
         className="flex min-w-0 flex-1 cursor-pointer items-stretch gap-2.5 rounded-xs text-start"
       >

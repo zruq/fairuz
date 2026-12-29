@@ -12,6 +12,7 @@ import {
   useState,
 } from 'react';
 import { usePageNames } from '../../lib/page-names.ts';
+import { directionOfText } from '../../lib/text-direction.ts';
 import {
   READER_PANEL_MAX_WIDTH,
   READER_PANEL_MIN_WIDTH,
@@ -133,6 +134,7 @@ export function Outline<Entry extends TocEntry>({
   return (
     <ul
       ref={list as RefObject<HTMLUListElement | null>}
+      dir={directionOfText(entries.map(({ title }) => title).join(' '))}
       className="min-h-0 flex-1 overflow-y-auto px-1.5 pb-3"
     >
       {entries.map((entry, i) => (

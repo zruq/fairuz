@@ -11,6 +11,7 @@ import type { ReactNode } from 'react';
 import { summarizeArtifact } from '../../lib/artifact-summary.ts';
 import { noteDisplayTitle } from '../../lib/default-titles.ts';
 import { MENTION_KIND_LABELS, workLabel } from '../../lib/labels.ts';
+import { directionOfText } from '../../lib/text-direction.ts';
 import { isPluginTool, stepTarget } from '../../lib/tool-labels.ts';
 import { itemKind } from '../../plugins/plugins.ts';
 import { useQuizRunData } from '../../state/use-workbench-data.ts';
@@ -164,6 +165,7 @@ function Row({
   return (
     <button
       type="button"
+      dir={directionOfText(title)}
       onClick={onOpen}
       className="reply-row group/item cursor-pointer text-start hover:bg-tint focus-visible:-outline-offset-2"
     >
@@ -171,7 +173,6 @@ function Row({
       <span className="chat-reply-line absolute start-1.5 top-1.5 flex h-5 w-4 items-center justify-center text-indigo-600">
         {icon}
       </span>
-      {/* In another script than the interface, it still starts beside its icon. */}
       <span className="block font-semibold text-pretty text-stone-950">
         <bdi>{title}</bdi>
       </span>
@@ -182,7 +183,7 @@ function Row({
         <span className="font-medium text-indigo-700 underline decoration-indigo-300 underline-offset-[3px] group-hover/item:decoration-indigo-600">
           {action}
         </span>
-        <span className="text-stone-500 tabular-nums">{fact}</span>
+        <bdi className="text-stone-500 tabular-nums">{fact}</bdi>
         {end}
       </span>
     </button>

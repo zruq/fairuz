@@ -1,6 +1,7 @@
 import { useLingui } from '@lingui/react/macro';
 import { useState } from 'react';
 import { MENTION_KIND_LABELS, workLabel } from '../../lib/labels.ts';
+import { directionOfText } from '../../lib/text-direction.ts';
 import { ItemLook } from '../../plugins/items/item-look.tsx';
 import { useDrawingImageUrlBuilder } from '../../state/use-workbench-data.ts';
 import { MathLabel } from '../chat/tokens/math-label.tsx';
@@ -21,7 +22,12 @@ export function Tile({ thing, onOpen }: { thing: Thing; onOpen: (thing: Thing) =
         : MENTION_KIND_LABELS.note;
   const hasStanding = thing.kind !== 'note' && !(thing.kind === 'item' && !thing.standing);
   return (
-    <button type="button" className="ov-tile" onClick={() => onOpen(thing)}>
+    <button
+      type="button"
+      dir={directionOfText(thing.title)}
+      className="ov-tile"
+      onClick={() => onOpen(thing)}
+    >
       <TileLook thing={thing} />
       <bdi className="ov-tile-title">{thing.title}</bdi>
       <span className="ov-meta">
@@ -29,8 +35,16 @@ export function Tile({ thing, onOpen }: { thing: Thing; onOpen: (thing: Thing) =
           <ThingIcon thing={thing} size={13} />
           {t(type)}
         </span>
-        {hasStanding ? <span>{standing(thing)}</span> : null}
-        {thing.kind === 'quiz' ? null : <span>{when(thing.at)}</span>}
+        {hasStanding ? (
+          <span>
+            <bdi>{standing(thing)}</bdi>
+          </span>
+        ) : null}
+        {thing.kind === 'quiz' ? null : (
+          <span>
+            <bdi>{when(thing.at)}</bdi>
+          </span>
+        )}
       </span>
     </button>
   );

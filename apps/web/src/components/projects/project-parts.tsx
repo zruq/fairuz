@@ -108,10 +108,12 @@ export function Standings({ row: { project, standings } }: { row: ProjectRow }) 
       ))}
       {more > 0 ? (
         <p className="projects-standing">
-          {t({
-            message: plural(more, { one: '# more', other: '# more' }),
-            comment: 'After a few things that are listed: how many more there are',
-          })}
+          <bdi>
+            {t({
+              message: plural(more, { one: '# more', other: '# more' }),
+              comment: 'After a few things that are listed: how many more there are',
+            })}
+          </bdi>
         </p>
       ) : null}
     </>

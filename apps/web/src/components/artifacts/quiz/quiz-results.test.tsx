@@ -177,3 +177,19 @@ it('opens and closes the explanation of a right answer with the same button', ()
   act(() => why.click());
   expect(shown.textContent).not.toContain('Because of it.');
 });
+
+it('has the choices on the side of their question, also in another language', () => {
+  const choices = [
+    { id: 'a', text: 'Increased venous return', right: true },
+    { id: 'b', text: 'Increased afterload' },
+  ];
+  const sideOf = (prompt: string) => {
+    const shown = card({ kind: 'mcq', prompt, choices }, { isCorrect: true });
+    const side = shown.querySelector('ul')!.dir;
+    close();
+    return side;
+  };
+  expect(sideOf('ما الذي يزيده؟')).toBe('rtl');
+  // Nothing but a formula: then it is that of the choices.
+  expect(sideOf('$x^2 = 4$')).toBe('ltr');
+});

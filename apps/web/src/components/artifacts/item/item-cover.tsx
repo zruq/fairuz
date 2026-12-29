@@ -1,4 +1,5 @@
 import { type ReactNode, type Ref, useLayoutEffect, useRef } from 'react';
+import { directionOfText } from '../../../lib/text-direction.ts';
 import { MathLabel } from '../../chat/tokens/math-label.tsx';
 import './item.css';
 
@@ -17,7 +18,6 @@ export function ItemCover({
   tools,
   isAlone = false,
   label,
-  dir,
 }: {
   ref?: Ref<HTMLElement>;
   title: string;
@@ -35,7 +35,6 @@ export function ItemCover({
   isAlone?: boolean;
   /** Says what it is, when it takes the focus. */
   label?: string;
-  dir?: 'ltr' | 'rtl';
 }) {
   const bar = useRef<HTMLDivElement>(null);
   const hasTools = Boolean(tools);
@@ -57,13 +56,12 @@ export function ItemCover({
     <>
       <header
         ref={ref}
-        dir={dir}
         role={label ? 'region' : undefined}
         aria-label={label}
         data-alone={(isAlone && !tools) || undefined}
         className="fairuz-on-ink item-cover"
       >
-        <div className="item-cover-words">
+        <div dir={directionOfText(title)} className="item-cover-words">
           {naming ?? (
             <h1 title={hint}>
               <bdi>
@@ -77,12 +75,7 @@ export function ItemCover({
         {menu}
       </header>
       {tools ? (
-        <div
-          ref={bar}
-          dir={dir}
-          data-alone={isAlone || undefined}
-          className="fairuz-on-ink item-tools"
-        >
+        <div ref={bar} data-alone={isAlone || undefined} className="fairuz-on-ink item-tools">
           {tools}
         </div>
       ) : null}

@@ -5,6 +5,7 @@ import { type MouseEvent, useState } from 'react';
 import { useFormatters } from '../../i18n/format.ts';
 import { chaptersOf } from '../../lib/outline.ts';
 import { usePageNames } from '../../lib/page-names.ts';
+import { directionOfFile, directionOfText } from '../../lib/text-direction.ts';
 import { MathLabel } from '../chat/tokens/math-label.tsx';
 import { useDayFormat, useToday } from '../../lib/day-format.ts';
 import { Button } from '../ui/button.tsx';
@@ -185,7 +186,12 @@ export function ChatList({
       <ul className="ov-rows">
         {chats.map((thing) => (
           <li key={thing.key}>
-            <button type="button" className="ov-row" onClick={() => onOpen(thing)}>
+            <button
+              type="button"
+              dir={directionOfText(thing.title)}
+              className="ov-row"
+              onClick={() => onOpen(thing)}
+            >
               <span>
                 <span className="ov-row-head">
                   <bdi>{thing.title}</bdi>
@@ -200,7 +206,9 @@ export function ChatList({
                     <Trans>Whole project</Trans>
                   )}
                 </bdi>
-                <span>{shortFact(thing)}</span>
+                <span>
+                  <bdi>{shortFact(thing)}</bdi>
+                </span>
               </span>
             </button>
           </li>
@@ -230,18 +238,21 @@ export function Notebook({
       .toSorted((a, b) => (a.page ?? 0) - (b.page ?? 0) || topOf(a) - topOf(b));
     const highlights = own.length;
     if (highlights === 0) return null;
+    const dir = directionOfFile(file, own.map(({ title }) => title).join(' '));
     const chapters = chaptersOf(file.toc, file.pageCount).flatMap((chapter) => {
       const marks = own.filter(({ page }) => page && page >= chapter.from && page <= chapter.to);
       return marks.length > 0 ? [{ ...chapter, marks }] : [];
     });
     return (
-      <section key={file.id} className="ov-card ov-book">
+      <section key={file.id} dir={dir} className="ov-card ov-book">
         <header>
           <FileCover file={file} />
           <h2>
             <bdi>{file.title}</bdi>
             <span className="ov-meta">
-              {t({ message: plural(highlights, { one: '# highlight', other: '# highlights' }) })}
+              <bdi>
+                {t({ message: plural(highlights, { one: '# highlight', other: '# highlights' }) })}
+              </bdi>
             </span>
           </h2>
         </header>
@@ -295,7 +306,11 @@ function Marked({ things, sentence, page, onOpen }: Entry & { page: string; onOp
   const body = (
     <>
       {words ? (
-        <span dir="auto" className="ov-passage is-sentence" data-whole>
+        <span
+          dir={sentence ? directionOfText(sentence.text) : undefined}
+          className="ov-passage is-sentence"
+          data-whole
+        >
           {words}
         </span>
       ) : (
@@ -304,7 +319,7 @@ function Marked({ things, sentence, page, onOpen }: Entry & { page: string; onOp
       <span className="ov-meta">{page}</span>
       {things.map(({ key, note }) =>
         note ? (
-          <span key={key} data-to={key} className="ov-margin">
+          <span key={key} dir={directionOfText(note)} data-to={key} className="ov-margin">
             <NoteText text={note} />
           </span>
         ) : null,
@@ -376,7 +391,12 @@ export function MistakeList({
           <ul>
             {things.map((thing) => (
               <li key={thing.key}>
-                <button type="button" className="ov-row" onClick={() => onOpen(thing)}>
+                <button
+                  type="button"
+                  dir={directionOfText([thing.title, thing.said, thing.right].join(' '))}
+                  className="ov-row"
+                  onClick={() => onOpen(thing)}
+                >
                   <span className="ov-row-head">
                     <bdi>{thing.title}</bdi>
                     {thing.fileId && thing.page ? (
@@ -407,7 +427,12 @@ export function MistakeList({
           <ul className="ov-rows">
             {over.map((thing) => (
               <li key={thing.key}>
-                <button type="button" className="ov-row" onClick={() => onOpen(thing)}>
+                <button
+                  type="button"
+                  dir={directionOfText(thing.title)}
+                  className="ov-row"
+                  onClick={() => onOpen(thing)}
+                >
                   <span className="ov-row-head">
                     <bdi>{thing.title}</bdi>
                   </span>

@@ -169,8 +169,8 @@ export function Unplaced() {
             <li key={topic?.id ?? items[0]?.id} className="flex items-start gap-1 px-2.5 py-1.5">
               <div className="min-w-0 flex-1">
                 {topic && items.length > 1 ? (
-                  <h3 className="px-3 pt-1 text-sm font-medium text-stone-950">
-                    <bdi>{topic.title}</bdi>
+                  <h3 dir="auto" className="px-3 pt-1 text-sm font-medium text-stone-950">
+                    {topic.title}
                   </h3>
                 ) : null}
                 <ul>

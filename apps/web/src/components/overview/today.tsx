@@ -1,4 +1,5 @@
 import { Trans, useLingui } from '@lingui/react/macro';
+import { directionOfText } from '../../lib/text-direction.ts';
 import { DayRowInProject } from '../days/day-row.tsx';
 import { DaysContext } from '../days/days-context.ts';
 import { Name, useDeadlineIn } from '../days/parts.tsx';
@@ -117,7 +118,7 @@ function BegunThings({
       ) : null}
       <ul>
         {question ? (
-          <li>
+          <li dir={directionOfText(question.question ?? '')}>
             <span className="ov-begun is-tutor">
               <NuqtaIcon size={16} />
             </span>
@@ -134,14 +135,14 @@ function BegunThings({
           </li>
         ) : null}
         {shown.map((thing) => (
-          <li key={thing.key}>
+          <li key={thing.key} dir={directionOfText(thing.title)}>
             <span className="ov-begun">
               <ThingIcon thing={thing} size={15} />
             </span>
             <button type="button" onClick={() => actions.open(thing)}>
               <Name className="truncate">{thing.title}</Name>
               <small>
-                <span>{thing.kind === 'quiz' ? standing(thing) : shortFact(thing)}</span>
+                <bdi>{thing.kind === 'quiz' ? standing(thing) : shortFact(thing)}</bdi>
               </small>
             </button>
           </li>

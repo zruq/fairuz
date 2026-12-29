@@ -35,6 +35,14 @@
   background: var(--color-white);
 }
 
+/* The tutor stands where its words begin. */
+.study-plan-why:has(p:first-child:dir(rtl)) {
+  direction: rtl;
+}
+.study-plan-why:has(p:first-child:dir(ltr)) {
+  direction: ltr;
+}
+
 /* The steps as nuqtas, the dots a pen leaves. The turquoise one is where the learner is. */
 .study-plan-nuqta {
   flex: none;

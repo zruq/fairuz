@@ -1,6 +1,7 @@
 import { Trans, useLingui } from '@lingui/react/macro';
 import { type ReactNode, useMemo } from 'react';
 import { renderRichInline } from '../../../lib/rich-text.ts';
+import { directionOfText } from '../../../lib/text-direction.ts';
 import { FairuzMark } from '../../brand/fairuz-mark.tsx';
 import { Button } from '../../ui/button.tsx';
 
@@ -38,7 +39,7 @@ export function Quote({
   label?: string;
 }) {
   return (
-    <p className="mistake-quote" dir="auto" data-wrong={isWrong || undefined}>
+    <p className="mistake-quote" dir={directionOfText(children)} data-wrong={isWrong || undefined}>
       {label ? <span className="sr-only">{label} </span> : null}
       <Words text={children} />
     </p>

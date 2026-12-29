@@ -65,6 +65,14 @@
   text-wrap: pretty;
   color: #b9d6dc;
 }
+/* What the window says of an item in another script is read its own way, on the side of the title. */
+.item-cover-about > *,
+.item-cover-about > .contents > *,
+.item-cover-about button > span {
+  text-align: -webkit-match-parent;
+  text-align: match-parent;
+  unicode-bidi: plaintext;
+}
 /* A text takes the whole line, however short. */
 .item-cover-about > :is(p, div) {
   width: 100%;

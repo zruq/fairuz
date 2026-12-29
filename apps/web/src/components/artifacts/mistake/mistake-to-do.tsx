@@ -2,6 +2,8 @@ import { ph } from '@lingui/core/macro';
 import { Trans, useLingui } from '@lingui/react/macro';
 import type { Artifact, Mistake, MistakeToDo } from '@fairuz/contracts';
 import type { ReactNode } from 'react';
+import type { TextDirection } from '../../../i18n/i18n.ts';
+import { directionOfText } from '../../../lib/text-direction.ts';
 import { useOpenItemsData } from '../../../state/plugin-items.ts';
 import { useStudyAids } from '../../../state/use-study-aids.ts';
 import { useArtifactsData } from '../../../state/use-workbench-data.ts';
@@ -97,10 +99,12 @@ function Thing({
   const { artifacts } = useArtifactsData(projectId);
   const { items } = useOpenItemsData(projectId);
   const what = <Words text={thing.what} />;
+  const dir = directionOfText(thing.what);
   switch (thing.kind) {
     case 'read':
       return (
         <Row
+          dir={dir}
           icon={<BookIcon size={14} />}
           onClick={() => openReading(thing)}
           place={placeText(thing)}
@@ -114,6 +118,7 @@ function Thing({
       const Icon = studyAidIcon(aid);
       return (
         <Row
+          dir={dir}
           icon={<Icon size={14} />}
           isBusy={isBusy}
           onClick={() => onMake(thing.skillId, thing.what)}
@@ -128,7 +133,7 @@ function Thing({
       if (!saved && !item) return null;
       const Icon = (saved ? artifactIcon(saved) : item && iconOfItem(item)) ?? FileIcon;
       return (
-        <Row icon={<Icon size={14} />} onClick={() => onOpen(thing.item)}>
+        <Row dir={dir} icon={<Icon size={14} />} onClick={() => onOpen(thing.item)}>
           {what}
         </Row>
       );
@@ -137,6 +142,7 @@ function Thing({
 }
 
 function Row({
+  dir,
   icon,
   place,
   end,
@@ -144,6 +150,8 @@ function Row({
   onClick,
   children,
 }: {
+  /** That of its words, when they are not the window's. */
+  dir?: TextDirection;
   icon: ReactNode;
   /** The page it leads to. */
   place?: string;
@@ -155,7 +163,7 @@ function Row({
 }) {
   return (
     <li>
-      <button type="button" disabled={isBusy} onClick={onClick}>
+      <button type="button" dir={dir} disabled={isBusy} onClick={onClick}>
         {icon}
         <span dir="auto">{children}</span>
         {place ? (

@@ -4,6 +4,7 @@ import type { Crop, Project } from '@fairuz/contracts';
 import { useQuery } from '@tanstack/react-query';
 import { useAgo } from '../../lib/use-ago.ts';
 import { useNow } from '../../lib/use-now.ts';
+import { directionOfText } from '../../lib/text-direction.ts';
 import { queryKeys } from '../../state/query-keys.ts';
 import { useReaderFocus } from '../../state/reader-focus.ts';
 import { useOpenProject } from '../../state/use-open-project.ts';
@@ -52,6 +53,7 @@ export function LastProject({
       project={project}
       box={
         <section
+          dir={directionOfText(project.name)}
           className={`ov-card projects-last ${isAlone ? 'is-full' : 'is-wide'}`}
           data-marked={mark ? '' : undefined}
           onPointerEnter={() => onPoint(project.id)}
@@ -76,8 +78,10 @@ export function LastProject({
               <ul className="projects-facts">
                 {due ? (
                   <li>
-                    <span className="projects-due">{deadlineIn(due)}</span>
-                    <small>{format.dayMonth(due.day)}</small>
+                    <bdi className="projects-due">{deadlineIn(due)}</bdi>
+                    <small>
+                      <bdi>{format.dayMonth(due.day)}</bdi>
+                    </small>
                   </li>
                 ) : null}
                 {standings.length > 0 ? (
@@ -87,7 +91,7 @@ export function LastProject({
                 ) : null}
                 {mistakes ? (
                   <li>
-                    {mistakes}
+                    <bdi>{mistakes}</bdi>
                     <small>
                       <Trans comment="Under the number of mistakes they made">to go over</Trans>
                     </small>
@@ -120,14 +124,16 @@ export function LastProject({
                   )}
                 </Button>
                 <span className="ov-meta" role="status">
-                  {said ??
-                    (openedAt
-                      ? t({
-                          message: `Opened ${ph({ when: inSentence(ago(openedAt, { now, today }), format.locale) })}`,
-                          comment:
-                            'When a project was open last; when is such as “2 hours ago” or “yesterday”',
-                        })
-                      : null)}
+                  <bdi>
+                    {said ??
+                      (openedAt
+                        ? t({
+                            message: `Opened ${ph({ when: inSentence(ago(openedAt, { now, today }), format.locale) })}`,
+                            comment:
+                              'When a project was open last; when is such as “2 hours ago” or “yesterday”',
+                          })
+                        : null)}
+                  </bdi>
                 </span>
               </div>
             </div>
@@ -188,10 +194,13 @@ function LastMark({ mark, project }: { mark: HighlightThing; project: Project })
         openProject(project, { fileId: resourceId, page: pageNum });
       }}
     >
-      <mark>
-        <Passage thing={mark} />
-      </mark>
-      <span className="ov-meta">{pageText(resourceId, pageNum)}</span>
+      {/* Not the button itself, whose line stands between this and the project. */}
+      <span dir={directionOfText(mark.title)} className="contents">
+        <mark>
+          <Passage thing={mark} />
+        </mark>
+        <span className="ov-meta">{pageText(resourceId, pageNum)}</span>
+      </span>
     </button>
   );
 }

@@ -171,7 +171,7 @@ The server has no words for people. It sends a code with a few values, such as `
 
 The tutor answers in the language somebody writes in. The language of the menus only counts where nobody has written anything (`providers/learner-language.ts`).
 
-Arabic runs from right to left, so the window turns around. Pages of a PDF, formulas and code don't. Text from a file, a person or an AI gets `dir="auto"`, because an Arabic note can be open in an English window.
+Arabic runs from right to left, so the window turns around. Pages of a PDF, formulas and code don't. Text from a file, a person or an AI gets `dir="auto"`, because an Arabic note can be open in an English window. A row or a card about such a text turns with it as a whole, with its icon, its page and the line beside it: `lib/text-direction.ts` says which way. The frame of the window doesn't turn (the sidebar, tabs, toolbars and menus), nor do the tables of files and of projects.
 
 ## Starting, stopping and updating
 

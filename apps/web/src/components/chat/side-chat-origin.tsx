@@ -1,5 +1,6 @@
 import { Trans, useLingui } from '@lingui/react/macro';
 import type { MentionRef, Thread } from '@fairuz/contracts';
+import { directionOfText } from '../../lib/text-direction.ts';
 import { MessageText } from './message-text.tsx';
 import { SideChatIcon } from '../ui/icons.tsx';
 
@@ -60,7 +61,10 @@ export function SideChatOriginCard({
         )}
       </p>
       {thread.quote ? (
-        <blockquote className="max-h-48 overflow-y-auto border-s-2 border-stone-300 ps-3 text-sm text-stone-700">
+        <blockquote
+          dir={directionOfText(thread.quote)}
+          className="fairuz-beside max-h-48 overflow-y-auto border-s-2 border-stone-300 ps-3 text-sm text-stone-700"
+        >
           <MessageText
             content={thread.quote}
             citedResourceId={citedResourceId}

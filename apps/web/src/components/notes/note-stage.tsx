@@ -6,6 +6,7 @@ import { useCallback, useRef, useState } from 'react';
 import { usePageNames } from '../../lib/page-names.ts';
 import { buildCropImageUrl } from '../../lib/rpc-client.ts';
 import { MOD } from '../../lib/shortcuts.ts';
+import { directionOfText } from '../../lib/text-direction.ts';
 import { useIsUnsaved } from '../../state/autosave.ts';
 import { draftSaveKey, titleSaveKey } from '../../state/note-saving.ts';
 import { useReaderFocus } from '../../state/reader-focus.ts';
@@ -336,6 +337,7 @@ function NotePageView({
                 {notePage.anchor ? (
                   <button
                     type="button"
+                    dir={anchorPassage ? directionOfText(anchorPassage) : undefined}
                     onClick={() =>
                       handleJumpToPage(
                         notePage.anchor!.pageNum,
@@ -345,7 +347,7 @@ function NotePageView({
                     }
                     className="mb-4 flex w-full cursor-pointer flex-col gap-1 rounded-xl bg-amber-50 px-3 py-2 text-start font-sans transition-colors hover:bg-amber-100"
                   >
-                    <span className="text-2xs font-medium text-amber-900">
+                    <bdi className="text-2xs font-medium text-amber-900">
                       {anchorResource
                         ? t({
                             message: `Highlight · ${ph({ pdfTitle: anchorResource.title })}, p. ${ph({ page: pages.name(notePage.anchor.resourceId, notePage.anchor.pageNum) })}`,
@@ -356,12 +358,9 @@ function NotePageView({
                             comment:
                               'Header of a note attached to a PDF highlight whose PDF is missing',
                           })}
-                    </span>
+                    </bdi>
                     {anchorPassage ? (
-                      <span
-                        className="line-clamp-2 border-s-2 border-amber-400 ps-2 text-2xs text-stone-700"
-                        dir="auto"
-                      >
+                      <span className="line-clamp-2 border-s-2 border-amber-400 ps-2 text-2xs text-stone-700">
                         {anchorPassage}
                       </span>
                     ) : null}

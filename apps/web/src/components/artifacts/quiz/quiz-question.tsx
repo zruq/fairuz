@@ -256,7 +256,7 @@ export function QuizQuestion({
 
   return (
     <QuestionShell
-      itemId={item.id}
+      item={item}
       number={number}
       missing={missing}
       onKeyDown={onQuestionKeyDown}
@@ -268,11 +268,11 @@ export function QuizQuestion({
             })
           : undefined
       }
-      prompt={item.prompt}
       onJumpToPage={onJumpToPage}
     >
       {isChoice ? (
         <ChoiceList
+          item={item}
           isSeveral={isSeveral}
           arePictures={areChoicesPictures(item)}
           ariaLabel={t`Answers to question ${number}`}
@@ -379,7 +379,7 @@ export function QuizQuestion({
       )}
 
       {checked !== null ? (
-        <AfterAnswer ref={resultRef} role="status">
+        <AfterAnswer item={item} ref={resultRef} role="status">
           <AnswerVerdict outcome={checked} item={item} response={answer.response} />
           {item.explanation ? (
             <QuizText
@@ -518,7 +518,7 @@ export function QuizQuestion({
       </QuestionActions>
 
       {item.hints.length > 0 ? (
-        <HintList hints={item.hints.slice(0, hintsShown)} onJumpToPage={onJumpToPage} />
+        <HintList item={item} hints={item.hints.slice(0, hintsShown)} onJumpToPage={onJumpToPage} />
       ) : null}
     </QuestionShell>
   );

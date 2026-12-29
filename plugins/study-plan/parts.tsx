@@ -157,7 +157,7 @@ export function TopicPurpose({ topic }: { topic: PlanTopic }) {
   const { say } = useWords();
   return topic.question ? (
     <div className="flex flex-wrap gap-x-1.5">
-      <span className="text-stone-500">{say(words.byTheEnd)}</span>
+      <bdi className="text-stone-500">{say(words.byTheEnd)}</bdi>
       <div className="min-w-0 text-stone-900" dir="auto">
         <Markdown>{topic.question}</Markdown>
       </div>

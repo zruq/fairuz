@@ -864,6 +864,8 @@ function PartNames({
         return (
           <div
             key={i}
+            // By the first words in it, which are its name.
+            dir="auto"
             className="concept-map-part"
             data-here={i === here || undefined}
             data-unopened={isAhead || undefined}
@@ -871,7 +873,6 @@ function PartNames({
             {part.name && fileId && page ? (
               <button
                 type="button"
-                dir="auto"
                 className="concept-map-part-name"
                 onClick={() => openFile(fileId, page)}
               >
@@ -880,7 +881,7 @@ function PartNames({
             ) : fileId && page ? (
               <PageLink fileId={fileId} page={page} />
             ) : null}
-            {note ? <span className="concept-map-part-note">{note}</span> : null}
+            {note ? <bdi className="concept-map-part-note">{note}</bdi> : null}
           </div>
         );
       })}

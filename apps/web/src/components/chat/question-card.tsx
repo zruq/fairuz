@@ -22,6 +22,7 @@ import {
   typeAnswer,
 } from '../../lib/question-answers.ts';
 import { useToday } from '../../lib/day-format.ts';
+import { directionOfText } from '../../lib/text-direction.ts';
 import { RichMarkdown } from '../rich-markdown.tsx';
 import { Button } from '../ui/button.tsx';
 import { DayPicker } from '../ui/day-picker.tsx';
@@ -346,8 +347,9 @@ function AnswerFields({
   const options = optionsOf(question);
   const mark = takesMoreWords(question) ? 'several' : 'one';
   const picked = options.some((o) => draft.picked.includes(o));
+  // The days of a month are the window's, also under an answer in another script.
   const calendar = (
-    <div className="-mx-2 @container">
+    <div dir={document.documentElement.dir} className="-mx-2 @container">
       <div
         className={`py-1 ${
           // Under its option, in line with the option's text.
@@ -390,6 +392,7 @@ function AnswerFields({
         role={multiple || options.length === 0 ? undefined : 'radiogroup'}
         aria-label={multiple || options.length === 0 ? undefined : t`Answers`}
         onKeyDown={(e) => moveFocus(e, ANSWER_ROWS)}
+        dir={directionOfText(question.question) ?? directionOfText(options.join(' '))}
         className="-mx-2"
       >
         {options.map((option, i) => {

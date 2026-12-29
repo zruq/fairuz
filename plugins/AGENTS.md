@@ -212,8 +212,8 @@ function ListView({ item, data, readOnly, onChange }: ItemViewProps<List>) {
       <ul>
         {lines.map((line, i) => (
           // Two lines can be the same, and nothing else tells them apart.
-          <li key={i}>
-            <bdi>{line}</bdi>
+          <li key={i} dir="auto">
+            <span>{line}</span>
             {readOnly ? null : (
               <Button
                 variant="ghost"
@@ -410,7 +410,7 @@ A study aid is something they ask the tutor for with a click, such as “Make me
   Its `resourceId` is what `PageLink` and `openFile` call `fileId`. Tutors get some passages wrong, so look for them with `checkPassages` and say in the answer of the tool which are not there, and why. In `toMarkdown`, `pageLinkMarkdown` makes a link to the page. To have something stand beside the passage itself, give the kind [notes in the margin](#notes-in-the-margin).
 - **`tutor.start`, `tutor.finished` and `tutor.ask` need a click or a key of theirs,** one for each. They use up what the person pays for. What needs none is [the end of something the tutor made](#the-end-of-something-the-tutor-made). A button “What does this mean?” on something they saved is fine: say what it is with `tutor.onScreen`, then `tutor.start` with the question.
 - **What the tutor says is an opinion.** Never call it checked or verified.
-- **People read in every language and direction.** Put a name or a short line that somebody wrote in `<bdi>`: it then stands where the app starts a line, also when it is Latin in Arabic. Text to read, such as a paragraph, gets `dir="auto"` instead, and `TextField` has that. Use `margin-inline-start`, not `margin-left`. Words of the plugin's own go through `say`, with as many languages as you can write well.
+- **People read in every language and direction.** Text to read, such as a paragraph, gets `dir="auto"`, and `TextField` has that. So does a row that begins with a name somebody wrote: in Arabic it then starts at the right, with its icon, its page and all else. Leave the name in a plain `<span>` there, as `dir="auto"` doesn't look into a `<bdi>`, and put what your plugin says beside it, such as “3 of 5”, in a `<bdi>`. A name in a sentence of yours goes in a `<bdi>` too. Use `margin-inline-start`, not `margin-left`. Words of the plugin's own go through `say`, with as many languages as you can write well.
 - **Say little.** A button and its name are enough where it is clear what it does. No subtitles, and no text that explains the obvious.
 
 ## What may still change

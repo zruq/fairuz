@@ -3,6 +3,7 @@ import { type Resource, shownWebAddress } from '@fairuz/contracts';
 import { useRef } from 'react';
 import { chaptersOf } from '../../lib/outline.ts';
 import { usePageNames } from '../../lib/page-names.ts';
+import { directionOfFile, directionOfText } from '../../lib/text-direction.ts';
 import { usePagePreviewUrlBuilder } from '../../state/use-workbench-data.ts';
 import type { FollowingFile } from '../../state/following-files.ts';
 import { ResourceIcon } from '../resource-icon.tsx';
@@ -111,7 +112,12 @@ function FileRows({ following, files, onOpen }: FilesProps) {
       ))}
       {files.map((file) => (
         <li key={file.id}>
-          <button type="button" className="ov-row" onClick={() => onOpen(file)}>
+          <button
+            type="button"
+            dir={directionOfText(file.title)}
+            className="ov-row"
+            onClick={() => onOpen(file)}
+          >
             <span className="ov-few-cover">
               <FileCover file={file} />
             </span>
@@ -151,7 +157,7 @@ function Shelf({ following, files, onOpen }: FilesProps) {
       ))}
       {files.slice(0, Math.max(0, fits - following.length)).map((file) => (
         <li key={file.id}>
-          <button type="button" onClick={() => onOpen(file)}>
+          <button type="button" dir={directionOfText(file.title)} onClick={() => onOpen(file)}>
             <span className="ov-shelf-cover">
               <FileCover file={file} />
             </span>
@@ -220,7 +226,12 @@ export function HighlightsCard({
       <ul className="ov-rows">
         {things.slice(0, 3).map((thing) => (
           <li key={thing.key}>
-            <button type="button" className="ov-row" onClick={() => onOpen(thing)}>
+            <button
+              type="button"
+              dir={directionOfText(thing.title)}
+              className="ov-row"
+              onClick={() => onOpen(thing)}
+            >
               <Passage thing={thing} />
               <span className="ov-meta">
                 <bdi>{placeOf(thing)}</bdi>
@@ -244,10 +255,17 @@ export function ChatsCard({ things, onOpen, onAll }: CardProps<ChatThing>) {
       <ul className="ov-rows">
         {things.slice(0, 5).map((thing) => (
           <li key={thing.key}>
-            <button type="button" className="ov-row" onClick={() => onOpen(thing)}>
+            <button
+              type="button"
+              dir={directionOfText(thing.title)}
+              className="ov-row"
+              onClick={() => onOpen(thing)}
+            >
               <span className="ov-row-head">
                 <bdi>{thing.title}</bdi>
-                <span className="ov-meta">{shortFact(thing)}</span>
+                <span className="ov-meta">
+                  <bdi>{shortFact(thing)}</bdi>
+                </span>
               </span>
               <span className="ov-snippet" dir="auto">
                 {thing.lastWords}
@@ -272,7 +290,12 @@ export function AidsCard({ things, onOpen, onAll }: CardProps<Thing>) {
       <ul className="ov-rows">
         {things.slice(0, 4).map((thing) => (
           <li key={thing.key}>
-            <button type="button" className="ov-row has-icon" onClick={() => onOpen(thing)}>
+            <button
+              type="button"
+              dir={directionOfText(thing.title)}
+              className="ov-row has-icon"
+              onClick={() => onOpen(thing)}
+            >
               <span className="ov-icon">
                 <ThingIcon thing={thing} size={16} />
               </span>
@@ -280,7 +303,9 @@ export function AidsCard({ things, onOpen, onAll }: CardProps<Thing>) {
                 <span className="ov-row-head">
                   <bdi>{thing.title}</bdi>
                 </span>
-                <span className="ov-snippet">{standing(thing)}</span>
+                <span className="ov-snippet">
+                  <bdi>{standing(thing)}</bdi>
+                </span>
                 {thing.kind === 'quiz' && thing.marks ? <Marks marks={thing.marks} /> : null}
                 {thing.kind === 'item' ? <StandingMarks dots={thing.standing?.dots} /> : null}
               </span>
@@ -329,7 +354,12 @@ export function MistakesCard({
       <ul className="ov-lines">
         {things.slice(0, 4).map((thing) => (
           <li key={thing.key}>
-            <button type="button" className="ov-line" onClick={() => onOpen(thing)}>
+            <button
+              type="button"
+              dir={directionOfText(thing.title)}
+              className="ov-line"
+              onClick={() => onOpen(thing)}
+            >
               <bdi>{thing.title}</bdi>
               {thing.fileId && thing.page ? (
                 <span>{pageText(thing.fileId, thing.page)}</span>
@@ -392,27 +422,28 @@ export function ChapterList({
 }) {
   const pages = usePageNames();
   const at = file.lastPage === null ? null : pageOf(file);
+  const chapters = chaptersOf(file.toc, file.pageCount).filter(({ title }) => title !== null);
   return (
-    <ul>
-      {chaptersOf(file.toc, file.pageCount)
-        .filter(({ title }) => title !== null)
-        .map(({ title, from, to }) => {
-          const isHere = at !== null && at >= from && at <= to;
-          return (
-            <li key={`${from} ${title}`}>
-              <button
-                type="button"
-                className="ov-line"
-                aria-current={isHere || undefined}
-                onClick={() => onOpen(file, isHere ? at : from)}
-              >
-                <bdi>{title}</bdi>
-                <span>{countIn?.(from, to)}</span>
-                <span className="ov-number">{pages.short(file.id, from)}</span>
-              </button>
-            </li>
-          );
-        })}
+    <ul dir={directionOfFile(file, chapters.map(({ title }) => title).join(' '))}>
+      {chapters.map(({ title, from, to }) => {
+        const isHere = at !== null && at >= from && at <= to;
+        return (
+          <li key={`${from} ${title}`}>
+            <button
+              type="button"
+              className="ov-line"
+              aria-current={isHere || undefined}
+              onClick={() => onOpen(file, isHere ? at : from)}
+            >
+              <bdi>{title}</bdi>
+              <span>
+                <bdi>{countIn?.(from, to)}</bdi>
+              </span>
+              <span className="ov-number">{pages.short(file.id, from)}</span>
+            </button>
+          </li>
+        );
+      })}
     </ul>
   );
 }

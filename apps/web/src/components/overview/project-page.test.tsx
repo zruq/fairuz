@@ -388,6 +388,33 @@ describe('a page with all of one kind', () => {
     expect(useReaderFocus.getState().cropId).toBe('b');
   });
 
+  it('turns what stands around highlights and mistakes the way they are read', async () => {
+    const dirs = (selector: string) =>
+      [...document.querySelectorAll<HTMLElement>(selector)].map(({ dir }) => dir);
+    const files = [
+      file('kalila', 'Kalila', { scriptDirection: 'rtl' }),
+      file('scan', 'Scan', { scriptDirection: 'unknown' }),
+      file('heart', 'The Living Heart', { scriptDirection: 'ltr' }),
+    ];
+    const words = 'إن العاقل لا يعدل بالإخوان شيئا';
+    const crops = files.map(({ id }) => highlight(`in ${id}`, id, 3, words));
+    await show({ files, crops }, at('highlights'));
+    expect(dirs('.ov-book')).toEqual(['rtl', 'rtl', 'ltr']);
+    close();
+    // On the overview each row goes by its own words, also in an English file.
+    await show({ files, crops: [crops[2]!, highlight('in English', 'heart', 4, 'Stroke volume')] });
+    expect(dirs('.ov-rows .ov-row:has(.ov-passage)').toSorted()).toEqual(['ltr', 'rtl']);
+    close();
+    // A row and its passage go by the same letters, whatever the first of them is.
+    await show({ files, crops: [highlight('mixed', 'heart', 3, 'DNA هو الحمض النووي')] });
+    expect(dirs('.ov-rows .ov-row:has(.ov-passage), .ov-rows .ov-passage')).toEqual(['rtl', 'rtl']);
+    close();
+    const artifacts = [mistakePage('a', 'من أنقذ الحمامة؟'), mistakePage('b', 'Preload')];
+    const mistakes = artifacts.map(({ id }) => ({ id, artifactId: id }) as unknown as Mistake);
+    await show({ files, artifacts, mistakes }, at('mistakes'));
+    expect(dirs('.ov-mistakes .ov-row').toSorted()).toEqual(['ltr', 'rtl']);
+  });
+
   it('is about that file still on the way back to it', async () => {
     const page = await show(FULL, `${at('highlights')}&onlyFile=slides`);
     await page.click('Sympathetic drive');

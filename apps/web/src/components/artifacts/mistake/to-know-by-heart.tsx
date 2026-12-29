@@ -1,6 +1,7 @@
 import { Trans, useLingui } from '@lingui/react/macro';
 import { type Artifact, dayOf, type Mistake, type MistakeRecallPoint } from '@fairuz/contracts';
 import { useEffect, useState } from 'react';
+import { directionOfText } from '../../../lib/text-direction.ts';
 import { useReaderFocus } from '../../../state/reader-focus.ts';
 import { useRecallMistakeMutation } from '../../../state/use-workbench-data.ts';
 import { useToday } from '../../../lib/day-format.ts';
@@ -70,13 +71,15 @@ export function ToKnowByHeart({
 
   return (
     <section className="mistake-row">
-      <div className="mistake-ask">
+      <div dir={directionOfText(recall.ask)} className="mistake-ask">
         <Words text={recall.ask} />
         {clearedAt ? (
           <i>
-            <Trans comment="Beside something the learner had wrong and has said right since">
-              Cleared up
-            </Trans>
+            <bdi>
+              <Trans comment="Beside something the learner had wrong and has said right since">
+                Cleared up
+              </Trans>
+            </bdi>
           </i>
         ) : null}
       </div>
@@ -87,7 +90,7 @@ export function ToKnowByHeart({
               {shown.answer}
             </Quote>
           )}
-          <div className="mistake-answer">
+          <div dir={directionOfText(recall.answer)} className="mistake-answer">
             <Quote
               label={
                 shown.isRight ? t({ message: 'Correct', context: 'quiz outcome' }) : t`The answer`

@@ -83,11 +83,11 @@ function Card({ item }: { item: PlanItemAtWork }) {
         />
       ) : null}
       <div className="flex min-w-0 flex-1 flex-col">
-        <h3 className="text-lg leading-snug font-semibold text-balance text-stone-950">
-          <bdi>{item.title}</bdi>
+        <h3 dir="auto" className="text-lg leading-snug font-semibold text-balance text-stone-950">
+          {item.title}
         </h3>
         {item.why || topic?.question || topic?.outcome ? (
-          <div className="mt-1.5 flex items-start gap-2">
+          <div className="study-plan-why mt-1.5 flex items-start gap-2">
             <Icon name="tutor" size={20} className="mt-0.5 shrink-0 text-stone-800" />
             <div className="min-w-0 max-w-prose text-sm leading-relaxed text-stone-700">
               {item.why ? (
@@ -103,7 +103,8 @@ function Card({ item }: { item: PlanItemAtWork }) {
         {item.steps.length > 0 ? (
           <ol className="-mx-2.5 mt-2.5" onPointerLeave={() => setPointed(undefined)}>
             {item.steps.map((step, i) => (
-              <li key={step.id}>
+              // By the first words in it, which are the step.
+              <li key={step.id} dir="auto">
                 <StartWork
                   {...work}
                   stepId={step.id}
@@ -124,9 +125,9 @@ function Card({ item }: { item: PlanItemAtWork }) {
                     <span aria-hidden className="study-plan-nuqta" data-at={placeOf(i)} />
                   ) : null}
                   <span className="flex min-w-0 flex-1 flex-col @xs:flex-row @xs:items-baseline @xs:gap-3">
-                    <bdi className="min-w-0 flex-1 text-pretty">
+                    <span className="min-w-0 flex-1 text-pretty">
                       <Markdown inline>{step.text}</Markdown>
-                    </bdi>
+                    </span>
                     <Opens item={item} step={step} />
                   </span>
                 </StartWork>
@@ -174,32 +175,35 @@ function useRow(item: PlanItemAtWork) {
 }
 
 function Row({ item }: { item: PlanItemAtWork }) {
-  const { say } = useWords();
+  const { say, direction } = useWords();
   const { item: own, plan } = usePlan();
   const format = useFormat();
   const row = useRow(item);
   return (
     <button
       {...row}
+      // By the title.
+      dir="auto"
       className="flex w-full cursor-pointer items-center gap-3.5 rounded-control px-3 py-1.5 text-start hover:bg-tint"
     >
-      <span className="flex w-12 shrink-0 @max-2xs:hidden">
+      {/* With one of its own, its words don't count for the row. */}
+      <span dir={direction} className="flex w-12 shrink-0 @max-2xs:hidden">
         <WorkSheets itemId={own.id} part={sheetsOf(plan, item)} width={SMALL_WIDTH} />
       </span>
       <span className="min-w-0 flex-1">
         <span
           className={`block text-sm ${item.doneOn ? 'text-stone-600' : 'font-medium text-stone-950'}`}
         >
-          <bdi>{item.title}</bdi>
+          {item.title}
         </span>
         <Uses item={item} />
       </span>
       {item.doneOn ? (
         <Tick label={say(words.done)} className="w-6 shrink-0" />
       ) : (
-        <span className="shrink-0 text-xs text-stone-600 tabular-nums">
+        <bdi className="shrink-0 text-xs text-stone-600 tabular-nums">
           {format.duration(item.minutes)}
-        </span>
+        </bdi>
       )}
     </button>
   );
@@ -212,17 +216,16 @@ function FarRow({ item }: { item: PlanItemAtWork }) {
   return (
     <button
       {...row}
+      dir="auto"
       className={`flex w-full cursor-pointer items-baseline gap-3 rounded-control px-3 py-1 text-start text-sm hover:bg-tint ${item.doneOn ? 'text-stone-600' : 'text-stone-800'}`}
     >
-      <span className="min-w-0 flex-1">
-        <bdi>{item.title}</bdi>
-      </span>
+      <span className="min-w-0 flex-1">{item.title}</span>
       {item.doneOn ? (
         <Tick label={say(words.done)} className="w-4 shrink-0 self-center" />
       ) : (
-        <span className="shrink-0 text-xs text-stone-600 tabular-nums">
+        <bdi className="shrink-0 text-xs text-stone-600 tabular-nums">
           {format.duration(item.minutes)}
-        </span>
+        </bdi>
       )}
     </button>
   );

@@ -96,7 +96,7 @@
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-/* Titles in another script than the interface start where the interface starts a line. */
+/* A title starts where its row does, also a Latin one in a row that runs the other way. */
 .ov
   :is(
     .ov-question,
@@ -1148,6 +1148,7 @@
   gap: 8px 24px;
 }
 .ov-book-part .ov-passage {
+  justify-self: start;
   font-size: 15.5px;
   line-height: 1.6;
 }
@@ -1179,9 +1180,10 @@
   margin-top: 0;
   padding-top: 4px;
 }
-/* What they wrote to it. */
+/* What they wrote to it. As wide as its words, so that these are at the line in any language. */
 .ov-margin {
   display: flex;
+  width: fit-content;
   max-width: 40rem;
   flex-direction: column;
   gap: 3px;
@@ -1219,6 +1221,7 @@
 .ov-said,
 .ov-right {
   display: block;
+  width: fit-content;
   max-width: 44rem;
   color: var(--color-stone-950);
   font-size: 13.5px;

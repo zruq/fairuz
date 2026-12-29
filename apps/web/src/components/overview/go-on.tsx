@@ -2,6 +2,7 @@ import { ph, plural } from '@lingui/core/macro';
 import { Trans, useLingui } from '@lingui/react/macro';
 import type { Resource } from '@fairuz/contracts';
 import { isolate } from '../../lib/isolate.ts';
+import { directionOfText } from '../../lib/text-direction.ts';
 import { Button } from '../ui/button.tsx';
 import { PageLook } from './page-look.tsx';
 import { usePageOfFile, ThingIcon } from './thing-parts.tsx';
@@ -40,7 +41,7 @@ export function GoOn({
   const go = () => actions.openFile(file, page);
   return (
     <section className={`ov-card ov-go-on ${isAlone ? 'is-alone' : 'is-wide'}`}>
-      <div className="ov-go-on-words">
+      <div className="ov-go-on-words" dir={directionOfText(part?.title ?? file.title)}>
         {part ? (
           <p className="ov-go-on-file">
             <bdi>{file.title}</bdi>
@@ -50,15 +51,17 @@ export function GoOn({
           <bdi>{part?.title ?? file.title}</bdi>
         </h2>
         <p className="ov-ahead">
-          {isNew ? (
-            <Trans>Not opened yet</Trans>
-          ) : (
-            <Ahead
-              left={(part?.to ?? pageCount) - page}
-              next={part?.next ?? null}
-              isPart={part !== null}
-            />
-          )}
+          <bdi>
+            {isNew ? (
+              <Trans>Not opened yet</Trans>
+            ) : (
+              <Ahead
+                left={(part?.to ?? pageCount) - page}
+                next={part?.next ?? null}
+                isPart={part !== null}
+              />
+            )}
+          </bdi>
         </p>
         {others.length > 0 ? (
           <ul>

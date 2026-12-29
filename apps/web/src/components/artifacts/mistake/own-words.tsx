@@ -1,6 +1,7 @@
 import { Trans, useLingui } from '@lingui/react/macro';
 import type { Artifact, Mistake, MistakePayload } from '@fairuz/contracts';
 import { useEffect, useEffectEvent, useRef, useState } from 'react';
+import { directionOfText } from '../../../lib/text-direction.ts';
 import { serverMessageText } from '../../../lib/server-messages.ts';
 import { useCheckMistakeWordsMutation } from '../../../state/chat-ai.ts';
 import { useFocusResult } from '../quiz/use-focus-result.ts';
@@ -108,7 +109,7 @@ export function OwnWords({
       </h2>
       {isKept ? (
         // The field is gone, and with it the keyboard's place.
-        <div ref={resultRef} tabIndex={-1} className="mistake-kept">
+        <div ref={resultRef} tabIndex={-1} dir={directionOfText(words)} className="mistake-kept">
           <Quote>{words}</Quote>
           <Button variant="ghost" onClick={() => setEditing(true)}>
             <Trans>Edit</Trans>

@@ -251,9 +251,9 @@ export function GlossaryView({
       {groups.map((group) => (
         <section key={group.title ?? ''} className="glossary-group">
           {group.title && order === 'letters' ? (
-            // In the margin of its first word, on the side where the page begins.
-            <h2 className="glossary-letter">
-              <bdi>{group.title}</bdi>
+            // In the margin of its first word, on the side where that begins.
+            <h2 dir="auto" className="glossary-letter">
+              {group.title}
             </h2>
           ) : group.title ? (
             <h2 dir="auto" className="item-band glossary-section">
@@ -360,12 +360,14 @@ const Entry = memo(function Entry({
 }) {
   const { say } = useWords();
   const name = (
-    <span dir="auto" className="glossary-term">
+    <span className="glossary-term">
       <TermText text={term.term} />
     </span>
   );
   return (
     <article
+      // By the first words in it, which are the term.
+      dir="auto"
       data-term={term.id}
       data-even={isEven || undefined}
       data-lit={isLit || undefined}
@@ -447,8 +449,8 @@ function TermLink({
             data-words=""
             className="fairuz-sheet glossary-peek transition-[opacity,translate] duration-120 data-ending-style:opacity-0 data-starting-style:translate-y-1 data-starting-style:opacity-0 motion-reduce:transition-none"
           >
-            <div className="flex items-baseline justify-between gap-4">
-              <span dir="auto" className="glossary-term">
+            <div dir="auto" className="flex items-baseline justify-between gap-4">
+              <span className="glossary-term">
                 <TermText text={term.term} />
               </span>
               <Page source={term.source} />

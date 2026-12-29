@@ -6,6 +6,7 @@ import { useMemo, useState } from 'react';
 import { useDrawingImageUrlBuilder } from '../../state/use-workbench-data.ts';
 import { useDayFormat, useToday } from '../../lib/day-format.ts';
 import { usePages } from '../../lib/pages-text.ts';
+import { directionOfText } from '../../lib/text-direction.ts';
 import { PageLook } from './page-look.tsx';
 import { Passage } from './passage.tsx';
 import {
@@ -120,7 +121,11 @@ function SessionRow({
   const span =
     file && pages ? pagesText({ resourceId: file.id, from: pages[0], to: pages[1] }) : null;
   return (
-    <article className="ov-session" onPointerLeave={() => setPointed(null)}>
+    <article
+      dir={directionOfText(title)}
+      className="ov-session"
+      onPointerLeave={() => setPointed(null)}
+    >
       <button
         type="button"
         tabIndex={-1}
@@ -143,7 +148,9 @@ function SessionRow({
               {span ? <span>{span}</span> : null}
             </>
           ) : lead ? (
-            standing(lead)
+            <span>
+              <bdi>{standing(lead)}</bdi>
+            </span>
           ) : null}
         </p>
         {passages.length + others.length > 0 ? (
@@ -155,7 +162,12 @@ function SessionRow({
               <ul>
                 {passages.map((thing) => (
                   <li key={thing.key}>
-                    <button type="button" className="ov-line is-passage" {...points(thing)}>
+                    <button
+                      type="button"
+                      dir={directionOfText(thing.title)}
+                      className="ov-line is-passage"
+                      {...points(thing)}
+                    >
                       <Passage thing={thing} />
                       <span>{thing.page ? pageText(thing.crop.resourceId, thing.page) : null}</span>
                     </button>
@@ -167,10 +179,17 @@ function SessionRow({
               <ul>
                 {others.map((thing) => (
                   <li key={thing.key}>
-                    <button type="button" className="ov-line" {...points(thing)}>
+                    <button
+                      type="button"
+                      dir={directionOfText(thing.title)}
+                      className="ov-line"
+                      {...points(thing)}
+                    >
                       <ThingIcon thing={thing} />
                       <bdi>{thing.title}</bdi>
-                      <span>{thing.kind === 'quiz' ? standing(thing) : shortFact(thing)}</span>
+                      <span>
+                        <bdi>{thing.kind === 'quiz' ? standing(thing) : shortFact(thing)}</bdi>
+                      </span>
                     </button>
                   </li>
                 ))}

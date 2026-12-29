@@ -2,6 +2,7 @@ import { Trans, useLingui } from '@lingui/react/macro';
 import { dayOf, type MistakePoint } from '@fairuz/contracts';
 import { useRef } from 'react';
 import { useFormatters } from '../../../i18n/format.ts';
+import { directionOfText } from '../../../lib/text-direction.ts';
 import { Quote, Words } from './mistake-parts.tsx';
 
 /** What was misunderstood about the idea: what they said, and one sentence on what holds instead. */
@@ -72,18 +73,21 @@ function Point({
       {said.map(({ words, at }, i) => {
         const beside = (i === 0 && cleared) || dayText(at);
         return (
-          <div key={words} className="mistake-point-said">
+          <div key={words} dir={directionOfText(words)} className="mistake-point-said">
             <Quote>{words}</Quote>
-            {beside ? <i>{beside}</i> : null}
+            {beside ? (
+              <i>
+                <bdi>{beside}</bdi>
+              </i>
+            ) : null}
           </div>
         );
       })}
-      <div className="mistake-point-said">
+      <div dir={directionOfText(right)} className="mistake-point-said">
         <p
           ref={rightRef}
           tabIndex={-1}
           className="mistake-point-right"
-          dir="auto"
           data-covered={isCovered || undefined}
         >
           <span aria-hidden={isCovered || undefined}>
@@ -97,7 +101,11 @@ function Point({
             </button>
           ) : null}
         </p>
-        {said.length === 0 && cleared ? <i>{cleared}</i> : null}
+        {said.length === 0 && cleared ? (
+          <i>
+            <bdi>{cleared}</bdi>
+          </i>
+        ) : null}
       </div>
     </li>
   );

@@ -36,7 +36,7 @@ function TopicRow({ topic, items }: { topic: PlanTopic; items: PlanItem[] }) {
   const left = minutesOf(items.filter((i) => !i.doneOn));
   return (
     <li>
-      <div className="relative flex items-center gap-3 px-5.5 py-1.5 hover:bg-tint">
+      <div dir="auto" className="relative flex items-center gap-3 px-5.5 py-1.5 hover:bg-tint">
         {question || outcome || note || said || check || pages ? (
           <button
             type="button"
@@ -45,23 +45,23 @@ function TopicRow({ topic, items }: { topic: PlanTopic; items: PlanItem[] }) {
             // The whole row opens it; the state stays above.
             className="flex min-w-0 flex-1 cursor-pointer items-center gap-2 text-start text-sm text-stone-950 after:absolute after:inset-0"
           >
-            <bdi>{topic.title}</bdi>
+            <span>{topic.title}</span>
             <Chevron open={open} />
           </button>
         ) : (
-          <span className="min-w-0 flex-1 text-sm text-stone-950">
-            <bdi>{topic.title}</bdi>
-          </span>
+          <span className="min-w-0 flex-1 text-sm text-stone-950">{topic.title}</span>
         )}
         <span className="relative z-10 flex">
           <StateMenu topic={topic} />
         </span>
         <span className="w-24 shrink-0 text-end text-xs text-stone-600 tabular-nums">
-          {items.length === 0
-            ? null
-            : left > 0
-              ? say(words.left, { duration: format.duration(left) })
-              : say(words.done)}
+          <bdi>
+            {items.length === 0
+              ? null
+              : left > 0
+                ? say(words.left, { duration: format.duration(left) })
+                : say(words.done)}
+          </bdi>
         </span>
       </div>
       {open ? (

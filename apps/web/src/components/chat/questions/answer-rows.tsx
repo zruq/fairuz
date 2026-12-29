@@ -105,7 +105,7 @@ export function OwnWords({
       <textarea
         id={id}
         rows={1}
-        // Empty, it follows the interface, so the placeholder starts on the right side.
+        // Empty, it follows the question, so the placeholder starts on the right side.
         dir={typed ? 'auto' : undefined}
         value={typed}
         maxLength={2000}

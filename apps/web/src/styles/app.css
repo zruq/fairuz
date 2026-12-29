@@ -515,6 +515,12 @@ body {
   margin: 0.5rem 0;
 }
 
+/* What is beside a number, a letter or a bar begins there, also in another script. */
+.fairuz-beside p {
+  text-align: -webkit-match-parent;
+  text-align: match-parent;
+}
+
 /* A block, so that a wide table scrolls in its own box instead of widening the chat. */
 .fairuz-prose table {
   display: block;

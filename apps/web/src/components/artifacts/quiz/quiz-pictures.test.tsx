@@ -138,14 +138,16 @@ it('shows a picture larger without picking a choice, and hears no letters meanwh
   expect(document.querySelector('[role=dialog] img')!.getAttribute('src')).toContain('drw_q');
 });
 
-it('goes from choice to choice with all four arrows, by the direction of the page', () => {
+it('goes from choice to choice with all four arrows, by the side its question begins at', () => {
   ask();
   act(() => radios()[0]!.focus());
   press('ArrowRight');
   expect(answer.response).toBe('b');
   press('ArrowLeft');
   expect(answer.response).toBe('a');
-  host.style.direction = 'rtl';
+  close();
+  ask({ ...QUESTION, prompt: 'ما ميله؟' });
+  act(() => radios()[0]!.focus());
   press('ArrowLeft');
   expect(answer.response).toBe('b');
   press('ArrowDown');

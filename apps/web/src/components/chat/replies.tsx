@@ -4,6 +4,7 @@ import { type ReactNode, useRef, useState } from 'react';
 import { type AnswerDraft, isAskingDay, pickDay, pickOption } from '../../lib/question-answers.ts';
 import { saying } from '../../lib/saying.ts';
 import { useToday } from '../../lib/day-format.ts';
+import { directionOfText } from '../../lib/text-direction.ts';
 import { DayPicker } from '../ui/day-picker.tsx';
 import { TutorSign } from './tutor-sign.tsx';
 import './replies.css';
@@ -108,7 +109,17 @@ export function QuestionReplies({
     );
   }
   return (
-    <div role="group" aria-label={t`Answers`} className="chat-replies">
+    <div
+      role="group"
+      aria-label={t`Answers`}
+      // Under the question, on its side. The days of a month are the window's.
+      dir={
+        kind === 'date'
+          ? undefined
+          : (directionOfText(question.question) ?? directionOfText(options.join(' ')))
+      }
+      className="chat-replies"
+    >
       {kind === 'date' ? days(() => null, false) : null}
       {options.map((option) => {
         const isPicked = draft.picked.includes(option);

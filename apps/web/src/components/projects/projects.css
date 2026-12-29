@@ -223,10 +223,10 @@ h2 + .projects-last-file {
   text-align: start;
   outline-offset: -4px;
 }
-[dir='rtl'] .projects-mark {
+.projects-mark:dir(rtl) {
   padding-inline: 34px 40px;
 }
-.projects-mark > mark {
+.projects-mark mark {
   background: none;
 }
 .projects-mark .ov-passage {

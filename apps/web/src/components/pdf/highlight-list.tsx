@@ -4,6 +4,7 @@ import type { Crop, NotePage, TutorDrawing } from '@fairuz/contracts';
 import { type ReactNode, useEffect, useRef, useState } from 'react';
 import { stripMarkdownForPreview } from '../../lib/note-text.ts';
 import { usePageNames } from '../../lib/page-names.ts';
+import { directionOfText } from '../../lib/text-direction.ts';
 import { writtenLine } from '../../lib/written-line.ts';
 import { MathLabel } from '../chat/tokens/math-label.tsx';
 import { MarginNoteText } from '../guided/margin-note-card.tsx';
@@ -166,6 +167,7 @@ export function HighlightList({
           const open = anchor.id === openCropId;
           const isArea = anchor.captureKind === 'crop';
           const excerpt = anchor.extractedText.trim();
+          const dir = directionOfText(excerpt);
           const note = excerptOf(anchor);
           const chat = chatTitleOf(anchor);
           return (
@@ -175,6 +177,7 @@ export function HighlightList({
                 <button
                   type="button"
                   aria-expanded={open}
+                  dir={dir}
                   onClick={() => onOpen(anchor)}
                   className="flex w-full cursor-pointer items-stretch gap-2.5 rounded-xs text-start"
                 >
@@ -193,7 +196,6 @@ export function HighlightList({
                   )}
                   <span className="min-w-0 flex-1">
                     <span
-                      dir="auto"
                       className={`text-sm leading-snug ${open ? 'line-clamp-4' : 'line-clamp-2'} ${
                         note || anchor.marginNote ? 'text-stone-600' : 'text-stone-800'
                       }`}
@@ -221,23 +223,25 @@ export function HighlightList({
                   </span>
                 </button>
                 {anchor.marginNote ? (
-                  <div className="mt-1.5 ps-[13px]">
+                  <div dir={dir} className="mt-1.5 ps-[13px]">
                     <MarginNoteText note={anchor.marginNote} />
                   </div>
                 ) : open ? (
                   renderNote(anchor)
                 ) : null}
                 {anchor.threadId && !anchor.marginNote ? (
-                  <button
-                    type="button"
-                    onClick={() => anchor.threadId && onOpenChat(anchor.threadId)}
-                    className="mt-1.5 flex max-w-full cursor-pointer items-center gap-1.5 rounded-xs ps-[13px] text-xs text-indigo-700 hover:underline"
-                  >
-                    <ChatIcon size={12} className="shrink-0" />
-                    <span dir="auto" className="truncate">
-                      {chat ?? t`Open chat`}
-                    </span>
-                  </button>
+                  <div dir={dir}>
+                    <button
+                      type="button"
+                      onClick={() => anchor.threadId && onOpenChat(anchor.threadId)}
+                      className="mt-1.5 flex max-w-full cursor-pointer items-center gap-1.5 rounded-xs ps-[13px] text-xs text-indigo-700 hover:underline"
+                    >
+                      <ChatIcon size={12} className="shrink-0" />
+                      <span dir="auto" className="truncate">
+                        {chat ?? t`Open chat`}
+                      </span>
+                    </button>
+                  </div>
                 ) : null}
               </div>
             </li>

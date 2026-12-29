@@ -429,17 +429,16 @@ function MarkedQuestion({
 
   return (
     <QuestionShell
-      itemId={item.id}
+      item={item}
       number={number}
       ariaLabel={t({
         message: `Question ${ph({ number })}: ${ph({ outcome: t(OUTCOME_LABELS[outcome]) })}`,
         comment: 'Screen-reader label of a quiz question; the outcome is e.g. "Correct"',
       })}
-      prompt={item.prompt}
       onJumpToPage={onJumpToPage}
     >
       {isChoice ? (
-        <ChoiceList isSeveral={isSeveral} arePictures={areChoicesPictures(item)}>
+        <ChoiceList item={item} isSeveral={isSeveral} arePictures={areChoicesPictures(item)}>
           {item.choices.map((choice, index) => {
             const isChosen = picks.includes(choice);
             const wrongPick = isChosen && !choice.right;
@@ -496,14 +495,16 @@ function MarkedQuestion({
         </div>
       )}
 
-      <AfterAnswer>
+      <AfterAnswer item={item}>
         {sureMiss || lucky ? (
           <p className="mb-1 text-xs font-medium text-indigo-700">
-            {sureMiss ? (
-              <Trans>Confident miss. Worth discussing.</Trans>
-            ) : (
-              <Trans>Guessed correctly. Make sure you can explain why.</Trans>
-            )}
+            <bdi>
+              {sureMiss ? (
+                <Trans>Confident miss. Worth discussing.</Trans>
+              ) : (
+                <Trans>Guessed correctly. Make sure you can explain why.</Trans>
+              )}
+            </bdi>
           </p>
         ) : null}
         {verdict ? <AnswerVerdict outcome={verdict} item={item} response={response} /> : null}

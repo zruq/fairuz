@@ -96,8 +96,8 @@ function ListView({ item, data, readOnly, onChange }: ItemViewProps<List>) {
       <ul>
         {lines.map((line, i) => (
           // Two lines can be the same, and nothing else tells them apart.
-          <li key={i}>
-            <bdi>{line}</bdi>
+          <li key={i} dir="auto">
+            <span>{line}</span>
             {readOnly ? null : (
               <Button
                 variant="ghost"

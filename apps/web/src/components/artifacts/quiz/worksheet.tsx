@@ -13,6 +13,7 @@ import {
 import { type KeyboardEvent, type ReactNode, type Ref, useId } from 'react';
 import { useLingui, Trans } from '@lingui/react/macro';
 import { LIKELY_CAUSE_LABELS } from '../../../lib/labels.ts';
+import { directionOfText } from '../../../lib/text-direction.ts';
 import { useFormatters } from '../../../i18n/format.ts';
 import { RichMarkdown } from '../../rich-markdown.tsx';
 import { LargerButton } from '../../ui/larger-picture.tsx';
@@ -26,6 +27,12 @@ import { Stone } from '../../ui/stone.tsx';
 
 /** What a question has under it starts where its words start, past the number. */
 export const QUESTION_COLUMN = 'ps-13 pe-5';
+/** What belongs to it is on its side: a choice can be only a number, or in another language. */
+export const directionOfQuestion = ({
+  prompt,
+  choices,
+}: Pick<AssessmentItem, 'prompt' | 'choices'>) =>
+  directionOfText(prompt) ?? directionOfText(choices.map(({ text }) => text).join(' '));
 /** Where a question stands, read out after its number ("Question 3: Correct"). */
 export const OUTCOME_LABELS = {
   correct: msg({ message: 'Correct', context: 'quiz outcome' }),
@@ -57,10 +64,8 @@ const ROW_MARK: Record<ChoiceMark, string> = {
 const NOTE_LABEL = 'mb-0.5 flex items-center gap-1.5 text-xs font-medium';
 
 export interface QuestionShellProps {
-  itemId: string;
+  item: Pick<AssessmentItem, 'id' | 'prompt' | 'choices'>;
   number: number;
-  /** The question itself, in Markdown. */
-  prompt: string;
   /** Marks a question left blank once the learner is about to submit. */
   missing?: boolean;
   ariaLabel?: string;
@@ -71,9 +76,8 @@ export interface QuestionShellProps {
 
 /** One question on a card of its own: its number and words, then all that belongs to it. */
 export function QuestionShell({
-  itemId,
+  item,
   number,
-  prompt,
   missing = false,
   ariaLabel,
   onKeyDown,
@@ -83,12 +87,12 @@ export function QuestionShell({
   const { t } = useLingui();
   return (
     <li
-      data-question={itemId}
+      data-question={item.id}
       onKeyDown={onKeyDown}
       aria-label={ariaLabel ?? t`Question ${number}`}
       className="item-card pt-5 pb-3"
     >
-      <div className="flex gap-2 ps-4 pe-5">
+      <div dir={directionOfQuestion(item)} className="fairuz-beside flex gap-2 ps-4 pe-5">
         <span
           className={`grid size-7 shrink-0 place-items-center rounded-full text-sm font-semibold tabular-nums ${
             missing ? 'text-amber-800 outline-2 outline-amber-500 outline-dashed' : 'text-stone-500'
@@ -97,7 +101,7 @@ export function QuestionShell({
           {number}
         </span>
         <QuizText
-          content={prompt}
+          content={item.prompt}
           onJumpToPage={onJumpToPage}
           className="fairuz-prose-question min-w-0 flex-1"
         />
@@ -112,11 +116,13 @@ export function QuestionShell({
  * submitted. Where several are right it says so, and never how many.
  */
 export function ChoiceList({
+  item,
   isSeveral = false,
   arePictures = false,
   ariaLabel,
   children,
 }: {
+  item: Pick<AssessmentItem, 'prompt' | 'choices'>;
   isSeveral?: boolean;
   /** To look at next to each other, where there is room for two. */
   arePictures?: boolean;
@@ -126,13 +132,20 @@ export function ChoiceList({
 }) {
   const noteId = useId();
   const className = `${isSeveral ? 'mt-1.5' : 'mt-3'} px-3 ${arePictures ? 'grid gap-1 @xl:grid-cols-2' : 'space-y-0.5'}`;
+  const dir = directionOfQuestion(item);
   return (
     <div className="@container">
       {isSeveral ? (
-        <p id={noteId} className={`mt-2 text-[0.8125rem] text-stone-600 ${QUESTION_COLUMN}`}>
-          <Trans comment="Under a quiz question of which several choices can be right">
-            Choose all that apply.
-          </Trans>
+        <p
+          id={noteId}
+          dir={dir}
+          className={`mt-2 text-[0.8125rem] text-stone-600 ${QUESTION_COLUMN}`}
+        >
+          <bdi>
+            <Trans comment="Under a quiz question of which several choices can be right">
+              Choose all that apply.
+            </Trans>
+          </bdi>
         </p>
       ) : null}
       {ariaLabel ? (
@@ -140,12 +153,15 @@ export function ChoiceList({
           role={isSeveral ? 'group' : 'radiogroup'}
           aria-label={ariaLabel}
           aria-describedby={isSeveral ? noteId : undefined}
+          dir={dir}
           className={className}
         >
           {children}
         </div>
       ) : (
-        <ul className={className}>{children}</ul>
+        <ul dir={dir} className={className}>
+          {children}
+        </ul>
       )}
     </div>
   );
@@ -226,7 +242,9 @@ export function ChoiceRow({
         interactive={interactive}
       />
       <div className="min-w-0 flex-1">
-        <div className={`[--drawing-height:14rem] ${isAside && !selected ? 'text-stone-600' : ''}`}>
+        <div
+          className={`fairuz-beside [--drawing-height:14rem] ${isAside && !selected ? 'text-stone-600' : ''}`}
+        >
           <QuizText content={text} picturesStay className="fairuz-prose-inherit" />
         </div>
         {mark === 'right' ? (
@@ -330,14 +348,18 @@ export function AnswerVerdict({
   if (outcome === 'unknown') {
     return (
       <p className="mb-1 text-stone-600">
-        <Trans>You didn’t know this yet.</Trans>
+        <bdi>
+          <Trans>You didn’t know this yet.</Trans>
+        </bdi>
       </p>
     );
   }
   if (outcome === 'unanswered') {
     return (
       <p className="mb-1 text-stone-600">
-        <Trans>No answer.</Trans>
+        <bdi>
+          <Trans>No answer.</Trans>
+        </bdi>
       </p>
     );
   }
@@ -348,20 +370,23 @@ export function AnswerVerdict({
   if (outcome !== 'correct' && marks) {
     return (
       <p className="mb-1 text-stone-600">
-        {outcome === 'partial' ? <Trans>Partially correct.</Trans> : <Trans>Incorrect.</Trans>}{' '}
-        <Trans comment="A quiz question with several right choices, of which the learner picked some">
-          You found {ph({ found: marks.found })} of the {ph({ toFind: marks.toFind })} right
-          answers.
-        </Trans>{' '}
-        {marks.wrong > 0
-          ? t({
-              message: plural(
-                { wrong: marks.wrong },
-                { one: 'You picked # wrong one.', other: 'You picked # wrong ones.' },
-              ),
-              comment: 'After “You found 2 of the 3 right answers.”: wrong choices they picked too',
-            })
-          : null}
+        <bdi>
+          {outcome === 'partial' ? <Trans>Partially correct.</Trans> : <Trans>Incorrect.</Trans>}{' '}
+          <Trans comment="A quiz question with several right choices, of which the learner picked some">
+            You found {ph({ found: marks.found })} of the {ph({ toFind: marks.toFind })} right
+            answers.
+          </Trans>{' '}
+          {marks.wrong > 0
+            ? t({
+                message: plural(
+                  { wrong: marks.wrong },
+                  { one: 'You picked # wrong one.', other: 'You picked # wrong ones.' },
+                ),
+                comment:
+                  'After “You found 2 of the 3 right answers.”: wrong choices they picked too',
+              })
+            : null}
+        </bdi>
       </p>
     );
   }
@@ -384,17 +409,22 @@ export function AnswerVerdict({
 
 /** What is said about a question once it was answered. */
 export function AfterAnswer({
+  item,
   ref,
   role,
   children,
 }: {
+  item: AssessmentItem;
   /** Takes the focus from the button that led to it. */
   ref?: Ref<HTMLDivElement>;
   role?: 'status';
   children: ReactNode;
 }) {
   return (
-    <div className={`mt-3 text-[0.875rem] leading-relaxed text-stone-900 ${QUESTION_COLUMN}`}>
+    <div
+      dir={directionOfQuestion(item)}
+      className={`mt-3 text-[0.875rem] leading-relaxed text-stone-900 ${QUESTION_COLUMN}`}
+    >
       <div ref={ref} tabIndex={ref ? -1 : undefined} role={role} className="rounded-sm">
         {children}
       </div>
@@ -427,9 +457,11 @@ function TutorNote({
  * stays under the pointer for the next one. Each has its bulb where a choice has its letter.
  */
 export function HintList({
+  item,
   hints,
   onJumpToPage,
 }: {
+  item: AssessmentItem;
   hints: readonly string[];
   onJumpToPage?: (pageNum: number, resourceId?: string) => void;
 }) {
@@ -437,7 +469,11 @@ export function HintList({
   return (
     <div aria-live="polite">
       {hints.length > 0 ? (
-        <ul aria-label={t`Hints`} className="mt-2.5 mb-1.5 space-y-2 ps-5 pe-5">
+        <ul
+          dir={directionOfQuestion(item)}
+          aria-label={t`Hints`}
+          className="fairuz-beside mt-2.5 mb-1.5 space-y-2 ps-5 pe-5"
+        >
           {hints.map((hint, index) => (
             <li key={index} className="flex gap-3 text-[0.875rem] leading-normal text-stone-800">
               <span className="flex h-5 w-5 shrink-0 items-center justify-center text-amber-700">

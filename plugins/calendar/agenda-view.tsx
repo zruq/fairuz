@@ -95,6 +95,8 @@ function TodayItem({ source, entry }: { source: DaySource; entry: ShownDayEntry 
   return (
     <li
       {...drag}
+      // By the first words in it, which are its name.
+      dir="auto"
       style={ink(source)}
       className={`calendar-ink flex items-start gap-3 py-4 ${canDrag ? 'cursor-grab' : ''} ${isDragged ? 'opacity-40' : ''}`}
     >
@@ -108,7 +110,7 @@ function TodayItem({ source, entry }: { source: DaySource; entry: ShownDayEntry 
             data-items={entry.id}
             className={`block w-full cursor-pointer rounded-sm text-start text-base leading-6 font-medium hover:underline hover:underline-offset-3 ${entry.isDone ? 'text-stone-500' : 'text-stone-950'}`}
           >
-            <Name className="">{entry.title}</Name>
+            <span className="calendar-name block">{entry.title}</span>
           </Popover.Trigger>
           <EntryPopup source={source} entry={entry} side="bottom" />
         </Popover.Root>

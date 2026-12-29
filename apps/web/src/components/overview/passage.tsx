@@ -1,4 +1,5 @@
 import { useLingui } from '@lingui/react/macro';
+import { directionOfText } from '../../lib/text-direction.ts';
 import { writtenLine } from '../../lib/written-line.ts';
 import { useCropImageUrlBuilder } from '../../state/use-workbench-data.ts';
 import { MathLabel } from '../chat/tokens/math-label.tsx';
@@ -18,7 +19,8 @@ export function Passage({ thing, isWhole = false }: { thing: HighlightThing; isW
     );
   }
   return (
-    <span dir="auto" className="ov-passage" data-whole={isWhole || undefined}>
+    // By the same letters as the row it is in, or the two could go different ways.
+    <span dir={directionOfText(title)} className="ov-passage" data-whole={isWhole || undefined}>
       {crop.written ? (
         <MathLabel text={writtenLine(crop.written)} />
       ) : (

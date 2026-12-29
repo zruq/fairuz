@@ -1,6 +1,7 @@
 import { Popover } from '@base-ui/react/popover';
 import type { ShownDayEntry } from 'fairuz/next';
 import type { ReactNode } from 'react';
+import { directionOfText } from '../../lib/text-direction.ts';
 import type { ShownSource } from './day-sources.ts';
 import { DoneBox, ink, Name, SourceName } from './parts.tsx';
 import { useDaysHere } from './days-context.ts';
@@ -16,7 +17,12 @@ interface DayRowProps {
 
 function Row({ source, entry, isNext, children }: DayRowProps & { children: ReactNode }) {
   return (
-    <li style={ink(source)} className="day-ink" data-done={entry.isDone ? '' : undefined}>
+    <li
+      dir={directionOfText(entry.title)}
+      style={ink(source)}
+      className="day-ink"
+      data-done={entry.isDone ? '' : undefined}
+    >
       <span className="grid min-h-5 place-items-center">
         <DoneBox source={source} entry={entry} />
       </span>
@@ -69,5 +75,5 @@ export function DayRowInProject(row: DayRowProps) {
 /** Nothing where nobody said how long it takes. */
 function Time({ entry: { minutes } }: Pick<DayRowProps, 'entry'>) {
   const { format } = useDaysHere();
-  return minutes > 0 ? <span className="shrink-0">{format.duration(minutes)}</span> : null;
+  return minutes > 0 ? <bdi className="shrink-0">{format.duration(minutes)}</bdi> : null;
 }

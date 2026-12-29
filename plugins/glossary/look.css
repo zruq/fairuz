@@ -36,10 +36,10 @@
   border-start-end-radius: 7px;
   box-shadow: inset 9px 0 9px -9px rgb(20 50 34 / 0.2);
 }
-[dir='rtl'] .glossary-look-page:first-child {
+.glossary-look-page:dir(rtl):first-child {
   box-shadow: inset 9px 0 9px -9px rgb(20 50 34 / 0.2);
 }
-[dir='rtl'] .glossary-look-page:last-child {
+.glossary-look-page:dir(rtl):last-child {
   box-shadow: inset -9px 0 9px -9px rgb(20 50 34 / 0.2);
 }
 .glossary-look-entry {

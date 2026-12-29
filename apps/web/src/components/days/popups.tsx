@@ -59,7 +59,11 @@ export function useOpenEntry({ source, entry }: OfEntry): () => void {
 export function EntryFacts({ entry, className = '' }: OfEntry & { className?: string }) {
   const { format } = useDaysHere();
   if (entry.isDeadline || entry.minutes === 0) return null;
-  return <p className={`text-xs text-stone-600 ${className}`}>{format.duration(entry.minutes)}</p>;
+  return (
+    <p className={`text-xs text-stone-600 ${className}`}>
+      <bdi>{format.duration(entry.minutes)}</bdi>
+    </p>
+  );
 }
 
 function More({ source, entry }: OfEntry) {
