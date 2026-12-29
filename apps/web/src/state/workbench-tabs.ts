@@ -4,9 +4,10 @@ import { createJSONStorage, persist } from 'zustand/middleware';
 
 /**
  * Center Stage tabs: one tab per open PDF, note, saved item, item of a plugin or chat, in one
- * group or two side by side. Which tabs are open is window layout, not study data, so it stays in the
- * renderer's localStorage, per project. The URL names the focused tab (see
- * `use-workbench-tabs.ts`); this module holds what is open and in what order.
+ * group or two side by side, and the panel beside them, which has a chat of its own. What is open is
+ * window layout, not study data, so it stays in the renderer's localStorage, per project. The URL names
+ * the focused tab and the chat of the panel (see `use-workbench-tabs.ts`); this module holds what is
+ * open and in what order.
  */
 
 export const TAB_KINDS = ['pdf', 'artifact', 'plugin_item', 'note', 'chat', 'page'] as const;
@@ -42,6 +43,13 @@ export interface ProjectTabs {
   focused: number;
   /** The last PDF or saved item brought forward: what the tutor sees from a chat tab. */
   lastDocKey: string | null;
+  /**
+   * The chat in the panel beside the tabs, by its id. No tab changes it, and it stays the same while
+   * the panel is away (`hasPanel`). Null until one was chosen.
+   */
+  panelChat: string | null;
+  /** With a chat in a tab as well: they clicked last in the one in the panel (`chatInUse`). */
+  isPanelInUse: boolean;
 }
 
 export const MAX_GROUPS = 2;
@@ -54,7 +62,13 @@ export function tabKey(ref: TabRef): string {
 }
 
 export function emptyProjectTabs(): ProjectTabs {
-  return { groups: [{ tabs: [], activeKey: null }], focused: 0, lastDocKey: null };
+  return {
+    groups: [{ tabs: [], activeKey: null }],
+    focused: 0,
+    lastDocKey: null,
+    panelChat: null,
+    isPanelInUse: true,
+  };
 }
 
 export function activeTab(group: TabGroup | undefined): WorkbenchTab | null {
@@ -85,7 +99,7 @@ export function visibleTabKeys(state: ProjectTabs): string[] {
   return state.groups.flatMap((g) => (g.activeKey ? [g.activeKey] : []));
 }
 
-/** The chat that has a side of its own on screen: the one in use, else the one next to it. */
+/** The chat that is on screen in a tab: the one in use, else the one next to it. */
 export function chatInFront(state: ProjectTabs): { tab: WorkbenchTab; group: number } | null {
   const sides = [state.focused, ...state.groups.keys()];
   for (const group of sides) {
@@ -94,6 +108,46 @@ export function chatInFront(state: ProjectTabs): { tab: WorkbenchTab; group: num
   }
   return null;
 }
+
+/** The chat of the panel, also while that is away. With none chosen yet, it is a new one. */
+export function chatOfPanel(state: ProjectTabs): TabRef {
+  const id = state.panelChat ?? chatInFront(state)?.tab.id ?? DRAFT_CHAT_ID;
+  return { kind: 'chat', id };
+}
+
+/**
+ * A chat is on screen once: the panel is away for as long as its own chat is in front in a tab, which
+ * has the whole width then. Another chat in a tab leaves the panel as it is.
+ */
+export const hasPanel = (state: ProjectTabs): boolean =>
+  !visibleTabKeys(state).includes(tabKey(chatOfPanel(state)));
+
+/** All that is on screen, in front in a tab or in the panel. */
+export const keysOnScreen = (state: ProjectTabs): string[] => [
+  ...visibleTabKeys(state),
+  ...(hasPanel(state) ? [tabKey(chatOfPanel(state))] : []),
+];
+
+/** The chat that gets what is added to a chat: of those on screen, the one they clicked in last. */
+export function chatInUse(state: ProjectTabs): TabRef {
+  const front = chatInFront(state);
+  if (!front || (state.isPanelInUse && hasPanel(state))) return chatOfPanel(state);
+  return { kind: 'chat', id: front.tab.id };
+}
+
+/** The ids of the chats on screen, the one in use first. */
+export function chatsOnScreen(state: ProjectTabs): string[] {
+  const inUse = chatInUse(state).id;
+  const all = keysOnScreen(state).flatMap((key) => (key.startsWith('chat:') ? [key.slice(5)] : []));
+  return all.toSorted((a, b) => Number(b === inUse) - Number(a === inUse));
+}
+
+/** Only with more than one on screen does it have to show which chat is in use. */
+export const hasSeveralChats = (state: ProjectTabs): boolean => chatsOnScreen(state).length > 1;
+
+/** The panel's own chat is in a tab that has all the room. Whatever covers it, the panel brings it back. */
+const hasWholeWidth = (state: ProjectTabs): boolean =>
+  state.groups.length === 1 && chatInFront(state) !== null && !hasPanel(state);
 
 /**
  * Tabs whose content goes to the tutor as [Active View]: everything but chats and the pages of the
@@ -193,8 +247,8 @@ export function openBeside(
 }
 
 /**
- * Opens something. A chat takes the place of the chat that is in front. Anything else opens
- * beside that chat, never over it: only its own tab covers a chat (`revealTab`).
+ * Opens something in a tab. A chat takes the place of the chat that is in front. Anything else opens
+ * beside that chat and not over it, unless the panel brings the chat back.
  */
 export function openTab(
   state: ProjectTabs,
@@ -204,21 +258,11 @@ export function openTab(
   const chat = chatInFront(state);
   if (!chat || visibleTabKeys(state).includes(tabKey(ref))) return revealTab(state, ref, options);
   if (ref.kind === 'chat') return takePlace(state, chat, ref, options);
+  if (hasWholeWidth(state)) return revealTab(state, ref, options);
   const found = findTab(state, tabKey(ref));
   if (found && found.group !== chat.group) return revealTab(state, ref, options);
   const room = besideChat(state, chat.group);
   return put(room.state, ref, room.group, options);
-}
-
-/**
- * The learner has one chat at hand: the one in front, else the one beside what they read. When
- * another one is asked for while a chat is in front, it takes that place. What they are working in
- * stays in focus.
- */
-export function bringChat(state: ProjectTabs, ref: TabRef): ProjectTabs {
-  const chat = chatInFront(state);
-  if (!chat || visibleTabKeys(state).includes(tabKey(ref))) return state;
-  return { ...takePlace(state, chat, ref, { preview: true }), focused: state.focused };
 }
 
 /** A new chat in which nothing was said yet does not stay behind as a tab. */
@@ -232,21 +276,43 @@ function takePlace(
   return chat.tab.id === DRAFT_CHAT_ID ? closeTab(next, tabKey(chat.tab)) : next;
 }
 
-/**
- * Keeps the chat at hand in step with a change of the tabs: where another chat would come up beside
- * what is read, it is the one at hand that gets the place. Once that one is off the screen, the chat
- * in front is at hand.
- */
-export function followChat(
-  before: ProjectTabs,
-  after: ProjectTabs,
-  atHand: TabRef,
-): { tabs: ProjectTabs; atHand: TabRef } {
-  const tabs = chatInFront(before) ? after : bringChat(after, atHand);
-  const front = chatInFront(tabs);
-  const isShown = !front || visibleTabKeys(tabs).includes(tabKey(atHand));
-  return { tabs, atHand: isShown ? atHand : front.tab };
+/** Marks which chat they are in, of one in a tab and one in the panel. */
+export const workInChat = (state: ProjectTabs, ref: TabRef): ProjectTabs => {
+  const isPanelInUse = hasPanel(state) && tabKey(ref) === tabKey(chatOfPanel(state));
+  return isPanelInUse === state.isPanelInUse ? state : { ...state, isPanelInUse };
+};
+
+/** Another chat for the panel, or the tab where that one is on screen already. */
+export function pickForPanel(state: ProjectTabs, ref: TabRef): ProjectTabs {
+  const isInFront = visibleTabKeys(state).includes(tabKey(ref));
+  const shown = isInFront
+    ? revealTab(state, ref, { preview: true })
+    : { ...state, panelChat: ref.id };
+  return workInChat(shown, ref);
 }
+
+/**
+ * Shows a chat where the one in use is, in the panel or in its tab. One that is on screen stays where
+ * it is.
+ */
+export function showChat(state: ProjectTabs, ref: TabRef): ProjectTabs {
+  const isThePanels = tabKey(chatInUse(state)) === tabKey(chatOfPanel(state));
+  const isOnScreen = keysOnScreen(state).includes(tabKey(ref));
+  // With nothing open there is nothing to be beside, and it gets a tab.
+  if (focusedTab(state) && (isOnScreen || (isThePanels && hasPanel(state)))) {
+    return pickForPanel(state, ref);
+  }
+  const shown = openTab(state, ref, { preview: Boolean(focusedTab(state)) });
+  // With the whole width, the place of the chat is the one in the panel too.
+  const panelChat = isThePanels ? ref.id : state.panelChat;
+  return { ...shown, panelChat, isPanelInUse: false };
+}
+
+/** The same without a click of theirs: what they are working in stays in focus. */
+export const bringChat = (state: ProjectTabs, ref: TabRef): ProjectTabs => ({
+  ...showChat(state, ref),
+  focused: state.focused,
+});
 
 /** Whether something is open that a chat could be beside. */
 export function hasDocument(state: ProjectTabs): boolean {
@@ -254,14 +320,23 @@ export function hasDocument(state: ProjectTabs): boolean {
 }
 
 /**
- * Takes a chat out of its tab, to go beside what was read last. Other chats that would come up go
- * behind what is read. Unchanged when only chats are open.
+ * Takes a chat out of its tab and into the panel, beside what was read last. Another chat that would
+ * come up in its place goes behind that. Unchanged when only chats are open.
  */
 export function dockChat(state: ProjectTabs, ref: TabRef): ProjectTabs {
   if (!hasDocument(state)) return state;
-  let next = closeTab(state, tabKey(ref));
-  for (let chat = chatInFront(next); chat; chat = chatInFront(next)) {
-    const { group } = chat;
+  const wasOnScreen = visibleTabKeys(state);
+  let next: ProjectTabs = {
+    ...closeTab(state, tabKey(ref)),
+    panelChat: ref.id,
+    isPanelInUse: true,
+  };
+  const comesUp = () =>
+    next.groups.findIndex(({ activeKey }) => {
+      const tab = activeKey ? findTab(next, activeKey)?.tab : undefined;
+      return tab?.kind === 'chat' && !wasOnScreen.includes(tabKey(tab));
+    });
+  for (let group = comesUp(); group >= 0; group = comesUp()) {
     const tabs = next.groups[group]?.tabs ?? [];
     const documents = tabs.filter(isNoChat);
     const last = documents.find((tab) => tabKey(tab) === next.lastDocKey) ?? documents.at(-1);
@@ -284,8 +359,7 @@ export function dockChat(state: ProjectTabs, ref: TabRef): ProjectTabs {
  * `beside` asks for it next to the tab in front: then it moves. `openedBefore` holds the tabs the
  * same reply opened: the item takes the place of none of them.
  *
- * When it opens a chat while another one stands beside what is read (`docked`), that one gets a side
- * of its own: with a chat in front there is no place beside it any more.
+ * A chat that has the whole width goes on in the panel. They stay in the chat they asked in.
  */
 export function openForTutor(
   state: ProjectTabs,
@@ -293,27 +367,19 @@ export function openForTutor(
   options: {
     chatId: string;
     beside: boolean;
-    docked?: TabRef;
     page?: number;
     openedBefore?: ReadonlySet<string>;
   },
 ): ProjectTabs {
   const key = tabKey(ref);
   const chatKey = tabKey({ kind: 'chat', id: options.chatId });
-  const { docked } = options;
-  if (ref.kind === 'chat' && docked) {
-    if (tabKey(docked) === key) return state;
-    const front = focusedTab(state);
-    const { focused } = state;
-    const kept = front ? keepTab(state, tabKey(front)) : state;
-    const split = put(kept, docked, otherGroup(focused), { preview: false });
-    return put(split, ref, focused, { preview: true });
-  }
+  if (hasPanel(state) && key === tabKey(chatOfPanel(state))) return state;
   const isUsed = (state.groups[state.focused]?.tabs.length ?? 0) > 0;
-  let next = state;
-  let group = options.beside && isUsed ? otherGroup(state.focused) : state.focused;
   const askingGroup = state.groups.findIndex((g) => g.activeKey === chatKey);
-  if (askingGroup >= 0 && (askingGroup === group || state.groups.length === 1)) {
+  const goesToPanel = askingGroup >= 0 && hasWholeWidth(state);
+  let next = state;
+  let group = options.beside && isUsed && !goesToPanel ? otherGroup(state.focused) : state.focused;
+  if (!goesToPanel && askingGroup >= 0 && (askingGroup === group || state.groups.length === 1)) {
     ({ state: next, group } = besideChat(state, askingGroup));
   }
   const found = findTab(next, key);
@@ -327,11 +393,13 @@ export function openForTutor(
       next = keepTab(next, tabKey(passing));
     }
   }
-  return revealTab(next, ref, {
+  const isPanelInUse = tabKey(chatInUse(state)) === tabKey(chatOfPanel(state));
+  const shown = revealTab(next, ref, {
     preview: true,
     group,
     ...(options.page !== undefined ? { page: options.page } : {}),
   });
+  return { ...shown, isPanelInUse };
 }
 
 function replaceGroup(state: ProjectTabs, index: number, group: TabGroup): ProjectTabs {
@@ -348,7 +416,9 @@ function normalize(state: ProjectTabs): ProjectTabs {
   return { ...state, groups, focused: Math.max(0, focused) };
 }
 
-function withLastDoc(state: ProjectTabs, ref: TabRef): ProjectTabs {
+/** What follows from a tab that comes to the front, and into focus or not. */
+function withInFront(state: ProjectTabs, ref: TabRef, focus: boolean): ProjectTabs {
+  if (ref.kind === 'chat') return focus ? { ...state, isPanelInUse: false } : state;
   return isViewableTab(ref) ? { ...state, lastDocKey: tabKey(ref) } : state;
 }
 
@@ -390,7 +460,7 @@ export function revealTab(state: ProjectTabs, ref: TabRef, options: RevealOption
       tabs: group.tabs.map((t, i) => (i === found.index ? tab : t)),
       activeKey: key,
     });
-    return withLastDoc({ ...next, focused: focus ? found.group : next.focused }, ref);
+    return withInFront({ ...next, focused: focus ? found.group : next.focused }, ref, focus);
   }
 
   const target = options.group ?? state.focused;
@@ -413,13 +483,13 @@ export function revealTab(state: ProjectTabs, ref: TabRef, options: RevealOption
   }
   const groups = state.groups.length > target ? state.groups : [...state.groups, group];
   const next = replaceGroup({ ...state, groups }, target, { tabs, activeKey: key });
-  return withLastDoc({ ...next, focused: focus ? target : next.focused }, ref);
+  return withInFront({ ...next, focused: focus ? target : next.focused }, ref, focus);
 }
 
 /**
  * Puts another item in a tab's place, keeping its position: a new chat that got its first
- * message becomes that chat, or a chat tab switches to another chat. Unchanged when `ref` is
- * already open elsewhere (switch to that tab instead).
+ * message becomes that chat, or a chat tab switches to another chat. So it does in the panel, where
+ * that has the same one. Unchanged when `ref` is already open elsewhere (switch to that tab instead).
  */
 export function replaceTab(state: ProjectTabs, key: string, ref: TabRef): ProjectTabs {
   const found = findTab(state, key);
@@ -428,7 +498,9 @@ export function replaceTab(state: ProjectTabs, key: string, ref: TabRef): Projec
   const group = state.groups[found.group];
   if (!group) return state;
   const tab: WorkbenchTab = { kind: ref.kind, id: ref.id, preview: found.tab.preview };
-  return replaceGroup(state, found.group, {
+  const isThePanels = key === tabKey(chatOfPanel(state));
+  const next = isThePanels ? { ...state, panelChat: ref.id } : state;
+  return replaceGroup(next, found.group, {
     tabs: group.tabs.map((t, i) => (i === found.index ? tab : t)),
     activeKey: group.activeKey === key ? nextKey : group.activeKey,
   });
@@ -528,7 +600,7 @@ export function moveTab(
   return { ...normalized, focused: normalized.groups.indexOf(moved.groups[toGroup] as TabGroup) };
 }
 
-/** Closes tabs of what no longer exists. */
+/** Closes tabs of what no longer exists. The panel has a new chat once its own is gone. */
 export function pruneTabs(state: ProjectTabs, exists: (ref: TabRef) => boolean): ProjectTabs {
   let next = state;
   for (const group of state.groups) {
@@ -536,7 +608,9 @@ export function pruneTabs(state: ProjectTabs, exists: (ref: TabRef) => boolean):
       if (!exists(tab)) next = closeTab(next, tabKey(tab));
     }
   }
-  return next;
+  const { panelChat } = next;
+  const isGone = panelChat !== null && !exists({ kind: 'chat', id: panelChat });
+  return isGone ? { ...next, panelChat: null } : next;
 }
 
 /** The tab `delta` steps from the focused one, across groups, wrapping around. */
@@ -565,12 +639,25 @@ const ProjectTabsSchema = z.object({
     .max(MAX_GROUPS),
   focused: z.number().int().min(0),
   lastDocKey: z.string().nullable().catch(null),
+  panelChat: z.string().nullable().catch(null),
+  isPanelInUse: z.boolean().catch(true),
 });
 
 const PersistedTabsSchema = z.object({
   byProject: z.record(z.string(), ProjectTabsSchema.catch(emptyProjectTabs())).catch({}),
   splitFraction: z.number().min(0.2).max(0.8).nullable().catch(null),
 });
+
+/**
+ * Until a chat was chosen for the panel, the one in front counts as that, and has to be before
+ * something covers it. While the panel has the only chat on screen, they are in that one, also when
+ * another comes up.
+ */
+function settled(state: ProjectTabs): ProjectTabs {
+  const front = chatInFront(state);
+  if (!front) return state.isPanelInUse ? state : { ...state, isPanelInUse: true };
+  return state.panelChat === null ? { ...state, panelChat: front.tab.id } : state;
+}
 
 interface WorkbenchTabsState {
   /** Absent for a project never opened in this window, so its first PDF can open by itself. */
@@ -591,7 +678,7 @@ export const useWorkbenchTabs = create<WorkbenchTabsState>()(
       update: (projectId, fn) =>
         set((s) => {
           const current = s.byProject[projectId] ?? emptyProjectTabs();
-          const next = fn(current);
+          const next = settled(fn(settled(current)));
           if (next === current && s.byProject[projectId]) return s;
           return { byProject: { ...s.byProject, [projectId]: next } };
         }),

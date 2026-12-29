@@ -34,7 +34,11 @@ vi.mock('@tanstack/react-router', () => ({
 }));
 vi.mock('../state/use-workbench-tabs.ts', async (original) => ({
   ...(await original<object>()),
-  useTabActions: () => ({ open: (...tab: unknown[]) => opened.push(tab) }),
+  useTabActions: () => ({
+    open: (...tab: unknown[]) => opened.push(tab),
+    showChatInPanel: () => {},
+    bringChat: () => Promise.resolve(),
+  }),
 }));
 
 setUpWindow();

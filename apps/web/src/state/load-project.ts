@@ -19,7 +19,10 @@ import { chatInFront, DRAFT_CHAT_ID, getProjectTabs } from './workbench-tabs.ts'
 /** Longer than this, and it is better to show the page without it. */
 const MOST_MS = 300;
 
-/** The chat a project opens with: the one asked for, else the one in front, else the last one. */
+/**
+ * The chat a project opens with: the one asked for, else the one its panel had, else the one in front,
+ * else the last one.
+ */
 export function chatToOpen(
   projectId: string,
   threads: readonly Thread[],
@@ -27,6 +30,7 @@ export function chatToOpen(
 ): string | undefined {
   if (threads.some(({ id }) => id === asked)) return asked;
   const tabs = getProjectTabs(projectId);
+  if (threads.some(({ id }) => id === tabs?.panelChat)) return tabs?.panelChat ?? undefined;
   const front = tabs ? chatInFront(tabs)?.tab.id : undefined;
   if (front === DRAFT_CHAT_ID) return undefined;
   return (threads.find(({ id }) => id === front) ?? threads[0])?.id;

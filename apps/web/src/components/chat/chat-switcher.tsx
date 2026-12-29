@@ -18,6 +18,7 @@ export function ChatSwitcher({
   currentId,
   label,
   pinned,
+  isQuiet,
   disabled,
   onSelect,
   onNewChat,
@@ -29,6 +30,8 @@ export function ChatSwitcher({
   /** What the header shows: the chat's name, "New chat" or "Tutor". */
   label: ReactNode;
   pinned: boolean;
+  /** They are in another chat, which is in a tab. */
+  isQuiet: boolean;
   disabled: boolean;
   onSelect: (thread: Thread) => void;
   onNewChat: () => void;
@@ -87,7 +90,7 @@ export function ChatSwitcher({
         className="flex max-w-full cursor-pointer items-center gap-1 rounded-control px-1.5 py-1 text-start text-sm font-semibold text-stone-900 hover:bg-tint hover:text-tint-words disabled:cursor-default disabled:text-off-words data-popup-open:bg-tint"
       >
         {pinned ? <PinIcon size={12} className="shrink-0 text-tool" /> : null}
-        <span className="truncate" dir="auto">
+        <span className={`truncate ${isQuiet ? 'font-normal text-stone-500' : ''}`} dir="auto">
           {label}
         </span>
         <ChevronDownIcon size={12} className="shrink-0 text-tool" />

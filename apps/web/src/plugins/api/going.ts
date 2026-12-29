@@ -3,23 +3,21 @@ import type { PluginItemDetail, Resource } from '@fairuz/contracts';
 import type { PlaceOnPage } from 'fairuz';
 import type { ExactPlace } from 'fairuz/next';
 import { i18n } from '../../i18n/i18n.ts';
-import { chatRefFromSearch, sideChatSearch, tabLocation } from '../../lib/tab-location.ts';
-import { isFullPage, parseWorkbenchSearch, pluginPage } from '../../lib/workbench-search.ts';
+import { tabLocation } from '../../lib/tab-location.ts';
+import { isFullPage, pluginPage } from '../../lib/workbench-search.ts';
 import { RpcError } from '../../lib/server-messages.ts';
 import { queryKeys } from '../../state/query-keys.ts';
 import { resourcesQueryOptions } from '../../state/query-options.ts';
 import { type ShownSource, useReaderFocus } from '../../state/reader-focus.ts';
 import { getReadyRpcClient } from '../../state/use-workbench-data.ts';
+import { showTabs } from '../../state/show-tabs.ts';
 import {
-  chatInFront,
-  DRAFT_CHAT_ID,
   focusedTab,
-  followChat,
   getProjectTabs,
   openBeside as besideTab,
+  showChat as showChatIn,
   tabKey,
   type TabRef,
-  useWorkbenchTabs,
 } from '../../state/workbench-tabs.ts';
 import { workbenchStore } from '../../state/workbench-store.ts';
 import { shownAt } from '../items/place-on-page.ts';
@@ -43,20 +41,11 @@ export async function openBeside(
   other: TabRef,
 ): Promise<void> {
   const { router } = theApp();
-  const { search } = router.state.location;
-  const before = getProjectTabs(projectId);
-  if (!before || search.projectId !== projectId) return openTab(projectId, tab);
-  const { tabs, atHand } = followChat(
-    before,
-    besideTab(before, tab, tabKey(other), { preview: true, page: tab.page }),
-    chatRefFromSearch(parseWorkbenchSearch(search)) ?? { kind: 'chat', id: DRAFT_CHAT_ID },
+  const isOpen = router.state.location.search.projectId === projectId;
+  if (!isOpen || !getProjectTabs(projectId)) return openTab(projectId, tab);
+  await showTabs(router, projectId, (tabs) =>
+    besideTab(tabs, tab, tabKey(other), { preview: true, page: tab.page }),
   );
-  useWorkbenchTabs.getState().update(projectId, () => tabs);
-  const location = tabLocation(tab);
-  await router.navigate({
-    to: location.to,
-    search: (prev) => ({ ...location.search(prev), ...sideChatSearch(atHand) }),
-  });
 }
 
 /** Without one, to all of them. */
@@ -143,7 +132,7 @@ async function projectOf(lists: string, id: string, ask: () => Promise<string>):
   return known?.projectId ?? ask();
 }
 
-/** In the place of a chat that is in front, or else beside what they look at. */
+/** In the place of the chat they are in. */
 export function openChat(chatId: string): void {
   void (async () => {
     const projectId = await projectOf(
@@ -161,14 +150,8 @@ export function openChat(chatId: string): void {
 
 /** The same from wherever they are, such as the page of a plugin or another project. */
 export async function showChat(projectId: string, chatId: string): Promise<void> {
-  const { router } = theApp();
   const chat = { kind: 'chat', id: chatId } as const;
-  const tabs = getProjectTabs(projectId);
-  const tab = tabs && focusedTab(tabs);
-  const isOpen = router.state.location.search.projectId === projectId;
-  if (!isOpen || !tab || chatInFront(tabs)) return openTab(projectId, chat);
-  const { to, search } = tabLocation(tab);
-  await router.navigate({ to, search: (prev) => ({ ...search(prev), ...sideChatSearch(chat) }) });
+  await showTabs(theApp().router, projectId, (tabs) => showChatIn(tabs, chat));
 }
 
 /** Whether they have the tabs of a project before them, with a chat beside those. */

@@ -8,9 +8,8 @@ import {
   startOf,
 } from '@fairuz/contracts';
 import { useQueryClient } from '@tanstack/react-query';
-import { useNavigate, useSearch } from '@tanstack/react-router';
+import { useSearch } from '@tanstack/react-router';
 import { useEffect, useEffectEvent, useState } from 'react';
-import { sideChatSearch } from '../../../lib/tab-location.ts';
 import { resolveActiveView } from '../../../state/active-view.ts';
 import { isolate } from '../../../lib/isolate.ts';
 import { countTakenQuizzes } from '../../../plugins/items/taken-quizzes.ts';
@@ -22,7 +21,6 @@ import {
   useThreadDetailData,
 } from '../../../state/use-workbench-data.ts';
 import { useTabActions } from '../../../state/use-workbench-tabs.ts';
-import { tabKey, useProjectTabs, visibleTabKeys } from '../../../state/workbench-tabs.ts';
 import { useWorkbenchStore, workbenchStore } from '../../../state/workbench-store.ts';
 import { useNewChat } from '../../chat/use-new-chat.ts';
 
@@ -62,9 +60,7 @@ export function useQuizReturn({
   onFinished: (result: AssessmentRunResult) => void;
 } {
   const { t } = useLingui();
-  const navigate = useNavigate();
   const projectId = useSearch({ from: '__root__', select: (s) => s.projectId });
-  const tabs = useProjectTabs(projectId);
   const tabActions = useTabActions();
   const newChat = useNewChat();
   const queryClient = useQueryClient();
@@ -106,10 +102,7 @@ export function useQuizReturn({
       newChat.start('', { quizRef: ref, ...(start ? { skillId: start.skillId } : {}) });
       return;
     }
-    const chat = { kind: 'chat', id: threadId } as const;
-    if (!visibleTabKeys(tabs).includes(tabKey(chat))) {
-      void navigate({ to: '.', search: (prev) => ({ ...prev, ...sideChatSearch(chat) }) });
-    }
+    void tabActions.bringChat({ kind: 'chat', id: threadId });
     if (isReplying) {
       // It goes out after the reply the tutor is still writing.
       const { queuedMessages, setQueuedMessages } = workbenchStore.getState();

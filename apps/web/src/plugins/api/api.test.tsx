@@ -31,7 +31,10 @@ import { theApp } from './the-app.ts';
 
 vi.mock('@tanstack/react-router', () => ({
   useNavigate: () => () => Promise.resolve(),
-  useRouter: () => ({}),
+  useRouter: () => ({
+    navigate: () => Promise.resolve(),
+    state: { location: { pathname: '/', search: { projectId: 'p' } } },
+  }),
   useSearch: ({ select }: { select: (search: object) => unknown }) => select({ projectId: 'p' }),
 }));
 

@@ -143,21 +143,20 @@ import { ITEM_MISSING_LABELS } from '../lib/labels.ts';
 import { TutorComposer, type TutorComposerHandle } from './tutor-composer.tsx';
 import { Button } from './ui/button.tsx';
 import { ArrowDownIcon, RetryIcon } from './ui/icons.tsx';
-import { useTabActions } from '../state/use-workbench-tabs.ts';
+import { useTabActions, useTabsOnScreen } from '../state/use-workbench-tabs.ts';
 import { quizRefLabel } from './artifacts/quiz/quiz-logic.ts';
 import { QuestionCard } from './chat/question-card.tsx';
 import { useAnswerText } from './chat/questions/use-answer-text.ts';
 import {
   activeTab,
-  chatInFront,
+  chatInUse,
   DRAFT_CHAT_ID,
   findTab,
+  keysOnScreen,
   otherGroup,
   shownDocumentTab,
   tabsOnScreen,
   tabKey,
-  useProjectTabs,
-  visibleTabKeys,
 } from '../state/workbench-tabs.ts';
 import { chatDisplayTitle, clampQuote } from '../lib/side-chat.ts';
 import { type ReplySelection, useReplySelection } from './chat/use-reply-selection.ts';
@@ -175,14 +174,11 @@ import { useWorkOfChat } from './guide/use-work.ts';
 import { RichMarkdown } from './rich-markdown.tsx';
 import { TUTOR_REPLY, TutorSign } from './chat/tutor-sign.tsx';
 import { UserMessageActions } from './chat/user-message-actions.tsx';
-import { sideChatSearch } from '../lib/tab-location.ts';
 import { Opening } from './ui/opening.tsx';
 import './chat/chat.css';
 
 interface TutorPaneProps {
   placement?: 'side' | 'tab';
-  /** In use, of two tabs side by side. */
-  focused?: boolean;
   /** Undefined for a new chat. */
   threadId: string | undefined;
 }
@@ -222,14 +218,14 @@ function NoChat({ threadId, isGone }: { threadId: string; isGone: boolean }) {
  * box over the text. Two chats can be on screen and replying at once; each keeps its own
  * composer, turn and errors.
  */
-function ChatPane({ placement = 'side', focused = true, threadId }: TutorPaneProps) {
+function ChatPane({ placement = 'side', threadId }: TutorPaneProps) {
   const isFull = placement === 'tab';
   const { t } = useLingui();
   const pages = usePageNames();
   const navigate = useNavigate();
   const projectId = useSearch({ from: '__root__', select: (s) => s.projectId });
   const chatKey = threadId ?? newChatKey(projectId);
-  const projectTabs = useProjectTabs(projectId);
+  const projectTabs = useTabsOnScreen();
   const tabActions = useTabActions();
   const [missingItemNotice, setMissingItemNotice] = useState<string | null>(null);
   /** False only when the item's list has loaded and it is not there (deleted, or never was). */
@@ -304,8 +300,8 @@ function ChatPane({ placement = 'side', focused = true, threadId }: TutorPanePro
   const { keep: keepTab } = tabActions;
   const chatRef = { kind: 'chat' as const, id: threadId ?? DRAFT_CHAT_ID };
   /**
-   * Shows another chat (`undefined`: a new one) where this pane is: in this tab, or beside the
-   * reader. Chats elsewhere keep running.
+   * Shows another chat (`undefined`: a new one) where this pane is: in this tab, or in the panel.
+   * Chats elsewhere keep running.
    */
   const showChat = (nextThreadId: string | undefined, replace = false) => {
     const ref = { kind: 'chat' as const, id: nextThreadId ?? DRAFT_CHAT_ID };
@@ -313,11 +309,7 @@ function ChatPane({ placement = 'side', focused = true, threadId }: TutorPanePro
       tabActions.showChatInTab(tabKey(chatRef), ref, replace);
       return;
     }
-    void navigate({
-      to: '.',
-      search: (prev) => ({ ...prev, ...sideChatSearch(ref) }),
-      replace,
-    });
+    tabActions.showChatInPanel(ref, replace);
   };
 
   const paneDrop = usePaneImageDrop(projectId ?? null, chatKey);
@@ -401,7 +393,7 @@ function ChatPane({ placement = 'side', focused = true, threadId }: TutorPanePro
   const isSideChat = Boolean(activeThread?.parentMessageId);
   const isParentShown =
     parentThread !== null &&
-    visibleTabKeys(projectTabs).includes(tabKey({ kind: 'chat', id: parentThread.id }));
+    keysOnScreen(projectTabs).includes(tabKey({ kind: 'chat', id: parentThread.id }));
   const [sideChatError, setSideChatError] = useState<string | null>(null);
 
   /**
@@ -544,7 +536,9 @@ function ChatPane({ placement = 'side', focused = true, threadId }: TutorPanePro
 
   /** A chat picked from the list over this one. */
   function selectThread(thread: Thread | undefined) {
-    if (thread?.scope !== 'anchor' || !thread.resourceId) {
+    const isOnScreen =
+      thread && keysOnScreen(projectTabs).includes(tabKey({ kind: 'chat', id: thread.id }));
+    if (thread?.scope !== 'anchor' || !thread.resourceId || isOnScreen) {
       showChat(thread?.id);
       return;
     }
@@ -962,8 +956,7 @@ function ChatPane({ placement = 'side', focused = true, threadId }: TutorPanePro
     },
     [goTo, setGoneTo],
   );
-  const isInUse =
-    placement === 'side' || focused || chatInFront(projectTabs)?.tab.id === chatRef.id;
+  const isInUse = chatInUse(projectTabs).id === chatRef.id;
   const stepThrough = useEffectEvent((step: 1 | -1) => {
     const scroller = timelineRef.current;
     const mark = marks[markAt];
@@ -1402,6 +1395,9 @@ function ChatPane({ placement = 'side', focused = true, threadId }: TutorPanePro
     >
       <section
         data-chat
+        // Clicked or typed in, it is the one in use. A focus that a menu gives back is no sign of it.
+        onPointerDownCapture={isInUse ? undefined : () => tabActions.workInChat(chatRef)}
+        onKeyDownCapture={isInUse ? undefined : () => tabActions.workInChat(chatRef)}
         {...paneDrop.handlers}
         className={`relative flex min-h-0 flex-1 flex-col bg-white ${isFull ? 'chat-full' : 'chat-side border-s border-t border-stone-200'}`}
       >

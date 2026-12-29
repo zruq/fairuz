@@ -1,10 +1,10 @@
 import { PLUGIN_REPORTS_PER_MESSAGE, type PluginReport, type QuizRef } from '@fairuz/contracts';
 import { useNavigate, useSearch } from '@tanstack/react-router';
-import { sideChatSearch } from '../../lib/tab-location.ts';
 import { settingsAt } from '../../lib/workbench-search.ts';
 import { isBefore, showChat } from '../../plugins/api/going.ts';
 import { newsWaiting, reportsOnScreen, resolveActiveView } from '../../state/active-view.ts';
 import { useAiFor } from '../../state/chat-ai.ts';
+import { useTabActions } from '../../state/use-workbench-tabs.ts';
 import { useSendMessageMutation } from '../../state/use-workbench-data.ts';
 import { forgetPicked, newChatKey, pickedInNewChat } from '../../state/workbench-store.ts';
 
@@ -26,9 +26,10 @@ interface NewChatOptions {
   projectId?: string;
 }
 
-/** Starts a new chat beside the reader with a message, sent at once, or goes on with one. */
+/** Starts a new chat with a message, sent at once, where the one in use is, or goes on with one. */
 export function useNewChat() {
   const navigate = useNavigate();
+  const { bringChat } = useTabActions();
   const openProjectId = useSearch({ from: '__root__', select: (s) => s.projectId });
   const aiFor = useAiFor();
   const send = useSendMessageMutation();
@@ -75,10 +76,7 @@ export function useNewChat() {
           void showChat(projectId, id);
           return;
         }
-        void navigate({
-          to: '.',
-          search: (prev) => ({ ...prev, ...sideChatSearch({ kind: 'chat', id }) }),
-        });
+        void bringChat({ kind: 'chat', id });
       },
       onSent: () => {
         isSent = true;

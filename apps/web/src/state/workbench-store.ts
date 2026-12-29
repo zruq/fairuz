@@ -1585,6 +1585,19 @@ const isNewsOf =
   (report: PluginReport): boolean =>
     report.about === 'happened' && report.pluginId === pluginId && report.itemId === itemId;
 
+/** Nothing waits in the message box of the new chat: no words, and nothing that goes with them. */
+export function isNewChatEmpty(projectId: string): boolean {
+  const { composerTexts, composerItems, composerDrawings, composerQuizzes } =
+    workbenchStore.getState();
+  const key = newChatKey(projectId);
+  return !(
+    composerTexts[key]?.trim() ||
+    composerItems[key]?.length ||
+    composerDrawings[key]?.length ||
+    composerQuizzes[key]
+  );
+}
+
 export function currentChatKey(
   state: Pick<WorkbenchState, 'lastActiveThreadId' | 'lastActiveProjectId'>,
 ): string {

@@ -112,10 +112,9 @@ describe('@fairuz/web router search params and routes', () => {
       resourceId: 'res_2',
       page: 7,
     });
-    // A chat tab brought forward is the chat at hand from then on.
+    // A chat in a tab leaves the one of the panel.
     expect(tabLocation({ kind: 'chat', id: 'thr_2' }).search({ threadId: 'thr_1' })).toEqual({
-      threadId: 'thr_2',
-      draftThread: false,
+      threadId: 'thr_1',
       chatTab: 'thr_2',
     });
     expect(sideChatSearch({ kind: 'chat', id: 'draft' })).toEqual({

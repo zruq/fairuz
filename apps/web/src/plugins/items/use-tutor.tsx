@@ -22,7 +22,6 @@ import { Button } from '../../components/ui/button.tsx';
 import { Stone } from '../../components/ui/stone.tsx';
 import { pictureFile } from '../../lib/pictures.ts';
 import { RpcError } from '../../lib/server-messages.ts';
-import { sideChatSearch } from '../../lib/tab-location.ts';
 import { settingsAt } from '../../lib/workbench-search.ts';
 import { reportsOnScreen, resolveActiveView } from '../../state/active-view.ts';
 import { resolveEffectiveModelId } from '../../state/provider-selection.ts';
@@ -39,7 +38,7 @@ import {
   type QueuedMessage,
   workbenchStore,
 } from '../../state/workbench-store.ts';
-import { getProjectTabs, tabKey, visibleTabKeys } from '../../state/workbench-tabs.ts';
+import { useTabActions } from '../../state/use-workbench-tabs.ts';
 import { writeDown } from '../added/errors.ts';
 import type { ItemViewProps, Tutor, TutorQuestion } from '../plugin.ts';
 
@@ -109,6 +108,7 @@ export function useTutor({
   const itemId = item?.id ?? null;
   const queryClient = useQueryClient();
   const navigate = useNavigate();
+  const { bringChat } = useTabActions();
   const newChat = useNewChat();
   const { effectiveProviderId, settings } = useEffectiveProvider();
   const saveDrawing = useSaveDrawingMutation();
@@ -269,11 +269,7 @@ export function useTutor({
       told.push({ id, pluginId, itemId: about.itemId, about: 'screen', text });
     }
     if (!threadId) return newChat.begin(message, { projectId, happened: told, title });
-    const chat = { kind: 'chat', id: threadId } as const;
-    const tabs = getProjectTabs(projectId);
-    if (!tabs || !visibleTabKeys(tabs).includes(tabKey(chat))) {
-      void navigate({ to: '.', search: (prev) => ({ ...prev, ...sideChatSearch(chat) }) });
-    }
+    void bringChat({ kind: 'chat', id: threadId });
     // What else waits in the message box is for a message of their own.
     const detail = await queryClient
       .query({ ...threadDetailQueryOptions(threadId, true), staleTime: 'static' })

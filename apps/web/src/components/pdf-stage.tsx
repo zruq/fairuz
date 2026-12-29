@@ -26,7 +26,7 @@ import { useGuidedInReader, usePartStart } from './guided/guided-in-reader.ts';
 import { isBeingRead, useProjectTabs } from '../state/workbench-tabs.ts';
 import { useReaderDrawings } from '../state/tutor-drawings.ts';
 import { useItemsOnPages } from '../state/items-about.ts';
-import { useTabActions } from '../state/use-workbench-tabs.ts';
+import { threadIdOf, useChatPlacement, useTabActions } from '../state/use-workbench-tabs.ts';
 import { HighlightNote } from './pdf/highlight-note.tsx';
 import type { CaptureSubmission, Selected } from './pdf/capture.ts';
 import { PdfReader, type ReaderProps } from './pdf/pdf-reader.tsx';
@@ -49,8 +49,9 @@ interface PdfStageProps {
 export function PdfStage({ resourceId, page, onClose, onPageChange }: PdfStageProps) {
   const navigate = useNavigate();
   const projectId = useSearch({ from: '__root__', select: (s) => s.projectId });
-  const threadId = useSearch({ from: '__root__', select: (s) => s.threadId });
-  const draftThread = useSearch({ from: '__root__', select: (s) => s.draftThread });
+  // What is taken from the page goes to the chat in use, and what waits there is marked on it.
+  const threadId = threadIdOf(useChatPlacement().inUse);
+  const { open, openBeside, bringChat } = useTabActions();
 
   const connection = useWorkbenchStore((s) => s.connection);
   const { resources, isReady, query } = useResourcesData(projectId);
@@ -90,7 +91,6 @@ export function PdfStage({ resourceId, page, onClose, onPageChange }: PdfStagePr
   const drawings = useReaderDrawings(activeResource, shownPassage);
   const covered = useCoveredWords(activeResource);
   const itemsOnPages = useItemsOnPages(projectId, activeResource, visiblePages);
-  const { openBeside } = useTabActions();
   const endPassage = useReaderFocus((s) => s.endPassage);
   const guided = useGuidedInReader(resourceId);
   const partStart = usePartStart(resourceId);
@@ -111,13 +111,8 @@ export function PdfStage({ resourceId, page, onClose, onPageChange }: PdfStagePr
   }, [notePages, resourceId]);
   const threadsById = useMemo(() => new Map(threads.map((t) => [t.id, t])), [threads]);
   const openThread = useCallback(
-    (nextThreadId: string) => {
-      void navigate({
-        to: '.',
-        search: (prev) => ({ ...prev, threadId: nextThreadId, draftThread: false }),
-      });
-    },
-    [navigate],
+    (nextThreadId: string) => open({ kind: 'chat', id: nextThreadId }),
+    [open],
   );
 
   const actions = useHighlightActions({
@@ -157,16 +152,7 @@ export function PdfStage({ resourceId, page, onClose, onPageChange }: PdfStagePr
       submission,
     });
     if (result.threadId) {
-      const nextThreadId = result.threadId;
-      void navigate({
-        to: '.',
-        search: (prev) => ({
-          ...prev,
-          threadId: nextThreadId,
-          draftThread: false,
-        }),
-        replace: draftThread,
-      });
+      void bringChat({ kind: 'chat', id: result.threadId }, threadId === undefined);
     }
     return result;
   }

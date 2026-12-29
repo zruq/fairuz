@@ -46,8 +46,8 @@ import {
   useResourcesData,
   useThreadsData,
 } from '../state/use-workbench-data.ts';
-import { useChatPlacement, useTabActions } from '../state/use-workbench-tabs.ts';
-import { tabKey, useProjectTabs, visibleTabKeys } from '../state/workbench-tabs.ts';
+import { useTabActions, useTabsOnScreen } from '../state/use-workbench-tabs.ts';
+import { keysOnScreen, tabKey } from '../state/workbench-tabs.ts';
 import { useWorkbenchStore } from '../state/workbench-store.ts';
 import { artifactIcon, noteIcon, PRIMITIVE_ICONS, studyAidIcon } from './primitive-icons.ts';
 import {
@@ -222,8 +222,7 @@ function PaletteBody({
   const studyAids = useStudyAids();
 
   const tabActions = useTabActions();
-  const tabs = useProjectTabs(projectId);
-  const { chat, inTab } = useChatPlacement();
+  const tabs = useTabsOnScreen();
   const openCrop = useReaderFocus((s) => s.openCrop);
   const showPageMatches = useReaderFocus((s) => s.showMatches);
   const showTextMatch = useShownMatch((s) => s.show);
@@ -538,8 +537,7 @@ function PaletteBody({
   }
 
   function recentRows(): PaletteRow[] {
-    const onScreen = new Set(visibleTabKeys(tabs));
-    if (!inTab) onScreen.add(tabKey(chat));
+    const onScreen = new Set(keysOnScreen(tabs));
     return recentItems
       .filter(({ kind, id }) => !onScreen.has(tabKey({ kind, id })))
       .slice(0, FIRST_RECENT)

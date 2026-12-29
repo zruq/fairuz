@@ -10,7 +10,10 @@ import { useWork } from './use-work.ts';
 
 vi.mock('@tanstack/react-router', () => ({
   useNavigate: () => () => Promise.resolve(),
-  useRouter: () => ({ state: { location: { search: { projectId: 'p' } } } }),
+  useRouter: () => ({
+    navigate: () => Promise.resolve(),
+    state: { location: { pathname: '/', search: { projectId: 'p' } } },
+  }),
   useSearch: ({ select }: { select: (search: object) => unknown }) => select({ projectId: 'p' }),
 }));
 setUpWindow([STUDY_PLAN]);

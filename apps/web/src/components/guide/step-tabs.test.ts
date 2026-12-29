@@ -8,6 +8,8 @@ import {
   type TabRef,
   tabKey,
   visibleTabKeys,
+  hasPanel,
+  keysOnScreen,
 } from '../../state/workbench-tabs.ts';
 import type { BegunPart } from '../../state/work-places.ts';
 import { begunItem } from '../../testing/plan-items.ts';
@@ -81,9 +83,14 @@ describe('showStep', () => {
     expect(tabs.groups.flatMap((g) => g.tabs.map(tabKey))).not.toContain(tabKey(chat));
   });
 
-  it('opens the book on the left of a chat that has the page, which stays', () => {
-    const tabs = showStep(open(chat), itemAt(0))!;
-    expect(visibleTabKeys(tabs)).toEqual([tabKey(book), tabKey(chat)]);
+  it('opens the book with the chat that has the page still there', () => {
+    // With the whole width, that goes on in the panel.
+    const tabs = showStep({ ...open(chat), panelChat: chat.id }, itemAt(0))!;
+    expect(keysOnScreen(tabs)).toEqual([tabKey(book), tabKey(chat)]);
+    expect(hasPanel(tabs)).toBe(true);
+    // One in a tab next to the panel stays there, on the right of the book.
+    const beside = showStep({ ...open(chat), panelChat: 'another' }, itemAt(0))!;
+    expect(visibleTabKeys(beside)).toEqual([tabKey(book), tabKey(chat)]);
   });
 
   it('leaves the screen alone for a conversation, and for a quiz that is not made yet', () => {

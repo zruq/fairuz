@@ -9,8 +9,8 @@ import { followingInto, useFollowingFiles } from '../state/following-files.ts';
 import { useRecentlyOpened } from '../state/recently-opened.ts';
 import { useSettingsNavigation } from '../state/use-settings-navigation.ts';
 import { useEffectiveProvider } from '../state/use-workbench-data.ts';
-import { useTabActions } from '../state/use-workbench-tabs.ts';
-import { chatInFront, tabKey, useProjectTabs, visibleTabKeys } from '../state/workbench-tabs.ts';
+import { useTabActions, useTabsOnScreen } from '../state/use-workbench-tabs.ts';
+import { keysOnScreen, tabKey } from '../state/workbench-tabs.ts';
 import { DropToAdd } from './add-files/drop-to-add.tsx';
 import { CreateMenu } from './create-menu.tsx';
 import { PROJECT_PAGES } from './overview/project-pages.ts';
@@ -77,17 +77,14 @@ export function ProjectSidebar() {
 
 function Lists({ projectId }: { projectId: string }) {
   const { t } = useLingui();
-  const threadId = useSearch({ from: '__root__', select: (s) => s.threadId });
   const { files, things } = useOverviewData(projectId);
   const following = useFollowingFiles(followingInto(projectId));
   const opened = useRecentlyOpened((s) => s.byProject[projectId]);
-  const tabs = useProjectTabs(projectId);
+  const tabs = useTabsOnScreen();
   const { openPage } = useTabActions();
   const { openAddFiles } = useWorkbenchDialogs();
 
-  const onScreen = new Set(visibleTabKeys(tabs));
-  // Beside what is read it is on screen too, whatever covers its tab.
-  if (threadId && chatInFront(tabs) === null) onScreen.add(tabKey({ kind: 'chat', id: threadId }));
+  const onScreen = new Set(keysOnScreen(tabs));
   const isOnPage = (page: OverviewSection) => onScreen.has(tabKey({ kind: 'page', id: page }));
 
   const lists = useMemo(() => {

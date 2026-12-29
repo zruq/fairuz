@@ -1,6 +1,7 @@
 import type { Thread } from '@fairuz/contracts';
 import { describe, expect, it } from 'vite-plus/test';
 import { clampQuote, isListedThread, shownChatIds, withoutOpenMath } from './side-chat.ts';
+import { emptyProjectTabs } from '../state/workbench-tabs.ts';
 import { placeSelectionBar } from '../components/chat/use-reply-selection.ts';
 
 function thread(patch: Partial<Thread>): Thread {
@@ -41,12 +42,11 @@ describe('side chats', () => {
   it('counts the chat beside the reader and chats in tabs as shown', () => {
     const ids = shownChatIds(
       {
+        ...emptyProjectTabs(),
         groups: [
           { tabs: [{ kind: 'pdf', id: 'res_1', preview: false }], activeKey: null },
           { tabs: [{ kind: 'chat', id: 'thr_2', preview: false }], activeKey: null },
         ],
-        focused: 0,
-        lastDocKey: null,
       },
       'thr_1',
     );

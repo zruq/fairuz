@@ -37,7 +37,7 @@ export function tabRefFromLocation(pathname: string, search: WorkbenchSearch): T
   }
 }
 
-/** The chat at hand (`threadId`, or a new chat), if the URL names one. */
+/** The chat of the panel (`threadId`, or a new chat), if the URL names one. */
 export function chatRefFromSearch(
   search: Pick<WorkbenchSearch, 'threadId' | 'draftThread'>,
 ): TabRef | null {
@@ -46,7 +46,7 @@ export function chatRefFromSearch(
   return null;
 }
 
-/** Search that puts a chat at hand: beside the reader, or in front where a chat is. */
+/** Search that names the chat of the panel. */
 export function sideChatSearch(
   ref: TabRef,
 ): Pick<WorkbenchSearchInput, 'threadId' | 'draftThread'> {
@@ -57,8 +57,7 @@ export function sideChatSearch(
 
 /**
  * Where to navigate to bring a tab forward. Other ids stay in the search, so the URL keeps the
- * last PDF a page-only citation jumps in. A chat brought forward is the chat at hand from then on,
- * also once something covers it.
+ * last PDF a page-only citation jumps in, and the chat of the panel.
  */
 export function tabLocation(tab: TabRef & Pick<WorkbenchTab, 'page'>): {
   to: TabPath;
@@ -79,9 +78,6 @@ export function tabLocation(tab: TabRef & Pick<WorkbenchTab, 'page'>): {
     case 'page':
       return { to: TAB_PATHS.page, search: (prev) => ({ ...prev, section: sectionOf(tab) }) };
     case 'chat':
-      return {
-        to: TAB_PATHS.chat,
-        search: (prev) => ({ ...prev, chatTab: tab.id, ...sideChatSearch(tab) }),
-      };
+      return { to: TAB_PATHS.chat, search: (prev) => ({ ...prev, chatTab: tab.id }) };
   }
 }

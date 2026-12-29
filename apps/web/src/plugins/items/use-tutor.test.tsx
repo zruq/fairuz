@@ -32,7 +32,10 @@ import { useNewItem } from './use-item-actions.ts';
 const navigate = vi.hoisted(() => vi.fn(() => Promise.resolve()));
 vi.mock('@tanstack/react-router', () => ({
   useNavigate: () => navigate,
-  useRouter: () => ({}),
+  useRouter: () => ({
+    navigate,
+    state: { location: { pathname: '/', search: { projectId: 'p' } } },
+  }),
   useSearch: ({ select }: { select: (search: object) => unknown }) => select({ projectId: 'p' }),
 }));
 

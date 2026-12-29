@@ -158,8 +158,9 @@ The calendar, whiteboards, activities, glossaries, maps, study plans and "what t
 - **What comes from the server** is kept by TanStack Query. Most queries are in `state/query-options.ts` and `state/use-workbench-data.ts`. Requests go through `lib/rpc-client.ts`.
 - **What is going on right now,** such as a reply that is being written, is in `state/workbench-store.ts`.
 - **How a change gets to the screen:** the server saves it and sends an event. `handleServerEvent` in `state/workbench-store.ts` gets every event, and changes or fetches again what TanStack Query holds under a key from `state/query-keys.ts`. If you forget the event, the window goes on showing what was there before.
-- **Tabs** are in `state/workbench-tabs.ts`. The address of the window says which one is in front.
-- **The screen** has three parts: the sidebar (`components/project-sidebar.tsx`), the tabs in the middle (`components/center-stage.tsx`) and the chat (`components/tutor-pane.tsx`).
+- **Tabs** are in `state/workbench-tabs.ts`, with the chat of the panel beside them. The address of the window says which tab is in front and which chat is in the panel.
+- **Two chats** can be on screen, one in a tab and one in the panel. No tab changes the chat of the panel, and the panel is away only while its own chat is in front in a tab. What is added to a chat goes to the one they clicked in last (`chatInUse`). To bring up a chat, use `useTabActions` or `showTabs` (`state/show-tabs.ts`), which change the tabs and the address together.
+- **The screen** has three parts: the sidebar (`components/project-sidebar.tsx`), the tabs in the middle (`components/center-stage.tsx`) and the panel with a chat (`components/tutor-pane.tsx`, which is also a chat in a tab).
 - **Notes** are written in Tiptap (`components/notes`). A note is saved as the editor's own JSON, and also as Markdown, which search and the tutor read.
 - **What somebody types** is saved a moment later. Everything that holds words which are not saved yet has to be registered with `registerEditor` (`state/autosave.ts`), and `useAutosave` does that for you. The window waits for it before it closes, up to ten seconds. With a timer of its own, the last words would be lost.
 

@@ -3,7 +3,7 @@ import { isFullPage } from '../lib/workbench-search.ts';
 import { Trans } from '@lingui/react/macro';
 import { useQueryClient } from '@tanstack/react-query';
 import { Outlet, useNavigate, useSearch } from '@tanstack/react-router';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import {
   useMarkProjectOpenedMutation,
   usePageLabelsSync,
@@ -40,6 +40,7 @@ import {
   useTabActions,
   useTabsUrlSync,
   useTutorOpenRequests,
+  threadIdOf,
 } from '../state/use-workbench-tabs.ts';
 import { chatInFront, DRAFT_CHAT_ID, getProjectTabs } from '../state/workbench-tabs.ts';
 import { useShowsOnboarding } from '../state/use-shows-onboarding.ts';
@@ -84,11 +85,13 @@ export function WorkbenchLayout() {
     void connectOnce(queryClient);
   }, [connectOnce, queryClient]);
 
-  // Pictures and quotes sent "to the chat" go to the chat at hand, and provider events without a
-  // thread fall back to it.
-  useEffect(() => {
-    setCurrentChat(projectId ?? null, threadId ?? null);
-  }, [projectId, threadId, setCurrentChat]);
+  // What is sent "to the chat" goes to the one in use, and provider events without a thread fall back
+  // to it. Before the next click, which can be the one that sends something there.
+  const chatPlacement = useChatPlacement();
+  const threadInUse = threadIdOf(chatPlacement.inUse) ?? null;
+  useLayoutEffect(() => {
+    setCurrentChat(projectId ?? null, threadInUse);
+  }, [projectId, threadInUse, setCurrentChat]);
 
   // Clear invalid projectId if it no longer exists (do NOT auto-select projects[0]; show ProjectsHome).
   useEffect(() => {
@@ -145,11 +148,11 @@ export function WorkbenchLayout() {
       } else if (draftThread && threadId === undefined) {
         // Keep URL-backed draft chat intact across reloads and navigation.
       } else {
-        // The one in front when the window opens, else the last one.
+        // The one of the panel or in front when the window opens, else the last one.
         const tabs = getProjectTabs(projectId);
         const front = tabs ? chatInFront(tabs)?.tab.id : undefined;
         const desiredThreadId = chatToOpen(projectId, threads, threadId);
-        if (front === DRAFT_CHAT_ID && !validThread) {
+        if (front === DRAFT_CHAT_ID && desiredThreadId === undefined) {
           nextThreadId = undefined;
           nextDraftThread = true;
           changed = true;
@@ -222,9 +225,8 @@ export function WorkbenchLayout() {
   const tutorPaneRef = useRef<HTMLDivElement | null>(null);
   const [draggingWidth, setDraggingWidth] = useState<number | null>(null);
   const shownTutorWidth = draggingWidth ?? tutorWidth;
-  // A chat with a side of its own leaves the side pane: the tabs take the whole width.
-  const chatPlacement = useChatPlacement();
-  const hasSideChat = !chatPlacement.inTab;
+  // Without the panel, its chat is in a tab and has the whole width.
+  const hasSideChat = chatPlacement.hasPanel;
 
   // Columns after the sidebar. A chosen chat width is a ceiling, so when the window narrows the
   // tabs keep 20rem and the chat gives way down to 18rem. In the smallest window with a large
@@ -236,7 +238,7 @@ export function WorkbenchLayout() {
       ? 'minmax(0,1fr) clamp(18rem,28vw,25rem)'
       : `minmax(${tabsAtLeast},1fr) minmax(18rem,${shownTutorWidth}px)`;
 
-  // Ctrl/Cmd+Shift+F moves the current chat into a tab and back.
+  // Ctrl/Cmd+Shift+F moves the chat in use into a tab and back.
   const toggleChatTab = chatPlacement.toggle;
   useEffect(() => {
     if (!projectId || isFullPage(pathname)) return;
@@ -332,7 +334,7 @@ export function WorkbenchLayout() {
                       setTutorWidth(null);
                     }}
                   />
-                  <TutorPane threadId={threadId} />
+                  <TutorPane threadId={threadIdOf(chatPlacement.inPanel)} />
                 </div>
               ) : null}
             </div>

@@ -15,7 +15,7 @@ import {
 } from '../../state/use-workbench-data.ts';
 import { useChatPlacement, useTabActions } from '../../state/use-workbench-tabs.ts';
 import { useWorkbenchStore } from '../../state/workbench-store.ts';
-import { useProjectTabs } from '../../state/workbench-tabs.ts';
+import { DRAFT_CHAT_ID, useProjectTabs } from '../../state/workbench-tabs.ts';
 import { ShowWorkGuide } from '../guide/work-guide.tsx';
 import { Button } from '../ui/button.tsx';
 import {
@@ -159,14 +159,18 @@ export function ChatTabTools({
 }) {
   const projectId = useSearch({ from: '__root__', select: (s) => s.projectId });
   const { threads } = useThreadsData(projectId);
-  const { canDock, toggle } = useChatPlacement();
+  const { canDock } = useChatPlacement();
+  const { dockChat } = useTabActions();
   const thread = threads.find((each) => each.id === threadId) ?? null;
   return (
     <>
       <ChatPage thread={thread} />
       <ShowWorkGuide threadId={threadId} />
       <ChatMenu thread={thread} nameInput={nameInput} onRename={onRename}>
-        <MenuItem disabled={!canDock} onClick={toggle}>
+        <MenuItem
+          disabled={!canDock}
+          onClick={() => dockChat({ kind: 'chat', id: threadId ?? DRAFT_CHAT_ID })}
+        >
           <SidePanelIcon size={14} />
           <Trans comment="Moves a chat out of its tab, to stand beside the page or note that is open">
             Put beside the page
@@ -193,7 +197,7 @@ export function ChatHeader({
   const { threads } = useThreadsData(projectId);
   const tabs = useProjectTabs(projectId);
   const tabActions = useTabActions();
-  const { chat } = useChatPlacement();
+  const { inPanel, inUse } = useChatPlacement();
   const thread = threads.find((each) => each.id === threadId) ?? null;
   // Another chat ends the change of a name.
   const [renamed, setRenamed] = useState<string | null>(null);
@@ -227,6 +231,7 @@ export function ChatHeader({
                     : t({ message: 'Fairuz', context: 'chat pane title' })
               }
               pinned={Boolean(thread?.pinned)}
+              isQuiet={inUse.id !== inPanel.id}
               disabled={!projectId}
               onSelect={onSelect}
               onNewChat={() => onSelect(undefined)}
@@ -241,7 +246,7 @@ export function ChatHeader({
         variant="ghost"
         icon={<ExpandIcon size={16} />}
         disabled={!projectId}
-        onClick={() => tabActions.open(chat, { keep: true })}
+        onClick={() => tabActions.open(inPanel, { keep: true })}
         aria-label={t`Open chat in a tab`}
         title={t({
           message: `Open in a tab (${ph({ shortcut: CHAT_TAB_SHORTCUT })})`,

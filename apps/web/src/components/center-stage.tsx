@@ -28,19 +28,20 @@ import {
   useNotePagesData,
 } from '../state/use-workbench-data.ts';
 import { usePluginItemsData } from '../state/plugin-items.ts';
-import { useTabActions } from '../state/use-workbench-tabs.ts';
+import { useTabActions, useTabsOnScreen } from '../state/use-workbench-tabs.ts';
 import {
   activeTab,
-  chatInFront,
+  chatInUse,
   defaultSplit,
   DRAFT_CHAT_ID,
+  hasPanel,
+  hasSeveralChats,
   isOnlyOverview,
   otherGroup,
   type ProjectTabs,
   type TabGroup,
   type TabKind,
   tabKey,
-  useProjectTabs,
   useWorkbenchTabs,
   type WorkbenchTab,
 } from '../state/workbench-tabs.ts';
@@ -134,7 +135,7 @@ function useTabTitle(projectId: string | undefined) {
  */
 export function CenterStage() {
   const projectId = useSearch({ from: '__root__', select: (s) => s.projectId });
-  const tabs = useProjectTabs(projectId);
+  const tabs = useTabsOnScreen();
   const splitFraction = useWorkbenchTabs((s) => s.splitFraction);
   const actions = useTabActions();
   const containerRef = useRef<HTMLDivElement | null>(null);
@@ -181,8 +182,7 @@ export function CenterStage() {
   }, [actions, tabs]);
 
   return (
-    // A chat in a tab has no other beside it.
-    <main className="frame" data-alone={chatInFront(tabs) !== null || undefined}>
+    <main className="frame" data-alone={!hasPanel(tabs) || undefined}>
       <WorkGuide />
       {empty ? null : (
         <div
@@ -361,7 +361,19 @@ function TabStrip({
   const nameInput = useRef<HTMLInputElement>(null);
   const renamedChat = threads.find((thread) => thread.id === renamed);
   const canSplit = groupCount > 1 || group.tabs.length > 1;
-  const isAlone = isOnlyOverview(useProjectTabs(projectId));
+  const tabs = useTabsOnScreen();
+  const isAlone = isOnlyOverview(tabs);
+  /**
+   * Quiet is one that is open in passing, or in the side that is not in use. Of several chats on screen,
+   * the one in use has a bold name, as in the panel, and the others are quiet: it gets what is added.
+   */
+  const lookOfName = (tab: WorkbenchTab) => {
+    const isActive = tabKey(tab) === group.activeKey;
+    if (isActive && tab.kind === 'chat' && hasSeveralChats(tabs)) {
+      return tab.id === chatInUse(tabs).id ? 'font-semibold' : 'is-quiet';
+    }
+    return tab.preview || (isActive && !focused) ? 'is-quiet' : '';
+  };
 
   // Keep the active tab in view when the strip scrolls, or has room for fewer beside another group.
   useEffect(() => {
@@ -494,7 +506,7 @@ function TabStrip({
                 ) : (
                   <span
                     dir="auto"
-                    className={`frame-tab-name min-w-0 flex-1 truncate ${tab.preview || (isActive && !focused) ? 'is-quiet' : ''}`}
+                    className={`frame-tab-name min-w-0 flex-1 truncate ${lookOfName(tab)}`}
                   >
                     {title}
                   </span>
@@ -647,13 +659,7 @@ function TabContent({ tab, focused }: { tab: WorkbenchTab; focused: boolean }) {
       return <NoteStage notePageId={tab.id} onClose={() => actions.close(key)} />;
     case 'chat':
       // Each chat tab shows its own chat; several can reply at once.
-      return (
-        <TutorPane
-          placement="tab"
-          focused={focused}
-          threadId={tab.id === DRAFT_CHAT_ID ? undefined : tab.id}
-        />
-      );
+      return <TutorPane placement="tab" threadId={tab.id === DRAFT_CHAT_ID ? undefined : tab.id} />;
   }
 }
 

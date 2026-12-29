@@ -14,10 +14,21 @@ import { createRoot } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vite-plus/test';
 import { i18n } from '../i18n/i18n.ts';
 import { TAB_PATHS, WorkbenchSearchSchema } from '../lib/workbench-search.ts';
+import { chatToOpen } from './load-project.ts';
 import { createAppQueryClient } from './query-client.ts';
 import { queryKeys } from './query-keys.ts';
 import { useTabActions, useTabsUrlSync } from './use-workbench-tabs.ts';
-import { getProjectTabs, tabKey, type TabRef, useWorkbenchTabs } from './workbench-tabs.ts';
+import { newChatKey, workbenchStore } from './workbench-store.ts';
+import {
+  chatInUse,
+  chatOfPanel,
+  emptyProjectTabs,
+  getProjectTabs,
+  hasPanel,
+  tabKey,
+  type TabRef,
+  useWorkbenchTabs,
+} from './workbench-tabs.ts';
 
 /** The pages of a project are tabs like all others, and one is there when nothing else is. */
 
@@ -52,7 +63,7 @@ async function open(address: string, resources: Resource[], threads: Thread[] = 
     },
   });
   const routeTree = root.addChildren(
-    Object.values(TAB_PATHS).map((path) =>
+    [...Object.values(TAB_PATHS), '/settings'].map((path) =>
       createRoute({ getParentRoute: () => root, path, component: () => null }),
     ),
   );
@@ -74,11 +85,24 @@ async function open(address: string, resources: Resource[], threads: Thread[] = 
   await settled();
   return {
     path: () => router.state.location.pathname,
+    setChats: async (now: Thread[]) => {
+      queryClient.setQueryData(queryKeys.threads('p'), now);
+      await settled();
+    },
     search: () => router.state.location.search as Record<string, unknown>,
     tabs: () => getProjectTabs('p')?.groups.map((group) => group.tabs.map(tabKey)) ?? [],
     front: () => getProjectTabs('p')?.groups.map((group) => group.activeKey) ?? [],
+    /** The chat of the panel, null while it is away, and the one in use. */
+    chats: () => {
+      const tabs = getProjectTabs('p') ?? emptyProjectTabs();
+      return [hasPanel(tabs) ? chatOfPanel(tabs).id : null, chatInUse(tabs).id];
+    },
     run: async (change: (actions: ReturnType<typeof useTabActions>) => void) => {
       change(actions);
+      await settled();
+    },
+    go: async (to: string, more: object = {}) => {
+      await router.navigate({ to, search: (prev: object) => prev, ...more } as never);
       await settled();
     },
     back: async () => {
@@ -119,8 +143,8 @@ describe('opening a project', () => {
     useWorkbenchTabs.setState({
       byProject: {
         p: {
+          ...emptyProjectTabs(),
           groups: [{ tabs: [{ ...BOOK, preview: false, page: 7 }], activeKey: 'pdf:book' }],
-          focused: 0,
           lastDocKey: 'pdf:book',
         },
       },
@@ -215,11 +239,7 @@ describe('opening a project with a new chat', () => {
     const wasOpen = (ref: TabRef) =>
       useWorkbenchTabs.setState({
         byProject: {
-          p: {
-            groups: [{ tabs: [tab(ref)], activeKey: tabKey(ref) }],
-            focused: 0,
-            lastDocKey: null,
-          },
+          p: { ...emptyProjectTabs(), groups: [{ tabs: [tab(ref)], activeKey: tabKey(ref) }] },
         },
       });
     wasOpen(BOOK);
@@ -231,5 +251,101 @@ describe('opening a project with a new chat', () => {
     wasOpen({ kind: 'chat', id: 'c1' });
     const chatting = await open('/?projectId=p&draftThread=true', [READ], [chat('c1')]);
     expect(chatting.front()).toEqual(['chat:draft']);
+  });
+});
+
+describe('two chats', () => {
+  const CHATS = [chat('c1'), chat('c2'), chat('c3')];
+  const c1: TabRef = { kind: 'chat', id: 'c1' };
+  const c2: TabRef = { kind: 'chat', id: 'c2' };
+  const reading = () => open('/?projectId=p&resourceId=book&threadId=c1', [READ], CHATS);
+
+  it('are both there when one is opened in a tab, and in the address', async () => {
+    const window = await reading();
+    await window.run((tabs) => tabs.open(c2, { keep: true }));
+    expect(window.front()).toEqual(['chat:c2']);
+    expect(window.chats()).toEqual(['c1', 'c2']);
+    expect(window.path()).toBe(TAB_PATHS.chat);
+    expect(window.search()).toMatchObject({ chatTab: 'c2', threadId: 'c1' });
+
+    await window.run((tabs) => tabs.select({ ...BOOK, preview: false }));
+    expect(window.chats()).toEqual(['c1', 'c1']);
+    expect(window.search()).toMatchObject({ resourceId: 'book', threadId: 'c1' });
+    await window.back();
+    expect(window.front()).toEqual(['chat:c2']);
+    expect(window.chats()).toEqual(['c1', 'c2']);
+  });
+
+  it('are not there when it is the one of the panel, or that is an empty new one', async () => {
+    const window = await reading();
+    await window.run((tabs) => tabs.open(c1, { keep: true }));
+    expect(window.chats()).toEqual([null, 'c1']);
+    await window.run((tabs) => tabs.dockChat(c1));
+    expect(window.front()).toEqual(['pdf:book']);
+    expect(window.chats()).toEqual(['c1', 'c1']);
+
+    await window.run((tabs) => tabs.newChat());
+    expect(window.chats()).toEqual(['draft', 'draft']);
+    await window.run((tabs) => tabs.open(c2, { keep: true }));
+    expect(window.chats()).toEqual([null, 'c2']);
+    expect(window.search()).toMatchObject({ chatTab: 'c2', threadId: 'c2' });
+  });
+
+  it('keeps the new chat in the panel when something waits in it', async () => {
+    const window = await reading();
+    await window.run((tabs) => tabs.newChat());
+    workbenchStore.setState({ composerTexts: { [newChatKey('p')]: 'Why giants?' } });
+    await window.run((tabs) => tabs.open(c2, { keep: true }));
+    expect(window.chats()).toEqual(['draft', 'c2']);
+    workbenchStore.setState({ composerTexts: {} });
+  });
+
+  it('gives a chat from a list the place of the one in use', async () => {
+    const window = await reading();
+    await window.run((tabs) => tabs.open(c2, { keep: true }));
+    await window.run((tabs) => tabs.workInChat(c1));
+    expect(window.chats()).toEqual(['c1', 'c1']);
+    await window.run((tabs) => tabs.openChat(chat('c3')));
+    expect(window.front()).toEqual(['chat:c2']);
+    expect(window.chats()).toEqual(['c3', 'c3']);
+    expect(window.search()).toMatchObject({ chatTab: 'c2', threadId: 'c3' });
+  });
+
+  it('turns to the page of a chat about one, in one step back', async () => {
+    const about = { ...chat('c2'), scope: 'anchor', resourceId: 'book', pageNum: 7 } as Thread;
+    const window = await reading();
+    await window.run((tabs) => tabs.openChat(about));
+    expect(window.search()).toMatchObject({ resourceId: 'book', page: 7, threadId: 'c2' });
+    await window.back();
+    expect(window.search()).toMatchObject({ resourceId: 'book', threadId: 'c1' });
+    expect(window.chats()).toEqual(['c1', 'c1']);
+  });
+
+  it('are there again when the project is opened again', async () => {
+    const window = await reading();
+    await window.run((tabs) => tabs.open(c2, { keep: true }));
+    close();
+    expect(chatToOpen('p', CHATS, undefined)).toBe('c1');
+    const again = await open('/?projectId=p&threadId=c1', [READ], CHATS);
+    expect(again.front()).toEqual(['chat:c2']);
+    expect(again.chats()).toEqual(['c1', 'c2']);
+  });
+
+  it('has a new one in the panel once the last one is deleted', async () => {
+    const window = await open('/?projectId=p&resourceId=book&threadId=c1', [READ], [chat('c1')]);
+    expect(window.chats()).toEqual(['c1', 'c1']);
+    // As the window does then: it is out of the list, and out of the address.
+    await window.setChats([]);
+    await window.go('.', { search: (prev: object) => ({ ...prev, threadId: undefined }) });
+    expect(window.chats()).toEqual(['draft', 'draft']);
+  });
+
+  it('leaves them in Settings when a chat begins by itself', async () => {
+    const window = await reading();
+    await window.go('/settings');
+    await window.run((tabs) => void tabs.bringChat(c2));
+    expect(window.path()).toBe('/settings');
+    expect(window.search()).toMatchObject({ threadId: 'c2' });
+    expect(window.chats()).toEqual(['c2', 'c2']);
   });
 });

@@ -2,12 +2,7 @@ import type { MentionRef, Thread } from '@fairuz/contracts';
 import { useQueryClient } from '@tanstack/react-query';
 import { useLocation, useNavigate, useRouter, useSearch } from '@tanstack/react-router';
 import { useEffect, useMemo, useRef } from 'react';
-import {
-  chatRefFromSearch,
-  sideChatSearch,
-  tabLocation,
-  tabRefFromLocation,
-} from '../lib/tab-location.ts';
+import { chatRefFromSearch, tabLocation, tabRefFromLocation } from '../lib/tab-location.ts';
 import {
   isTabPath,
   OVERVIEW_SECTIONS,
@@ -27,10 +22,13 @@ import {
   useResourcesData,
   useThreadsData,
 } from './use-workbench-data.ts';
-import { newChatKey, useWorkbenchStore, workbenchStore } from './workbench-store.ts';
+import { type ShowOptions, showTabs, tabsNow, withNamedChat } from './show-tabs.ts';
+import { isNewChatEmpty, useWorkbenchStore, workbenchStore } from './workbench-store.ts';
 import {
   bringChat,
   chatInFront,
+  chatInUse,
+  chatOfPanel,
   DRAFT_CHAT_ID,
   closeOtherTabs,
   closeTab,
@@ -38,11 +36,12 @@ import {
   emptyProjectTabs,
   findTab,
   focusedTab,
-  followChat,
   getProjectTabs,
   hasDocument,
+  hasPanel,
   isOnlyOverview,
   keepTab,
+  keysOnScreen,
   moveTab,
   openBeside as besideTab,
   openForTutor,
@@ -50,17 +49,20 @@ import {
   otherGroup,
   OVERVIEW_TAB,
   type ProjectTabs,
+  pickForPanel,
   pruneTabs,
   relativeTab,
   replaceTab,
   revealTab,
   setTabPage,
+  showChat,
   type TabRef,
   tabKey,
   useProjectTabs,
   useWorkbenchTabs,
   visibleTabKeys,
   type WorkbenchTab,
+  workInChat,
 } from './workbench-tabs.ts';
 
 const DRAFT_CHAT: TabRef = { kind: 'chat', id: DRAFT_CHAT_ID };
@@ -96,87 +98,66 @@ export function useTabActions() {
     const update = (fn: (state: ProjectTabs) => ProjectTabs) => {
       if (projectId) useWorkbenchTabs.getState().update(projectId, fn);
     };
-    const current = () => (projectId ? getProjectTabs(projectId) : undefined) ?? emptyProjectTabs();
-    /** The chat at hand: in front, or beside what is read. */
-    const chatAtHand = () =>
-      chatRefFromSearch(parseWorkbenchSearch(router.state.location.search)) ?? DRAFT_CHAT;
-
-    /** Changes the tabs. The chat at hand from then on, for the address. */
-    const change = (fn: (state: ProjectTabs) => ProjectTabs): TabRef => {
-      const before = current();
-      const { tabs, atHand } = followChat(before, fn(before), chatAtHand());
-      update(() => tabs);
-      return atHand;
-    };
-    /** Goes to a tab. A chat's own tab is the chat at hand, whatever `atHand` says. */
-    const goTo = (tab: Parameters<typeof tabLocation>[0], atHand?: TabRef, replace = false) => {
-      const location = tabLocation(tab);
-      const side = atHand ? sideChatSearch(atHand) : {};
-      void navigate({
-        to: location.to,
-        search: (prev) => location.search({ ...prev, ...side }),
-        replace,
-      });
+    const current = () => tabsNow(router, projectId);
+    /** Changes what is open, and goes there. */
+    const change = (fn: (state: ProjectTabs) => ProjectTabs, options?: ShowOptions) => {
+      if (projectId) void showTabs(router, projectId, fn, options);
     };
 
-    /**
-     * Shows the focused tab, or the overview when none is open (`useTabsUrlSync`).
-     * `sideChat` also puts that chat beside the reader in the same navigation.
-     */
-    const goToFocused = (replace = false, sideChat?: TabRef) => {
+    /** Shows the focused tab, or the overview when none is open (`useTabsUrlSync`). */
+    const goToFocused = (replace = false) => {
       const tab = focusedTab(current());
       if (tab) {
-        goTo(tab, sideChat, replace);
+        void navigate({ ...tabLocation(tab), replace });
         return;
       }
-      const side = sideChat ? sideChatSearch(sideChat) : {};
       void navigate({
         to: TAB_PATHS.pdf,
-        search: (prev) => ({ ...prev, resourceId: undefined, page: 1, ...side }),
+        search: (prev) => ({ ...prev, resourceId: undefined, page: 1 }),
         replace,
       });
     };
 
-    /** Shows a chat: in the place of the one in front, or beside what is read. */
-    const showChat = (ref: TabRef) => {
-      const tabs = current();
-      if (chatInFront(tabs) || !focusedTab(tabs)) {
-        update((s) => openTab(s, ref, { preview: Boolean(focusedTab(s)) }));
-        void navigate(tabLocation(ref));
-      } else goToFocused(false, ref);
-    };
-
-    /** Does something with a tab, which comes to the front. A chat is the one at hand then. */
-    const changeTab = (key: string, fn: (state: ProjectTabs) => ProjectTabs) => {
-      const isChat = findTab(current(), key)?.tab.kind === 'chat';
-      const atHand = isChat ? undefined : change(fn);
-      if (isChat) update(fn);
-      const found = findTab(current(), key);
-      if (found) goTo(found.tab, atHand);
-    };
-    const select = (tab: WorkbenchTab) =>
-      changeTab(tabKey(tab), (s) => revealTab(s, tab, { preview: true }));
+    /** Does something with a tab, which comes to the front. A chat is the one in use then. */
+    const changeTab = (key: string, fn: (state: ProjectTabs) => ProjectTabs) =>
+      change((s) => {
+        const next = fn(s);
+        const tab = findTab(next, key)?.tab;
+        if (!tab) return next;
+        const shown = revealTab(next, tab, { preview: true });
+        return tab.kind === 'chat' ? workInChat(shown, tab) : shown;
+      });
+    const select = (tab: WorkbenchTab) => changeTab(tabKey(tab), (s) => s);
 
     /**
-     * Opens or switches to a tab, beside a chat that is in front. `keep` opens it as a lasting tab
-     * rather than in passing; a PDF reopens at its last page unless `page` is given. `startAt` is for
-     * one that has no tab.
+     * Opens or switches to a tab, beside a chat that is in front. A chat comes up where the one in use
+     * is, unless `keep` asks for a tab. `keep` opens a lasting tab rather than one in passing; a PDF
+     * reopens at its last page unless `page` is given. `startAt` is for one that has no tab.
      */
     const open = (
       ref: TabRef,
       options: { keep?: boolean; page?: number; startAt?: number; group?: number } = {},
     ) => {
       if (!projectId) return;
+      const { keep = false, group } = options;
+      if (ref.kind === 'chat') {
+        change((s) => {
+          if (!keep && group === undefined) return showChat(s, ref);
+          const shown =
+            group === undefined
+              ? openTab(s, ref, { preview: false })
+              : revealTab(s, ref, { preview: !keep, group });
+          // An empty message box beside a chat is no use.
+          const isNoUse = chatOfPanel(s).id === DRAFT_CHAT_ID && isNewChatEmpty(projectId);
+          return workInChat(isNoUse ? { ...shown, panelChat: ref.id } : shown, ref);
+        });
+        return;
+      }
       const existing = findTab(current(), tabKey(ref))?.tab;
       const page =
         ref.kind === 'pdf' ? (options.page ?? existing?.page ?? options.startAt) : undefined;
-      const { group } = options;
-      if (ref.kind === 'chat' && !options.keep && group === undefined) {
-        showChat(ref);
-        return;
-      }
-      if (options.keep || group !== undefined) {
-        const shown = { preview: !options.keep, ...(page !== undefined ? { page } : {}) };
+      if (keep || group !== undefined) {
+        const shown = { preview: !keep, ...(page !== undefined ? { page } : {}) };
         update((s) =>
           group === undefined ? openTab(s, ref, shown) : revealTab(s, ref, { ...shown, group }),
         );
@@ -196,21 +177,18 @@ export function useTabActions() {
       },
       /** Opens an item beside another tab, which stays in view, or shows it where it is. */
       openBeside: (ref: TabRef, other: TabRef, page?: number) => {
-        const atHand = change((s) => besideTab(s, ref, tabKey(other), { preview: true, page }));
-        const found = findTab(current(), tabKey(ref));
-        if (found) goTo(found.tab, atHand);
+        change((s) => besideTab(s, ref, tabKey(other), { preview: true, page }));
       },
       /** Opens something next to what is on screen, or shows it on its own side. */
       openToSide: (ref: TabRef, startAt?: number) => {
         const inUse = focusedTab(current());
         const page = findTab(current(), tabKey(ref))?.tab.page ?? startAt;
-        const atHand = change((s) =>
+        change((s) =>
           inUse && tabKey(inUse) !== tabKey(ref)
             ? besideTab(s, ref, tabKey(inUse), { preview: true, page })
             : // It is what is on screen.
               moveTab(s, tabKey(ref), otherGroup(s.focused)),
         );
-        goToFocused(false, atHand);
       },
       /** Opens an item that is named in a note, where it still is one. */
       openMention: ({ kind, id }: MentionRef) => {
@@ -219,7 +197,7 @@ export function useTabActions() {
           return;
         }
         const threads = queryClient.getQueryData<Thread[]>(queryKeys.threads(projectId ?? ''));
-        if (threads?.some((thread) => thread.id === id)) showChat({ kind, id });
+        if (threads?.some((thread) => thread.id === id)) open({ kind, id });
         else workbenchStore.getState().setGlobalError(i18n._(ITEM_MISSING_LABELS.chat));
       },
       /** Brings a tab forward where it is, also over a chat: its own tab was picked. */
@@ -227,24 +205,12 @@ export function useTabActions() {
       close: (key: string, options?: { forget?: boolean }) => {
         const before = current();
         if (key === tabKey(OVERVIEW_TAB) && isOnlyOverview(before)) return;
-        const wasFocused = focusedTab(before);
         const closing = findTab(before, key)?.tab;
         if (projectId) {
           if (options?.forget) forgetClosed(projectId, key);
           else if (closing) rememberClosed(projectId, closing);
         }
-        const atHand = change((s) => closeTab(s, key));
-        if (!focusedTab(current())) {
-          goTo(OVERVIEW_TAB, atHand);
-        } else if (wasFocused && tabKey(wasFocused) === key) {
-          goToFocused(false, atHand);
-        } else if (tabKey(atHand) !== tabKey(chatAtHand())) {
-          void navigate({
-            to: '.',
-            search: (prev) => ({ ...prev, ...sideChatSearch(atHand) }),
-            replace: true,
-          });
-        }
+        change((s) => closeTab(s, key), { isQuiet: true });
       },
       closeOthers: (key: string) => {
         changeTab(key, (s) => closeOtherTabs(s, key));
@@ -266,24 +232,21 @@ export function useTabActions() {
       },
       /**
        * Shows another chat in a chat tab's place: the chat a new one became once it got its
-       * first message, or one picked in that tab. A chat open in another tab is switched to.
+       * first message, or one picked in that tab. One that is on screen or in another tab is
+       * switched to.
        */
       showChatInTab: (key: string, ref: TabRef, replace = false) => {
-        if (findTab(current(), tabKey(ref))) {
-          void navigate(tabLocation(ref));
-          return;
-        }
-        const wasFocused = focusedTab(current());
-        update((s) => replaceTab(s, key, ref));
-        if (wasFocused && tabKey(wasFocused) === key) {
-          void navigate({ ...tabLocation(ref), replace });
-        } else if (tabKey(chatAtHand()) === key) {
-          void navigate({
-            to: '.',
-            search: (prev) => ({ ...prev, ...sideChatSearch(ref) }),
-            replace: true,
-          });
-        }
+        change(
+          (s) =>
+            findTab(s, tabKey(ref)) || keysOnScreen(s).includes(tabKey(ref))
+              ? showChat(s, ref)
+              : replaceTab(s, key, ref),
+          { replace, isQuiet: replace },
+        );
+      },
+      /** Shows another chat in the panel, or goes to it where it is on screen in a tab. */
+      showChatInPanel: (ref: TabRef, replace = false) => {
+        change((s) => pickForPanel(s, ref), { replace, isQuiet: replace });
       },
       /**
        * Shows a chat. While reading, one about a highlight also turns the reader to its page.
@@ -291,30 +254,27 @@ export function useTabActions() {
       openChat: (thread: Pick<Thread, 'id' | 'scope' | 'resourceId' | 'pageNum'>) => {
         const ref = { kind: 'chat' as const, id: thread.id };
         const { resourceId, pageNum } = thread;
-        const tabs = current();
-        const focused = focusedTab(tabs);
-        // From a page of the project it comes up beside that, which stays.
-        const isReading = focused && focused.kind !== 'page' && chatInFront(tabs) === null;
-        if (thread.scope !== 'anchor' || !resourceId || !isReading) {
-          showChat(ref);
-          return;
-        }
-        void navigate({
-          to: TAB_PATHS.pdf,
-          search: (prev) => ({
-            ...prev,
-            ...sideChatSearch(ref),
-            resourceId,
-            page: pageNum ?? prev.page,
-          }),
+        change((s) => {
+          const focused = focusedTab(s);
+          const shown = showChat(s, ref);
+          // From a page of the project it comes up beside that, which stays.
+          const isReading = focused && focused.kind !== 'page' && chatInFront(s) === null;
+          if (thread.scope !== 'anchor' || !resourceId || !isReading) return shown;
+          const file = { kind: 'pdf' as const, id: resourceId };
+          const page = pageNum ?? findTab(s, tabKey(file))?.tab.page;
+          return openTab(shown, file, { preview: true, ...(page ? { page } : {}) });
         });
       },
-      newChat: () => showChat(DRAFT_CHAT),
-      /** Takes a chat out of its tab, to go beside what was read last. */
-      dockChat: (ref: TabRef) => {
-        update((s) => dockChat(s, ref));
-        goToFocused(false, ref);
-      },
+      /** Shows a chat that nobody clicked on, such as one that has just begun. */
+      bringChat: (ref: TabRef, replace = false) =>
+        projectId
+          ? showTabs(router, projectId, (s) => bringChat(s, ref), { replace, isQuiet: true })
+          : Promise.resolve(),
+      /** They clicked or typed in a chat, so that is the one in use. */
+      workInChat: (ref: TabRef) => update((s) => workInChat(s, ref)),
+      newChat: () => open(DRAFT_CHAT),
+      /** Takes a chat out of its tab and into the panel, beside what was read last. */
+      dockChat: (ref: TabRef) => change((s) => dockChat(s, ref)),
       /** Ctrl+Shift+T: opens the most recently closed tab that is not open again already. */
       reopenClosed: () => {
         if (!projectId) return;
@@ -330,31 +290,43 @@ export function useTabActions() {
   }, [navigate, router, queryClient, projectId]);
 }
 
-/** The chat at hand, and whether it is in front in a tab instead of beside what is read. */
-export function useChatPlacement() {
+/** What is open in the project, with the panel. */
+export function useTabsOnScreen(): ProjectTabs {
   const projectId = useSearch({ from: '__root__', select: (s) => s.projectId });
   const threadId = useSearch({ from: '__root__', select: (s) => s.threadId });
   const draftThread = useSearch({ from: '__root__', select: (s) => s.draftThread });
   const tabs = useProjectTabs(projectId);
+  return useMemo(
+    () => withNamedChat(tabs, { threadId, draftThread }),
+    [tabs, threadId, draftThread],
+  );
+}
+
+/** The chat of the panel and the one in use, which is that or one in a tab. */
+export function useChatPlacement() {
+  const tabs = useTabsOnScreen();
   const actions = useTabActions();
-  // With no chat chosen yet, it is a new one.
-  const chat = chatRefFromSearch({ threadId, draftThread }) ?? DRAFT_CHAT;
-  const front = chatInFront(tabs);
+  const inPanel = chatOfPanel(tabs);
+  const inUse = chatInUse(tabs);
+  const isInPanel = hasPanel(tabs) && tabKey(inUse) === tabKey(inPanel);
 
   return {
-    chat,
-    /** Its message box. */
-    chatKey: chat.id === DRAFT_CHAT_ID ? newChatKey(projectId) : chat.id,
-    inTab: front !== null,
-    /** Something is open that it could go beside. */
+    inPanel,
+    hasPanel: hasPanel(tabs),
+    inUse,
+    /** Something is open that a chat could go beside. */
     canDock: hasDocument(tabs),
-    /** Ctrl+Shift+F: the whole page for the chat, and back beside what is read. */
+    /** Ctrl+Shift+F: the whole page for the chat in use, and back beside what is read. */
     toggle: () => {
-      if (!front) actions.open(chat, { keep: true });
-      else if (hasDocument(tabs)) actions.dockChat(front.tab);
+      if (isInPanel) actions.open(inUse, { keep: true });
+      else actions.dockChat(inUse);
     },
   };
 }
+
+/** The id of a chat for what asks the server about it. A new one has none yet. */
+export const threadIdOf = ({ id }: TabRef): string | undefined =>
+  id === DRAFT_CHAT_ID ? undefined : id;
 
 /** Whether a page of a file is before the learner right now. */
 const isOnScreen = (tabs: ProjectTabs, ref: TabRef, page: number | undefined): boolean => {
@@ -371,7 +343,6 @@ export function useTutorOpenRequests() {
   const router = useRouter();
   const projectId = useSearch({ from: '__root__', select: (s) => s.projectId });
   const waiting = useWorkbenchStore((s) => s.openRequests);
-  const navigate = useNavigate();
   /** What the latest reply opened, so that its next item does not replace it. */
   const opened = useRef<{ turnId?: string; keys: Set<string>; drawing?: string }>({
     keys: new Set(),
@@ -386,9 +357,7 @@ export function useTutorOpenRequests() {
       const { turnId } = request;
       if (!turnId || opened.current.turnId !== turnId) opened.current = { turnId, keys: new Set() };
       const openedBefore = opened.current.keys;
-      const search = parseWorkbenchSearch(router.state.location.search);
-      const chat = chatRefFromSearch(search) ?? DRAFT_CHAT;
-      const before = getProjectTabs(request.projectId) ?? emptyProjectTabs();
+      const before = tabsNow(router, request.projectId);
       // What the tutor points at by itself is for who has the page before them, and what it draws on
       // more pages than one does not take them along.
       const { drawing } = request.item;
@@ -396,36 +365,26 @@ export function useTutorOpenRequests() {
       const isAnother = drawing !== undefined && first !== undefined && first !== request.insteadOf;
       if ((request.onlyIfShown || isAnother) && !isOnScreen(before, ref, page)) continue;
       if (drawing && !isAnother) opened.current.drawing = drawing;
-      const isBeside = focusedTab(before) !== null && chatInFront(before) === null;
-      const after = openForTutor(before, ref, {
-        chatId: request.threadId,
-        beside: request.beside,
-        openedBefore,
-        ...(isBeside ? { docked: chat } : {}),
-        ...(page ? { page } : {}),
-      });
-      const { tabs, atHand } = followChat(before, after, chat);
-      useWorkbenchTabs.getState().update(request.projectId, () => tabs);
+      void showTabs(router, request.projectId, (tabs) =>
+        openForTutor(tabs, ref, {
+          chatId: request.threadId,
+          beside: request.beside,
+          openedBefore,
+          ...(page ? { page } : {}),
+        }),
+      );
       openedBefore.add(tabKey(ref));
       useReaderFocus.getState().showItem(request.item, turnId);
-      const shown = findTab(tabs, tabKey(ref))?.tab;
-      // A chat that is beside what is read already has no tab to go to.
-      if (!shown) continue;
-      const location = tabLocation(shown);
-      void navigate({
-        to: location.to,
-        search: (prev) => location.search({ ...prev, ...sideChatSearch(atHand) }),
-      });
     }
-  }, [waiting, projectId, router, navigate]);
+  }, [waiting, projectId, router]);
 }
 
 /**
  * Keeps tabs and URL in step. Any navigation that names something with a tab (sidebar, citation,
  * palette, finished study aid) opens it as a tab, in passing, or switches to it where it is open.
- * `threadId` names the chat at hand: when it is not the one in front, it takes that place. A
- * URL naming nothing goes to the focused tab, and with nothing open to the overview. A project
- * that nobody has read in yet opens its first file, or the chat it starts with.
+ * `threadId` names the chat of the panel. A URL naming nothing goes to the focused tab, and with
+ * nothing open to the overview. A project that nobody has read in yet opens its first file, or the
+ * chat it starts with.
  */
 export function useTabsUrlSync() {
   const navigate = useNavigate();
@@ -524,22 +483,19 @@ export function useTabsUrlSync() {
       const options = { preview: true, ...(target.kind === 'pdf' ? { page: search.page } : {}) };
       const chat = chatRefFromSearch(search);
       useRecentlyOpened.getState().opened(projectId, tabKey(target));
-      update(projectId, (s) => {
+      update(projectId, (before) => {
+        const s = chat ? { ...before, panelChat: chat.id } : before;
         const isInPlace = isReturning.current && findTab(s, tabKey(target)) !== null;
-        const shown = isInPlace ? revealTab(s, target, options) : openTab(s, target, options);
-        return chat ? bringChat(shown, chat) : shown;
+        return isInPlace ? revealTab(s, target, options) : openTab(s, target, options);
       });
-      const shown = visibleTabKeys(getProjectTabs(projectId) ?? emptyProjectTabs());
-      // Another chat took the place of the one the address names.
-      if (target.kind === 'chat' && chat && !shown.includes(tabKey(target))) {
-        void navigate({ ...tabLocation(chat), replace: true });
-      }
       return;
     }
 
     // A project that is opened with a new chat has that where its last one was.
     const named = chatRefFromSearch(search);
-    if (named && getProjectTabs(projectId)) update(projectId, (s) => bringChat(s, named));
+    if (named && getProjectTabs(projectId)) {
+      update(projectId, (s) => (chatOfPanel(s).id === named.id ? s : bringChat(s, named)));
+    }
     const state = getProjectTabs(projectId);
     const focused = state ? focusedTab(state) : null;
     if (focused) {

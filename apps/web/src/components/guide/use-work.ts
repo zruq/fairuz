@@ -8,7 +8,6 @@ import {
 } from '@fairuz/contracts';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useNavigate, useRouter, useSearch } from '@tanstack/react-router';
-import { sideChatSearch } from '../../lib/tab-location.ts';
 import { settingsAt } from '../../lib/workbench-search.ts';
 import { useFinishWorkMutation } from '../../plugins/items/finish-part.ts';
 import { renewParts } from '../../plugins/items/renew-parts.ts';
@@ -25,14 +24,16 @@ import {
 } from '../../state/use-workbench-data.ts';
 import { type BegunPart, begunPart, useBegunParts } from '../../state/work-places.ts';
 import { saveAll } from '../../state/work-under-way.ts';
+import { showTabs, tabsNow } from '../../state/show-tabs.ts';
+import { useTabsOnScreen } from '../../state/use-workbench-tabs.ts';
 import {
+  bringChat,
+  chatsOnScreen,
   focusedTab,
-  getProjectTabs,
   keepTab,
+  keysOnScreen,
   revealTab,
   tabKey,
-  useProjectTabs,
-  visibleTabKeys,
 } from '../../state/workbench-tabs.ts';
 import { type QueuedMessage, workbenchStore } from '../../state/workbench-store.ts';
 import { movingSheet } from './moving-sheet.ts';
@@ -56,17 +57,13 @@ export interface OpenOptions {
 /** What the learner works on with the tutor, also while they talk about something else. */
 export function useCurrentWork(): WorkedOn | null {
   const projectId = useSearch({ from: '__root__', select: (s) => s.projectId });
-  const sideChat = useSearch({ from: '__root__', select: (s) => s.threadId });
-  const tabs = useProjectTabs(projectId);
+  const tabs = useTabsOnScreen();
   const begun = useBegunParts();
   const { threads } = useThreadsData(projectId);
   const last = useLastWorkChat(projectId);
-  const inTabs = visibleTabKeys(tabs).flatMap((key) =>
-    key.startsWith('chat:') ? [key.slice('chat:'.length)] : [],
-  );
   return workedOn(
     begun.filter((work) => work.projectId === projectId),
-    sideChat ? [...inTabs, sideChat] : inTabs,
+    chatsOnScreen(tabs),
     // Deleting its chat ends it too.
     threads.find((thread) => thread.id === last)?.id ?? null,
   );
@@ -123,13 +120,11 @@ export function useWork() {
     });
   };
 
-  /** Puts the chat of the work beside the page again, when they had another one there. */
+  /** Brings up the chat of the work again, when they had another one there. */
   async function showChat(projectId: string, threadId: string) {
     const chat = { kind: 'chat', id: threadId } as const;
-    const tabs = getProjectTabs(projectId);
-    const isInTab = tabs && visibleTabKeys(tabs).includes(tabKey(chat));
-    if (isInTab || router.state.location.search.threadId === threadId) return;
-    await navigate({ to: '.', search: (prev) => ({ ...prev, ...sideChatSearch(chat) }) });
+    if (keysOnScreen(tabsNow(router, projectId)).includes(tabKey(chat))) return;
+    await showTabs(router, projectId, (tabs) => bringChat(tabs, chat), { isQuiet: true });
     // What waits in its message box has to be known before anything is said there.
     await queryClient
       .query({ ...threadDetailQueryOptions(threadId, true), staleTime: 'static' })

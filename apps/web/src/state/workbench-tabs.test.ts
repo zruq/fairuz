@@ -2,21 +2,27 @@ import { describe, expect, it } from 'vite-plus/test';
 import {
   activeDocumentTab,
   bringChat,
-  chatInFront,
+  chatInUse,
+  chatOfPanel,
+  chatsOnScreen,
   closeOtherTabs,
   closeTab,
   dockChat,
   DRAFT_CHAT_ID,
   emptyProjectTabs,
   focusedTab,
-  followChat,
+  getProjectTabs,
+  hasPanel,
+  hasSeveralChats,
   keepTab,
   moveTab,
+  pickForPanel,
   type ProjectTabs,
   pruneTabs,
   relativeTab,
   replaceTab,
   revealTab,
+  showChat,
   type TabRef,
   tabKey,
   openBeside,
@@ -25,7 +31,9 @@ import {
   isBeingRead,
   pdfBeside,
   shownDocumentTab,
+  useWorkbenchTabs,
   visibleTabKeys,
+  workInChat,
 } from './workbench-tabs.ts';
 
 const pdfA: TabRef = { kind: 'pdf', id: 'a' };
@@ -192,97 +200,193 @@ describe('workbench tabs', () => {
     );
     expect(keys(pruned)).toEqual(['chat:draft', 'chat:t_kept']);
   });
+
+  it('forgets the chat of the panel once that is deleted', () => {
+    const s = { ...open(pdfA), panelChat: 't1' };
+    expect(pruneTabs(s, () => true)).toBe(s);
+    expect(chatOfPanel(pruneTabs(s, ({ kind }) => kind !== 'chat')).id).toBe(DRAFT_CHAT_ID);
+  });
+});
+
+const chat2: TabRef = { kind: 'chat', id: 't2' };
+const chat3: TabRef = { kind: 'chat', id: 't3' };
+const draft: TabRef = { kind: 'chat', id: DRAFT_CHAT_ID };
+const passing = { preview: true };
+const kept = { preview: false };
+const sides = (state: ProjectTabs) => state.groups.map((_, i) => keys(state, i));
+/** The tabs in front, then the chat of the panel in brackets, and a star at the chat in use. */
+const screen = (state: ProjectTabs): string => {
+  const inUse = tabKey(chatInUse(state));
+  const star = (key: string) => (key === inUse ? `${key}*` : key);
+  const tabs = visibleTabKeys(state).map(star).join(' | ');
+  return hasPanel(state) ? `${tabs} [${star(tabKey(chatOfPanel(state)))}]` : tabs;
+};
+const withPanel = (state: ProjectTabs, ref: TabRef): ProjectTabs => ({
+  ...state,
+  panelChat: ref.id,
+  isPanelInUse: true,
+});
+/** A file in front, and a chat in the panel. */
+const reading = withPanel(open(pdfA), chat);
+
+describe('the panel', () => {
+  it('keeps its chat while another one is in a tab', () => {
+    const both = openTab(reading, chat2, kept);
+    expect(screen(both)).toBe('chat:t2* [chat:t1]');
+    // Back to the file, and to the chat once more.
+    const back = revealTab(both, pdfA, passing);
+    expect(screen(back)).toBe('pdf:a [chat:t1*]');
+    expect(screen(revealTab(back, chat2, passing))).toBe('chat:t2* [chat:t1]');
+    expect(screen(closeTab(both, 'chat:t2'))).toBe('pdf:a [chat:t1*]');
+  });
+
+  it('is away only while its own chat is in front in a tab', () => {
+    const whole = openTab(reading, chat, kept);
+    expect(screen(whole)).toBe('chat:t1*');
+    expect(screen(revealTab(whole, pdfA, passing))).toBe('pdf:a [chat:t1*]');
+    // Another one in a tab brings it back too.
+    expect(screen(openTab(whole, chat2, kept))).toBe('chat:t2* [chat:t1]');
+    // So a file does not have to stand beside it.
+    const next = openTab(whole, pdfB, passing);
+    expect(screen(next)).toBe('pdf:b [chat:t1*]');
+    expect(next.groups).toHaveLength(1);
+  });
+
+  it('has the chat in front until another one was chosen', () => {
+    // As it was saved before the panel had a chat of its own.
+    expect(screen(open(pdfA, chat))).toBe('chat:t1*');
+    expect(screen(open(pdfA))).toBe('pdf:a [chat:draft*]');
+    const { update, forget } = useWorkbenchTabs.getState();
+    update('p', () => open(pdfA, chat));
+    update('p', (s) => revealTab(s, pdfA, passing));
+    expect(screen(getProjectTabs('p')!)).toBe('pdf:a [chat:t1*]');
+    forget('p');
+  });
+
+  it('gets the chat that a new one became, also when that is in a tab', () => {
+    const whole = openTab(withPanel(open(pdfA), draft), draft, kept);
+    expect(screen(replaceTab(whole, 'chat:draft', chat2))).toBe('chat:t2*');
+    const other = openTab(reading, draft, kept);
+    expect(screen(replaceTab(other, 'chat:draft', chat2))).toBe('chat:t2* [chat:t1]');
+  });
+
+  it('shows another chat, or goes to the tab where that is on screen', () => {
+    expect(screen(pickForPanel(reading, chat2))).toBe('pdf:a [chat:t2*]');
+    const both = workInChat(openTab(reading, chat2, kept), chat);
+    expect(screen(pickForPanel(both, chat3))).toBe('chat:t2 [chat:t3*]');
+    expect(screen(pickForPanel(both, chat2))).toBe('chat:t2* [chat:t1]');
+  });
+});
+
+describe('the chat in use', () => {
+  const both = openTab(reading, chat2, kept);
+
+  it('is the one they clicked in last', () => {
+    expect(screen(workInChat(both, chat))).toBe('chat:t2 [chat:t1*]');
+    expect(screen(workInChat(workInChat(both, chat), chat2))).toBe('chat:t2* [chat:t1]');
+    expect(workInChat(both, chat2)).toBe(both);
+  });
+
+  it('comes first of those on screen', () => {
+    expect(chatsOnScreen(both)).toEqual(['t2', 't1']);
+    expect(chatsOnScreen(workInChat(both, chat))).toEqual(['t1', 't2']);
+    expect(chatsOnScreen(openTab(reading, chat, kept))).toEqual(['t1']);
+  });
+
+  it('has to be told from the others only where there are some', () => {
+    expect(hasSeveralChats(reading)).toBe(false);
+    expect(hasSeveralChats(openTab(reading, chat, kept))).toBe(false);
+    expect(hasSeveralChats(both)).toBe(true);
+    // Side by side in tabs, one of them the panel's own, which is away.
+    const sideBySide = moveTab(openTab(openTab(reading, chat, kept), chat2, passing), 'chat:t2', 1);
+    expect(screen(sideBySide)).toBe('chat:t1 | chat:t2*');
+    expect(hasSeveralChats(sideBySide)).toBe(true);
+  });
+
+  it('stays the one in the panel when a chat comes up behind a closed tab', () => {
+    const { update, forget } = useWorkbenchTabs.getState();
+    update('p', () => both);
+    update('p', (s) => openTab(revealTab(s, pdfA, passing), pdfB, kept));
+    update('p', (s) => closeTab(closeTab(s, 'pdf:b'), 'pdf:a'));
+    expect(screen(getProjectTabs('p')!)).toBe('chat:t2 [chat:t1*]');
+    forget('p');
+  });
+
+  it('gives its place to a chat that is picked', () => {
+    expect(screen(showChat(reading, chat2))).toBe('pdf:a [chat:t2*]');
+    expect(screen(showChat(both, chat3))).toBe('chat:t3* [chat:t1]');
+    expect(screen(showChat(workInChat(both, chat), chat3))).toBe('chat:t2 [chat:t3*]');
+    // With the whole width, that one has it then.
+    expect(screen(showChat(openTab(reading, chat, kept), chat3))).toBe('chat:t3*');
+    // One that is on screen stays where it is.
+    expect(screen(showChat(both, chat))).toBe('chat:t2 [chat:t1*]');
+    expect(screen(showChat(workInChat(both, chat), chat2))).toBe('chat:t2* [chat:t1]');
+    // With nothing open there is nothing to be beside.
+    expect(screen(showChat(emptyProjectTabs(), chat))).toBe('chat:t1*');
+  });
+
+  it('leaves the focus where the learner works when nobody picked it', () => {
+    const quiz: TabRef = { kind: 'artifact', id: 'q' };
+    const beside = moveTab(openTab(reading, chat, kept), 'chat:t1', 1);
+    const s = bringChat(revealTab(openTab(beside, quiz, kept), quiz, passing), chat2);
+    expect(screen(s)).toBe('artifact:q | chat:t2*');
+    expect(focusedTab(s)?.id).toBe('q');
+  });
 });
 
 describe('where things open when a chat is in front', () => {
-  const chat2: TabRef = { kind: 'chat', id: 't2' };
-  const draft: TabRef = { kind: 'chat', id: DRAFT_CHAT_ID };
-  const passing = { preview: true };
-  const sides = (state: ProjectTabs) => state.groups.map((_, i) => keys(state, i));
+  /** One in a tab, with another in the panel. */
+  const inTab = openTab(reading, chat2, kept);
   /** The book on the left, the chat next to it. */
-  const split = openTab(open(chat), pdfA, passing);
+  const split = openTab(inTab, pdfB, passing);
 
   it('opens a file on the left of a chat, which stays in view', () => {
-    expect(sides(split)).toEqual([['pdf:a'], ['chat:t1']]);
-    expect(focusedTab(split)?.id).toBe('a');
+    expect(sides(split)).toEqual([['pdf:b'], ['pdf:a', 'chat:t2']]);
+    expect(screen(split)).toBe('pdf:b | chat:t2* [chat:t1]');
+    expect(focusedTab(split)?.id).toBe('b');
     // Also when its tab was under the chat.
-    const covered = openTab(open(pdfA, chat), pdfA, { ...passing, page: 7 });
-    expect(sides(covered)).toEqual([['pdf:a'], ['chat:t1']]);
+    const covered = openTab(inTab, pdfA, { ...passing, page: 7 });
+    expect(sides(covered)).toEqual([['pdf:a'], ['chat:t2']]);
     expect(focusedTab(covered)?.page).toBe(7);
   });
 
   it('opens the next one where the first was', () => {
-    expect(sides(openTab(split, board, passing))).toEqual([['plugin_item:w'], ['chat:t1']]);
+    expect(screen(openTab(split, board, passing))).toBe('plugin_item:w | chat:t2* [chat:t1]');
     // From the side the chat is on, too.
-    const inChat = revealTab(split, chat, passing);
-    expect(visibleTabKeys(openTab(inChat, board, passing))).toEqual(['plugin_item:w', 'chat:t1']);
+    const inChat = revealTab(split, chat2, passing);
+    expect(screen(openTab(inChat, board, passing))).toBe('plugin_item:w | chat:t2* [chat:t1]');
     // One that is on screen stays where it is.
-    expect(openTab(split, pdfA, passing)).toBe(split);
+    expect(openTab(split, pdfB, passing)).toBe(split);
   });
 
   it('gives another chat the place of the one in front', () => {
-    expect(visibleTabKeys(openTab(open(pdfA, chat), chat2, passing))).toEqual(['chat:t2']);
-    const s = openTab(split, chat2, passing);
-    expect(visibleTabKeys(s)).toEqual(['pdf:a', 'chat:t2']);
-    expect(focusedTab(s)?.id).toBe('t2');
+    const s = openTab(split, chat3, passing);
+    expect(screen(s)).toBe('pdf:b | chat:t3* [chat:t1]');
+    expect(focusedTab(s)?.id).toBe('t3');
     // Without one it covers what is there: it was asked for as a tab.
     expect(visibleTabKeys(openTab(open(pdfA), chat, passing))).toEqual(['chat:t1']);
   });
 
   it('leaves no unused new chat behind', () => {
-    const s = openTab(openTab(open(chat), draft, { preview: false }), chat2, passing);
+    const s = openTab(openTab(open(chat), draft, kept), chat2, passing);
     expect(sides(s)).toEqual([['chat:t1', 'chat:t2']]);
   });
 
-  it('puts the chat at hand in front, and leaves the focus where the learner works', () => {
-    const s = bringChat(split, chat2);
-    expect(visibleTabKeys(s)).toEqual(['pdf:a', 'chat:t2']);
-    expect(focusedTab(s)?.id).toBe('a');
-    expect(bringChat(s, chat2)).toBe(s);
-    // Nothing to do while it goes beside what is read.
-    const reading = open(pdfA);
-    expect(bringChat(reading, chat2)).toBe(reading);
-  });
-
   it('only covers a chat when its own tab is picked', () => {
-    const s = revealTab(open(pdfA, chat), pdfA, passing);
-    expect(visibleTabKeys(s)).toEqual(['pdf:a']);
-    expect(chatInFront(s)).toBeNull();
+    expect(screen(revealTab(inTab, pdfA, passing))).toBe('pdf:a [chat:t1*]');
   });
 
-  it('gives the place of a closed file to the chat that was beside it', () => {
-    const reading = revealTab(open(pdfA, chat2), pdfA, passing);
-    const { tabs, atHand } = followChat(reading, closeTab(reading, 'pdf:a'), chat);
-    expect(visibleTabKeys(tabs)).toEqual(['chat:t1']);
-    expect(atHand).toBe(chat);
-    // On the other side, the learner goes on where they were.
-    const right = revealTab(open(pdfA), chat2, { preview: false, group: 1 });
-    const s = revealTab(revealTab(right, pdfB, { preview: false, group: 1 }), pdfA, passing);
-    const after = followChat(s, closeTab(s, 'pdf:b'), chat).tabs;
-    expect(visibleTabKeys(after)).toEqual(['pdf:a', 'chat:t1']);
-    expect(focusedTab(after)?.id).toBe('a');
-  });
-
-  it('has the chat in front at hand once the one before it is gone', () => {
-    const s = revealTab(openTab(split, chat2, passing), pdfA, passing);
-    const closed = followChat(s, closeTab(s, 'chat:t2'), chat2);
-    expect(visibleTabKeys(closed.tabs)).toEqual(['pdf:a', 'chat:t1']);
-    expect(closed.atHand.id).toBe('t1');
-    // Covered by a tab that was picked, with another chat next to it: that one stays.
-    const both = revealTab(open(pdfA, chat), chat2, { preview: false, group: 1 });
-    const inFirst = revealTab(both, chat, passing);
-    const picked = followChat(inFirst, revealTab(inFirst, pdfA, passing), chat);
-    expect(visibleTabKeys(picked.tabs)).toEqual(['pdf:a', 'chat:t2']);
-    expect(picked.atHand.id).toBe('t2');
-  });
-
-  it('takes a chat out of its tab, to go beside what was read last', () => {
-    expect(visibleTabKeys(dockChat(open(pdfA, chat), chat))).toEqual(['pdf:a']);
-    expect(visibleTabKeys(dockChat(split, chat))).toEqual(['pdf:a']);
+  it('takes a chat out of its tab and into the panel, beside what was read last', () => {
+    expect(screen(dockChat(inTab, chat2))).toBe('pdf:a [chat:t2*]');
+    expect(screen(dockChat(split, chat2))).toBe('pdf:b | pdf:a [chat:t2*]');
+    expect(screen(dockChat(open(pdfA, chat), chat))).toBe('pdf:a [chat:t1*]');
     // Other chats do not come up in its place.
-    expect(visibleTabKeys(dockChat(open(pdfA, chat2, chat), chat))).toEqual(['pdf:a']);
-    const twoChats = dockChat(openTab(split, chat2, { preview: false }), chat2);
-    expect(sides(twoChats)).toEqual([['pdf:a', 'chat:t1']]);
+    expect(screen(dockChat(open(pdfA, chat2, chat), chat))).toBe('pdf:a [chat:t1*]');
+    const chats = moveTab(open(pdfA, chat2, chat), 'chat:t2', 1);
+    const twoChats = dockChat(moveTab(chats, 'chat:t1', 1), chat);
+    expect(sides(twoChats)).toEqual([['pdf:a', 'chat:t2']]);
+    // One that was on screen stays there.
+    expect(screen(dockChat(chats, chat))).toBe('pdf:a | chat:t2 [chat:t1*]');
     // Without anything to be beside it stays.
     const alone = open(chat2, chat);
     expect(dockChat(alone, chat)).toBe(alone);
@@ -302,17 +406,30 @@ describe('where the tutor opens things', () => {
     expect([keys(s, 0), keys(s, 1)]).toEqual([['pdf:a'], ['pdf:b']]);
   });
 
+  /** Two chats, of which the one in a tab is asked. */
+  const asked = withPanel(open(pdfA, chat), chat2);
+
   it('never covers the chat that asked', () => {
-    const s = place(open(pdfA, chat), pdfB);
+    const s = place(asked, pdfB);
     expect(visibleTabKeys(s)).toEqual(['pdf:b', 'chat:t1']);
-    expect(visibleTabKeys(place(open(chat), pdfB, true))).toEqual(['pdf:b', 'chat:t1']);
+    expect(visibleTabKeys(place(asked, pdfB, true))).toEqual(['pdf:b', 'chat:t1']);
     // Next to a PDF, the chat's group is skipped too.
     const split = moveTab(open(pdfA, chat), 'chat:t1', 1);
     expect(visibleTabKeys(place(split, board))).toEqual(['plugin_item:w', 'chat:t1']);
   });
 
+  it('goes on in the panel with a chat that had the whole width', () => {
+    const whole = withPanel(open(pdfA, chat), chat);
+    for (const beside of [false, true]) {
+      const s = place(whole, pdfB, beside);
+      expect(screen(s)).toBe('pdf:b [chat:t1*]');
+      expect(s.groups).toHaveLength(1);
+    }
+    expect(screen(place(whole, chat2))).toBe('chat:t2 [chat:t1*]');
+  });
+
   it('moves a tab that is already open when it would cover the chat', () => {
-    let s = place(open(pdfA, chat), pdfA);
+    let s = place(asked, pdfA);
     expect([keys(s, 0), keys(s, 1)]).toEqual([['pdf:a'], ['chat:t1']]);
     expect(focusedTab(s)?.id).toBe('a');
     // The chat's group is not the focused one.
@@ -330,21 +447,19 @@ describe('where the tutor opens things', () => {
     expect([keys(inPlace, 0), inPlace.groups.length]).toEqual([['plugin_item:w', 'pdf:a'], 1]);
   });
 
-  it('gives the chat beside what is read a side of its own when a chat is opened', () => {
-    const asked = { chatId: 't1', beside: false, docked: chat };
-    const other: TabRef = { kind: 'chat', id: 't2' };
-    const reading = revealTab(emptyProjectTabs(), pdfA, { preview: true });
-    const s = openForTutor(reading, other, asked);
-    expect([keys(s, 0), keys(s, 1)]).toEqual([['pdf:a', 'chat:t2'], ['chat:t1']]);
-    expect(visibleTabKeys(s)).toEqual(['chat:t2', 'chat:t1']);
+  it('opens a chat in a tab and leaves the panel, which is still in use', () => {
+    expect(screen(place(reading, chat2))).toBe('chat:t2 [chat:t1*]');
+    // It covers one of two files, and not both.
+    const files = withPanel(moveTab(open(pdfA, pdfB), 'pdf:b', 1), chat);
+    expect(screen(place(files, chat2))).toBe('pdf:a | chat:t2 [chat:t1*]');
     // It is there already.
-    expect(openForTutor(reading, chat, asked)).toBe(reading);
+    expect(place(reading, chat)).toBe(reading);
     // A file still opens beside it as usual.
-    expect(visibleTabKeys(openForTutor(reading, pdfB, asked))).toEqual(['pdf:b']);
+    expect(screen(place(revealTab(reading, pdfB, passing), pdfB))).toBe('pdf:b [chat:t1*]');
   });
 
   it('keeps what the same reply opened before', () => {
-    let s = place(open(chat), pdfA);
+    let s = place(withPanel(open(chat), chat2), pdfA);
     s = place(s, board, true, pdfA);
     expect([keys(s, 0), keys(s, 1)]).toEqual([['pdf:a', 'plugin_item:w'], ['chat:t1']]);
     // The next reply's item takes the passing tab's place as usual.

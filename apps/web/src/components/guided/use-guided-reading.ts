@@ -20,13 +20,14 @@ import {
   useGuidedReadings,
   useThreadsData,
 } from '../../state/use-workbench-data.ts';
+import { useTabsOnScreen } from '../../state/use-workbench-tabs.ts';
 import {
+  chatsOnScreen,
   findTab,
   getProjectTabs,
   openTab,
   revealTab,
   tabKey,
-  useProjectTabs,
   visibleTabKeys,
 } from '../../state/workbench-tabs.ts';
 import { useWorkbenchStore } from '../../state/workbench-store.ts';
@@ -154,17 +155,13 @@ export type ReadingActions = ReturnType<typeof useReadingActions>;
 export function useReadingWork(actions: ReadingActions): ReadingWork | null {
   const { t } = useLingui();
   const projectId = useSearch({ from: '__root__', select: (s) => s.projectId });
-  const sideChat = useSearch({ from: '__root__', select: (s) => s.threadId });
-  const tabs = useProjectTabs(projectId);
+  const tabs = useTabsOnScreen();
   const readings = useGuidedReadings(projectId);
   const { threads } = useThreadsData(projectId);
   const last = useLastWorkChat(projectId);
   const minute = useNow();
   const visible = visibleTabKeys(tabs);
-  const inTabs = visible.flatMap((key) =>
-    key.startsWith('chat:') ? [key.slice('chat:'.length)] : [],
-  );
-  const now = readNow(readings, sideChat ? [...inTabs, sideChat] : inTabs, last);
+  const now = readNow(readings, chatsOnScreen(tabs), last);
   const threadId = now?.reading.threadId ?? '';
   const isReplying = useWorkbenchStore((s) =>
     Boolean(s.streamingTurns[threadId] ?? s.sendingChats[threadId]),

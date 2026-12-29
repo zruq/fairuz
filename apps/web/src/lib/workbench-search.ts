@@ -7,7 +7,7 @@ export const WORKBENCH_SEARCH_DEFAULTS = {
 
 /**
  * Paths that name the focused Center Stage tab. A chat tab's thread rides in `chatTab`;
- * `threadId` is the chat at hand, in front or beside what is read.
+ * `threadId` is the chat of the panel beside the tabs.
  */
 export const TAB_PATHS = {
   pdf: '/',
