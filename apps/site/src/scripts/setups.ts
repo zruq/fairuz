@@ -34,7 +34,8 @@ function practiceOn(practice: HTMLElement): void {
 
 /** The side says which part somebody is at. */
 function side(): void {
-  const links = all('.side-parts a');
+  const bar = document.querySelector<HTMLElement>('.side-parts')!;
+  const links = all('.side-parts a', bar);
   const parts = links.map((link) =>
     document.querySelector<HTMLElement>(link.getAttribute('href')!)!,
   );
@@ -45,7 +46,9 @@ function side(): void {
       if (i === at) link.setAttribute('aria-current', 'step');
       else link.removeAttribute('aria-current');
     });
-    document.documentElement.toggleAttribute('data-on-way', at >= 0);
+    // Where the bar with the parts lies over the page, it comes with the first of them, not before.
+    const { top } = parts[0]!.getBoundingClientRect();
+    document.documentElement.toggleAttribute('data-on-way', top <= bar.offsetHeight + 1);
   };
   addEventListener('scroll', look, { passive: true });
   look();

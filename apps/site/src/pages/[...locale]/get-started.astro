@@ -112,6 +112,8 @@ const files = { windows: download('windows'), mac: download('mac') };
       />
       <section class="room part install" id="install">
         <h2>{install.title}</h2>
+        {/* On a phone, where the side has no files and so none of these. */}
+        <SystemTabs />
         {SYSTEMS.map((system) => (
           <div class="system" id={system} data-only={system}>
             <h3 class="system-name">{SYSTEM_NAMES[system]}</h3>

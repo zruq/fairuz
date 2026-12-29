@@ -255,6 +255,9 @@
 .app-empty {
   color: var(--app-500);
 }
+.app-room {
+  display: none;
+}
 .scene-play:not([data-writing]) .app-writes,
 .scene-play[data-writing] .app-empty {
   visibility: hidden;
@@ -367,8 +370,21 @@
   --around: 48px;
 }
 @media (max-height: 640px) {
-  .app-box {
-    height: 42px;
+  .app-box:not(.app-grows) {
+    display: grid;
+    height: auto;
+    min-height: 42px;
+  }
+  .app-box:not(.app-grows) .app-writes {
+    inset-inline-end: 46px;
+  }
+  .app-room {
+    display: block;
+    grid-area: 1 / 1;
+    /* Beside the button, and with room for the cursor after the last word. */
+    padding-block: 10px;
+    padding-inline: 12px 50px;
+    visibility: hidden;
   }
   .app-add {
     display: none;
@@ -393,8 +409,20 @@
   .app-add {
     display: none;
   }
-  .app-box {
-    height: 42px;
+  .app-box:not(.app-grows) {
+    display: grid;
+    height: auto;
+    min-height: 42px;
+  }
+  .app-box:not(.app-grows) .app-writes {
+    inset-inline-end: 46px;
+  }
+  .app-room {
+    display: block;
+    grid-area: 1 / 1;
+    padding-block: 10px;
+    padding-inline: 12px 50px;
+    visibility: hidden;
   }
   /* Beside the button. */
   .app-box .app-empty {

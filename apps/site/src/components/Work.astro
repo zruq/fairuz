@@ -159,6 +159,10 @@ const inStyle = (place: Record<string, string>) =>
               <span data-part="typed"></span>
               <i class="app-caret"></i>
             </p>
+            {/* Never seen. They keep the box as high as the longest needs, see `explain.css`. */}
+            {work.talk.map(([asks]) => (
+              <p class="app-room">{asks}</p>
+            ))}
             <span class="app-add">
               <AppIcon name="plus" />
             </span>

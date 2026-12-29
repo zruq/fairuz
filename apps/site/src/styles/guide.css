@@ -100,3 +100,13 @@
     font-size: 1.625rem;
   }
 }
+/* On a phone the three systems stay on one line, on every page that has them. */
+@media (max-width: 480px) {
+  :root .tabs > [data-system] {
+    flex: 1;
+    justify-content: center;
+    gap: 0.35em;
+    padding: 0.75em 0.5em 0.62em;
+    font-size: 1rem;
+  }
+}

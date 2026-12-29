@@ -146,6 +146,18 @@ const inStyle = (place: Record<string, string>) =>
               <span data-part="typed">{chat.asks}</span>
               <i class="app-caret"></i>
             </p>
+            {/* Never seen. It keeps the box as high as the message needs, see `explain.css`. */}
+            <p class="app-room">
+              <span class="app-chip">
+                <span lang="ar" dir="rtl">
+                  {textOf(ASKED)}
+                </span>
+                <span>
+                  {app.page} {PAGES[ASKED.page]}
+                </span>
+              </span>
+              <span>{chat.asks}</span>
+            </p>
             <span class="app-add">
               <AppIcon name="plus" />
             </span>
