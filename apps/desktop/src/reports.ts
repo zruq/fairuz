@@ -67,6 +67,7 @@ interface ReportsOptions {
   log: AppLog;
   appVersion: string;
   packaging: Packaging | null;
+  isFromStore: boolean;
   fetch: typeof globalThis.fetch;
   url?: string | undefined;
 }
@@ -93,8 +94,9 @@ export class Reports {
   }
 
   facts(said?: string): ReportFacts {
-    const { log, appVersion, packaging } = this.#options;
-    const from = packaging ? PACKAGE_NAMES[packaging.kind] : 'not installed';
+    const { log, appVersion, packaging, isFromStore } = this.#options;
+    const installed = packaging ? PACKAGE_NAMES[packaging.kind] : 'not installed';
+    const from = isFromStore ? 'Microsoft Store' : installed;
     return {
       about: `Fairuz ${appVersion}, ${from}\n${systemName()}, ${arch()}`,
       log: log.tail(),

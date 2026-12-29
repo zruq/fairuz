@@ -44,6 +44,7 @@ import {
   applicationMenuTemplate,
   isAllowedAppOriginUrl,
   isAllowedExternalUrl,
+  isFromStore,
   isLeavingText,
   ownAppImage,
   resolveAllowedUserDataDirectory,
@@ -203,6 +204,7 @@ const server = new LocalServer({
 const installingPath = join(app.getPath('userData'), 'installing-update');
 const packaging = detectPackaging({
   packaged: app.isPackaged,
+  isFromStore,
   hasSwitch: (name) => app.commandLine.hasSwitch(name),
   platform: process.platform,
   env: process.env,
@@ -220,6 +222,7 @@ const reports = new Reports({
   log,
   appVersion: app.getVersion(),
   packaging,
+  isFromStore,
   fetch: (url, init) => net.fetch(url as string, init),
   // To try out the receiver (`apps/reports`) without the real one.
   url: app.isPackaged ? undefined : process.env.FAIRUZ_REPORTS_URL,

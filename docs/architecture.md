@@ -39,7 +39,7 @@ Two more things run apart from the server, because a bad page or a bad program c
 
 ## What is saved, and where
 
-What Fairuz saves is in one folder. For the installed app that is `~/.config/Fairuz` on Linux, `~/Library/Application Support/Fairuz` on a Mac and `%LOCALAPPDATA%\Fairuz` on Windows. `pnpm dev` has one of its own, `@fairuz/desktop`, unless it gets `--user-data-dir`. The AI tools keep their sessions in their own folders.
+What Fairuz saves is in one folder. For the installed app that is `~/.config/Fairuz` on Linux, `~/Library/Application Support/Fairuz` on a Mac and `%LOCALAPPDATA%\Fairuz` on Windows. From the Microsoft Store it is `%USERPROFILE%\Fairuz`, because Windows deletes what such an app makes in `AppData` together with the app. When somebody has a folder with that name already, it is `%USERPROFILE%\Fairuz AI Tutor`. `pnpm dev` has one of its own, `@fairuz/desktop`, unless it gets `--user-data-dir`. The AI tools keep their sessions in their own folders.
 
 | In that folder | What it is |
 | :-- | :-- |
@@ -167,11 +167,12 @@ Arabic runs from right to left, so the window turns around. Pages of a PDF, form
 
 - **Start:** the shell shows the window at once and starts the server beside it (`apps/desktop/src/local-server.ts`). The window waits on its first screen until the database is open. When the server stops by itself, the shell starts another one, and the window goes on with that. If that one stops within five minutes as well, the window says so.
 - **Stop:** the window saves what was typed last, and only then does the server end. Every AI tool and installer that Fairuz started is ended too, also after a crash (`providers/process-tree.ts`).
-- **Updates:** Fairuz asks GitHub for a newer release a minute after it starts, and every four hours (`apps/desktop/src/updates.ts`). It downloads and installs one when somebody says so. On a Mac, only a release can do that. A copy that somebody built has no real signature, so it only says that there is a new version.
+- **Updates:** Fairuz asks GitHub for a newer release a minute after it starts, and every four hours (`apps/desktop/src/updates.ts`). It downloads and installs one when somebody says so. On a Mac, only a release can do that. A copy that somebody built has no real signature, so it only says that there is a new version. The version from the Microsoft Store does none of this: the Store updates it.
 - **Installers** are made by electron-builder, from `apps/desktop/electron-builder.yml`. Only the shell is inside the `app.asar`. The server, the window and the study aids lie beside it as plain files, because the Python sandbox may only read its own folder, and that doesn't work inside an archive. On Fedora and Arch, making the `.deb` needs `libxcrypt-compat`.
-- **Uninstalling:** on Windows, our uninstaller asks whether the folder with all that is saved should go too, and each AI tool that Fairuz installed (`apps/desktop/resources/installer.nsh`). It keeps them unless somebody says yes, and also in a silent uninstall. A Mac, an AppImage and a `.deb` can't ask.
+- **Uninstalling:** on Windows, our uninstaller asks whether the folder with all that is saved should go too, and each AI tool that Fairuz installed (`apps/desktop/resources/installer.nsh`). It keeps them unless somebody says yes, and also in a silent uninstall. A Mac, an AppImage, a `.deb` and the version from the Microsoft Store can't ask.
 - **Delete everything,** in the settings, does the same on every system, and leaves only the app itself to remove. Windows deletes no file that is open, so Fairuz leaves a note, ends, and starts again only to delete its folder (`apps/desktop/src/start.ts`). The note goes last: a deletion that was cut off goes on at the next start. It is not there when Fairuz was started with `--user-data-dir`, since such a folder can have other things in it. The website says at `/privacy/` how to do all this.
 - **A release** starts with a tag such as `v0.1.0`. `.github/workflows/release.yml` builds all installers and leaves them in a draft, which a person publishes. Those for a Mac are signed and notarized, with `apps/desktop/electron-builder.signed.yml` and five secrets of the repository, which `installers.yml` names. To try that without a release, start the workflow **Installers** by hand with `sign_mac`.
+- **The Microsoft Store** gets a package of its own, `Store-x64.appx`, which can only be made on Windows. The workflow keeps it for two weeks as `microsoft-store`, and a person uploads it to Partner Center. The Store signs it, so Windows doesn't warn about it. Its version is counted in another way (`apps/desktop/scripts/store-manifest.ts`), because the Store takes neither a 0 in front nor a word like `beta`.
 
 ## Tests
 

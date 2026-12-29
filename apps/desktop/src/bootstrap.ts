@@ -1,10 +1,14 @@
 import type { MenuItemConstructorOptions } from 'electron';
-import { realpathSync, statSync } from 'node:fs';
+import { existsSync, readdirSync, realpathSync, statSync } from 'node:fs';
 import { isAbsolute, join, relative, resolve, sep } from 'node:path';
+import { isDeletionNoted, OF_THE_BROWSER } from './delete-everything.ts';
 
 export const APP_SCHEME = 'fairuz';
 export const APP_HOST = 'app';
 export const APP_ORIGIN = `${APP_SCHEME}://${APP_HOST}`;
+
+/** Undefined everywhere else, whatever its type says. */
+export const isFromStore = Boolean(process.windowsStore);
 
 export interface DesktopServerConfig {
   serverEntryPath: string;
@@ -73,6 +77,9 @@ export function resolveDesktopPaths(
  * Where the database, the library and Chromium's own data live. The installed app has its own
  * folder; a checkout keeps the one it has always used, whatever the app is called. On Windows it
  * is the local profile, because a roaming one is copied over the network.
+ *
+ * From the Microsoft Store it is never in `AppData`: what an app from there makes in it, Windows
+ * deletes together with the app.
  */
 export function resolveUserDataDir(options: {
   packaged: boolean;
@@ -81,10 +88,37 @@ export function resolveUserDataDir(options: {
   appDataDir: string;
   /** `%LOCALAPPDATA%`; only read on Windows. */
   localAppDataDir: string | undefined;
+  isFromStore: boolean;
+  homeDir: string;
 }): string {
   if (!options.packaged) return join(options.appDataDir, '@fairuz', 'desktop');
+  if (options.isFromStore) return storeDataDir(options.homeDir);
   const local = options.platform === 'win32' ? options.localAppDataDir : undefined;
   return join(local || options.appDataDir, 'Fairuz');
+}
+
+/**
+ * Somebody can have a “Fairuz” in their home folder already, such as one with her songs. That one stays
+ * theirs: “Delete everything” would take it along.
+ */
+function storeDataDir(homeDir: string): string {
+  const usual = join(homeDir, 'Fairuz');
+  const other = join(homeDir, 'Fairuz AI Tutor');
+  // Theirs can be gone since, so the other one comes first.
+  return isOurs(other) || !(isOurs(usual) || isFree(usual)) ? other : usual;
+}
+
+/** One of these is there from the first start until the very end, and also when some of it was left. */
+const isOurs = (dir: string): boolean =>
+  isDeletionNoted(dir) ||
+  [OF_THE_BROWSER, 'fairuz.sqlite', 'library'].some((name) => existsSync(join(dir, name)));
+
+function isFree(dir: string): boolean {
+  try {
+    return readdirSync(dir).length === 0;
+  } catch (err) {
+    return (err as NodeJS.ErrnoException).code === 'ENOENT';
+  }
 }
 
 /**

@@ -179,7 +179,7 @@ A report goes out only with **Send**. All of it can be read and changed before, 
 
 ## Installers and updates
 
-- **Only the installers for a Mac are signed.** They have a certificate from Apple, and Apple's agreement forbids saying that it checked them. There is no certificate for Windows. Each release has checksums, and proof from GitHub that it was built from this repository. Fairuz itself doesn't check that proof.
+- **Only the installers for a Mac are signed.** They have a certificate from Apple, and Apple's agreement forbids saying that it checked them. There is no certificate for Windows, but Microsoft signs the package that people get from its Store. Each release has checksums, and proof from GitHub that it was built from this repository. Fairuz itself doesn't check that proof.
 - **An update** is trusted because it comes from GitHub over HTTPS and has the checksum that the release names. The checksum finds a damaged file, not a bad release. An AppImage and a `.deb` are checked again right before they are installed. The Windows installer isn't. A Mac only takes one that is signed by the same developer as the version that runs.
 - The address for updates is built in, and no setting changes it.
 - **Setting up an AI tool** runs the script of the company behind it, after a click. That is what their own page tells people to do in a terminal.

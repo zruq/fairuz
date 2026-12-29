@@ -16,12 +16,18 @@ afterEach(() => rmSync(dir, { recursive: true, force: true }));
 const PROBLEM = { kind: 'problem', text: 'It stopped.' };
 const answers = (status: number) =>
   vi.fn((_url: unknown, _init?: RequestInit) => Promise.resolve(new Response('', { status })));
-const make = (fetch: typeof globalThis.fetch = answers(200)) => {
+const make = (fetch: typeof globalThis.fetch = answers(200), isFromStore = false) => {
   const text = new LogText({ app: [], data: '/d', home: '/home/leila', user: 'leila' });
   const log = new AppLog(join(dir, 'logs'), text);
   return {
     log,
-    reports: new Reports({ log, appVersion: '0.1.0', packaging: { kind: 'deb' }, fetch }),
+    reports: new Reports({
+      log,
+      appVersion: '0.1.0',
+      packaging: isFromStore ? null : { kind: 'deb' },
+      isFromStore,
+      fetch,
+    }),
   };
 };
 
@@ -55,6 +61,8 @@ it('gives the version, the system, the log, and what an error said without what 
   expect(about).toContain(systemName());
   expect(lines).toMatch(/shell {2}started$/);
   expect(said).toBe('agy exited with code 1: could not read ‹…›');
+  const { about: fromStore } = make(answers(200), true).reports.facts();
+  expect(fromStore).toMatch(/^Fairuz 0\.1\.0, Microsoft Store\n/);
 });
 
 it('makes a picture that is not too wide, and goes on without one', async () => {

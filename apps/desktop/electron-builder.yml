@@ -133,6 +133,25 @@ win:
   icon: resources/icon.png
 # Puts Fairuz under Open With.
 nsis: { include: resources/installer.nsh }
+# For the Microsoft Store, which signs it: `pnpm package --win appx`, on Windows only. Nobody can
+# install the file itself, so its name keeps it out of a release.
+appx:
+  artifactName: Store-${arch}.${ext}
+  # These come from Partner Center, and an app in the Store can never change them.
+  identityName: zruq.FairuzAITutor
+  publisher: CN=D0EAA543-4F42-4964-B3A5-5B591202E5D8
+  publisherDisplayName: zruq
+  applicationId: Fairuz
+  # A name that is reserved there. The Start menu has another (`scripts/store-manifest.ts`).
+  displayName: Fairuz AI Tutor
+  backgroundColor: '#0F2830'
+  languages: [en-US, fr, ar]
+  # Before this one, Windows gave an app a copy of every file in `AppData` that it changed, also of
+  # those that belong to an AI tool.
+  minVersion: 10.0.18362.0
+  maxVersionTested: 10.0.26100.0
+  customExtensionsPath: resources/store-extensions.xml
+appxManifestCreated: ./scripts/store-manifest.ts
 mac:
   target: [dmg, zip]
   # The same drawing with the margin macOS icons have; both come from design/brand/icon.svg.

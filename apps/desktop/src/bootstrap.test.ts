@@ -104,6 +104,8 @@ describe('@fairuz/desktop bootstrap helpers', () => {
       platform: 'linux',
       appDataDir: '/home/a/.config',
       localAppDataDir: undefined,
+      isFromStore: false,
+      homeDir: '/home/a',
     } as const;
     expect(resolveUserDataDir({ ...linux, packaged: true })).toBe(join('/home/a/.config/Fairuz'));
     expect(resolveUserDataDir({ ...linux, packaged: false })).toBe(
@@ -113,6 +115,8 @@ describe('@fairuz/desktop bootstrap helpers', () => {
       platform: 'win32',
       appDataDir: '/u/Roaming',
       localAppDataDir: '/u/Local',
+      isFromStore: false,
+      homeDir: '/u',
     } as const;
     expect(resolveUserDataDir({ ...windows, packaged: true })).toBe(join('/u/Local/Fairuz'));
     expect(resolveUserDataDir({ ...windows, packaged: false })).toBe(
@@ -121,6 +125,46 @@ describe('@fairuz/desktop bootstrap helpers', () => {
     expect(resolveUserDataDir({ ...windows, packaged: true, localAppDataDir: '' })).toBe(
       join('/u/Roaming/Fairuz'),
     );
+    // Windows would delete it from `AppData` together with the app.
+    expect(resolveUserDataDir({ ...windows, packaged: true, isFromStore: true })).toBe(
+      join('/u/Fairuz'),
+    );
+  });
+
+  it('leaves a folder alone that somebody had before Fairuz came from the Store', () => {
+    const homeDir = mkdtempSync(join(tmpdir(), 'fairuz-home-'));
+    const [usual, other] = [join(homeDir, 'Fairuz'), join(homeDir, 'Fairuz AI Tutor')];
+    const chosen = () =>
+      resolveUserDataDir({
+        packaged: true,
+        platform: 'win32',
+        appDataDir: '',
+        localAppDataDir: '',
+        isFromStore: true,
+        homeDir,
+      });
+    try {
+      mkdirSync(usual);
+      expect(chosen()).toBe(usual);
+      // Ours, also when only a part of it could be deleted, or the deletion was cut off.
+      for (const name of ['browser', 'library', 'fairuz.sqlite', 'delete-everything']) {
+        writeFileSync(join(usual, 'song.mp3'), '');
+        expect(chosen(), name).toBe(other);
+        writeFileSync(join(usual, name), '');
+        expect(chosen(), name).toBe(usual);
+        rmSync(usual, { recursive: true });
+        mkdirSync(usual);
+      }
+      // Theirs is gone, and what Fairuz has is still where it was.
+      mkdirSync(join(other, 'browser'), { recursive: true });
+      expect(chosen()).toBe(other);
+      rmSync(other, { recursive: true });
+      rmSync(usual, { recursive: true });
+      writeFileSync(usual, 'not even a folder');
+      expect(chosen()).toBe(other);
+    } finally {
+      rmSync(homeDir, { recursive: true, force: true });
+    }
   });
 
   it.skipIf(process.platform === 'win32')(

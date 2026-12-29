@@ -69,6 +69,7 @@ describe.skipIf(process.platform === 'win32')('installing an update', () => {
     const hasSwitch = () => false;
     const base = {
       packaged: true,
+      isFromStore: false,
       hasSwitch,
       platform: 'linux',
       env: {},
@@ -80,6 +81,8 @@ describe.skipIf(process.platform === 'win32')('installing an update', () => {
     expect(detectPackaging({ ...base, execPath })).toEqual({ kind: 'deb' });
     expect(detectPackaging({ ...base, execPath, packaged: false })).toBeNull();
     expect(detectPackaging({ ...base, execPath, platform: 'win32' })).toEqual({ kind: 'nsis' });
+    const fromStore = { ...base, execPath, platform: 'win32', isFromStore: true } as const;
+    expect(detectPackaging(fromStore)).toBeNull();
     // A terminal that is an AppImage passes its own on.
     const env = { APPIMAGE: '/home/a/Term.AppImage', APPDIR: '/tmp/.mount_a' };
     expect(detectPackaging({ ...base, execPath, env })).toEqual({ kind: 'deb' });
@@ -94,6 +97,7 @@ describe.skipIf(process.platform === 'win32')('installing an update', () => {
     const detected = () =>
       detectPackaging({
         packaged: true,
+        isFromStore: false,
         hasSwitch: () => false,
         platform: 'darwin',
         env: {},
@@ -161,6 +165,7 @@ describe.skipIf(process.platform === 'win32')('installing an update', () => {
     const detect = (...switches: string[]) =>
       detectPackaging({
         packaged: true,
+        isFromStore: false,
         hasSwitch: (name) => switches.includes(name),
         platform: 'win32',
         env: {},

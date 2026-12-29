@@ -1,0 +1,16 @@
+
+<!-- Puts Fairuz under Open With. Not `fileAssociations`: the installer would take that over as well. -->
+<uap:Extension Category="windows.fileTypeAssociation">
+  <uap:FileTypeAssociation Name="pdf">
+    <uap:SupportedFileTypes>
+      <uap:FileType>.pdf</uap:FileType>
+    </uap:SupportedFileTypes>
+  </uap:FileTypeAssociation>
+</uap:Extension>
+<uap:Extension Category="windows.fileTypeAssociation">
+  <uap:FileTypeAssociation Name="epub">
+    <uap:SupportedFileTypes>
+      <uap:FileType>.epub</uap:FileType>
+    </uap:SupportedFileTypes>
+  </uap:FileTypeAssociation>
+</uap:Extension>

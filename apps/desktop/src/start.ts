@@ -4,7 +4,7 @@ import { join } from 'node:path';
 import { setTimeout as sleep } from 'node:timers/promises';
 import { resolveUiLocale } from '@fairuz/contracts';
 import { app, dialog, type MessageBoxOptions } from 'electron';
-import { resolveUserDataDir } from './bootstrap.ts';
+import { isFromStore, resolveUserDataDir } from './bootstrap.ts';
 import {
   DELETING_SWITCH,
   deleteData,
@@ -31,6 +31,8 @@ if (!isFolderGiven) {
     platform: process.platform,
     appDataDir: app.getPath('appData'),
     localAppDataDir: process.env.LOCALAPPDATA,
+    isFromStore,
+    homeDir: app.getPath('home'),
   });
   mkdirSync(userDataDir, { recursive: true, mode: 0o700 });
   app.setPath('userData', userDataDir);
@@ -102,11 +104,13 @@ async function deleteAndTell(): Promise<void> {
   if (app.isPackaged) await deleteInstallers();
   const packaging = detectPackaging({
     packaged: app.isPackaged,
+    isFromStore,
     hasSwitch: (name) => app.commandLine.hasSwitch(name),
     platform: process.platform,
     env: process.env,
     execPath: process.execPath,
     resourcesDir: process.resourcesPath,
   });
-  await say(deletedMessage(language, packaging));
+  // Windows removes one from the Store in the same place as the others.
+  await say(deletedMessage(language, isFromStore ? { kind: 'nsis' } : packaging));
 }

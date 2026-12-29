@@ -43,13 +43,16 @@ const INSECURE_SWITCHES = ['ignore-certificate-errors', 'ignore-certificate-erro
 /** How this copy of Fairuz was installed; null when updating it is not up to Fairuz. */
 export function detectPackaging(options: {
   packaged: boolean;
+  /** The Microsoft Store brings the new versions itself. */
+  isFromStore: boolean;
   hasSwitch: (name: string) => boolean;
   platform: NodeJS.Platform;
   env: NodeJS.ProcessEnv;
   execPath: string;
   resourcesDir: string;
 }): Packaging | null {
-  if (!options.packaged || INSECURE_SWITCHES.some(options.hasSwitch)) return null;
+  if (!options.packaged || options.isFromStore) return null;
+  if (INSECURE_SWITCHES.some(options.hasSwitch)) return null;
   if (options.platform === 'win32') return { kind: 'nsis' };
   if (options.platform === 'darwin') {
     const contents = dirname(options.resourcesDir);
