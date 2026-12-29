@@ -69,5 +69,5 @@ it('has a row for each note that the tutor wrote in, which opens it', async () =
   const rows = [...t.host.querySelectorAll('button')];
   expect(rows.map(({ textContent }) => textContent)).toEqual(['Summary of chapter 3OpenNote']);
   rows[0]!.click();
-  expect(onOpen).toHaveBeenCalledExactlyOnceWith('np_1');
+  expect(onOpen).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({ id: 'np_1' }));
 });

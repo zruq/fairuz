@@ -11,7 +11,9 @@ import {
   useResourceCropsData,
   useThreadDetailData,
   useUnsentCaptures,
+  writeAgainAbout,
 } from '../../state/use-workbench-data.ts';
+import { queryKeys } from '../../state/query-keys.ts';
 import { workbenchStore } from '../../state/workbench-store.ts';
 import { TutorComposer } from '../tutor-composer.tsx';
 import { ChatQueues } from './chat-queues.tsx';
@@ -345,6 +347,38 @@ it('keeps the passages of a message that waits for its turn', async () => {
   await replying(false);
   await t.quiet();
   expect(t.server.sent).toEqual([['added', 'marked']]);
+});
+
+it('keeps a passage that they write about again while the first message waits', async () => {
+  const t = await open();
+  await t.type('why?');
+  await replying(true);
+  await t.enter();
+  await t.quiet();
+  expect(t.inText()).toEqual([]);
+  const added = t.cache
+    .getQueryData<ThreadDetailResult>(queryKeys.threadDetail('chat'))!
+    .captures.find(({ id }) => id === 'added')!;
+  await settle(() => writeAgainAbout('chat', added, 'p. 3'));
+  await t.quiet();
+  expect(t.inText()).toEqual(['added']);
+
+  // The first one goes, and the chat lets go of what it had.
+  await replying(false);
+  const [message] = workbenchStore.getState().queuedMessages.chat!;
+  await settle(() =>
+    workbenchStore.getState().setQueuedMessages('chat', [{ ...message!, sendNow: true }]),
+  );
+  await t.quiet();
+  expect(t.server.sent).toEqual([['added', 'marked']]);
+  expect(t.inText()).toEqual(['added']);
+  expect(t.server.waiting()).toEqual(['added']);
+
+  await t.type('and?');
+  await t.enter();
+  await t.quiet();
+  expect(t.server.sent.at(-1)).toEqual(['added']);
+  expect(t.server.waiting()).toEqual([]);
 });
 
 it('does not take a passage from a message that is being sent', async () => {

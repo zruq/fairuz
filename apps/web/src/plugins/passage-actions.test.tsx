@@ -84,16 +84,14 @@ function Bar({ text = PASSAGE.text }: { text?: string }) {
         target={{ captureKind: 'text_highlight', bbox, lastLine: bbox, text, saved: null }}
         viewport={viewport}
         busy={false}
-        canAddToChat={false}
         notePages={[]}
         passageOf={() => PASSAGE}
         onToggleSaved={nothing}
         onKeepMark={nothing}
         onNote={nothing}
-        onAsk={nothing}
-        onAddToChat={nothing}
+        onToChat={nothing}
+        onOpenChat={nothing}
         onAid={nothing}
-        onTutorNote={nothing}
         onCopyToNote={nothing}
       />
     </div>

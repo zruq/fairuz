@@ -24,7 +24,7 @@ import { useCitationText } from '../../use-citation-text.ts';
 import { SmartComposer } from '../../composer/smart-composer.tsx';
 import { MOD } from '../../notes/note-toolbar.tsx';
 import { QuizText } from './quiz-text.tsx';
-import { BookIcon, BulbIcon, ChatIcon } from '../../ui/icons.tsx';
+import { BookIcon, BulbIcon } from '../../ui/icons.tsx';
 import { PencilLoop, TickGlyph } from './ink.tsx';
 import {
   areChoicesPictures,
@@ -47,6 +47,7 @@ import {
   TutorGradeNote,
   WrittenAnswer,
 } from './worksheet.tsx';
+import { ToChatButton } from '../../chat/to-chat.tsx';
 import { Button } from '../../ui/button.tsx';
 import { useFocusResult } from './use-focus-result.ts';
 
@@ -69,8 +70,8 @@ export interface QuizQuestionProps {
   disabled?: boolean;
   /** Marks a question left blank once the learner is about to submit. */
   missing?: boolean;
-  /** Puts this question in the chat box for the tutor. */
-  onAskTutor?: () => void;
+  /** Puts this question in the message box of a chat. */
+  onToChat?: () => void;
   onJumpToPage?: (pageNum: number, resourceId?: string) => void;
   onSaveDrawing?: (
     payload: PictureFile | ImageAttachResult,
@@ -98,7 +99,7 @@ export function QuizQuestion({
   offersUnknown = false,
   disabled = false,
   missing = false,
-  onAskTutor,
+  onToChat,
   onJumpToPage,
   onSaveDrawing,
   drawingUrl,
@@ -503,17 +504,7 @@ export function QuizQuestion({
             )}
           </Button>
         ) : null}
-        {onAskTutor ? (
-          <Button
-            variant="ghost"
-            icon={<ChatIcon size={13} />}
-            disabled={disabled}
-            onClick={onAskTutor}
-            title={helps ? undefined : t`Ask Fairuz what this question means`}
-          >
-            <Trans context="ask the tutor">Ask</Trans>
-          </Button>
-        ) : null}
+        {onToChat ? <ToChatButton disabled={disabled} onClick={onToChat} /> : null}
         {isChoice ? checkButton : null}
       </QuestionActions>
 

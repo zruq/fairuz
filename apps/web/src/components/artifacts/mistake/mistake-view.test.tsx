@@ -22,7 +22,6 @@ vi.mock('../../../state/use-workbench-tabs.ts', () => ({
   useTabActions: () => ({
     open: (ref: unknown) => opened.push(ref),
     openBeside: (ref: unknown) => opened.push(ref),
-    newChat: () => opened.push('new chat'),
   }),
 }));
 vi.mock('@tanstack/react-router', async (importOriginal) => ({
@@ -136,7 +135,8 @@ function show(first: Partial<MistakePayload>, id = 'a') {
       }),
     press: (label: string) =>
       act(async () => {
-        [...host.querySelectorAll('button')].find((b) => b.textContent === label)!.click();
+        const names = (b: Element) => [b.getAttribute('aria-label'), b.textContent];
+        [...host.querySelectorAll('button')].find((b) => names(b).includes(label))!.click();
       }),
   };
 }
@@ -272,12 +272,18 @@ it('opens no chat on a page that was read before', async () => {
   const { press } = show(before, 'before');
   expect(opened).toEqual([]);
   // It is a press away.
-  await press('Talk about it');
+  await press('Open chat');
   expect(opened).toEqual([{ kind: 'chat', id: 'chat' }]);
   close();
   // One that was deleted is not gone back to.
-  await show({ ...before, chatId: 'gone' }, 'gone').press('Talk about it');
-  expect(opened.at(-1)).toBe('new chat');
+  const gone = show({ ...before, chatId: 'gone' }, 'gone');
+  expect(gone.host.textContent).not.toContain('Open chat');
+  workbenchStore.getState().setCurrentChat('p', 'at-hand');
+  // The page goes to the chat that is open by its name.
+  await gone.press('Add to chat');
+  expect(opened).toHaveLength(1);
+  const goneByName = { ref: { kind: 'artifact', id: 'gone' }, label: expect.any(String) };
+  expect(workbenchStore.getState().takeComposerItems('at-hand')).toEqual([goneByName]);
 });
 
 it('keeps their words once they are right, until they edit them', async () => {

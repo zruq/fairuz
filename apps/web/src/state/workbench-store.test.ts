@@ -309,7 +309,6 @@ function makeMockRpcClient(overrides: Partial<RpcClientLike> = {}): RpcClientLik
     updateNotePage: vi.fn(),
     deleteNotePage: vi.fn(async (notePageId: string) => notePageId),
     ensureNotePageForCrop: vi.fn(),
-    suggestNoteForCrop: vi.fn(),
     detachNotePage: vi.fn(),
     listNoteAdditions: vi.fn(async () => []),
     listNotesBefore: vi.fn(async () => []),
@@ -1787,17 +1786,40 @@ describe('@fairuz/web workbench-store', () => {
       ref: { artifactId: 'art_1', runId: 'run_1', itemId: 'q2' },
       label: 'Groups: q2',
     };
-    store.getState().setComposerDraft('Can we go over question 2?', 'thr_1', quiz);
-    expect(store.getState().composerDraft).toEqual({
-      chatKey: 'thr_1',
-      text: 'Can we go over question 2?',
-    });
+    // Taken out before, and asked for again.
+    store.getState().setRemovedAttachments('thr_1', ['quiz/art_1#q2', 'capture/crop_1']);
+    store.getState().putInBox('thr_1', { kind: 'quiz', quiz });
+    expect(store.getState().composerFocus).toBe('thr_1');
     expect(store.getState().composerQuizzes.thr_1).toEqual(quiz);
+    expect(store.getState().removedAttachments.thr_1).toEqual(['capture/crop_1']);
     // A plain suggestion leaves an attached quiz in place.
     store.getState().setComposerDraft('Something else', 'thr_1');
     expect(store.getState().composerQuizzes.thr_1).toEqual(quiz);
     store.getState().clearThreadState('thr_1');
     expect(store.getState().composerQuizzes.thr_1).toBeUndefined();
+  });
+
+  it('hands over once what goes in the text of a message box', () => {
+    const store = createWorkbenchStore({ createClient: () => makeMockRpcClient() });
+    const note = { ref: { kind: 'note', id: 'n1' }, label: 'Lagrange' } as const;
+    const file = { ref: { kind: 'pdf', id: 'r1' }, label: 'Algebra' } as const;
+    store.getState().putInBox('thr_1', { kind: 'item', ...note });
+    store.getState().putInBox('thr_1', { kind: 'item', ...file });
+    expect(store.getState().takeComposerItems('thr_2')).toEqual([]);
+    expect(store.getState().takeComposerItems('thr_1')).toEqual([note, file]);
+    expect(store.getState().takeComposerItems('thr_1')).toEqual([]);
+  });
+
+  it('takes what waited in a new chat along to the chat that begins there', () => {
+    const store = createWorkbenchStore({ createClient: () => makeMockRpcClient() });
+    const key = newChatKey('p');
+    const quiz = { ref: { artifactId: 'art_1', runId: 'run_1' }, label: 'Groups' };
+    store.getState().setComposerText(key, 'Why is ');
+    store.getState().setComposerText('thr_1', 'Something else');
+    store.getState().putInBox(key, { kind: 'quiz', quiz });
+    store.getState().moveUnsent(key, 'thr_2');
+    expect(store.getState().composerTexts).toEqual({ thr_1: 'Something else', thr_2: 'Why is ' });
+    expect(store.getState().composerQuizzes).toEqual({ thr_2: quiz });
   });
 
   it('hands what the search palette asks to one new chat of that project', () => {

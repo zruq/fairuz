@@ -124,7 +124,7 @@ async function session(kind: Kind, seed: number): Promise<string | null> {
   const screen = () => wordsIn(editor()?.getText({ blockSeparator: ' ' }) ?? '');
   const undoButton = () => {
     const lines = [...window.host.querySelectorAll<HTMLElement>('[role="status"]')];
-    const line = lines.find((one) => one.textContent!.includes('changed this note'));
+    const line = lines.find((one) => one.textContent!.includes('Changed by Fairuz'));
     return [...(line?.querySelectorAll('button') ?? [])].find((one) => one.textContent === 'Undo');
   };
   /** Not a copy of it from before, which can be made later. */

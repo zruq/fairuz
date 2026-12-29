@@ -126,8 +126,8 @@ msgid "{address}, {name} plan"
 msgstr "{address}، اشتراك {name}"
 
 #: src/components/notes/use-note-page-session.ts
-msgid "{atEnd, plural, one {You have written in one of the places since, so what stood there before is at the end of the note now.} other {You have written in # of the places since, so what stood there before is at the end of the note now.}}"
-msgstr "{atEnd, plural, zero {لم يُنقل شيء إلى آخر الملاحظة.} one {كتبت في أحد المواضع بعد ذلك، فصار ما كان فيه من قبل في آخر الملاحظة.} two {كتبت في موضعين بعد ذلك، فصار ما كان فيهما من قبل في آخر الملاحظة.} few {كتبت في # مواضع بعد ذلك، فصار ما كان فيها من قبل في آخر الملاحظة.} many {كتبت في # موضعًا بعد ذلك، فصار ما كان فيها من قبل في آخر الملاحظة.} other {كتبت في # موضع بعد ذلك، فصار ما كان فيها من قبل في آخر الملاحظة.}}"
+msgid "{atEnd, plural, one {You have written in one of the places since, so what stood there before is at the end now.} other {You have written in # of the places since, so what stood there before is at the end now.}}"
+msgstr "{atEnd, plural, zero {لم يُنقل شيء إلى آخر النص.} one {كتبت في أحد المواضع بعد ذلك، فصار ما كان فيه من قبل في آخر النص.} two {كتبت في موضعين بعد ذلك، فصار ما كان فيهما من قبل في آخر النص.} few {كتبت في # مواضع بعد ذلك، فصار ما كان فيها من قبل في آخر النص.} many {كتبت في # موضعًا بعد ذلك، فصار ما كان فيها من قبل في آخر النص.} other {كتبت في # موضع بعد ذلك، فصار ما كان فيها من قبل في آخر النص.}}"
 
 #. Followed by the numbers of the unanswered questions
 #: src/components/artifacts/quiz/quiz-taking.tsx
@@ -139,10 +139,19 @@ msgstr "{blankCount, plural, zero {لا أسئلة دون إجابة:} one {هذ
 msgid "{chats, plural, one {# chat} other {# chats}}"
 msgstr "{chats, plural, zero {لا محادثات} one {محادثة واحدة} two {محادثتان} few {# محادثات} many {# محادثة} other {# محادثة}}"
 
+#: src/components/delete-with-contents.tsx
+msgid "{comments, plural, one {# comment} other {# comments}}"
+msgstr "{comments, plural, zero {لا تعليقات} one {تعليق واحد} two {تعليقان} few {# تعليقات} many {# تعليقًا} other {# تعليق}}"
+
 #. A confident miss is a wrong answer the learner said they were sure about
 #: src/components/artifacts/quiz/quiz-logic.ts
 msgid "{confidentMisses, plural, one {# confident miss. Start there: it may point to a misconception.} other {# confident misses. Start there: they may point to misconceptions.}}"
 msgstr "{confidentMisses, plural, zero {لا أخطاء فيما أجبت عنه بثقة.} one {أجبت بثقة عن سؤال واحد وأخطأت فيه. ابدأ به؛ فقد يدل على فهم خاطئ.} two {أجبت بثقة عن سؤالين وأخطأت فيهما. ابدأ بهما؛ فقد يدلّان على فهم خاطئ.} few {أجبت بثقة عن # أسئلة وأخطأت فيها. ابدأ بها؛ فقد تدل على فهم خاطئ.} many {أجبت بثقة عن # سؤالًا وأخطأت فيها. ابدأ بها؛ فقد تدل على فهم خاطئ.} other {أجبت بثقة عن # سؤال وأخطأت فيها. ابدأ بها؛ فقد تدل على فهم خاطئ.}}"
+
+#. What the tutor left on the pages of what was read together
+#: src/components/guided/reading-in-chat.tsx
+msgid "{count, plural, one {# comment in the margin} other {# comments in the margin}}"
+msgstr "{count, plural, zero {لا تعليقات في الهامش} one {تعليق واحد في الهامش} two {تعليقان في الهامش} few {# تعليقات في الهامش} many {# تعليقًا في الهامش} other {# تعليق في الهامش}}"
 
 #. Things that the tutor had drawn on pages of a file
 #: src/components/drawn/use-drawing-rows.tsx
@@ -166,11 +175,6 @@ msgstr "{count, plural, zero {لم تُزل أي علامة} one {أُزيلت �
 #: src/components/projects/project-parts.tsx
 msgid "{count, plural, one {# mistake} other {# mistakes}}"
 msgstr "{count, plural, zero {لا أخطاء} one {خطأ واحد} two {خطآن} few {# أخطاء} many {# خطأً} other {# خطأ}}"
-
-#. What the tutor left on the pages of what was read together
-#: src/components/guided/reading-in-chat.tsx
-msgid "{count, plural, one {# note in the margin} other {# notes in the margin}}"
-msgstr "{count, plural, zero {لا ملاحظات في الهامش} one {ملاحظة واحدة في الهامش} two {ملاحظتان في الهامش} few {# ملاحظات في الهامش} many {# ملاحظة في الهامش} other {# ملاحظة في الهامش}}"
 
 #. Length of a PDF, and the page last read
 #: src/components/chat/tokens/preview.tsx
@@ -205,10 +209,10 @@ msgstr "{count, plural, zero {لا نتائج} one {نتيجة واحدة على
 msgid "{count, plural, one {Change # file in the project folder: {files}} other {Change # files in the project folder: {files}}}"
 msgstr "{count, plural, zero {عدم تعديل أي ملف في مجلد المادة: {files}} one {تعديل ملف واحد في مجلد المادة: {files}} two {تعديل ملفين في مجلد المادة: {files}} few {تعديل # ملفات في مجلد المادة: {files}} many {تعديل # ملفًا في مجلد المادة: {files}} other {تعديل # ملف في مجلد المادة: {files}}}"
 
-#. Before something is deleted that has notes in the margins of files
+#. Before something is deleted that has comments in the margins of files
 #: src/plugins/items/delete-item-dialog.tsx
-msgid "{count, plural, one {Its note in the margin of a page goes too. This can’t be undone.} other {Its # notes in the margins go too. This can’t be undone.}}"
-msgstr "{count, plural, zero {لا يمكن التراجع عن هذا الإجراء.} one {ستُحذف معه ملاحظة واحدة في الهامش. لا يمكن التراجع عن هذا الإجراء.} two {ستُحذف معه ملاحظتان في الهامش. لا يمكن التراجع عن هذا الإجراء.} few {ستُحذف معه # ملاحظات في الهامش. لا يمكن التراجع عن هذا الإجراء.} many {ستُحذف معه # ملاحظة في الهامش. لا يمكن التراجع عن هذا الإجراء.} other {ستُحذف معه # ملاحظة في الهامش. لا يمكن التراجع عن هذا الإجراء.}}"
+msgid "{count, plural, one {Its comment in the margin of a page goes too. This can’t be undone.} other {Its # comments in the margins go too. This can’t be undone.}}"
+msgstr "{count, plural, zero {لا يمكن التراجع عن هذا الإجراء.} one {سيُحذف معه تعليق واحد في الهامش. لا يمكن التراجع عن هذا الإجراء.} two {سيُحذف معه تعليقان في الهامش. لا يمكن التراجع عن هذا الإجراء.} few {ستُحذف معه # تعليقات في الهامش. لا يمكن التراجع عن هذا الإجراء.} many {سيُحذف معه # تعليقًا في الهامش. لا يمكن التراجع عن هذا الإجراء.} other {سيُحذف معه # تعليق في الهامش. لا يمكن التراجع عن هذا الإجراء.}}"
 
 #: src/components/onboarding/reading-status.tsx
 msgid "{count, plural, one {Looking at your file…} other {Looking at your files…}}"
@@ -586,8 +590,8 @@ msgid "{scanned, plural, one {# page of {title} is a scan and can’t be searche
 msgstr "{scanned, plural, zero {لا صفحات ممسوحة ضوئيًا في {title}.} one {صفحة واحدة من {title} ممسوحة ضوئيًا ولا يمكن البحث فيها.} two {صفحتان من {title} ممسوحتان ضوئيًا ولا يمكن البحث فيهما.} few {# صفحات من {title} ممسوحة ضوئيًا ولا يمكن البحث فيها.} many {# صفحة من {title} ممسوحة ضوئيًا ولا يمكن البحث فيها.} other {# صفحة من {title} ممسوحة ضوئيًا ولا يمكن البحث فيها.}}"
 
 #: src/components/notes/use-note-page-session.ts
-msgid "{sectionCount, plural, one {Added # section to your note.} other {Added # sections to your note.}}"
-msgstr "{sectionCount, plural, zero {لم يُضَف أي قسم إلى ملاحظتك.} one {أُضيف قسم واحد إلى ملاحظتك.} two {أُضيف قسمان إلى ملاحظتك.} few {أُضيفت # أقسام إلى ملاحظتك.} many {أُضيف # قسمًا إلى ملاحظتك.} other {أُضيف # قسم إلى ملاحظتك.}}"
+msgid "{sectionCount, plural, one {Added # section.} other {Added # sections.}}"
+msgstr "{sectionCount, plural, zero {لم يُضَف أي قسم.} one {أُضيف قسم واحد.} two {أُضيف قسمان.} few {أُضيفت # أقسام.} many {أُضيف # قسمًا.} other {أُضيف # قسم.}}"
 
 #. The shortcut is a key combination such as Ctrl+Enter
 #: src/components/pdf/highlight-note.tsx
@@ -895,6 +899,10 @@ msgstr "إضافة ملف آخر"
 msgid "Add column after"
 msgstr "إضافة عمود بعده"
 
+#: src/components/pdf/action-bar.tsx
+msgid "Add comment"
+msgstr "إضافة تعليق"
+
 #: src/components/add-files/add-files-dialog.tsx
 #: src/components/overview/cards.tsx
 #: src/components/overview/project-page.tsx
@@ -909,10 +917,6 @@ msgstr "إضافة ملفات…"
 #: src/components/add-files/add-files-dialog.tsx
 msgid "Add more…"
 msgstr "إضافة المزيد…"
-
-#: src/components/pdf/action-bar.tsx
-msgid "Add note"
-msgstr "إضافة ملاحظة"
 
 #: src/components/notes/note-toolbar.tsx
 msgid "Add row below"
@@ -931,7 +935,8 @@ msgstr "أضف (أو اكتب /)"
 msgid "Add something, or just send"
 msgstr "أضف شيئًا أو أرسل فحسب"
 
-#: src/components/pdf/action-bar.tsx
+#. Puts something in the message box of the chat that is open. It sends nothing
+#: src/components/chat/to-chat.tsx
 msgid "Add to chat"
 msgstr "إضافة إلى المحادثة"
 
@@ -954,8 +959,8 @@ msgid "Add to project"
 msgstr "إضافة إلى المادة"
 
 #: src/components/chat/reply-actions.tsx
-msgid "Add to the highlight note on page {notePage}"
-msgstr "إضافة إلى ملاحظة التظليل في الصفحة {notePage}"
+msgid "Add to the comment on page {notePage}"
+msgstr "إضافة إلى التعليق في الصفحة {notePage}"
 
 #. Adds the learner’s own file of a recommended book
 #: src/plugins/api/add-file.tsx
@@ -966,10 +971,6 @@ msgstr "إضافة نسختك"
 #: src/components/notes/use-note-page-session.ts
 msgid "Added “{caption}”."
 msgstr "أُضيف «{caption}»."
-
-#: src/state/use-workbench-data.ts
-msgid "Added a note."
-msgstr "أُضيفت ملاحظة."
 
 #: src/components/pdf/use-highlight-actions.ts
 msgid "Added highlight from p. {page}."
@@ -992,13 +993,14 @@ msgstr "أُضيف إلى «{title}»."
 msgid "Added to the note."
 msgstr "أُضيف إلى الملاحظة."
 
-#: src/components/notes/use-note-page-session.ts
-msgid "Added to your note."
-msgstr "أُضيف إلى ملاحظتك."
-
 #: src/lib/tool-labels.ts
 msgid "Added to your notes"
 msgstr "أضاف إلى ملاحظاتك"
+
+#. Above a note or a comment that got something new
+#: src/components/notes/use-note-page-session.ts
+msgid "Added."
+msgstr "تمت الإضافة."
 
 #: src/components/add-files/add-files-dialog.tsx
 #: src/components/add-files/opened-files.tsx
@@ -1020,10 +1022,6 @@ msgstr "تُضاف ملفاتك…"
 #: src/plugins/api/add-file.tsx
 msgid "Adding…"
 msgstr "جارٍ الإضافة…"
-
-#: src/components/pdf/action-bar.tsx
-msgid "Adds this to the chat that’s open"
-msgstr "يضيف هذا إلى المحادثة المفتوحة"
 
 #. When something was read or made
 #: src/components/overview/days.tsx
@@ -1191,10 +1189,6 @@ msgstr "منطقة: {text}"
 msgid "As you would say it to someone who hasn’t read it"
 msgstr "كما تقوله لشخص لم يقرأه"
 
-#: src/components/artifacts/quiz/quiz-question.tsx
-#: src/components/artifacts/quiz/quiz-results.tsx
-#: src/components/guided/margin-note-card.tsx
-#: src/components/pdf/action-bar.tsx
 #: src/components/tutor-composer.tsx
 msgctxt "ask the tutor"
 msgid "Ask"
@@ -1208,26 +1202,12 @@ msgstr "اطرح سؤالًا، أو اكتب / للمزيد"
 msgid "Ask about a passage, or start a chat about the whole project."
 msgstr "اسأل عن مقطع، أو ابدأ محادثة عن المادة كلها."
 
-#. In the menu of a file, a note or the like: a new chat with it open beside
-#: src/components/sidebar/rows.tsx
-msgid "Ask about it"
-msgstr "اسأل عنه"
-
-#: src/components/artifacts/quiz/quiz-question.tsx
-msgid "Ask Fairuz what this question means"
-msgstr "اسأل فيروز عن معنى هذا السؤال"
-
 #. Section of the / menu in the chat box, and of search: what the tutor makes on request
 #: src/components/notes/note-slash-menu.tsx
 #: src/components/search-palette.tsx
 msgctxt "title of a list: a plan, a glossary"
 msgid "Ask for"
 msgstr "اطلب"
-
-#: src/components/pdf/action-bar.tsx
-#: src/components/pdf/highlight-note.tsx
-msgid "Ask for a note"
-msgstr "اطلب ملاحظة"
 
 #: src/components/tutor-composer.tsx
 msgid "Ask for or add something (or type /)"
@@ -1237,6 +1217,7 @@ msgstr "اطلب أو أضف (أو اكتب /)"
 msgid "Ask for something, or add it"
 msgstr "طلب شيء أو إضافته"
 
+#: src/components/chat/reply-actions.tsx
 #: src/components/chat/selection-bar.tsx
 msgid "Ask in side chat"
 msgstr "اسأل في محادثة جانبية"
@@ -1441,46 +1422,6 @@ msgctxt "note block"
 msgid "Callout"
 msgstr "مربّع إبراز"
 
-#. Drafted in the chat box; the learner sends it to the tutor as their own message. {question} is the question itself
-#: src/components/artifacts/quiz/quiz-results.tsx
-msgid "Can we go over {question}?"
-msgstr "هل يمكننا مراجعة {question}؟"
-
-#. Drafted in the chat box; the learner sends it to the tutor as their own message. {question} is the question itself, {answer} a choice letter such as B, or several
-#: src/components/artifacts/quiz/quiz-results.tsx
-msgid "Can we go over {question}? I answered {answer}, and I was sure about it."
-msgstr "هل يمكننا مراجعة {question}؟ أجبت بثقة، وكانت إجابتي {answer}."
-
-#. Drafted in the chat box; the learner sends it to the tutor as their own message. {question} is the question itself, {answer} a choice letter such as B, or several
-#: src/components/artifacts/quiz/quiz-results.tsx
-msgid "Can we go over {question}? I answered {answer}, though it was a guess."
-msgstr "هل يمكننا مراجعة {question}؟ كانت إجابتي {answer}، لكنها كانت تخمينًا."
-
-#. Drafted in the chat box; the learner sends it to the tutor as their own message. {question} is the question itself, {answer} a choice letter such as B, or several
-#: src/components/artifacts/quiz/quiz-results.tsx
-msgid "Can we go over {question}? I answered {answer}."
-msgstr "هل يمكننا مراجعة {question}؟ كانت إجابتي {answer}."
-
-#. Drafted in the chat box; the learner sends it to the tutor as their own message. {question} is the question itself
-#: src/components/artifacts/quiz/quiz-results.tsx
-msgid "Can we go over {question}? I left it blank."
-msgstr "هل يمكننا مراجعة {question}؟ تركته دون إجابة."
-
-#. Drafted in the chat box; the learner sends it to the tutor as their own message. {question} is the question itself
-#: src/components/artifacts/quiz/quiz-results.tsx
-msgid "Can we go over {question}? I was sure about my answer."
-msgstr "هل يمكننا مراجعة {question}؟ أجبت عنه بثقة."
-
-#. Drafted in the chat box; the learner sends it to the tutor as their own message. {question} is the question itself
-#: src/components/artifacts/quiz/quiz-results.tsx
-msgid "Can we go over {question}? My answer was a guess."
-msgstr "هل يمكننا مراجعة {question}؟ كانت إجابتي تخمينًا."
-
-#. Drafted in the chat box; the learner sends it to the tutor as their own message. {quiz} is the quiz’s title
-#: src/components/artifacts/quiz/quiz-results.tsx
-msgid "Can we go over my results on {quiz}?"
-msgstr "هل يمكننا مراجعة نتائجي في {quiz}؟"
-
 #. What the learner asks the tutor, about the list of mistakes of their project
 #: src/components/overview/project-page.tsx
 msgid "Can we go over the mistakes I made?"
@@ -1490,16 +1431,6 @@ msgstr "هل نراجع الأخطاء التي وقعت فيها؟"
 #: src/components/overview/about-page.tsx
 msgid "Can we go through what I wrote about this project?"
 msgstr "هل نراجع ما كتبته عن هذه المادة؟"
-
-#. Drafted in the chat box; the learner sends it to the tutor as their own message. {mistake} is what the mistake is about
-#: src/components/artifacts/mistake/use-mistake.ts
-msgid "Can we talk about {mistake}?"
-msgstr "هل يمكننا الحديث عن {mistake}؟"
-
-#. Drafted in the chat box; the learner sends it to the tutor as their own message. {question} is the question itself
-#: src/components/artifacts/assessment-view.tsx
-msgid "Can you help me understand {question}?"
-msgstr "هل يمكنك مساعدتي في فهم {question}؟"
 
 #. path is a file location on the learner’s computer
 #: src/lib/server-messages.ts
@@ -1555,6 +1486,16 @@ msgstr "تغيير هذه الإجابة"
 #: src/components/chat/question-card.tsx
 msgid "Change your answer"
 msgstr "تغيير إجابتك"
+
+#. Above a note or a comment; change says in a few words what is different
+#: src/components/notes/note-change-line.tsx
+msgid "Changed by Fairuz: {change}"
+msgstr "تعديل من فيروز: {change}"
+
+#. Above a note or a comment that the tutor changed
+#: src/components/notes/note-change-line.tsx
+msgid "Changed by Fairuz."
+msgstr "تعديل من فيروز."
 
 #: src/lib/tool-labels.ts
 msgid "Changed the page of a mistake"
@@ -1758,8 +1699,8 @@ msgid "Close the window"
 msgstr "إغلاق النافذة"
 
 #: src/components/notes/note-stage.tsx
-msgid "Close this note in the reader to edit it here."
-msgstr "أغلق هذه الملاحظة في القارئ لتعديلها هنا."
+msgid "Close this comment in the reader to edit it here."
+msgstr "أغلق هذا التعليق في القارئ لتعديله هنا."
 
 #: src/components/notes/note-blocks.ts
 msgctxt "note block"
@@ -1785,6 +1726,44 @@ msgstr "الأمر"
 msgctxt "LaTeX"
 msgid "Commands"
 msgstr "الأوامر"
+
+#. What somebody wrote on a passage of a book
+#: src/lib/labels.ts
+msgid "Comment"
+msgstr "تعليق"
+
+#: src/components/notes/note-editor.tsx
+msgctxt "editor of a comment on a passage"
+msgid "Comment"
+msgstr "تعليق"
+
+#: src/components/pdf/highlight-note.tsx
+msgid "Comment actions"
+msgstr "إجراءات التعليق"
+
+#. A note in the margin of a page; {plugin} is a plugin, such as “Glossary”
+#: src/components/pdf/passage-labels.ts
+msgid "Comment from “{plugin}”"
+msgstr "تعليق من «{plugin}»"
+
+#. Screen-reader label of a passage with a note; {plugin} is a plugin, such as “Glossary”, and the text is from the file
+#: src/components/pdf/passage-labels.ts
+msgid "Comment from “{plugin}”: {text}"
+msgstr "تعليق من «{plugin}»: {text}"
+
+#. In the margin of a page
+#: src/components/pdf/passage-labels.ts
+msgid "Comment from Fairuz"
+msgstr "تعليق من فيروز"
+
+#: src/components/notes/note-stage.tsx
+msgid "Comment options"
+msgstr "خيارات التعليق"
+
+#. Filter: highlights that have a comment, with their count
+#: src/components/pdf/highlight-list.tsx
+msgid "Comments ({count})"
+msgstr "التعليقات ({count})"
 
 #: src/components/artifacts/quiz/quiz-results.tsx
 msgid "Confident miss. Worth discussing."
@@ -1866,23 +1845,17 @@ msgctxt "clipboard"
 msgid "Copied"
 msgstr "تم النسخ"
 
+#: src/components/chat/reply-actions.tsx
 #: src/components/chat/selection-bar.tsx
+#: src/components/chat/user-message-actions.tsx
+#: src/components/notes/note-before.tsx
+#: src/components/notes/note-stage.tsx
 #: src/components/pdf/action-bar.tsx
 #: src/components/report/report-form.tsx
 #: src/components/ui/text-menu.tsx
+#: src/plugins/items/item-stage.tsx
 msgid "Copy"
 msgstr "نسخ"
-
-#: src/components/chat/reply-actions.tsx
-#: src/components/chat/user-message-actions.tsx
-msgid "Copy (as Markdown)"
-msgstr "نسخ (بتنسيق Markdown)"
-
-#: src/components/notes/note-before.tsx
-#: src/components/notes/note-stage.tsx
-#: src/plugins/items/item-stage.tsx
-msgid "Copy as Markdown"
-msgstr "نسخ بتنسيق Markdown"
 
 #: src/components/ui/text-menu.tsx
 msgid "Copy link"
@@ -1901,14 +1874,10 @@ msgid "Copy reply"
 msgstr "نسخ الرد"
 
 #: src/components/artifacts/mistake/mistake-view.tsx
+#: src/components/notes/note-target-items.tsx
 #: src/plugins/items/item-stage.tsx
 msgid "Copy to a note"
 msgstr "نسخ إلى ملاحظة"
-
-#. Heading of a list of note pages to copy something to
-#: src/components/notes/note-target-items.tsx
-msgid "Copy to a note page"
-msgstr "نسخ إلى صفحة ملاحظات"
 
 #: src/components/notes/extensions/plugin-item.tsx
 #: src/plugins/items/item-stage.tsx
@@ -1957,13 +1926,13 @@ msgstr "تعذّر إدراج الصورة."
 msgid "Could not open a side chat: {reason}"
 msgstr "تعذّر فتح محادثة جانبية: {reason}"
 
-#: src/components/notes/note-before.tsx
-#: src/components/notes/note-stage.tsx
 #: src/components/pdf/highlight-note.tsx
-msgid "Could not open this note."
-msgstr "تعذّر فتح هذه الملاحظة."
+msgid "Could not open this comment."
+msgstr "تعذّر فتح هذا التعليق."
 
 #: src/components/notes/extensions/plugin-item.tsx
+#: src/components/notes/note-before.tsx
+#: src/components/notes/note-stage.tsx
 #: src/plugins/items/item-editor.tsx
 msgid "Could not open this."
 msgstr "تعذّر فتح هذا العنصر."
@@ -1973,9 +1942,6 @@ msgid "Could not run the turn again"
 msgstr "تعذّر طلب رد جديد"
 
 #: src/components/notes/use-note-page-session.ts
-msgid "Could not save this note."
-msgstr "تعذّر حفظ هذه الملاحظة."
-
 #: src/plugins/items/item-saver.ts
 msgid "Could not save this."
 msgstr "تعذّر حفظ هذا العنصر."
@@ -2129,6 +2095,10 @@ msgid "Couldn’t uninstall {tool} completely. It may still be open. Close it, t
 msgstr "تعذّرت إزالة {tool} بالكامل. ربما ما زال مفتوحًا. أغلقه ثم حاول من جديد."
 
 #: src/lib/tool-labels.ts
+msgid "Couldn’t write a comment"
+msgstr "تعذّرت كتابة تعليق"
+
+#: src/lib/tool-labels.ts
 msgid "Couldn’t write down what Fairuz learned about your files"
 msgstr "تعذّر تدوين ما عرفه فيروز عن ملفاتك"
 
@@ -2216,6 +2186,11 @@ msgstr "حذف المحادثة"
 msgid "Delete column"
 msgstr "حذف العمود"
 
+#: src/components/notes/delete-note-dialog.tsx
+#: src/components/pdf/highlight-note.tsx
+msgid "Delete comment"
+msgstr "حذف التعليق"
+
 #. A setting: deletes all there is in Fairuz
 #: src/components/settings/delete-everything.tsx
 msgid "Delete everything"
@@ -2231,7 +2206,6 @@ msgid "Delete my answers too"
 msgstr "حذف إجاباتي أيضًا"
 
 #: src/components/notes/delete-note-dialog.tsx
-#: src/components/pdf/highlight-note.tsx
 msgid "Delete note"
 msgstr "حذف الملاحظة"
 
@@ -2319,10 +2293,6 @@ msgstr "معاينة المخطط غير متاحة ({reason})"
 msgctxt "sketch edits"
 msgid "Discard"
 msgstr "تجاهل التغييرات"
-
-#: src/components/artifacts/quiz/quiz-results.tsx
-msgid "Discuss"
-msgstr "ناقش"
 
 #: src/components/chat/pane-notice.tsx
 #: src/components/chat/turn-failure.tsx
@@ -2582,8 +2552,8 @@ msgid "Empty"
 msgstr "فارغة"
 
 #: src/components/pdf/highlight-note.tsx
-msgid "Empty note"
-msgstr "ملاحظة فارغة"
+msgid "Empty comment"
+msgstr "تعليق فارغ"
 
 #: src/components/notes/note-blocks.ts
 msgctxt "note block"
@@ -2743,15 +2713,6 @@ msgstr "يستطيع فيروز أن يحسب بها كلها."
 #: src/components/settings/plugin-places.tsx
 msgid "Fairuz can use it"
 msgstr "يستطيع فيروز استخدامها"
-
-#. Above a note; change says in a few words what is different
-#: src/components/notes/note-change-line.tsx
-msgid "Fairuz changed this note: {change}"
-msgstr "عدّل فيروز هذه الملاحظة: {change}"
-
-#: src/components/notes/note-change-line.tsx
-msgid "Fairuz changed this note."
-msgstr "عدّل فيروز هذه الملاحظة."
 
 #: src/components/report/crash-bar.tsx
 msgid "Fairuz closed unexpectedly last time."
@@ -3694,9 +3655,18 @@ msgstr "الإبقاء على {current}"
 msgid "Keep answers short unless I ask for more."
 msgstr "اجعل إجاباتك قصيرة ما لم أطلب المزيد."
 
+#: src/components/pdf/reader-frame.tsx
+msgctxt "when removing a highlight"
+msgid "Keep as a note"
+msgstr "تحويله إلى ملاحظة"
+
 #: src/components/add-files/add-files-dialog.tsx
 msgid "Keep each photo as its own file"
 msgstr "إبقاء كل صورة ملفًا مستقلًا"
+
+#: src/components/pdf/reader-frame.tsx
+msgid "Keep its comment as a note, or remove both?"
+msgstr "هل تريد تحويل تعليقه إلى ملاحظة، أم إزالة كليهما؟"
 
 #. A line the learner can add to their note to the tutor; written to the tutor
 #: src/components/settings/tutor-note.tsx
@@ -3708,18 +3678,9 @@ msgstr "أبقِ المصطلحات الأساسية بلغة مقرّري."
 msgid "Keep mine"
 msgstr "الاحتفاظ بنسختي"
 
-#: src/components/pdf/reader-frame.tsx
-msgctxt "when removing a highlight"
-msgid "Keep note"
-msgstr "الاحتفاظ بالملاحظة"
-
 #: src/components/center-stage.tsx
 msgid "Keep open"
 msgstr "إبقاء علامة التبويب مفتوحة"
-
-#: src/components/pdf/reader-frame.tsx
-msgid "Keep the attached note in Notes, or remove both?"
-msgstr "هل تريد إبقاء الملاحظة المرفقة في «الملاحظات»، أم إزالتها أيضًا؟"
 
 #: src/components/notes/note-change-line.tsx
 msgid "Keep the change"
@@ -4131,11 +4092,6 @@ msgstr "نقل علامة التبويب هذه إلى الجانب الآخر"
 msgid "Move to"
 msgstr "نقل إلى"
 
-#: src/components/notes/note-stage.tsx
-#: src/components/pdf/highlight-note.tsx
-msgid "Move to Notes"
-msgstr "نقل إلى الملاحظات"
-
 #: src/components/center-stage.tsx
 msgid "Move to the other side"
 msgstr "نقل إلى الجانب الآخر"
@@ -4253,10 +4209,6 @@ msgstr "الليل"
 #: src/lib/server-messages.ts
 msgid "No AI provider is set up yet. Choose one in Settings."
 msgstr "لا توجد خدمة ذكاء اصطناعي جاهزة بعد. اختر واحدة من الإعدادات."
-
-#: src/state/use-workbench-data.ts
-msgid "No AI provider is set up yet. Open Settings to choose one."
-msgstr "لا توجد خدمة ذكاء اصطناعي جاهزة بعد. افتح الإعدادات لاختيار واحدة."
 
 #: src/components/artifacts/quiz/worksheet.tsx
 msgctxt "quiz outcome"
@@ -4439,28 +4391,9 @@ msgstr "ملاحظة"
 msgid "Note (switch to tip)"
 msgstr "ملاحظة (التبديل إلى نصيحة)"
 
-#: src/components/pdf/highlight-note.tsx
-msgid "Note actions"
-msgstr "إجراءات الملاحظة"
-
-#. A note in the margin of a page
-#: src/components/pdf/passage-labels.ts
-msgid "Note from Fairuz"
-msgstr "ملاحظة من فيروز"
-
 #: src/components/notes/note-title.tsx
 msgid "Note name"
 msgstr "اسم الملاحظة"
-
-#. A note in the margin of a page; {plugin} is a plugin, such as “Glossary”
-#: src/components/pdf/passage-labels.ts
-msgid "Note of “{plugin}”"
-msgstr "ملاحظة من «{plugin}»"
-
-#. Screen-reader label of a passage with a note; {plugin} is a plugin, such as “Glossary”, and the text is from the file
-#: src/components/pdf/passage-labels.ts
-msgid "Note of “{plugin}”: {text}"
-msgstr "ملاحظة من «{plugin}»: {text}"
 
 #: src/components/notes/note-stage.tsx
 msgid "Note options"
@@ -4665,6 +4598,7 @@ msgstr "افتح علامة تبويب أخرى لتقسيم العرض"
 msgid "Open as page"
 msgstr "فتح في صفحة"
 
+#: src/components/artifacts/mistake/own-words.tsx
 #: src/components/pdf/action-bar.tsx
 #: src/components/pdf/highlight-list.tsx
 #: src/components/pdf/margin-sign.tsx
@@ -4679,6 +4613,12 @@ msgstr "فتح المحادثة"
 #: src/components/chat/chat-header.tsx
 msgid "Open chat in a tab"
 msgstr "فتح المحادثة في علامة تبويب"
+
+#: src/components/chat/tokens/preview.tsx
+#: src/components/pdf/action-bar.tsx
+#: src/components/pdf/margin-sign.tsx
+msgid "Open comment"
+msgstr "فتح التعليق"
 
 #: src/components/boot-screen.tsx
 msgid "Open data folder"
@@ -4720,11 +4660,6 @@ msgstr "فتح"
 msgid "Open link"
 msgstr "فتح الرابط"
 
-#: src/components/pdf/action-bar.tsx
-#: src/components/pdf/margin-sign.tsx
-msgid "Open note"
-msgstr "فتح الملاحظة"
-
 #: src/components/chat/tokens/preview.tsx
 msgctxt "preview of an attachment"
 msgid "Open note"
@@ -4750,10 +4685,6 @@ msgstr "فتح الاختبار"
 #: src/plugins/items/use-tutor.tsx
 msgid "Open settings"
 msgstr "فتح الإعدادات"
-
-#: src/components/chat/reply-actions.tsx
-msgid "Open side chat"
-msgstr "فتح المحادثة الجانبية"
 
 #: src/components/center-stage.tsx
 msgid "Open tabs"
@@ -4805,13 +4736,13 @@ msgstr "فُتحت {when}"
 msgid "Opened an item"
 msgstr "فتح عنصرًا"
 
+#: src/components/pdf/highlight-note.tsx
+msgid "Opening comment…"
+msgstr "جارٍ فتح التعليق…"
+
 #: src/components/boot-screen.tsx
 msgid "Opening Fairuz…"
 msgstr "جارٍ فتح فيروز…"
-
-#: src/components/pdf/highlight-note.tsx
-msgid "Opening note…"
-msgstr "جارٍ فتح الملاحظة…"
 
 #: src/lib/server-messages.ts
 msgid "Opening the {account} sign-in page…"
@@ -4987,8 +4918,8 @@ msgid "Part {part} of {total}. Show all parts"
 msgstr "الجزء {part} من {total}. إظهار كل الأجزاء"
 
 #: src/components/notes/note-editor.tsx
-msgid "Part of this note can’t be read, so it can’t be edited."
-msgstr "تتعذّر قراءة جزء من هذه الملاحظة، لذا لا يمكن تحريرها."
+msgid "Part of this can’t be read, so it can’t be edited."
+msgstr "تتعذّر قراءة جزء من هذا النص، لذا لا يمكن تحريره."
 
 #: src/components/artifacts/quiz/worksheet.tsx
 msgctxt "quiz outcome"
@@ -5050,8 +4981,8 @@ msgid "Permanently deletes all your projects, with their files, notes and chats.
 msgstr "تُحذف نهائيًا كل موادك، بما فيها من ملفات وملاحظات ومحادثات."
 
 #: src/components/delete-with-contents.tsx
-msgid "Permanently deletes its highlights and their notes."
-msgstr "تُحذف تظليلاته وملاحظاتها نهائيًا."
+msgid "Permanently deletes its highlights and their comments."
+msgstr "تُحذف تظليلاته وتعليقاتها نهائيًا."
 
 #: src/components/chat/delete-chat-dialog.tsx
 msgid "Permanently deletes these messages. Highlights, notes, saved work, and side chats are kept."
@@ -5319,12 +5250,6 @@ msgstr "اقتباس"
 
 #: src/components/notes/note-blocks.ts
 msgctxt "note block"
-msgid "Quote"
-msgstr "اقتباس"
-
-#. Puts the selected words of a reply in the message box
-#: src/components/chat/selection-bar.tsx
-msgctxt "verb"
 msgid "Quote"
 msgstr "اقتباس"
 
@@ -5776,6 +5701,10 @@ msgstr "حفظ"
 msgid "Save a backup…"
 msgstr "حفظ نسخة احتياطية…"
 
+#: src/components/chat/reply-actions.tsx
+msgid "Save as a comment on page {notePage}"
+msgstr "حفظ كتعليق في الصفحة {notePage}"
+
 #: src/components/settings/plugin-page.tsx
 msgid "Save as a file"
 msgstr "حفظ كملف"
@@ -5783,10 +5712,6 @@ msgstr "حفظ كملف"
 #: src/components/notes/note-before.tsx
 msgid "Save as a note of its own"
 msgstr "حفظ كملاحظة مستقلة"
-
-#: src/components/chat/reply-actions.tsx
-msgid "Save to a highlight note on page {notePage}"
-msgstr "حفظ في ملاحظة تظليل في الصفحة {notePage}"
 
 #: src/components/chat/message-steps.tsx
 msgid "Save to note"
@@ -5808,6 +5733,10 @@ msgstr "محفوظة"
 msgctxt "save status"
 msgid "Saved"
 msgstr "تم الحفظ"
+
+#: src/components/chat/reply-actions.tsx
+msgid "Saved as a comment on page {notePage}"
+msgstr "حُفظ كتعليق في الصفحة {notePage}"
 
 #: src/components/settings/plugin-shelf.tsx
 msgid "Saved by plugins you removed"
@@ -5834,10 +5763,6 @@ msgstr "اختبار محفوظ"
 #: src/components/overview/project-page.tsx
 msgid "Saved quizzes appear here."
 msgstr "تظهر هنا الاختبارات المحفوظة."
-
-#: src/components/chat/reply-actions.tsx
-msgid "Saved to highlight on page {notePage}"
-msgstr "حُفظ في تظليل الصفحة {notePage}"
 
 #: src/lib/tool-labels.ts
 msgid "Saved to project"
@@ -6362,8 +6287,8 @@ msgid "Smaller text"
 msgstr "تصغير النص"
 
 #: src/components/notes/use-note-page-session.ts
-msgid "So much is different since that this can’t be undone here. How the note was before is in its ⋯ menu."
-msgstr "تغيّر الكثير منذ ذلك الحين، فلا يمكن التراجع عن هذا هنا. تجد الملاحظة كما كانت في قائمتها ⋯."
+msgid "So much is different since that this can’t be undone here. How it was before is in the ⋯ menu."
+msgstr "تغيّر الكثير منذ ذلك الحين، فلا يمكن التراجع عن هذا هنا. تجد النص كما كان في القائمة ⋯."
 
 #: src/components/artifacts/quiz/quiz-logic.ts
 msgid "Some answers were partially correct. Look at what was missing."
@@ -6636,10 +6561,6 @@ msgstr "حلّ الاختبار"
 msgid "Takes the place of what is in Fairuz now."
 msgstr "تحل محل ما في فيروز الآن."
 
-#: src/components/artifacts/mistake/mistake-view.tsx
-msgid "Talk about it"
-msgstr "التحدّث عنه"
-
 #: src/components/overview/about-page.tsx
 msgid "Talk it through with Fairuz"
 msgstr "ناقش ذلك مع فيروز"
@@ -6747,10 +6668,6 @@ msgstr "آخر صفحة في هذا الجزء."
 #: src/components/overview/go-on.tsx
 msgid "The last page."
 msgstr "آخر صفحة."
-
-#: src/lib/server-messages.ts
-msgid "The note came back empty. Try again."
-msgstr "جاءت الملاحظة فارغة. حاول مرة أخرى."
 
 #: src/lib/server-messages.ts
 msgid "The old folder couldn’t be moved to the trash, so nothing was changed."
@@ -6899,10 +6816,10 @@ msgstr "لا توجد مساحة خالية كافية على القرص. يلز
 msgid "There isn’t enough room on your disk for LibreOffice. It needs {neededGb} GB."
 msgstr "لا توجد مساحة كافية على القرص لإعداد LibreOffice. يحتاج إلى {neededGb} غيغابايت."
 
-#. A note, as it was before
+#. A note or a comment, as it was before
 #: src/components/notes/note-before.tsx
-msgid "There was nothing in it."
-msgstr "كانت فارغة."
+msgid "There was nothing here."
+msgstr "لم يكن هنا شيء."
 
 #. Below a very wide table. shown and all are numbers of columns
 #: src/components/reading/table-head.tsx
@@ -6981,6 +6898,11 @@ msgstr "قد يستغرق هذا بضع دقائق إذا كان الاتصال 
 msgid "This can’t be drawn"
 msgstr "لا يمكن عرض هذا"
 
+#: src/components/notes/append-to-saved-note.ts
+#: src/components/notes/highlight-to-note.ts
+msgid "This can’t be read, so nothing was added to it."
+msgstr "تتعذّر قراءة هذا النص، لذا لم يُضف إليه شيء."
+
 #: src/plugins/items/delete-item-dialog.tsx
 msgid "This can’t be undone."
 msgstr "لا يمكن التراجع عن هذا الإجراء."
@@ -6994,6 +6916,10 @@ msgstr "لم تعد هذه المحادثة موجودة."
 #: src/lib/server-messages.ts
 msgid "This chat was deleted."
 msgstr "حُذفت هذه المحادثة."
+
+#: src/components/notes/delete-note-dialog.tsx
+msgid "This comment will be permanently deleted."
+msgstr "سيُحذف هذا التعليق نهائيًا."
 
 #: src/state/add-item.ts
 msgid "This could not be added. Try again."
@@ -7041,8 +6967,8 @@ msgid "This file is locked with a password. Save a copy without one and add that
 msgstr "هذا الملف مقفل بكلمة مرور. احفظ نسخة منه بدون كلمة مرور وأضفها بدلًا منه."
 
 #: src/components/pdf-stage.tsx
-msgid "This file is missing or damaged. Add the same file to the project again, and it opens here with your highlights and notes. Don’t remove this one before that: they would be deleted."
-msgstr "هذا الملف مفقود أو تالف. لا تُزله من المادة، حتى لا تفقد تظليلاتك وملاحظاتك. أضف الملف نفسه مرة أخرى، وستجد كل شيء هنا."
+msgid "This file is missing or damaged. Add the same file to the project again, and it opens here with your highlights and comments. Don’t remove this one before that: they would be deleted."
+msgstr "هذا الملف مفقود أو تالف. لا تُزله من المادة، حتى لا تفقد تظليلاتك وتعليقاتك. أضف الملف نفسه مرة أخرى، وستجد كل شيء هنا."
 
 #: src/components/pdf-stage.tsx
 #: src/lib/server-messages.ts
@@ -7078,8 +7004,8 @@ msgid "This is a long note: only the first {limit} characters are read."
 msgstr "هذه ملاحظة طويلة: لا يُقرأ منها إلا أول {limit} حرف."
 
 #: src/components/notes/note-before.tsx
-msgid "This is how the note was before the change. It stays here for a week after that, whatever you write in the note."
-msgstr "هكذا كانت الملاحظة قبل التعديل. تبقى هنا أسبوعًا بعده، مهما كتبت في الملاحظة."
+msgid "This is how it was before the change. It stays here for a week after that, whatever you write."
+msgstr "هكذا كان النص قبل التعديل. يبقى هنا أسبوعًا بعده، مهما كتبت."
 
 #: src/lib/server-messages.ts
 msgid "This is more than the model can take in at once. Choose another one, or give a model on this computer a longer context."
@@ -7133,11 +7059,6 @@ msgstr "لا يستطيع هذا النموذج الاطلاع على ملفات
 #: src/lib/server-messages.ts
 msgid "This no longer exists."
 msgstr "لم يعد هذا العنصر موجودًا."
-
-#: src/components/notes/append-to-saved-note.ts
-#: src/components/notes/highlight-to-note.ts
-msgid "This note can’t be read, so nothing was added to it."
-msgstr "تتعذّر قراءة هذه الملاحظة، لذا لم يُضف إليها شيء."
 
 #. max is a number, e.g. 20,000
 #: src/components/note-field.tsx
@@ -7371,6 +7292,13 @@ msgstr "حاول مرة أخرى."
 #: src/lib/server-messages.ts
 msgid "Turbo mode is on in your Antigravity settings. Fairuz doesn’t use it, but you may want to review {path}."
 msgstr "وضع Turbo مفعّل في إعدادات Antigravity لديك. لا يستخدمه فيروز، لكن قد ترغب في مراجعة {path}."
+
+#. What was written on a passage becomes a note, a page of its own
+#. What was written on a passage becomes a note, a page of its own
+#: src/components/notes/note-stage.tsx
+#: src/components/pdf/highlight-note.tsx
+msgid "Turn into a note"
+msgstr "تحويل إلى ملاحظة"
 
 #. A plugin of the app
 #: src/plugins/plugin-part.tsx
@@ -7668,11 +7596,6 @@ msgstr "ما يأتي يبدأ من هنا."
 msgid "What did you do, and what happened?"
 msgstr "ماذا فعلت، وماذا حدث؟"
 
-#. Drafted in the chat box of a learner who takes an exam, and finds the wording of a question unclear. They send it to the tutor as their own message. {question} is the question itself
-#: src/components/artifacts/assessment-view.tsx
-msgid "What does {question} mean?"
-msgstr "ما معنى {question}؟"
-
 #: src/components/chat/message-steps.tsx
 msgid "What Fairuz did"
 msgstr "ما فعله فيروز"
@@ -7847,11 +7770,6 @@ msgctxt "study plan step"
 msgid "With Fairuz"
 msgstr "مع فيروز"
 
-#. Filter: highlights that have a note, with their count
-#: src/components/pdf/highlight-list.tsx
-msgid "With notes ({count})"
-msgstr "ذات ملاحظات ({count})"
-
 #: src/components/updates/update-control.tsx
 msgid "Work in progress will be stopped."
 msgstr "سيتوقف العمل الجاري."
@@ -7867,13 +7785,18 @@ msgstr "العمل عليه"
 msgid "Workbench client is still initializing"
 msgstr "لم يجهز فيروز بعد. انتظر لحظة."
 
+#. Message to the tutor, about a passage. The comment is then in the margin beside it
+#: src/lib/openers.ts
+msgid "Write a comment on it"
+msgstr "اكتب تعليقًا عليه"
+
+#: src/components/notes/note-editor.tsx
+msgid "Write a comment… (/ for blocks)"
+msgstr "اكتب تعليقًا… (أو / لإضافة جدول أو صورة)"
+
 #: src/components/composer/smart-composer.tsx
 msgid "Write a message…"
 msgstr "اكتب رسالة…"
-
-#: src/components/notes/note-editor.tsx
-msgid "Write a note… (/ for blocks)"
-msgstr "اكتب ملاحظة… (أو / لإضافة جدول أو صورة)"
 
 #: src/lib/server-messages.ts
 msgid "Write an answer first."
@@ -7887,13 +7810,13 @@ msgstr "اكتب ملاحظات فيها معادلات ومخططات وجدا�
 msgid "Write your answer, or type / for more"
 msgstr "أجب هنا، أو اكتب / للمزيد"
 
-#: src/components/pdf/highlight-note.tsx
-msgid "Writing note…"
-msgstr "جارٍ كتابة الملاحظة…"
-
 #: src/components/artifacts/quiz/quiz-taking.tsx
 msgid "Written answers are graded by Fairuz against the rubric."
 msgstr "يصحّح فيروز الإجابات المكتوبة وفق معايير التصحيح."
+
+#: src/lib/tool-labels.ts
+msgid "Wrote a comment"
+msgstr "كتب تعليقًا"
 
 #: src/lib/ink/colors.ts
 msgctxt "ink"

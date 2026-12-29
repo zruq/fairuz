@@ -124,6 +124,7 @@ export function PdfStage({ resourceId, page, onClose, onPageChange }: PdfStagePr
     projectId,
     resource: activeResource,
     noteOf: (crop) => attachedNoteByCropId.get(crop.id) ?? null,
+    activeThreadId: threadId,
     onOpenThread: openThread,
   });
 
@@ -192,8 +193,8 @@ export function PdfStage({ resourceId, page, onClose, onPageChange }: PdfStagePr
           {isLost ? (
             <Trans>
               This file is missing or damaged. Add the same file to the project again, and it opens
-              here with your highlights and notes. Don’t remove this one before that: they would be
-              deleted.
+              here with your highlights and comments. Don’t remove this one before that: they would
+              be deleted.
             </Trans>
           ) : (
             <Opening />

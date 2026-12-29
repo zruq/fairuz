@@ -128,11 +128,6 @@ export const EnsureNotePageForCropResultSchema = z.object({
 });
 export type EnsureNotePageForCropResult = z.infer<typeof EnsureNotePageForCropResultSchema>;
 
-export const SuggestNoteForCropResultSchema = z.object({
-  markdown: z.string().min(1),
-});
-export type SuggestNoteForCropResult = z.infer<typeof SuggestNoteForCropResultSchema>;
-
 // --- What the tutor writes in a note that is there ---
 //
 // The tutor never edits ProseMirror JSON directly. A new note is written at once, as Markdown. One that

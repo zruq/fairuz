@@ -568,50 +568,13 @@ describe('what the page saves', () => {
 });
 
 describe('what the page tells', () => {
-  it('goes to the tutor with Discuss, and waits for the next message no longer', async () => {
-    const sent: { content: string; reports?: { about: string; text: string }[] }[] = [];
+  it('waits for the next message when nothing is planned after it', async () => {
     const t = await open(page('<p>one</p>'));
-    Object.assign(workbenchStore.getState().rpcClient!, {
-      sendMessage: async (input: (typeof sent)[number]) => {
-        sent.push(input);
-        return { turnId: 'turn_1', userMessage: { id: 'm', captureIds: [] } };
-      },
-      getThread: async () => ({ messages: [], queuedCaptureIds: [] }),
-    });
-    workbenchStore.setState({ lastActiveThreadId: 'thr_1' });
-    onTestFinished(() => workbenchStore.setState({ lastActiveThreadId: null }));
-    const waiting = () => Object.values(workbenchStore.getState().composerReports).flat();
-    expect(t.button('Discuss')!.dataset.variant).toBe('ghost');
     await settle(() => frame!.onTried('Guessed 14, it was 16.'));
-    // Now there is something to talk about.
-    expect(t.button('Discuss')!.dataset.variant).toBe('primary');
-    expect(waiting()).toHaveLength(1);
-    await t.press('Discuss');
-    await settle();
-    expect(sent).toMatchObject([
-      {
-        content: expect.stringContaining('Let’s talk about “'),
-        reports: [{ about: 'happened', text: 'Guessed 14, it was 16.' }],
-      },
+    expect(Object.values(workbenchStore.getState().composerReports).flat()).toMatchObject([
+      { about: 'happened', text: 'Guessed 14, it was 16.' },
     ]);
-    expect(waiting()).toEqual([]);
-
-    // At once, or what they write meanwhile would bring it too. It waits again when it can't be sent.
-    let arrive = () => {};
-    Object.assign(workbenchStore.getState().rpcClient!, {
-      sendMessage: () =>
-        new Promise((_, fail) => {
-          arrive = () => fail(new Error('No connection'));
-        }),
-    });
-    await settle(() => frame!.onTried('Guessed 18.'));
-    await t.press('Discuss');
-    await settle();
-    expect(waiting()).toEqual([]);
-    await t.render(null);
-    await settle(() => arrive());
-    await settle();
-    expect(waiting()).toMatchObject([{ about: 'happened', text: 'Guessed 18.' }]);
+    expect(t.button('Done')).toBeFalsy();
   });
 
   it('goes back with Done when Fairuz planned what comes next, and not in the learner’s name', async () => {
@@ -627,7 +590,6 @@ describe('what the page tells', () => {
     });
     workbenchStore.setState({ lastActiveThreadId: 'thr_1' });
     onTestFinished(() => workbenchStore.setState({ lastActiveThreadId: null }));
-    expect(t.button('Discuss')).toBeFalsy();
     await settle(() => frame!.onTried('Guessed 14, it was 16.'));
     expect(t.button('Done')!.dataset.variant).toBe('primary');
     await t.press('Done');

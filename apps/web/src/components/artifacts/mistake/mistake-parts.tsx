@@ -15,15 +15,19 @@ export function Words({ text }: { text: string }) {
 /** The tutor's words, with its mark in the margin. */
 export function Said({
   children,
+  end,
   isWorking = false,
 }: {
   children: ReactNode;
+  /** A button after what it says. */
+  end?: ReactNode;
   isWorking?: boolean;
 }) {
   return (
     <div className="mistake-said" role="status">
       <FairuzMark size={16} working={isWorking} className="text-stone-700" />
       <p dir="auto">{children}</p>
+      {end}
     </div>
   );
 }

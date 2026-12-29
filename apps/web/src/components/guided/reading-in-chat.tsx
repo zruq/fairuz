@@ -142,7 +142,7 @@ function NotesRow({
         {t({
           message: plural(
             { count: notes.length },
-            { one: '# note in the margin', other: '# notes in the margin' },
+            { one: '# comment in the margin', other: '# comments in the margin' },
           ),
           comment: 'What the tutor left on the pages of what was read together',
         })}

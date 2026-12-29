@@ -229,6 +229,10 @@ function describeHelpers(input: unknown, helpers?: MessageStep['helpers']): stri
       );
 }
 
+/** A note that is named by its passage is a comment, as the learner calls it. */
+const isComment = (input: unknown): boolean =>
+  typeof (input as { cropId?: unknown } | null)?.cropId === 'string';
+
 /**
  * `target` is the item the step worked on, for steps that name it; `done` what its result says: the
  * pages it returned, which can be fewer than it asked for, what helpers read, or what was marked.
@@ -307,7 +311,7 @@ export function describeToolCall(
     case 'read_note':
       return i18n._(msg`Read your notes`);
     case APPEND_TO_NOTE_TOOL:
-      return i18n._(msg`Added to your notes`);
+      return i18n._(isComment(input) ? msg`Wrote a comment` : msg`Added to your notes`);
     case CHANGE_NOTE_TOOL:
       return i18n._(msg`Changed your notes`);
     case 'open_item': {
@@ -433,6 +437,7 @@ export function describeFailure(
       return i18n._(msg`Couldn’t change the page of a mistake`);
     case APPEND_TO_NOTE_TOOL:
     case CHANGE_NOTE_TOOL:
+      if (isComment(input)) return i18n._(msg`Couldn’t write a comment`);
       return i18n._(
         title ? msg`Couldn’t write in the note “${title}”` : msg`Couldn’t write in your notes`,
       );

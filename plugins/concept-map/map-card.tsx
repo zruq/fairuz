@@ -1,5 +1,5 @@
-import { Button, Icon, type IconName, Markdown, PageLink, type Tutor, useWords } from 'fairuz';
-import { openChat, openMistake, type TopicRecord } from 'fairuz/next';
+import { Icon, type IconName, Markdown, PageLink, type Tutor, useWords } from 'fairuz';
+import { openChat, openMistake, StartChat, ToChat, type TopicRecord } from 'fairuz/next';
 import { type CSSProperties, type ReactNode, useLayoutEffect, useRef, useState } from 'react';
 import type { Rect } from './layout';
 import { type ConceptMap, type Idea, type Link, type Place, plainText, sentenceOf } from './map';
@@ -20,6 +20,7 @@ export function MapCard({
   link,
   record,
   isOnPage,
+  projectId,
   tutor,
   scroller,
   picked,
@@ -32,6 +33,7 @@ export function MapCard({
   link: Link | null;
   record: TopicRecord | null;
   isOnPage: (place: Place) => boolean;
+  projectId: string;
   tutor: Tutor;
   scroller: React.RefObject<HTMLDivElement | null>;
   /** Where it stands on the paper, and the ideas around it. */
@@ -128,18 +130,19 @@ export function MapCard({
             </div>
           ) : null}
           <div className="concept-map-card-do">
-            <Button
-              icon="chat"
-              onClick={() => void tutor.sendToChat(say(words.askAbout, { idea: idea.name }))}
-            >
-              {say(words.ask)}
-            </Button>
-            <Button
+            <ToChat
+              tutor={tutor}
+              what={`${idea.name}\n\n${idea.gist}`}
+              hasWords
+              className="concept-map-card-chat"
+            />
+            <StartChat
+              projectId={projectId}
+              message={say(words.quizMeOn, { idea: idea.name })}
               icon="quiz"
-              onClick={() => tutor.start(say(words.quizMeOn, { idea: idea.name }))}
             >
               {say(words.quizMe)}
-            </Button>
+            </StartChat>
           </div>
         </>
       ) : link ? (
@@ -148,16 +151,16 @@ export function MapCard({
             <Markdown inline>{sentenceOf(map, link)}</Markdown>
           </p>
           {pages(link.place ? [link.place] : [])}
-          <button
-            type="button"
+          <StartChat
+            projectId={projectId}
+            message={question}
+            icon="chat"
             className="concept-map-card-ask"
-            onClick={() => void tutor.sendToChat(question)}
           >
-            <Icon name="chat" />
             <span dir="auto">
               <Markdown inline>{question}</Markdown>
             </span>
-          </button>
+          </StartChat>
         </>
       ) : null}
     </div>

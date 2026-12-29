@@ -1,7 +1,7 @@
 ---
 id: read-together
 name: Reading Together
-description: Reads a chapter with the learner, part by part, with what to look for and notes in the margin.
+description: Reads a chapter with the learner, part by part, with what to look for and comments in the margin.
 primitive: thread
 pack: reading
 chipLabel: Read it together
@@ -9,12 +9,12 @@ message: Guide me through this chapter.
 schemaVersion: 1
 fr:
   name: Lire ensemble
-  description: Lit un chapitre avec vous, partie par partie, vous dit à quoi faire attention et laisse des notes dans la marge.
+  description: Lit un chapitre avec vous, partie par partie, vous dit à quoi faire attention et laisse des commentaires dans la marge.
   chipLabel: Lire ensemble
   message: Guide-moi dans ce chapitre.
 ar:
   name: القراءة معًا
-  description: يقرأ فصلًا مع المتعلم جزءًا بعد جزء، مع ما يبحث عنه وملاحظات في الهامش.
+  description: يقرأ فصلًا مع المتعلم جزءًا بعد جزء، مع ما يبحث عنه وتعليقات في الهامش.
   chipLabel: لنقرأ معًا
   message: رافقني في قراءة هذا الفصل.
 ---

@@ -78,6 +78,20 @@ describe('the tab of an item that is only text', () => {
     ]);
   });
 
+  it('goes to the chat that is open by its name, with the button beside that', async () => {
+    const t = await show([deckItem()], <ItemStage itemId={id} onClose={() => undefined} />, {
+      [id]: '{"cards":["ser"]}',
+    });
+    workbenchStore.getState().setCurrentChat('p', 'chat');
+    await t.press('Add to chat');
+    const { takeComposerItems, focusComposer } = workbenchStore.getState();
+    expect(takeComposerItems('chat')).toEqual([
+      { ref: { kind: 'plugin_item', id }, label: deckItem().title },
+    ]);
+    focusComposer(null);
+    workbenchStore.getState().setCurrentChat(null, null);
+  });
+
   it('only shows it while a note edits it, and starts from what the note saved', async () => {
     const t = await show([deckItem()], <ItemStage itemId={id} onClose={() => undefined} />, {
       [id]: '{"cards":["ser"]}',

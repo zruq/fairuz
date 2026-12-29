@@ -16,9 +16,7 @@ export function NoteTargetItems({
   return (
     <MenuGroup>
       <MenuGroupLabel>
-        <Trans comment="Heading of a list of note pages to copy something to">
-          Copy to a note page
-        </Trans>
+        <Trans>Copy to a note</Trans>
       </MenuGroupLabel>
       {targets.map(({ page, onScreen }) => (
         <MenuItem key={page.id} onClick={() => onCopy(page)}>

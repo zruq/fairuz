@@ -154,10 +154,14 @@ function useOpenLabel(item: ChatItem): string | null {
     case 'plugin_item':
       return t({ message: 'Open', context: 'preview of an attachment' });
     case 'note':
-      return t({ message: 'Open note', context: 'preview of an attachment' });
+      return item.note.anchor
+        ? t`Open comment`
+        : t({ message: 'Open note', context: 'preview of an attachment' });
     case 'chat':
       return t({ message: 'Open chat', context: 'preview of an attachment' });
     case 'quote':
+      if (item.note?.anchor) return t`Open comment`;
+      if (item.note) return t({ message: 'Open note', context: 'preview of an attachment' });
       return item.isHere
         ? t({ message: 'Show in the chat', comment: 'Goes to the words that a message quotes' })
         : null;
@@ -181,6 +185,7 @@ function useSource(item: ChatItem): string | null {
   }
   if (item.kind === 'quiz' && item.ref.itemId) return item.quiz.title;
   if (item.kind === 'plugin_item' && item.url) return item.item.title;
+  if (item.kind === 'quote') return item.note?.title ?? null;
   if (item.kind === 'report') return item.item?.title ?? pluginName(item.report.pluginId);
   return null;
 }

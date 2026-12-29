@@ -1,9 +1,11 @@
-import type { Artifact, ArtifactPrimitive } from '@fairuz/contracts';
+import type { Artifact, ArtifactPrimitive, NotePage } from '@fairuz/contracts';
 import type { StudyAid } from '../state/use-study-aids.ts';
 import {
   ChatIcon,
+  CommentIcon,
   type FileIcon,
   FlagIcon,
+  NoteIcon,
   PracticeIcon,
   QuizIcon,
   SignpostIcon,
@@ -16,6 +18,9 @@ export const PRIMITIVE_ICONS: Record<ArtifactPrimitive, typeof FileIcon> = {
   assessment: QuizIcon,
   mistake: FlagIcon,
 };
+
+/** What stands on a passage of a file is a comment, and a note is a page of its own. */
+export const noteIcon = ({ anchor }: Pick<NotePage, 'anchor'>) => (anchor ? CommentIcon : NoteIcon);
 
 /** Of a saved item. */
 export const artifactIcon = ({ primitive }: Artifact) => PRIMITIVE_ICONS[primitive];

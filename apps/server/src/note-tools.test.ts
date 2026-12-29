@@ -822,7 +822,7 @@ describe('note pages DB and tools', () => {
     expect(db.getNotePageDetail(id)).toMatchObject(words);
     expect(db.listNoteAdditionsToShow(id)).toHaveLength(1);
 
-    // Whoever adds to the note itself, as “Ask for a note” does, changes nothing here.
+    // Whoever adds to the note itself changes nothing here.
     const other = highlight('crop_2');
     await executor.execute(scope, 'append_to_note', { cropId: other, markdown: 'Why?' });
     const kept = db.ensureNotePageForCrop({ cropId: other, ...words });
@@ -1007,7 +1007,7 @@ describe('note pages DB and tools', () => {
 
     const { markdown } = exportProjectMarkdown(db, paths.exportsDir, project.id, false);
     const notesIdx = markdown.indexOf('## Notes');
-    const highlightIdx = markdown.indexOf('## Highlight notes');
+    const highlightIdx = markdown.indexOf('## Comments');
     expect(notesIdx).toBeGreaterThan(-1);
     expect(highlightIdx).toBeGreaterThan(notesIdx);
 

@@ -27,7 +27,11 @@ export function DeleteNoteDialog({
           message: `Delete “${ph({ noteTitle: note.title })}”?`,
           comment: 'Confirmation dialog title',
         })}
-        description={t`This note will be permanently deleted.`}
+        description={
+          note.anchor
+            ? t`This comment will be permanently deleted.`
+            : t`This note will be permanently deleted.`
+        }
       >
         <DialogFooter>
           <DialogClose
@@ -49,7 +53,7 @@ export function DeleteNoteDialog({
               })
             }
           >
-            <Trans>Delete note</Trans>
+            {note.anchor ? <Trans>Delete comment</Trans> : <Trans>Delete note</Trans>}
           </Button>
         </DialogFooter>
       </DialogContent>

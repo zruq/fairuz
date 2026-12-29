@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import type { Crop, ThreadDetailResult } from '@fairuz/contracts';
+import type { Crop, NotePage, ThreadDetailResult } from '@fairuz/contracts';
 import { type ReactNode, useRef } from 'react';
 import { afterEach, expect, it, vi } from 'vite-plus/test';
 import { setUpWindow, settle, show } from '../../plugins/testing/window.tsx';
@@ -42,6 +42,10 @@ const changeMarks = vi.fn(async (crops: readonly Crop[]) =>
   crops.map((one) => ({ ...one, onlyAsked: false })),
 );
 const remove = vi.fn(async (): Promise<Crop | null> => null);
+const ask = vi.fn(async () => 'chat');
+const openChat = vi.fn();
+const onCapture = vi.fn(async () => undefined);
+const commentOn = new Map([['marked', { excerpt: 'Why?' } as NotePage]]);
 const use = useHighlightInUse<PendingSelection>;
 let used: ReturnType<typeof use>;
 
@@ -57,9 +61,9 @@ function Reader() {
     crops: CROPS,
     activeThreadId: 'chat',
     waiting: useWaitingPassages('chat'),
-    onCapture: async () => undefined,
-    actions: { changeMarks, remove, notePages: [] } as unknown as HighlightActions,
-    attachedNoteByCropId: new Map(),
+    onCapture,
+    actions: { changeMarks, remove, ask, openChat, notePages: [] } as unknown as HighlightActions,
+    attachedNoteByCropId: commentOn,
     pageNum: 3,
     onPageChange: () => undefined,
     viewport,
@@ -96,6 +100,7 @@ afterEach(() => {
     pendingCaptureIdsByThread: {},
     sendingChats: {},
     composerTexts: {},
+    takenOutCaptures: {},
   });
   vi.clearAllMocks();
 });
@@ -107,13 +112,25 @@ it('tints what was asked about only while the learner writes about it', async ()
   const content = 'Why [this](fairuz-attachment:capture/asked)?';
   await settle(() => workbenchStore.setState({ queuedMessages: { chat: [{ content } as never] } }));
   expect(tones()).toEqual([null, 'saved', 'saved']);
-  // It cannot wait twice: its words are still the ones that are there, and not offered again.
+  // Its words are still the ones that are there.
   expect(used.stands(asked)).toBe(true);
   await settle(() => used.openBar(asked));
-  expect(used.bar.canAddToChat).toBe(false);
+  const focused = () => workbenchStore.getState().composerFocus;
+  await settle(() => used.bar.onToChat());
+  // They write about it once more.
+  expect(ask).not.toHaveBeenCalled();
+  expect(focused()).toBe('chat');
+  const [again] = workbenchStore.getState().takeComposerItems('chat');
+  expect(again).toMatchObject({ ref: { kind: 'capture', id: 'asked' }, label: 'p. 3' });
+  await settle(() => workbenchStore.setState({ composerTexts: { chat: content } }));
+  expect(tones()).toEqual(['pending', 'saved', 'saved']);
+  // Now it is there.
+  await settle(() => used.openBar(asked));
+  await settle(() => used.bar.onToChat());
+  expect(workbenchStore.getState().takeComposerItems('chat')).toEqual([]);
   await settle(() => used.dismiss());
 
-  await settle(() => workbenchStore.setState({ queuedMessages: {} }));
+  await settle(() => workbenchStore.setState({ queuedMessages: {}, composerTexts: {} }));
   expect(tones()).toEqual(['pending', 'saved', 'saved']);
   // On its way, and the box is empty already.
   await settle(() => workbenchStore.setState({ sendingChats: { chat: true } }));
@@ -176,8 +193,6 @@ it('makes a highlight of it, and takes one off that is in a chat', async () => {
   expect(remove).not.toHaveBeenCalled();
 
   await settle(() => used.openBar(kept));
-  // It was sent before, and can be asked about once more.
-  expect(used.bar.canAddToChat).toBe(true);
   await settle(() => used.bar.onToggleSaved());
   expect(remove.mock.calls).toEqual([[kept, undefined]]);
   expect(used.notice?.action.label).toBe('Undo');
@@ -189,6 +204,34 @@ it('makes a highlight of it, and takes one off that is in a chat', async () => {
   await settle(() => used.bar.onToggleSaved());
   await settle(() => used.notice?.action.run());
   expect(changeMarks.mock.calls.at(-1)).toEqual([[left], 'highlight']);
+});
+
+it('goes to the chat that is open, or to the one that is about it', async () => {
+  await open();
+  // It was sent before, and can be asked about once more.
+  await settle(() => used.openBar(kept));
+  await settle(() => used.bar.onToChat());
+  expect(ask.mock.calls).toEqual([[kept, false, 'open']]);
+  await settle(() => used.openBar(kept));
+  await settle(() => used.bar.onOpenChat());
+  expect(openChat.mock.calls).toEqual([['chat']]);
+
+  const selected = { pageNum: 3, extractedText: 'A wall', attachPng: false } as PendingSelection;
+  await settle(() => used.setPending(selected));
+  await settle(() => used.bar.onToChat());
+  expect(onCapture.mock.calls).toEqual([[{ ...selected, mode: 'add_to_current' }]]);
+});
+
+it('opens a passage from elsewhere, or the comment on it when it is about that', async () => {
+  await open();
+  const { openCrop, openComment } = useReaderFocus.getState();
+  await settle(() => openCrop('marked'));
+  expect(used.open).toMatchObject({ cropId: 'marked', bar: true });
+  await settle(() => openComment('marked'));
+  expect(used.open).toMatchObject({ cropId: 'marked', bar: false });
+  // One without a comment has what can be done with it.
+  await settle(() => openComment('kept'));
+  expect(used.open).toMatchObject({ cropId: 'kept', bar: true });
 });
 
 it('points at a passage by its place, without looking for it', async () => {

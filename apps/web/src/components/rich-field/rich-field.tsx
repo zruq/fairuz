@@ -2,6 +2,7 @@ import { useLingui } from '@lingui/react/macro';
 import type { AttachmentRef, MentionKind } from '@fairuz/contracts';
 import type { MessageDescriptor } from '@lingui/core';
 import { type ReactNode, type Ref, Suspense } from 'react';
+import type { TextItem } from '../../lib/composer-attachments.ts';
 import { lazyPart } from '../../lib/lazy-part.tsx';
 import type { BlockCommand } from '../notes/note-blocks.ts';
 import {
@@ -50,10 +51,10 @@ export interface RichFieldProps {
 
 /** Changes the attachments in the text of a message box. */
 export interface FieldAttachments {
-  /** At the cursor, or at the end of a box not used yet. */
-  insert: (attachments: readonly { ref: AttachmentRef; label: string }[]) => void;
+  /** At the cursor, or at the end of a box not used yet. Items of the project can go in as well. */
+  insert: (items: readonly TextItem[]) => void;
   remove: (gone: (ref: AttachmentRef) => boolean) => void;
-  /** Where the cursor is. */
+  /** Where the cursor is, or at the end of a box not used yet. */
   focus: () => void;
 }
 

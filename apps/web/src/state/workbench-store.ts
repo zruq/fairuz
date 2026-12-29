@@ -39,7 +39,7 @@ import { useStore } from 'zustand';
 import { createStore } from 'zustand/vanilla';
 import type { FairuzDesktopBridge } from '../global.d.ts';
 import { mergeRewoundThreadDetail } from '../lib/chat-restart.ts';
-import { attachmentKey } from '../lib/composer-attachments.ts';
+import { attachmentKey, type TextItem } from '../lib/composer-attachments.ts';
 import { FairuzRpcClient } from '../lib/rpc-client.ts';
 import { type ThreadError, threadErrorFromNotice } from '../lib/server-messages.ts';
 import { cacheGuidedReading } from './guided-readings.ts';
@@ -109,6 +109,18 @@ export interface QueuedPermission {
   request: PermissionRequest;
   threadId: string | null;
 }
+
+/** The chat that is open, or a new one, which comes up for it. */
+export type WhichChat = 'open' | 'new';
+
+/** What can go in the message box of a chat, for the learner to write about. */
+export type ForChat =
+  /** Something of the project by its name, or words of a note: only a link in the text. */
+  | ({ kind: 'item' } & TextItem)
+  /** It takes the place of another quiz, as a message is about one at most. */
+  | { kind: 'quiz'; quiz: AttachedQuiz }
+  | { kind: 'report'; report: PluginReport }
+  | { kind: 'drawing'; drawing: Drawing };
 
 /** What the search palette asks of a new chat, waiting for that chat to be on screen. */
 export type NewChatRequest = { projectId: string } & (
@@ -250,7 +262,6 @@ export type RpcClientLike = Pick<
   | 'updateNotePage'
   | 'deleteNotePage'
   | 'ensureNotePageForCrop'
-  | 'suggestNoteForCrop'
   | 'detachNotePage'
   | 'listNoteAdditions'
   | 'listNotesBefore'
@@ -369,13 +380,15 @@ export interface WorkbenchState {
   /** The chat whose message box takes the keyboard once it is there. */
   composerFocus: string | null;
   newChatRequest: NewChatRequest | null;
+  /** What goes in each chat's text and is nowhere else, until its message box is there and takes it. */
+  composerItems: Record<string, readonly TextItem[]>;
   /** Images and drawings waiting in each chat's composer for its next message. */
   composerDrawings: Record<string, Drawing[]>;
   /** Text not sent yet. */
   composerTexts: Record<string, string>;
   /** What was picked to answer in a new chat, by `newChatKey`. One that has begun has it itself. */
   composerAis: Record<string, AiChoice>;
-  /** The quiz result each chat's next message is about ("Discuss with the tutor"). */
+  /** The quiz result each chat's next message is about. */
   composerQuizzes: Record<string, AttachedQuiz>;
   /** What plugins said for each chat's next message. */
   composerReports: Record<string, readonly PluginReport[]>;
@@ -417,9 +430,14 @@ export interface WorkbenchState {
   respondPermission: (decision: 'allow_once' | 'deny', optionId?: string) => Promise<void>;
 
   // Actions: composer & right-pane UI selections. `chatKey` defaults to the current chat.
-  /** `quiz` attaches a quiz result to the message, replacing any attached before. */
-  setComposerDraft: (text: string | null, chatKey?: string, quiz?: AttachedQuiz) => void;
+  setComposerDraft: (text: string | null, chatKey?: string) => void;
   focusComposer: (chatKey: string | null) => void;
+  /** Puts something in a message box, which takes the keyboard. Nothing is sent. */
+  putInBox: (chatKey: string, what: ForChat) => void;
+  /** Hands over what goes in the text of a chat, once. */
+  takeComposerItems: (chatKey: string) => readonly TextItem[];
+  /** A chat has begun with what waited in the new one: all that was not sent goes there. */
+  moveUnsent: (fromKey: string, threadId: string) => void;
   setComposerQuiz: (chatKey: string, quiz: AttachedQuiz | null) => void;
   /** What happened in an item takes the place of what happened in it before. */
   addComposerReport: (report: PluginReport, chatKey?: string) => void;
@@ -478,6 +496,7 @@ export function createWorkbenchStore(deps: WorkbenchStoreDependencies = {}) {
 
     composerDraft: null,
     composerFocus: null,
+    composerItems: {},
     newChatRequest: null,
     ...readUnsent(),
     itemsOnScreen: {},
@@ -1267,6 +1286,8 @@ export function createWorkbenchStore(deps: WorkbenchStoreDependencies = {}) {
         delete nextThreadErrors[threadId];
         const nextPendingCaptures = { ...prev.pendingCaptureIdsByThread };
         delete nextPendingCaptures[threadId];
+        const nextComposerItems = { ...prev.composerItems };
+        delete nextComposerItems[threadId];
         const nextComposerDrawings = { ...prev.composerDrawings };
         delete nextComposerDrawings[threadId];
         const nextComposerQuizzes = { ...prev.composerQuizzes };
@@ -1289,6 +1310,7 @@ export function createWorkbenchStore(deps: WorkbenchStoreDependencies = {}) {
           askedHere: nextAskedHere,
           threadErrors: nextThreadErrors,
           pendingCaptureIdsByThread: nextPendingCaptures,
+          composerItems: nextComposerItems,
           composerDrawings: nextComposerDrawings,
           composerQuizzes: nextComposerQuizzes,
           composerReports: nextComposerReports,
@@ -1341,19 +1363,62 @@ export function createWorkbenchStore(deps: WorkbenchStoreDependencies = {}) {
 
     focusComposer: (composerFocus) => set({ composerFocus }),
 
-    setComposerDraft: (text, chatKey, quiz) =>
+    putInBox: (chatKey, what) => {
+      switch (what.kind) {
+        case 'item': {
+          const { ref, label } = what;
+          set(({ composerItems }) => ({
+            composerItems: {
+              ...composerItems,
+              [chatKey]: [...(composerItems[chatKey] ?? []), { ref, label }],
+            },
+          }));
+          break;
+        }
+        case 'quiz': {
+          const { quiz } = what;
+          set((prev) => ({
+            composerQuizzes: { ...prev.composerQuizzes, [chatKey]: quiz },
+            // It is asked for again after it was taken out.
+            ...withoutRemoved(prev, chatKey, attachmentKey(quizAttachment(quiz.ref))),
+          }));
+          break;
+        }
+        case 'report':
+          get().addComposerReport(what.report, chatKey);
+          break;
+        case 'drawing':
+          get().addComposerDrawing(what.drawing, chatKey);
+          break;
+      }
+      get().focusComposer(chatKey);
+    },
+    takeComposerItems: (chatKey) => {
+      const { [chatKey]: items, ...others } = get().composerItems;
+      if (!items) return [];
+      set({ composerItems: others });
+      return items;
+    },
+    moveUnsent: (fromKey, threadId) =>
       set((prev) => {
-        const key = chatKey ?? currentChatKey(prev);
+        const moved = <T>(all: Record<string, T>): Record<string, T> => {
+          const { [fromKey]: unsent, ...others } = all;
+          return unsent === undefined ? all : { ...others, [threadId]: unsent };
+        };
         return {
-          composerDraft: text === null ? null : { chatKey: key, text },
-          ...(quiz
-            ? {
-                composerQuizzes: { ...prev.composerQuizzes, [key]: quiz },
-                ...withoutRemoved(prev, key, attachmentKey(quizAttachment(quiz.ref))),
-              }
-            : {}),
+          composerTexts: moved(prev.composerTexts),
+          composerItems: moved(prev.composerItems),
+          composerDrawings: moved(prev.composerDrawings),
+          composerQuizzes: moved(prev.composerQuizzes),
+          composerReports: moved(prev.composerReports),
+          removedAttachments: moved(prev.removedAttachments),
         };
       }),
+
+    setComposerDraft: (text, chatKey) =>
+      set((prev) => ({
+        composerDraft: text === null ? null : { chatKey: chatKey ?? currentChatKey(prev), text },
+      })),
     setComposerQuiz: (chatKey, quiz) =>
       set((prev) => {
         const next = { ...prev.composerQuizzes };
@@ -1520,7 +1585,7 @@ const isNewsOf =
   (report: PluginReport): boolean =>
     report.about === 'happened' && report.pluginId === pluginId && report.itemId === itemId;
 
-function currentChatKey(
+export function currentChatKey(
   state: Pick<WorkbenchState, 'lastActiveThreadId' | 'lastActiveProjectId'>,
 ): string {
   return state.lastActiveThreadId ?? newChatKey(state.lastActiveProjectId);

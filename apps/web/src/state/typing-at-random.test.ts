@@ -273,7 +273,7 @@ class Run {
     /** They write on beside the file while the server is at it. */
     deleteInTab: async () => {
       const { host } = this.#window;
-      const menu = host.querySelector<HTMLElement>('[aria-label="Note options"]');
+      const menu = host.querySelector<HTMLElement>('[aria-label="Comment options"]');
       const isBeside = host.querySelector('main .fairuz-note-editor') === null;
       if (!menu || !isBeside || !this.#canType()) return false;
       const press = async (selector: string, name: string) => {
@@ -287,7 +287,7 @@ class Run {
       const before = this.#deletions;
       let isAnswered = false;
       this.#onDeleteAnswered = () => (isAnswered = true);
-      await press('[role="dialog"] button', 'Delete note');
+      await press('[role="dialog"] button', 'Delete comment');
       for (let words = this.#random(4); words > 0 && this.#canType(); words--) {
         await this.#typeWord();
         await this.#pass(this.#random(1_200));

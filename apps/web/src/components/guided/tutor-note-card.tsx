@@ -9,7 +9,7 @@ interface Props {
   lastLine: NormalizedBBox | undefined;
   viewport: RefObject<HTMLElement | null>;
   busy: boolean;
-  onAsk: () => void;
+  onToChat: () => void;
   onRemove: () => void;
   onClose: () => void;
 }

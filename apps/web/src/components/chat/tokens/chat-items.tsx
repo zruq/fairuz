@@ -43,8 +43,8 @@ export type ChatItem =
   | { kind: 'note'; note: NotePage }
   | { kind: 'artifact'; artifact: Artifact }
   | { kind: 'chat'; chat: Thread }
-  /** `isHere`: the reply it is from is in this chat. */
-  | { kind: 'quote'; text: string; isHere: boolean }
+  /** `isHere`: the reply it is from is in this chat. Else it can be from a note. */
+  | { kind: 'quote'; text: string; isHere: boolean; note: NotePage | null }
   /** Deleted, or not loaded yet. */
   | { kind: 'unknown'; of: ItemRef['kind'] };
 
@@ -120,7 +120,12 @@ export function ChatItemsProvider({
           return { kind: 'image', url: drawingUrl(ref.id) };
         case 'quote':
           return ref.text
-            ? { kind: 'quote', text: ref.text, isHere: hasMessage?.(ref.id) ?? false }
+            ? {
+                kind: 'quote',
+                text: ref.text,
+                isHere: hasMessage?.(ref.id) ?? false,
+                note: note.get(ref.id) ?? null,
+              }
             : unknown;
         case 'quiz': {
           const quiz = artifact.get(ref.id);

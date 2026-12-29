@@ -1,13 +1,12 @@
 import { ph, plural } from '@lingui/core/macro';
 import { useLingui } from '@lingui/react/macro';
-import { comparePlaced, type Crop, isPartUnderWay, type NotePage } from '@fairuz/contracts';
+import { comparePlaced, type Crop, type NotePage } from '@fairuz/contracts';
 import { type RefObject, useCallback, useEffect, useMemo, useState } from 'react';
 import { useReaderFocus } from '../../state/reader-focus.ts';
 import type { StudyAid } from '../../state/use-study-aids.ts';
-import type { WaitingPassages } from '../../state/use-workbench-data.ts';
+import { type WaitingPassages, writeAgainAbout } from '../../state/use-workbench-data.ts';
 import { workbenchStore } from '../../state/workbench-store.ts';
-import { isReadingOn, useReadingOfChat } from '../guided/use-guided-reading.ts';
-import { useWorkOfChat } from '../guide/use-work.ts';
+import { useAttachmentNames } from '../chat/tokens/chat-items.tsx';
 import type { BarTarget } from './action-bar.tsx';
 import type { CaptureSubmission, PendingSelection, TextSelection } from './capture.ts';
 import type { NoteIntent } from './highlight-note.tsx';
@@ -77,8 +76,7 @@ export function useHighlightInUse<Selection extends PendingSelection | TextSelec
   reveal,
 }: Options) {
   const { t } = useLingui();
-  const work = useWorkOfChat(activeThreadId ?? undefined);
-  const reading = useReadingOfChat(activeThreadId);
+  const names = useAttachmentNames();
   const [pending, setPending] = useState<Selection | null>(null);
   const [busy, setBusy] = useState(false);
   /** The highlight in use: `bar` shows what can be done with it, `intent` is meant for its note. */
@@ -131,15 +129,18 @@ export function useHighlightInUse<Selection extends PendingSelection | TextSelec
 
   // Another pane (chat, note citation) asked to open a highlight.
   const focusCropId = useReaderFocus((s) => s.cropId);
+  const isForComment = useReaderFocus((s) => s.isForComment);
   const clearFocus = useReaderFocus((s) => s.clear);
   useEffect(() => {
     if (!focusCropId || !ready) return;
     const crop = crops.find((c) => c.id === focusCropId);
     if (!crop || crop.pageNum !== pageNum) return;
-    openBar(crop);
+    if (isForComment && noteOf(crop)) openNote(crop, null);
+    else openBar(crop);
     reveal(crop);
     clearFocus();
-  }, [focusCropId, crops, pageNum, ready, clearFocus, reveal]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- once per request
+  }, [focusCropId, isForComment, crops, attachedNoteByCropId, pageNum, ready, clearFocus, reveal]);
 
   function jumpTo(crop: Crop) {
     setPending(null);
@@ -234,26 +235,19 @@ export function useHighlightInUse<Selection extends PendingSelection | TextSelec
     });
   }
 
-  const addToChat = () =>
+  const toChat = () =>
     void act(async () => {
-      const picture = openCrop ? needsPicture(openCrop) : null;
-      if (openCrop && activeThreadId && picture !== null) {
-        await actions.ask(openCrop, picture, activeThreadId);
+      if (openCrop && activeThreadId && waiting.all.has(openCrop.id)) {
+        // It is there already, for them to write about, or in a message that waits for its turn.
+        if (waiting.inBox.has(openCrop.id)) {
+          workbenchStore.getState().focusComposer(activeThreadId);
+        } else writeAgainAbout(activeThreadId, openCrop, names.capture(openCrop));
+      } else if (openCrop) {
+        const picture = needsPicture(openCrop);
+        if (picture === null) return;
+        await actions.ask(openCrop, picture, 'open');
       } else if (pending) {
         await onCapture({ ...pending, mode: 'add_to_current' });
-        setPending(null);
-      }
-      setOpen(null);
-    });
-
-  const ask = () =>
-    void act(async () => {
-      if (openCrop?.threadId) actions.openChat(openCrop.threadId);
-      else if (openCrop) {
-        const picture = needsPicture(openCrop);
-        if (picture !== null) await actions.ask(openCrop, picture);
-      } else if (pending) {
-        await onCapture({ ...pending, mode: 'new_thread' });
         setPending(null);
       }
       setOpen(null);
@@ -266,7 +260,10 @@ export function useHighlightInUse<Selection extends PendingSelection | TextSelec
       if (openCrop) {
         const picture = needsPicture(openCrop);
         if (picture === null) return;
-        made = { projectId: openCrop.projectId, threadId: await actions.ask(openCrop, picture) };
+        made = {
+          projectId: openCrop.projectId,
+          threadId: await actions.ask(openCrop, picture, 'new'),
+        };
       } else if (pending) {
         const result = await onCapture({ ...pending, mode: 'new_thread' });
         if (result) made = { projectId: result.crop.projectId, threadId: result.threadId };
@@ -280,10 +277,6 @@ export function useHighlightInUse<Selection extends PendingSelection | TextSelec
         .getState()
         .requestNewChat({ kind: 'study_aid', projectId, threadId, skillId, message });
     });
-
-  // Working on a plan item or reading together, the tutor is asked right there: a chat of its own would leave the work.
-  const isAtWork = (work !== null && isPartUnderWay(work.part, work.place)) || isReadingOn(reading);
-  const asksHere = isAtWork && !openCrop?.threadId;
 
   const barActions = {
     onToggleSaved: () =>
@@ -303,13 +296,11 @@ export function useHighlightInUse<Selection extends PendingSelection | TextSelec
         const crop = await savedCrop();
         if (crop) openNote(crop, 'write');
       }),
-    onTutorNote: () =>
-      void act(async () => {
-        const crop = await savedCrop();
-        if (crop) openNote(crop, 'tutor');
-      }),
-    onAsk: asksHere ? addToChat : ask,
-    onAddToChat: addToChat,
+    onToChat: toChat,
+    onOpenChat: () => {
+      if (openCrop?.threadId) actions.openChat(openCrop.threadId);
+      setOpen(null);
+    },
     onAid: startAid,
     onCopyToNote: (page: NotePage | null) =>
       void act(async () => {
@@ -369,17 +360,15 @@ export function useHighlightInUse<Selection extends PendingSelection | TextSelec
     bar: {
       ...barActions,
       busy,
-      canAddToChat:
-        activeThreadId !== null && !(barCrop && waiting.all.has(barCrop.id)) && !asksHere,
       notePages: actions.notePages,
     },
     /** The same for a note that the tutor left in the margin. */
     noteCard: {
       busy,
-      onAsk: () =>
+      onToChat: () =>
         void act(async () => {
           if (!openCrop) return;
-          await actions.ask(openCrop, needsPicture(openCrop) ?? false, activeThreadId ?? undefined);
+          await actions.ask(openCrop, needsPicture(openCrop) ?? false, 'open');
           setOpen(null);
         }),
       onRemove: () =>

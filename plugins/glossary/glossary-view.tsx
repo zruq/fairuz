@@ -7,9 +7,11 @@ import {
   PageLink,
   Select,
   TextLink,
+  type Tutor,
   useFiles,
   useWords,
 } from 'fairuz';
+import { ToChat } from 'fairuz/next';
 import {
   memo,
   type ReactNode,
@@ -167,7 +169,6 @@ export function GlossaryView({
     });
   }, []);
   const edit = useCallback((term: Term) => setEditing({ term, among: latest.current }), []);
-  const ask = useCallback((term: Term) => void tutor.sendToChat(asWords(term)), [tutor]);
 
   function change(next: Term[]) {
     const changed = relinkTerms([...terms, ...(editing?.among ?? [])], next);
@@ -271,7 +272,7 @@ export function GlossaryView({
                   isHidden={look.isHidden && !look.shown.has(term.id)}
                   isHere={term.source?.page === at && term.source?.fileId === fileId}
                   onShow={look.isHidden ? toggle : undefined}
-                  onAsk={ask}
+                  tutor={tutor}
                   onEdit={readOnly ? undefined : edit}
                 />
                 {term === lastBefore && file?.pageName ? (
@@ -343,7 +344,7 @@ const Entry = memo(function Entry({
   isLit,
   isHidden,
   onShow,
-  onAsk,
+  tutor,
   onEdit,
 }: {
   term: Term;
@@ -355,7 +356,7 @@ const Entry = memo(function Entry({
   isHidden: boolean;
   /** Shows or hides its meaning again, while meanings are hidden. */
   onShow?: (termId: string) => void;
-  onAsk: (term: Term) => void;
+  tutor: Tutor;
   onEdit?: (term: Term) => void;
 }) {
   const { say } = useWords();
@@ -409,14 +410,7 @@ const Entry = memo(function Entry({
             className="glossary-act"
           />
         ) : null}
-        <Button
-          variant="ghost"
-          icon="chat"
-          aria-label={say(words.askAbout)}
-          title={say(words.askAbout)}
-          onClick={() => onAsk(term)}
-          className="glossary-act"
-        />
+        <ToChat tutor={tutor} what={() => asWords(term)} className="glossary-act" />
         <Page source={term.source} isHere={isHere} />
       </div>
     </article>

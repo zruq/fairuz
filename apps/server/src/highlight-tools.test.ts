@@ -240,7 +240,7 @@ describe('what the tutor only looked at', () => {
     const [seen, noted, marked] = [await look(1), await look(2), await look(3)];
     expect((await read()).total).toBe(0);
     expect(searchProject(db, project.id, 'line of page').items).toEqual([]);
-    expect(db.resourceContents(id)).toEqual({ highlights: 0, notes: 0, drawnPages: 0 });
+    expect(db.resourceContents(id)).toEqual({ highlights: 0, comments: 0, drawnPages: 0 });
     expect(db.projectContents(project.id)?.highlights).toBe(0);
     // It still belongs to the chat it was made in.
     expect(db.listCrops({ projectId: project.id, threadId }).map((c) => c.id)).toContain(seen);
@@ -285,7 +285,7 @@ describe('what the tutor only looked at', () => {
 
     // Everywhere else, only the highlight counts.
     expect(db.listCrops({ projectId: project.id }).map((c) => c.id)).toEqual([highlight]);
-    expect(db.resourceContents(id)).toEqual({ highlights: 1, notes: 0, drawnPages: 0 });
+    expect(db.resourceContents(id)).toEqual({ highlights: 1, comments: 0, drawnPages: 0 });
     expect(db.projectContents(project.id)?.highlights).toBe(1);
     expect(searchProject(db, project.id, 'asked').items).not.toContainEqual(
       expect.objectContaining({ kind: 'highlight' }),
@@ -294,7 +294,7 @@ describe('what the tutor only looked at', () => {
     // A note makes it one.
     db.ensureNotePageForCrop({ cropId: asked, markdown: 'Why?' });
     expect((await read({ withNote: true })).listed).toMatchObject([{ cropId: asked }]);
-    expect(db.resourceContents(id)).toEqual({ highlights: 2, notes: 1, drawnPages: 0 });
+    expect(db.resourceContents(id)).toEqual({ highlights: 2, comments: 1, drawnPages: 0 });
   });
 
   it('leads to the chat where it was asked, not to where the tutor had looked', async () => {

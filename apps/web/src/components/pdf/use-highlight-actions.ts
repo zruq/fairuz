@@ -11,7 +11,7 @@ import {
   useResourcesData,
 } from '../../state/use-workbench-data.ts';
 import { useTabActions } from '../../state/use-workbench-tabs.ts';
-import { workbenchStore } from '../../state/workbench-store.ts';
+import { type WhichChat, workbenchStore } from '../../state/workbench-store.ts';
 import {
   appendNodesToStoredNote,
   buildHighlightNoteNodes,
@@ -28,10 +28,10 @@ export interface HighlightActions {
   openNotePage: (notePageId: string) => void;
   openChat: (threadId: string) => void;
   /**
-   * Starts a chat about it, or adds it to one, to go out with the next message. `attachPng`: its
-   * text alone would lose something. Resolves with the chat.
+   * Puts it in the message box of a chat, to go out with the next message. `attachPng`: its text
+   * alone would lose something. Resolves with the chat, which is there from then on.
    */
-  ask: (crop: Crop, attachPng: boolean, threadId?: string) => Promise<string>;
+  ask: (crop: Crop, attachPng: boolean, which: WhichChat) => Promise<string>;
   /** Resolves with what is left of it when a chat is about it. */
   remove: (crop: Crop, keepNote?: boolean) => Promise<Crop | null>;
   /**
@@ -48,10 +48,13 @@ export function useHighlightActions({
   projectId,
   resource,
   noteOf,
+  activeThreadId,
   onOpenThread,
 }: {
   projectId: string | undefined;
   resource: Resource | null;
+  /** The chat that is open. None while that is a new one. */
+  activeThreadId: string | undefined;
   noteOf: (crop: Crop) => NotePage | null;
   onOpenThread: (threadId: string) => void;
 }): HighlightActions {
@@ -111,11 +114,12 @@ export function useHighlightActions({
       openNotePage(created.id);
       return { target: created, seen: true };
     },
-    async ask(crop, attachPng, threadId) {
+    async ask(crop, attachPng, which) {
       const result = await discussCrop.mutateAsync({
         crop,
         resourceTitle: resource?.title ?? '',
-        threadId,
+        activeThreadId,
+        which,
         attachPng,
       });
       onOpenThread(result.threadId);

@@ -62,7 +62,7 @@ import {
 import type { MentionOption, RichFieldProps, RichFieldToolbarPlacement } from './rich-field.tsx';
 import {
   cursorAfter,
-  insertAttachments,
+  insertItems,
   isMessageItem,
   ItemsInSelection,
   removeAttachments,
@@ -571,9 +571,9 @@ export default function RichFieldEditor({
   useImperativeHandle(
     attachmentsRef,
     () => ({
-      insert: (attachments) => insertAttachments(editor, attachments, usedRef.current),
+      insert: (items) => insertItems(editor, items, usedRef.current),
       remove: (gone) => removeAttachments(editor, gone),
-      focus: () => editor.commands.focus(),
+      focus: () => editor.commands.focus(usedRef.current ? null : 'end'),
     }),
     [editor],
   );

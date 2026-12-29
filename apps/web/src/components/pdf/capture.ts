@@ -22,7 +22,7 @@ export type PendingSelection = Selected<PageSpot>;
 export type TextSelection = Selected<TextSpot>;
 
 export type CaptureSubmission = Selected & {
-  /** `highlight` only saves it; the others also send it to a chat. */
+  /** `highlight` only saves it; the others also put it in the message box of a chat. */
   mode: 'new_thread' | 'add_to_current' | 'highlight';
 };
 

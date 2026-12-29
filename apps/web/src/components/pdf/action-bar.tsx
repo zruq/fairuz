@@ -3,16 +3,18 @@ import type { CaptureKind, NormalizedBBox, NotePage } from '@fairuz/contracts';
 import { type RefObject, useEffect, useState } from 'react';
 import { NoteTargetItems } from '../notes/note-target-items.tsx';
 import { type StudyAid, usePassageAids } from '../../state/use-study-aids.ts';
+import { useToChatName } from '../chat/to-chat.tsx';
 import { studyAidIcon } from '../primitive-icons.ts';
 import { Button } from '../ui/button.tsx';
 import {
+  AddToChatIcon,
   ChatIcon,
   CheckIcon,
+  CommentIcon,
   CopyIcon,
   CropIcon,
   HighlightIcon,
   MoreIcon,
-  NoteIcon,
   NuqtaIcon,
 } from '../ui/icons.tsx';
 import { TIGHT } from '../ui/fit-bar.ts';
@@ -48,19 +50,18 @@ interface ActionBarProps {
   viewport: RefObject<HTMLElement | null>;
   /** One action at a time. The buttons keep the focus meanwhile, which `disabled` would drop. */
   busy: boolean;
-  /** A chat is open, and this is not in its message box yet. */
-  canAddToChat: boolean;
   notePages: HighlightActions['notePages'];
   /** What plugins get of it, once a button of theirs is pressed. */
   passageOf: () => Passage;
   onToggleSaved: () => void;
   onKeepMark: () => void;
   onNote: () => void;
-  onAsk: () => void;
-  onAddToChat: () => void;
+  /** Puts it in the message box of the chat that is open. */
+  onToChat: () => void;
+  /** Opens the chat that is about it. */
+  onOpenChat: () => void;
   /** Starts a study aid about it. */
   onAid: (aid: StudyAid) => void;
-  onTutorNote: () => void;
   /** `null` for a new page. */
   onCopyToNote: (page: NotePage | null) => void;
 }
@@ -70,19 +71,18 @@ export function ActionBar({
   target,
   viewport,
   busy,
-  canAddToChat,
   notePages,
   passageOf,
   onToggleSaved,
   onKeepMark,
   onNote,
-  onAsk,
-  onAddToChat,
+  onToChat,
+  onOpenChat,
   onAid,
-  onTutorNote,
   onCopyToNote,
 }: ActionBarProps) {
   const { t } = useLingui();
+  const toChat = useToChatName();
   const [copied, setCopied] = useState(false);
   const { bbox, lastLine, saved, text } = target;
   const isArea = target.captureKind === 'crop';
@@ -160,28 +160,28 @@ export function ActionBar({
       </Button>
       <Button
         variant="ghost"
-        icon={<NoteIcon size={14} />}
+        icon={<CommentIcon size={16} />}
         aria-disabled={busy || undefined}
         onClick={onNote}
       >
-        {saved?.hasNote ? <Trans>Open note</Trans> : <Trans>Add note</Trans>}
+        {saved?.hasNote ? <Trans>Open comment</Trans> : <Trans>Add comment</Trans>}
       </Button>
       <Button
         variant="ghost"
-        icon={<ChatIcon size={14} />}
+        icon={<AddToChatIcon size={16} />}
         aria-disabled={busy || undefined}
-        onClick={onAsk}
+        onClick={onToChat}
       >
-        {inChat ? <Trans>Open chat</Trans> : <Trans context="ask the tutor">Ask</Trans>}
+        {toChat}
       </Button>
-      {canAddToChat ? (
+      {inChat ? (
         <Button
           variant="ghost"
+          icon={<ChatIcon size={16} />}
           aria-disabled={busy || undefined}
-          title={t`Adds this to the chat that’s open`}
-          onClick={onAddToChat}
+          onClick={onOpenChat}
         >
-          <Trans>Add to chat</Trans>
+          <Trans>Open chat</Trans>
         </Button>
       ) : null}
       <span className="mx-0.5 h-4 w-px bg-tint-over" aria-hidden />
@@ -214,10 +214,6 @@ export function ActionBar({
           render={<Button variant="ghost" icon={<MoreIcon size={14} />} />}
         />
         <MenuPopup align="end" className="max-h-80 max-w-64 overflow-y-auto">
-          <MenuItem onClick={onTutorNote}>
-            <NuqtaIcon size={14} className="text-nuqta!" />
-            <Trans>Ask for a note</Trans>
-          </MenuItem>
           {aids.map((aid) => {
             const Icon = studyAidIcon(aid);
             return (
@@ -232,7 +228,7 @@ export function ActionBar({
               </MenuItem>
             );
           })}
-          <MenuSeparator />
+          {aids.length > 0 ? <MenuSeparator /> : null}
           <NoteTargetItems targets={notePages} onCopy={onCopyToNote} />
         </MenuPopup>
       </MenuRoot>

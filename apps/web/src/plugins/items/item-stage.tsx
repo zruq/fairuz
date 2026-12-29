@@ -29,7 +29,9 @@ import { usePageNames } from '../../lib/page-names.ts';
 import { pluginPage } from '../../lib/workbench-search.ts';
 import { updatePluginItem, usePluginItemsData } from '../../state/plugin-items.ts';
 import { useNotePagesData, useResourcesData } from '../../state/use-workbench-data.ts';
+import { toChat } from '../../state/to-chat.ts';
 import { useTabActions } from '../../state/use-workbench-tabs.ts';
+import { ToChatButton } from '../../components/chat/to-chat.tsx';
 import { useWorkbenchStore } from '../../state/workbench-store.ts';
 import { tabKey } from '../../state/workbench-tabs.ts';
 import { itemSaveKey, useIsUnsaved } from '../../state/autosave.ts';
@@ -189,7 +191,7 @@ function ItemTab({
   );
   const itsTools = <div ref={setHeader} className="contents" />;
 
-  const menu = item.inNote ? null : (
+  const itsMenu = (
     <MenuRoot>
       <MenuTrigger
         aria-label={optionsLabel}
@@ -215,6 +217,18 @@ function ItemTab({
         </MenuItem>
       </MenuPopup>
     </MenuRoot>
+  );
+  const menu = item.inNote ? null : (
+    <>
+      {kind.next?.hasOwnToChat ? null : (
+        <ToChatButton
+          onClick={() =>
+            toChat({ kind: 'item', ref: { kind: 'plugin_item', id: item.id }, label: title })
+          }
+        />
+      )}
+      {itsMenu}
+    </>
   );
 
   const editor = (
@@ -401,7 +415,7 @@ function CopyWords({
         }
       >
         <CopyIcon size={14} />
-        {copied ? <Trans>Copied</Trans> : <Trans>Copy as Markdown</Trans>}
+        {copied ? <Trans>Copied</Trans> : <Trans>Copy</Trans>}
       </MenuItem>
     </>
   );

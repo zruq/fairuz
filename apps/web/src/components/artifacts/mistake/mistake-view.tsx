@@ -9,8 +9,9 @@ import {
 } from '@fairuz/contracts';
 import { useState } from 'react';
 import { useFormatters } from '../../../i18n/format.ts';
-import { Button } from '../../ui/button.tsx';
-import { ChatIcon, NoteIcon } from '../../ui/icons.tsx';
+import { toChat } from '../../../state/to-chat.ts';
+import { ToChatButton } from '../../chat/to-chat.tsx';
+import { NoteIcon } from '../../ui/icons.tsx';
 import { MenuItem } from '../../ui/menu.tsx';
 import { ItemCover } from '../item/item-cover.tsx';
 import { MistakeMenu } from './mistake-menu.tsx';
@@ -18,7 +19,7 @@ import { MistakePoints } from './mistake-points.tsx';
 import { MistakeToDoList } from './mistake-to-do.tsx';
 import { OwnWords, type WritingState } from './own-words.tsx';
 import { ToKnowByHeart } from './to-know-by-heart.tsx';
-import { useMistakeChat, useMistakeOf } from './use-mistake.ts';
+import { useMistakeOf } from './use-mistake.ts';
 import './mistake.css';
 
 /**
@@ -40,7 +41,6 @@ export function MistakeView({
 }) {
   const format = useFormatters();
   const mistake = useMistakeOf(artifact);
-  const chat = useMistakeChat(artifact, payload.chatId);
   const [writing, setWriting] = useState<WritingState>({ isWriting: false, hasUnread: false });
   /** What they uncovered, until they hand something in. */
   const [shown, setShown] = useState<readonly string[]>([]);
@@ -73,11 +73,19 @@ export function MistakeView({
               ) : null}
             </>
           }
-          menu={<Options artifact={artifact} payload={payload} onCopyToNote={onCopyToNote} />}
-          tools={
-            <Button variant="primary" icon={<ChatIcon size={13} />} onClick={chat.talk}>
-              <Trans>Talk about it</Trans>
-            </Button>
+          menu={
+            <>
+              <ToChatButton
+                onClick={() =>
+                  toChat({
+                    kind: 'item',
+                    ref: { kind: 'artifact', id: artifact.id },
+                    label: artifact.title,
+                  })
+                }
+              />
+              <Options artifact={artifact} payload={payload} onCopyToNote={onCopyToNote} />
+            </>
           }
         />
         <div className="item-sheet item-rows">

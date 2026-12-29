@@ -10,6 +10,7 @@ import {
   attachmentKey,
   attachmentKeysIn,
   attachmentsToPlace,
+  isNamedIn,
   removedAfterEdit,
   type WaitingAttachment,
   withSuggestion,
@@ -139,6 +140,20 @@ export function useComposerAttachments({
       (ref.kind !== 'capture' || capturesReady);
     field.remove(gone);
   }, [field, threadId, text, waiting, known, capturesReady, removed, inQueue]);
+
+  // What is only in the text goes in once, and after what is attached.
+  const hasItems = useWorkbenchStore((s) => s.composerItems[chatKey] !== undefined);
+  const isFocusAsked = useWorkbenchStore((s) => s.composerFocus === chatKey);
+  useEffect(() => {
+    if (!field || textRef.current !== text) return;
+    const { takeComposerItems, focusComposer } = workbenchStore.getState();
+    if (hasItems) {
+      field.insert(takeComposerItems(chatKey).filter(({ ref }) => !isNamedIn(text, ref)));
+    }
+    if (!isFocusAsked) return;
+    focusComposer(null);
+    field.focus();
+  }, [field, chatKey, text, hasItems, isFocusAsked]);
 
   const change = useCallback(
     (next: string) => {

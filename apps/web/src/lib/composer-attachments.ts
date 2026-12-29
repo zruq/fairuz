@@ -2,14 +2,25 @@ import {
   type AttachmentRef,
   attachmentLink,
   extractAttachmentRefs,
+  extractMentionRefs,
+  isAttachmentKind,
+  type MentionRef,
   replaceAttachments,
   standsFor,
   withoutAttachments,
+  withoutItems,
 } from '@fairuz/contracts';
+import { tabKey } from '../state/workbench-tabs.ts';
 
 /** Something waiting to go out with a chat's next message, and what it is called there. */
 export interface WaitingAttachment {
   ref: AttachmentRef;
+  label: string;
+}
+
+/** Something named in the text of a message, attached to it or not. */
+export interface TextItem {
+  ref: AttachmentRef | MentionRef;
   label: string;
 }
 
@@ -64,6 +75,38 @@ export function removedAfterEdit(
   return [...removed.filter((key) => !now.has(key)), ...taken];
 }
 
+/** Whether something is attached to a text or named in it. */
+export const hasItems = (text: string): boolean =>
+  extractAttachmentRefs(text).length > 0 || extractMentionRefs(text, 1).length > 0;
+
+/** Whether a text has this item already. */
+export const isNamedIn = (text: string, ref: TextItem['ref']): boolean =>
+  isAttachmentKind(ref.kind)
+    ? attachmentKeysIn(text).has(attachmentKey({ ...ref, kind: ref.kind }))
+    : extractMentionRefs(text, Infinity).some(({ kind, id }) => kind === ref.kind && id === ref.id);
+
+/**
+ * The one thing of the project that a text without any words is about, by the key of its tab: a
+ * mention, or the result of a whole quiz. Null for a part of something, such as a passage.
+ */
+export function itemAlone(text: string): string | null {
+  if (withoutItems(text)) return null;
+  const mentions = extractMentionRefs(text, 2);
+  const attached = extractAttachmentRefs(text);
+  if (mentions.length + attached.length !== 1) return null;
+  const [mention] = mentions;
+  if (mention) return tabKey(mention);
+  const [{ kind, id, itemId } = { kind: null, id: '', itemId: '' }] = attached;
+  return kind === 'quiz' && !itemId ? tabKey({ kind: 'artifact', id }) : null;
+}
+
+/** Whether a text without any words is about one passage of a file, or one area. */
+export function isOnePassage(text: string): boolean {
+  if (withoutItems(text) || extractMentionRefs(text, 1).length > 0) return false;
+  const attached = extractAttachmentRefs(text);
+  return attached.length === 1 && attached[0]!.kind === 'capture';
+}
+
 const wordsOf = (text: string) => withoutAttachments(text).replace(/\s+/g, ' ');
 
 /** The quotes in a text, which are nowhere else. */
@@ -79,7 +122,7 @@ function quotesIn(text: string): string[] {
 /**
  * The text of the box once a message is suggested. It fills a box without words, or with the
  * `last` suggestion as it was, and what is attached stays in front of it. What the learner wrote
- * is never replaced: a suggestion goes under it, and a quiz they ask about goes in at the cursor.
+ * is never replaced: a suggestion goes under it.
  */
 export function withSuggestion(
   draft: string,
@@ -87,18 +130,12 @@ export function withSuggestion(
   waiting: readonly WaitingAttachment[],
   last: string,
 ): string {
-  const drafted = extractAttachmentRefs(draft);
   const words = wordsOf(text);
   if (words && words !== wordsOf(last)) {
-    return !draft || drafted.length > 0 ? text : `${text.trimEnd()}\n\n${draft}`;
+    return draft ? `${text.trimEnd()}\n\n${draft}` : text;
   }
   const placed = attachmentKeysIn(text);
-  const kept = waiting.filter(
-    ({ ref }) =>
-      placed.has(attachmentKey(ref)) &&
-      // A message is about one quiz at most.
-      !drafted.some((d) => (d.kind === 'quiz' ? ref.kind === 'quiz' : d.id === ref.id)),
-  );
+  const kept = waiting.filter(({ ref }) => placed.has(attachmentKey(ref)));
   return [...quotesIn(text), ...kept.map(({ ref, label }) => attachmentLink(ref, label)), draft]
     .filter(Boolean)
     .join(' ');

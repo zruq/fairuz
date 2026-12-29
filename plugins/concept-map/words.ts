@@ -65,14 +65,7 @@ export const said = text('“{said}”', '« {said} »', '«{said}»');
 /** Before a chat that was about the idea. */
 export const chatAbout = text('Chat about it', 'Discussion à ce sujet', 'محادثة عنه');
 
-export const ask = text('Ask', 'Demander', 'اسأل');
-/** Put in the message box, for the learner to send. */
-export const askAbout = text(
-  'Can you help me understand “{idea}”?',
-  'Peux-tu m’aider à comprendre « {idea} » ?',
-  'هل يمكنك مساعدتي على فهم «{idea}»؟',
-);
-/** The same for a link that came without a question of its own. */
+/** For a link that came without a question of its own. Sent as the learner’s message. */
 export const askHow = text(
   'How are “{from}” and “{to}” connected?',
   'Quel est le lien entre « {from} » et « {to} » ?',

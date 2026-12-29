@@ -21,6 +21,12 @@ interface MenuPopupProps extends ComponentPropsWithoutRef<typeof BaseMenu.Popup>
 /** Where the words of a row without an icon begin, from the edge of the panel. */
 const ROW_WORDS_AT = 18;
 
+/**
+ * Whether the keyboard goes back to the button of a menu: not from a message box, where the row that
+ * was picked has just put something to write about.
+ */
+export const givesFocusBack = (): boolean => !document.activeElement?.closest('[data-message-box]');
+
 /** Positioned, portalled menu panel. */
 export function MenuPopup({
   className,
@@ -44,6 +50,7 @@ export function MenuPopup({
             `fairuz-sheet fairuz-menu max-w-80 ${isUnderWords ? 'min-w-(--anchor-width)' : 'min-w-54'} origin-(--transform-origin) transition-[scale,opacity] duration-100 data-ending-style:scale-95 data-ending-style:opacity-0 data-starting-style:scale-95 data-starting-style:opacity-0 motion-reduce:transition-none`,
             className,
           )}
+          finalFocus={givesFocusBack}
           {...props}
         />
       </BaseMenu.Positioner>

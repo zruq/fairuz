@@ -154,10 +154,10 @@ it.each([
   const t = await show([], <Reader saved={saved} />, {}, { listSkills });
   await t.press('Select');
   await t.press('More actions');
-  // Only what says that it suits a passage, after what is ours.
-  expect(names().slice(0, 2)).toEqual(['Ask for a note', 'cards']);
-  await settle(() => menu()[1]!.click());
-  if (saved) expect(ask.mock.calls).toEqual([[saved, false]]);
+  // Only what says that it suits a passage.
+  expect(names()[0]).toBe('cards');
+  await settle(() => menu()[0]!.click());
+  if (saved) expect(ask.mock.calls).toEqual([[saved, false, 'new']]);
   else expect(onCapture.mock.calls).toMatchObject([[{ pageNum: 3, mode: 'new_thread' }]]);
   expect(workbenchStore.getState().newChatRequest).toEqual(REQUEST);
 });
@@ -190,7 +190,7 @@ it('has the name of its plugin beside it where two are called the same', async (
   await t.press('Select');
   await t.press('More actions');
   putBack();
-  expect(names().slice(0, 3)).toEqual(['Ask for a note', 'cardsDecks', 'cardsNotable']);
+  expect(names().slice(0, 2)).toEqual(['cardsDecks', 'cardsNotable']);
 });
 
 it('goes out at once with the passage, once that is in the message box', async () => {

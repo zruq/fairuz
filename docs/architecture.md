@@ -98,7 +98,7 @@ PDFs are drawn by PDFium, compiled to WebAssembly, both in the window (`lib/pdfi
 
 Somebody selects a passage, writes a question and presses Enter.
 
-1. **In the window,** the passage was saved as a crop when they chose **Ask**. The message goes out as `threads.sendMessage`, with what else belongs to it: the ids of passages and drawings, what is open in front of them, a study aid they picked, and which AI answers.
+1. **In the window,** the passage was saved as a crop when they chose **Add to chat**. The message goes out as `threads.sendMessage`, with what else belongs to it: the ids of passages and drawings, what is open in front of them, a study aid they picked, and which AI answers.
 2. **The server** hands it to `ProviderManager` (`providers/manager.ts`), whose `runTurn` does the rest.
 3. **It writes the prompt.** The system prompt says who the tutor is and how it works, which study aids there are, and what the learner said about themselves and the project. In front of the message come short lines in square brackets about right now: the date, the page they are on, how much may still be read, what changed since the last message.
 4. **It registers a session for the tools.** The MCP server (`mcp/mcp-server.ts`) gives out a token for this one reply. The list of tools does not change until the reply is over.
@@ -214,6 +214,7 @@ After `pnpm package`, `pnpm package:smoke` starts the packaged server and tries 
 | Drawing on a page | `apps/web/src/components/ink`, `ink-store.ts` |
 | What the tutor draws | `tutor-drawings/`, `tools/draw-tools.ts`, `apps/web/src/components/drawn` |
 | The chat | `apps/web/src/components/tutor-pane.tsx`, `apps/web/src/components/chat` |
+| **Add to chat**, on everything that has it | `apps/web/src/components/chat/to-chat.tsx`, `apps/web/src/state/to-chat.ts` |
 | Quizzes and grading | `workflows/quiz-service.ts`, `workflows/question-pictures.ts`, `workflows/grading-calculations.ts`, `apps/web/src/components/artifacts/quiz` |
 | Mistakes and what somebody still mixes up | `mistakes/`, `learning/`, `apps/web/src/components/artifacts/mistake` |
 | Reading a chapter together | `skills/reading/read-together.md`, `guided/`, `apps/web/src/components/guided` |

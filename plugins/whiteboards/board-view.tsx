@@ -1,5 +1,6 @@
 import type { ExcalidrawImperativeAPI } from '@excalidraw/excalidraw/types';
-import { Button, type ItemViewProps, type Tutor, useWords } from 'fairuz';
+import { type ItemViewProps, type Tutor, useWords } from 'fairuz';
+import { ToChat } from 'fairuz/next';
 import { type RefObject, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Canvas } from './canvas';
@@ -73,7 +74,7 @@ export function BoardView({
       />
       {header
         ? createPortal(
-            <SendToChat api={api} tutor={tutor} hasSelection={selectedCount > 0} />,
+            <BoardToChat api={api} tutor={tutor} hasSelection={selectedCount > 0} />,
             header,
           )
         : null}
@@ -136,7 +137,8 @@ function useKeepPlace(
   }, [container, api, isInNote, expanded]);
 }
 
-function SendToChat({
+/** Puts a picture of the board in a chat, or of what is selected on it. */
+function BoardToChat({
   api,
   tutor,
   hasSelection,
@@ -146,37 +148,26 @@ function SendToChat({
   hasSelection: boolean;
 }) {
   const { say } = useWords();
-  const [isSending, setIsSending] = useState(false);
 
-  async function send() {
-    if (!api || isSending) return;
-    setIsSending(true);
+  async function picture(): Promise<Blob | null> {
+    if (!api) return null;
     const tell = (message: string) => api.setToast({ message, closable: true, duration: 2500 });
     try {
-      const picture = await selectionPicture(api);
-      if (!picture) {
-        tell(say(words.drawFirst));
-        return;
-      }
-      await tutor.sendToChat(picture);
-      tell(say(words.attached));
+      const drawn = await selectionPicture(api);
+      if (!drawn) tell(say(words.drawFirst));
+      return drawn;
     } catch (err) {
-      tell(err instanceof Error ? err.message : say(words.couldNotSend));
-    } finally {
-      setIsSending(false);
+      tell(err instanceof Error ? err.message : say(words.couldNotAdd));
+      return null;
     }
   }
 
   return (
-    <Button
-      variant="primary"
-      icon="send"
-      busy={isSending}
-      disabled={isSending || !api}
-      onClick={() => void send()}
-      title={say(words.attachImage)}
-    >
-      {say(isSending ? words.sending : hasSelection ? words.sendSelection : words.sendWhiteboard)}
-    </Button>
+    <ToChat
+      tutor={tutor}
+      what={picture}
+      disabled={!api}
+      title={hasSelection ? say(words.addSelected) : undefined}
+    />
   );
 }

@@ -516,8 +516,12 @@ declare module 'fairuz' {
      * one in which the tutor made it. Without those it is the one they were last in.
      */
     finished: () => void;
-    /** Puts words or a picture in the message box, for them to send. */
-    sendToChat: (what: string | Blob) => Promise<void>;
+    /**
+     * Puts words, a picture or an item in the message box of the chat that is open, for them to write
+     * about and send. The button for it is `ToChat` of `fairuz/next`, which is the same everywhere in
+     * Fairuz.
+     */
+    sendToChat: (what: ForChat) => Promise<void>;
     /**
      * Sends a message at once, in the learner's own words, such as “Explain this card” or “What does
      * this mean?”. The tutor takes it for theirs, so the card itself does not go in there: say what
@@ -542,6 +546,13 @@ declare module 'fairuz' {
     /** What may still change with an update, as `fairuz/next`. */
     next: NextOfTutor;
   }
+
+  /**
+   * What can go in a message box. Words are for a part of something: what it is called on the first line,
+   * by which it goes there, and all of it below. An item goes in by its name, and the tutor reads what
+   * `toMarkdown` gives of it.
+   */
+  export type ForChat = string | Blob | Pick<Item, 'id' | 'title'>;
 
   export interface TutorQuestion {
     /** What to answer and in what form, in the plugin's own words. Up to 4,000 characters. */
@@ -842,7 +853,7 @@ declare module 'fairuz' {
  */
 declare module 'fairuz/next' {
   import type { ComponentType } from 'react';
-  import type { ButtonProps, Item, ItemData, Passage, PlaceOnPage, Tutor } from 'fairuz';
+  import type { ButtonProps, ForChat, Item, ItemData, Passage, PlaceOnPage, Tutor } from 'fairuz';
 
   // ─── Notes in the margin ──────────────────────────────────────────────────────────────────────
 
@@ -917,6 +928,11 @@ declare module 'fairuz/next' {
      * that Fairuz shows of a question before it is answered, it gives no answer away.
      */
     Look?: ComponentType<LookProps<Data>>;
+    /**
+     * Its view has `ToChat` in the `header`, as what goes to a chat is not simply the item: a picture of
+     * what is selected, say. Fairuz leaves out its own beside the name then.
+     */
+    hasOwnToChat?: boolean;
   }
   export interface LookProps<Data extends object = ItemData> {
     item: Item;
@@ -1035,8 +1051,9 @@ declare module 'fairuz/next' {
   export function placeOf(passage: Passage): ExactPlace | string;
 
   /**
-   * It is drawn in a card 22rem wide inside, which scrolls when it is long. Fairuz has **Ask** and
-   * **Remove** below it, under a line, and what the learner said there, so it needs no button for those or to close.
+   * It is drawn in a card 22rem wide inside, which scrolls when it is long. Fairuz has **Add to
+   * chat** and **Remove** below it, under a line, and what the learner said there, so it needs no button
+   * for those or to close.
    */
   export interface NoteViewProps<Data extends object = ItemData> {
     item: Item;
@@ -1065,6 +1082,26 @@ declare module 'fairuz/next' {
   export function openNote(itemId: string, noteId: string): void;
 
   // ─── What takes a click of theirs ─────────────────────────────────────────────────────────────
+
+  export interface ToChatProps extends Pick<ButtonProps, 'disabled' | 'className'> {
+    /** The one that the view got. */
+    tutor: Pick<Tutor, 'sendToChat'>;
+    /**
+     * What goes in the message box. A function for what is only made then, such as a picture. When it
+     * gives null, nothing happens: say why.
+     */
+    what: ForChat | (() => ForChat | null | Promise<ForChat | null>);
+    /** In place of “Add to chat”, for when only a part goes there: “Add selection to chat”. */
+    title?: string;
+    /** With “Add to chat” beside the icon, for a bar whose other buttons have words too. */
+    hasWords?: boolean;
+  }
+  /**
+   * **Add to chat**: an icon, whose words show when it is pointed at, or beside it with `hasWords`. It
+   * is on everything in Fairuz that can go to a chat, and never sends anything: so use it instead of a
+   * button of your own. An item has it beside its name already, for all of it: this is for a part.
+   */
+  export const ToChat: ComponentType<ToChatProps>;
 
   export interface StartChatProps extends Omit<ButtonProps, 'onClick' | 'type' | 'busy' | 'ref'> {
     projectId: string;

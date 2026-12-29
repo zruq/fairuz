@@ -1,5 +1,5 @@
 import type { AttachmentRef } from '@fairuz/contracts';
-import { isAttachmentKind } from '@fairuz/contracts';
+import { isAttachmentKind, isMentionKind } from '@fairuz/contracts';
 import type { Node as ProseMirrorNode } from '@tiptap/pm/model';
 import {
   NodeSelection,
@@ -57,15 +57,15 @@ export function typeAfter(tr: Transaction, pos: number, text: string): Transacti
 }
 
 /**
- * Puts attachments in the text like words, with the spaces a word needs. They go after what is
- * selected, never over it, and outside code, which holds text alone.
+ * Puts attachments and items of the project in the text like words, with the spaces a word needs.
+ * They go after what is selected, never over it, and outside code, which holds text alone.
  */
-export function insertAttachments(
+export function insertItems(
   editor: Editor,
-  attachments: Parameters<FieldAttachments['insert']>[0],
+  items: Parameters<FieldAttachments['insert']>[0],
   atCursor: boolean,
 ): void {
-  if (attachments.length === 0 || editor.isDestroyed) return;
+  if (items.length === 0 || editor.isDestroyed) return;
   const { schema, tr } = editor.state;
   const type = schema.nodes.attachment;
   if (!type) return;
@@ -83,9 +83,10 @@ export function insertAttachments(
   const next = $pos.nodeAfter;
   const nodes: ProseMirrorNode[] = [];
   if (before && !(before.isText && SPACE_END.test(before.text ?? ''))) nodes.push(schema.text(' '));
-  attachments.forEach(({ ref, label }, i) => {
+  items.forEach(({ ref, label }, i) => {
     if (i > 0) nodes.push(schema.text(' '));
-    nodes.push(type.create({ ...ref, label }));
+    const kind = isMentionKind(ref.kind) ? schema.nodes.resourceMention! : type;
+    nodes.push(kind.create({ ...ref, label }));
   });
   // What is typed next is a new word; a mark already there stays against the attachment.
   if (!next || !next.isText || WORD_START.test(next.text ?? '')) nodes.push(schema.text(' '));
@@ -97,12 +98,13 @@ export function insertAttachments(
 
 /**
  * Takes out attachments that can no longer be sent. Undo does not bring them back. A message is
- * about one quiz at most: another one stays as words, since the sentence was written around it.
+ * about one quiz at most: another one stays as words where a sentence was written around it.
  */
 export function removeAttachments(editor: Editor, gone: (ref: AttachmentRef) => boolean): void {
   if (editor.isDestroyed) return;
-  const { tr } = editor.state;
-  editor.state.doc.descendants((node, pos) => {
+  const { tr, doc } = editor.state;
+  const hasWords = doc.textBetween(0, doc.content.size, ' ', () => '').trim() !== '';
+  doc.descendants((node, pos) => {
     if (node.type.name !== 'attachment') return;
     const { kind, id, itemId, text, label } = node.attrs;
     const ref = isAttachmentKind(kind)
@@ -115,7 +117,7 @@ export function removeAttachments(editor: Editor, gone: (ref: AttachmentRef) => 
       : null;
     if (ref && !gone(ref)) return;
     const [from, to] = [tr.mapping.map(pos), tr.mapping.map(pos + node.nodeSize)];
-    if (ref?.kind === 'quiz' && label)
+    if (ref?.kind === 'quiz' && label && hasWords)
       tr.replaceWith(from, to, editor.state.schema.text(String(label)));
     else tr.delete(from, to);
   });

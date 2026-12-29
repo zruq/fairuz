@@ -5,25 +5,17 @@ import type {
   AssessmentRunSummary,
   Attempt,
 } from '@fairuz/contracts';
-import {
-  attachmentLink,
-  choiceLetter,
-  isChoiceItem,
-  picksIn,
-  quizAttachment,
-  rightChoices,
-  takesSeveral,
-} from '@fairuz/contracts';
+import { choiceLetter, isChoiceItem, picksIn, rightChoices, takesSeveral } from '@fairuz/contracts';
 import { type ReactNode, useLayoutEffect, useRef, useState } from 'react';
 import { useLingui, Trans } from '@lingui/react/macro';
-import { useFormatters } from '../../../i18n/format.ts';
 import { serverMessageText } from '../../../lib/server-messages.ts';
 import { QuizText } from './quiz-text.tsx';
 import { focusOnce, useFocusResult } from './use-focus-result.ts';
 import { useCitationText } from '../../use-citation-text.ts';
 import type { QuizNext } from './use-quiz-return.ts';
+import { ToChatButton } from '../../chat/to-chat.tsx';
 import { Button } from '../../ui/button.tsx';
-import { BookIcon, ChatIcon } from '../../ui/icons.tsx';
+import { BookIcon } from '../../ui/icons.tsx';
 import { InkScore } from './ink.tsx';
 import {
   areChoicesPictures,
@@ -34,7 +26,6 @@ import {
   resultHeadline,
   retryItemIds,
   tallyRun,
-  quizRefLabel,
 } from './quiz-logic.ts';
 import { ItemCover } from '../item/item-cover.tsx';
 import { ItemMap, type MapEntry, type MapTone } from '../item/item-map.tsx';
@@ -69,7 +60,8 @@ interface QuizResultsProps {
   isJustIn?: boolean;
   /** What it was made for starts from this result, such as a study plan. */
   isStart: boolean;
-  onDiscuss: (text: string, itemId?: string) => void;
+  /** Puts the result, or one question of it, in the message box of a chat. */
+  onToChat: (itemId?: string) => void;
   onRetry: (itemIds: string[]) => void;
   onRetake: () => void;
   onRegrade: (attemptId: string) => void;
@@ -78,10 +70,6 @@ interface QuizResultsProps {
   /** The quiz's options (pin, delete), at the end of the title row. */
   menu?: ReactNode;
 }
-
-/** The letters of what was picked, which is what stands on the card. */
-const pickedLetters = (item: AssessmentItem, response: string): string[] =>
-  picksIn(item, response).map((choice) => choiceLetter(item.choices.indexOf(choice)));
 
 /**
  * A submitted quiz, handed back marked. The same cards as before, with green/red tinted rows
@@ -100,7 +88,7 @@ export function QuizResults({
   isAwaited,
   isJustIn = false,
   isStart,
-  onDiscuss,
+  onToChat,
   onRetry,
   onRetake,
   onRegrade,
@@ -109,7 +97,6 @@ export function QuizResults({
   menu,
 }: QuizResultsProps) {
   const { t } = useLingui();
-  const format = useFormatters();
   const byItem = new Map(attempts.map((a) => [a.itemId, a]));
   const tally = tallyRun(items, attempts);
   const toRetry = retryItemIds(items, attempts);
@@ -165,8 +152,6 @@ export function QuizResults({
       }),
     );
   }
-  // With nothing missed, partly right or guessed, going over it is optional, not the next step.
-  const settled = tally.correct === tally.total && tally.luckyGuesses === 0 && tally.grading === 0;
   const canRetryMissed = !next && toRetry.length > 0 && toRetry.length < items.length;
   const tryAgain = isAwaited ? 'secondary' : 'primary';
   const retryLabel = t({
@@ -189,78 +174,6 @@ export function QuizResults({
     ),
     comment: 'Quiz score: {correct} questions right out of # questions',
   });
-
-  /** The question, or the whole quiz, as an attachment in the sentence. */
-  const quizLink = (itemId?: string) =>
-    attachmentLink(
-      quizAttachment({ artifactId: run.artifactId, itemId }),
-      quizRefLabel(title, items, itemId),
-    );
-
-  function discussText(item: AssessmentItem, attempt: Attempt | undefined): string {
-    const question = quizLink(item.id);
-    const outcome = outcomeOf(attempt);
-    const confidentMiss = attempt?.confidence === 'sure' && outcome !== 'correct';
-    const luckyGuess = attempt?.confidence === 'guess' && outcome === 'correct';
-    if (attempt && outcome !== 'unanswered' && isChoiceItem(item)) {
-      const answer = format.list(pickedLetters(item, attempt.responseText));
-      if (confidentMiss) {
-        return t({
-          message: `Can we go over ${ph({ question })}? I answered ${answer}, and I was sure about it.`,
-          comment:
-            'Drafted in the chat box; the learner sends it to the tutor as their own message. {question} is the question itself, {answer} a choice letter such as B, or several',
-        });
-      }
-      if (luckyGuess) {
-        return t({
-          message: `Can we go over ${ph({ question })}? I answered ${answer}, though it was a guess.`,
-          comment:
-            'Drafted in the chat box; the learner sends it to the tutor as their own message. {question} is the question itself, {answer} a choice letter such as B, or several',
-        });
-      }
-      return t({
-        message: `Can we go over ${ph({ question })}? I answered ${answer}.`,
-        comment:
-          'Drafted in the chat box; the learner sends it to the tutor as their own message. {question} is the question itself, {answer} a choice letter such as B, or several',
-      });
-    }
-    if (outcome === 'unanswered' && !attempt?.saidUnknown) {
-      return t({
-        message: `Can we go over ${ph({ question })}? I left it blank.`,
-        comment:
-          'Drafted in the chat box; the learner sends it to the tutor as their own message. {question} is the question itself',
-      });
-    }
-    if (confidentMiss) {
-      return t({
-        message: `Can we go over ${ph({ question })}? I was sure about my answer.`,
-        comment:
-          'Drafted in the chat box; the learner sends it to the tutor as their own message. {question} is the question itself',
-      });
-    }
-    if (luckyGuess) {
-      return t({
-        message: `Can we go over ${ph({ question })}? My answer was a guess.`,
-        comment:
-          'Drafted in the chat box; the learner sends it to the tutor as their own message. {question} is the question itself',
-      });
-    }
-    return t({
-      message: `Can we go over ${ph({ question })}?`,
-      comment:
-        'Drafted in the chat box; the learner sends it to the tutor as their own message. {question} is the question itself',
-    });
-  }
-
-  function discussAll() {
-    onDiscuss(
-      t({
-        message: `Can we go over my results on ${ph({ quiz: quizLink() })}?`,
-        comment:
-          'Drafted in the chat box; the learner sends it to the tutor as their own message. {quiz} is the quiz’s title',
-      }),
-    );
-  }
 
   const entries: MapEntry[] = items.map((item, index) => {
     const attempt = byItem.get(item.id);
@@ -313,7 +226,12 @@ export function QuizResults({
             {tally.correct}/{tally.total}
           </InkScore>
         }
-        menu={menu}
+        menu={
+          <>
+            <ToChatButton onClick={() => onToChat()} />
+            {menu}
+          </>
+        }
         tools={
           <>
             <ItemMap
@@ -327,13 +245,6 @@ export function QuizResults({
                   {run.itemIds ? <Trans>Retake full quiz</Trans> : <Trans>Retake quiz</Trans>}
                 </Button>
               )}
-              <Button
-                icon={<ChatIcon size={13} />}
-                variant={next || canRetryMissed || settled ? 'ghost' : tryAgain}
-                onClick={discussAll}
-              >
-                <Trans>Discuss</Trans>
-              </Button>
               {canRetryMissed ? (
                 <Button variant={tryAgain} disabled={busy} onClick={() => onRetry(toRetry)}>
                   {retryLabel}
@@ -361,9 +272,7 @@ export function QuizResults({
             item={item}
             number={index + 1}
             attempt={byItem.get(item.id)}
-            onDiscuss={() => {
-              onDiscuss(discussText(item, byItem.get(item.id)), item.id);
-            }}
+            onToChat={() => onToChat(item.id)}
             onRegrade={onRegrade}
             onJumpToPage={onJumpToPage}
             drawingUrl={drawingUrl}
@@ -378,7 +287,7 @@ function MarkedQuestion({
   item,
   number,
   attempt,
-  onDiscuss,
+  onToChat,
   onRegrade,
   onJumpToPage,
   drawingUrl,
@@ -386,7 +295,7 @@ function MarkedQuestion({
   item: AssessmentItem;
   number: number;
   attempt: Attempt | undefined;
-  onDiscuss: () => void;
+  onToChat: () => void;
   onRegrade: (attemptId: string) => void;
   onJumpToPage?: (pageNum: number, resourceId?: string) => void;
   drawingUrl?: (drawingId: string) => string | null;
@@ -554,9 +463,7 @@ function MarkedQuestion({
             )}
           </Button>
         ) : null}
-        <Button variant="ghost" icon={<ChatIcon size={13} />} onClick={onDiscuss}>
-          <Trans context="ask the tutor">Ask</Trans>
-        </Button>
+        <ToChatButton onClick={onToChat} />
       </QuestionActions>
     </QuestionShell>
   );

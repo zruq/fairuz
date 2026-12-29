@@ -68,7 +68,7 @@ export function RemoveFileDialog({
         comment: 'The name of a file in a project',
       })}
       description={[
-        contents.isError ? t`Permanently deletes its highlights and their notes.` : goes,
+        contents.isError ? t`Permanently deletes its highlights and their comments.` : goes,
         resource.kind === 'web'
           ? t`Chats about it are kept.`
           : t`Chats about it and your original file are kept.`,
@@ -95,7 +95,14 @@ function useWhatGoes(contents: Partial<ProjectContents> | undefined): string | n
   const { t } = useLingui();
   const format = useFormatters();
   if (!contents) return null;
-  const { files = 0, notes = 0, highlights = 0, chats = 0, pluginItems = [] } = contents;
+  const {
+    files = 0,
+    notes = 0,
+    comments = 0,
+    highlights = 0,
+    chats = 0,
+    pluginItems = [],
+  } = contents;
   const { savedItems = 0, drawnPages = 0 } = contents;
   const items = [
     files > 0 ? t({ message: plural(files, { one: '# file', other: '# files' }) }) : null,
@@ -103,6 +110,9 @@ function useWhatGoes(contents: Partial<ProjectContents> | undefined): string | n
     notes > 0 ? t({ message: plural(notes, { one: '# note', other: '# notes' }) }) : null,
     highlights > 0
       ? t({ message: plural(highlights, { one: '# highlight', other: '# highlights' }) })
+      : null,
+    comments > 0
+      ? t({ message: plural(comments, { one: '# comment', other: '# comments' }) })
       : null,
     drawnPages > 0
       ? t({

@@ -2,12 +2,7 @@ import { type Node as ProseMirrorNode, Schema } from '@tiptap/pm/model';
 import { EditorState, TextSelection, type Transaction } from '@tiptap/pm/state';
 import type { Editor } from '@tiptap/react';
 import { describe, expect, it } from 'vite-plus/test';
-import {
-  cursorAfter,
-  insertAttachments,
-  removeAttachments,
-  typeAfter,
-} from './field-attachments.ts';
+import { cursorAfter, insertItems, removeAttachments, typeAfter } from './field-attachments.ts';
 
 const schema = new Schema({
   nodes: {
@@ -58,24 +53,24 @@ const attach = (id: string) => ({ ref: { kind: 'capture' as const, id }, label: 
 describe('attachments in the text', () => {
   it('go in at the cursor like words, and typing goes on after them', () => {
     const editor = editorWith(paragraph('Why is this?'), 7);
-    insertAttachments(editor, [attach('a')], true);
+    insertItems(editor, [attach('a')], true);
     expect(lines(editor.state.doc)).toEqual(['Why is <a> this?']);
 
     const empty = editorWith(paragraph(), 1);
-    insertAttachments(empty, [attach('a'), attach('b')], true);
+    insertItems(empty, [attach('a'), attach('b')], true);
     expect(lines(empty.state.doc)).toEqual(['<a> <b> ']);
     expect(empty.state.selection.from).toBe(empty.state.doc.content.size - 1);
   });
 
   it('go at the end when the learner is not writing', () => {
     const editor = editorWith(paragraph('Why?'), 1);
-    insertAttachments(editor, [attach('a')], false);
+    insertItems(editor, [attach('a')], false);
     expect(lines(editor.state.doc)).toEqual(['Why? <a> ']);
   });
 
   it('go after a code block, not inside it', () => {
     const editor = editorWith(schema.nodes.codeBlock!.create(null, schema.text('x = 1')), 3);
-    insertAttachments(editor, [attach('a')], true);
+    insertItems(editor, [attach('a')], true);
     expect(lines(editor.state.doc)).toEqual(['x = 1', '<a> ']);
   });
 
@@ -99,6 +94,11 @@ describe('attachments in the text', () => {
     const editor = editorWith(paragraph('Is ', question('q1'), ' like ', question('q2'), '?'), 1);
     removeAttachments(editor, (ref) => ref.itemId === 'q1');
     expect(lines(editor.state.doc)).toEqual(['Is Q q1 like <art>?']);
+
+    // Without a word of theirs it makes way for the other one.
+    const alone = editorWith(paragraph(question('q1'), ' ', question('q2')), 1);
+    removeAttachments(alone, (ref) => ref.itemId === 'q1');
+    expect(lines(alone.state.doc)).toEqual([' <art>']);
   });
 
   it('leave the cursor where the next word starts, for an accent or an input method', () => {

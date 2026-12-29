@@ -14,7 +14,6 @@ import {
   NotePageTitleSchema,
   NOTE_PAGE_CONTENT_MAX_CHARS,
   ReadNoteToolInputSchema,
-  SuggestNoteForCropResultSchema,
   serializeNoteContentJsonToMarkdown,
   serializeProseMirrorToMarkdown,
   withItemPictures,
@@ -97,9 +96,6 @@ describe('note-pages contracts', () => {
         isSaved: true,
       }),
     ).toMatchObject({ created: true, notePage: { id: 'np_2' } });
-    expect(SuggestNoteForCropResultSchema.parse({ markdown: 'Brief note.' })).toEqual({
-      markdown: 'Brief note.',
-    });
 
     expect(
       highlightNoteTitle({ extractedText: '•  BOLZANO THEOREM', pageNum: 12 }, 'Analysis'),

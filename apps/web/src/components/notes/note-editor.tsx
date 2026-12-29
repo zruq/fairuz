@@ -143,6 +143,8 @@ export interface NoteEditorProps {
   }) => Promise<{ id: string }>;
   onEnsureNotePageId?: NoteEditorCallbacks['ensureNotePageId'];
   onOpenMention?: NoteEditorCallbacks['onOpenMention'];
+  /** Puts the selected words, as Markdown, in the message box of a chat. */
+  onWordsToChat?: (markdown: string) => void;
   resolveDrawingUrl: (drawingId: string) => string | null;
   resolveCropUrl: (cropId: string) => string | null;
 }
@@ -183,7 +185,7 @@ function UnreadableNote({ variant = 'page', header, initialMarkdown }: NoteEdito
         role="alert"
         className="rounded-control bg-amber-50 px-3 py-2 font-sans text-xs text-amber-900"
       >
-        <Trans>Part of this note can’t be read, so it can’t be edited.</Trans>
+        <Trans>Part of this can’t be read, so it can’t be edited.</Trans>
       </p>
       <RichMarkdown content={initialMarkdown} />
     </div>
@@ -218,6 +220,7 @@ const DocEditor = forwardRef<NoteEditorHandle, DocEditorProps>(function DocEdito
     onUploadImage,
     onEnsureNotePageId,
     onOpenMention,
+    onWordsToChat,
     resolveDrawingUrl,
     resolveCropUrl,
   },
@@ -348,7 +351,7 @@ const DocEditor = forwardRef<NoteEditorHandle, DocEditorProps>(function DocEdito
           if (node.type.name !== 'paragraph') return '';
           if (e.isEmpty) {
             return isCompact
-              ? tNow`Write a note… (/ for blocks)`
+              ? tNow`Write a comment… (/ for blocks)`
               : tNow`Start writing, or type / for blocks…`;
           }
           return tNow`Type / for blocks`;
@@ -363,7 +366,9 @@ const DocEditor = forwardRef<NoteEditorHandle, DocEditorProps>(function DocEdito
       attributes: () => ({
         class: 'fairuz-note-editor focus:outline-none',
         'data-words': '',
-        'aria-label': tNow({ message: 'Note', context: 'note editor' }),
+        'aria-label': isCompact
+          ? tNow({ message: 'Comment', context: 'editor of a comment on a passage' })
+          : tNow({ message: 'Note', context: 'note editor' }),
       }),
       handlePaste(view, event) {
         // Office apps put a PNG preview of copied text on the clipboard; prefer the text. (A
@@ -739,6 +744,17 @@ const DocEditor = forwardRef<NoteEditorHandle, DocEditorProps>(function DocEdito
             editor={editor}
             linkEditing={linkEditing}
             onLinkEditingChange={setLinkEditing}
+            onToChat={
+              onWordsToChat &&
+              (() => {
+                const { content } = editor.state.selection.content();
+                const words = serializeProseMirrorToMarkdown({
+                  type: 'doc',
+                  content: content.toJSON(),
+                }).trim();
+                if (words) onWordsToChat(words);
+              })
+            }
           />
         ) : null}
 

@@ -194,15 +194,7 @@ function OpenPage({
         >
           {say(words.done)}
         </Button>
-      ) : (
-        <Button
-          variant={hasTried ? 'primary' : 'ghost'}
-          icon="chat"
-          onClick={() => tutor.start(say(words.letsDiscuss, { title: item.title }))}
-        >
-          {say(words.discuss)}
-        </Button>
-      )}
+      ) : null}
     </>
   );
 

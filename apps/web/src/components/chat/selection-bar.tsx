@@ -8,9 +8,10 @@ import { openWordsView, passageOfWords, useWordsView } from '../../plugins/words
 import { NoteTargetItems } from '../notes/note-target-items.tsx';
 import type { NoteTarget } from '../notes/use-note-targets.ts';
 import { Button } from '../ui/button.tsx';
-import { CheckIcon, CopyIcon, MoreIcon, QuoteIcon, SideChatIcon } from '../ui/icons.tsx';
+import { AddToChatIcon, CheckIcon, CopyIcon, MoreIcon, SideChatIcon } from '../ui/icons.tsx';
 import { fitBar, TIGHT } from '../ui/fit-bar.ts';
 import { MenuPopup, MenuRoot, MenuTrigger } from '../ui/menu.tsx';
+import { useToChatName } from './to-chat.tsx';
 import { MARGIN, placeSelectionBar, type ReplySelection } from './use-reply-selection.ts';
 
 /** What can be done with words of a reply: like the bar of a passage in a file. */
@@ -39,6 +40,7 @@ export function SelectionBar({
   onCopyToNote: (page: NotePage | null) => void;
 }) {
   const { t } = useLingui();
+  const toChat = useToChatName();
   const bar = useRef<HTMLDivElement>(null);
   const [place, setPlace] = useState<{ left: number; top: number } | null>(null);
   const [isCopied, setIsCopied] = useState(false);
@@ -81,10 +83,8 @@ export function SelectionBar({
       style={place ?? { visibility: 'hidden' }}
       className={`fairuz-sheet absolute z-30 flex w-max items-center gap-0.5 p-1 ${TIGHT}`}
     >
-      <Button variant="ghost" icon={<QuoteIcon size={14} />} onClick={onQuote}>
-        <Trans context="verb" comment="Puts the selected words of a reply in the message box">
-          Quote
-        </Trans>
+      <Button variant="ghost" icon={<AddToChatIcon size={16} />} onClick={onQuote}>
+        {toChat}
       </Button>
       <Button
         variant="ghost"

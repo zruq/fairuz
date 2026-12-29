@@ -6,11 +6,14 @@ import {
   type WaitingAttachment,
   withAllAttachments,
   withSuggestion,
+  hasItems,
+  isNamedIn,
+  isOnePassage,
+  itemAlone,
 } from './composer-attachments.ts';
 
 const passage: WaitingAttachment = { ref: { kind: 'capture', id: 'crop_1' }, label: 'p. 4' };
 const image: WaitingAttachment = { ref: { kind: 'drawing', id: 'drw_1' }, label: 'Image' };
-const quiz: WaitingAttachment = { ref: { kind: 'quiz', id: 'art_1' }, label: 'Quiz' };
 const question1: WaitingAttachment = {
   ref: { kind: 'quiz', id: 'art_1', itemId: 'q1' },
   label: 'What is a group?',
@@ -60,8 +63,6 @@ describe('composer attachments', () => {
     const text = `So ${PASSAGE} is`;
     expect(withSuggestion('Explain it', text, [passage], '')).toBe(`${text}\n\nExplain it`);
     expect(withSuggestion('', text, [passage], '')).toBe(text);
-    // The quiz is attached too, and goes in at the cursor instead.
-    expect(withSuggestion(`Help with ${QUESTION_2}`, text, [passage, question2], '')).toBe(text);
   });
 
   it('takes two questions of one quiz for two attachments', () => {
@@ -75,10 +76,21 @@ describe('composer attachments', () => {
     expect(withAllAttachments(`Why ${QUESTION_1}?`, [question2])).toContain(QUESTION_2);
   });
 
-  it('lets a draft about a quiz take the place of the quiz attached before', () => {
-    const text = '[Quiz](fairuz-attachment:quiz/art_1)';
-    const draft = 'Go over [Other](fairuz-attachment:quiz/art_2)';
-    expect(withSuggestion(draft, text, [quiz], '')).toBe(draft);
+  it('knows the one thing that a message is about before there are words', () => {
+    const NOTE = '[Lagrange](fairuz-ref:note/n1)';
+    const RESULT = '[Quiz](fairuz-attachment:quiz/art_1)';
+    expect(itemAlone(`${NOTE} `)).toBe('note:n1');
+    expect(itemAlone(RESULT)).toBe('artifact:art_1');
+    // A part of something is no whole thing, and of two nobody knows which.
+    for (const text of ['', PASSAGE, QUESTION_1, `${NOTE} ${RESULT}`, `${NOTE} and`]) {
+      expect(itemAlone(text)).toBeNull();
+    }
+    const texts = [PASSAGE, `${PASSAGE} ${IMAGE}`, `${PASSAGE} ${NOTE}`, `Why ${PASSAGE}?`, IMAGE];
+    expect(texts.map(isOnePassage)).toEqual([true, false, false, false, false]);
+    expect([NOTE, PASSAGE, 'Why?'].map(hasItems)).toEqual([true, true, false]);
+    expect(isNamedIn(`Why ${NOTE}?`, { kind: 'note', id: 'n1' })).toBe(true);
+    expect(isNamedIn(`Why ${NOTE}?`, { kind: 'pdf', id: 'n1' })).toBe(false);
+    expect(isNamedIn(PASSAGE, passage.ref)).toBe(true);
   });
 
   it('puts the attachments of an older message in front of its text', () => {

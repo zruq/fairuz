@@ -29,6 +29,9 @@ describe('tool labels', () => {
     ).toBe('Viewed “Forces”');
     expect(describeToolCall('mcp__fairuz__read_note', {})).toBe('Read your notes');
     expect(describeToolCall('append_to_note', { markdown: 'hi' })).toBe('Added to your notes');
+    expect(describeToolCall('append_to_note', { markdown: 'hi', cropId: 'crop_1' })).toBe(
+      'Wrote a comment',
+    );
     expect(describeToolCall('find_items', { query: 'cosets', kind: 'chat' })).toBe(
       'Searched your chats for “cosets”',
     );

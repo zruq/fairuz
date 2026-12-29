@@ -1,11 +1,5 @@
 import { Trans, useLingui } from '@lingui/react/macro';
-import { ph } from '@lingui/core/macro';
-import {
-  type AssessmentPayload,
-  attachmentLink,
-  isWithHelp,
-  quizAttachment,
-} from '@fairuz/contracts';
+import type { AssessmentPayload } from '@fairuz/contracts';
 import type { ReactNode } from 'react';
 import { useAiFor } from '../../state/chat-ai.ts';
 import {
@@ -14,13 +8,11 @@ import {
   useQuizRunMutations,
   useSaveDrawingMutation,
 } from '../../state/use-workbench-data.ts';
-import { useChatPlacement } from '../../state/use-workbench-tabs.ts';
-import { useWorkbenchStore } from '../../state/workbench-store.ts';
+import { toChat } from '../../state/to-chat.ts';
 import { Button } from '../ui/button.tsx';
 import { quizRefLabel } from './quiz/quiz-logic.ts';
 import { QuizResults } from './quiz/quiz-results.tsx';
 import { QuizTaking } from './quiz/quiz-taking.tsx';
-import { useAskChat } from './quiz/use-ask-chat.ts';
 import { useQuizReturn } from './quiz/use-quiz-return.ts';
 import { ItemCover } from './item/item-cover.tsx';
 import { QuizWords } from './quiz/worksheet-frame.tsx';
@@ -65,9 +57,6 @@ export function AssessmentView({
   const aiFor = useAiFor();
   /** The AI of the chat that made it marks it. When that chat is gone, the one in Settings does. */
   const marker = () => aiFor(result?.threadId);
-  const setComposerDraft = useWorkbenchStore((s) => s.setComposerDraft);
-  const { chatKey } = useChatPlacement();
-  const showAskChat = useAskChat(projectId, artifactId);
   const { next, isAwaited, isStart, onFinished } = useQuizReturn({
     artifactId,
     title,
@@ -113,11 +102,9 @@ export function AssessmentView({
   // The message carries the run (and question), so the tutor reads exactly these answers
   // whichever tab is in front when it is sent. Before submitting, the server only accepts a
   // reference to one question and tells the tutor not to give its answer away.
-  function attachToChat(text: string, runId: string, itemId?: string) {
-    setComposerDraft(text, itemId ? showAskChat() : chatKey, {
-      ref: { artifactId, runId, ...(itemId ? { itemId } : {}) },
-      label: quizRefLabel(title, items, itemId),
-    });
+  function attachToChat(runId: string, itemId?: string) {
+    const ref = { artifactId, runId, ...(itemId ? { itemId } : {}) };
+    toChat({ kind: 'quiz', quiz: { ref, label: quizRefLabel(title, items, itemId) } });
   }
 
   if (run?.status === 'submitted') {
@@ -142,7 +129,7 @@ export function AssessmentView({
           isAwaited={isAwaited}
           isJustIn={submit.variables?.runId === run.id}
           isStart={isStart}
-          onDiscuss={(text, itemId) => attachToChat(text, run.id, itemId)}
+          onToChat={(itemId) => attachToChat(run.id, itemId)}
           onRetry={(itemIds) => start.mutate(itemIds)}
           onRetake={() => start.mutate(undefined)}
           onRegrade={(attemptId) => regrade.mutate({ attemptId, ...marker() })}
@@ -173,25 +160,7 @@ export function AssessmentView({
       submitting={submit.isPending}
       submitError={submit.error ? errorMessage(submit.error) : null}
       menu={menu}
-      onAskTutor={({ runId, itemId }) => {
-        // The question itself, as an attachment in the sentence.
-        const question = attachmentLink(
-          quizAttachment({ artifactId, itemId }),
-          quizRefLabel(title, items, itemId),
-        );
-        const words = isWithHelp(payload)
-          ? t({
-              message: `Can you help me understand ${ph({ question })}?`,
-              comment:
-                'Drafted in the chat box; the learner sends it to the tutor as their own message. {question} is the question itself',
-            })
-          : t({
-              message: `What does ${ph({ question })} mean?`,
-              comment:
-                'Drafted in the chat box of a learner who takes an exam, and finds the wording of a question unclear. They send it to the tutor as their own message. {question} is the question itself',
-            });
-        attachToChat(words, runId, itemId);
-      }}
+      onToChat={({ runId, itemId }) => attachToChat(runId, itemId)}
       onJumpToPage={onJumpToPage}
       onSaveDrawing={async (res, kind) => {
         const saved = await saveDrawing.mutateAsync({

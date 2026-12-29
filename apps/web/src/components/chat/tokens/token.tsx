@@ -13,7 +13,7 @@ import {
   QuoteIcon,
 } from '../../ui/icons.tsx';
 import { chatDisplayTitle } from '../../../lib/side-chat.ts';
-import { artifactIcon } from '../../primitive-icons.ts';
+import { artifactIcon, noteIcon } from '../../primitive-icons.ts';
 import type { ChatItem, ItemRef } from './chat-items.tsx';
 import { Corners, PAPER, PictureStart, usePictureText } from './cutting.tsx';
 import { linksAsWords } from '../../../lib/rich-text.ts';
@@ -99,7 +99,7 @@ export function Token({
       return <Named icon={icon} ring={ring} label={label} />;
     }
     case 'note':
-      return <Named icon={NoteIcon} ring={ring} label={item.note.title} />;
+      return <Named icon={noteIcon(item.note)} ring={ring} label={item.note.title} />;
     case 'artifact':
       return <Named icon={artifactIcon(item.artifact)} ring={ring} label={item.artifact.title} />;
     case 'chat':

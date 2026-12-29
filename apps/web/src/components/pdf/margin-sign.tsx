@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react';
 import { itemDisplayTitle } from '../../lib/default-titles.ts';
 import { stripMarkdownForPreview } from '../../lib/note-text.ts';
 import { iconOfItem, type ItemOnPage } from '../../state/items-about.ts';
-import { ChatIcon, NoteIcon } from '../ui/icons.tsx';
+import { ChatIcon, CommentIcon } from '../ui/icons.tsx';
 
 /** Room each sign takes, in CSS pixels, so that those of close passages don't pile up. */
 const SIGN_PX = 26;
@@ -101,13 +101,13 @@ export function MarginSign({
       onPointerLeave={() => setIsPointed(false)}
       onFocus={() => setIsPointed(true)}
       onBlur={() => setIsPointed(false)}
-      aria-label={note ? t`Open note` : t`Open chat`}
+      aria-label={note ? t`Open comment` : t`Open chat`}
       aria-description={crop.extractedText.slice(0, 80) || undefined}
       title={note ? stripMarkdownForPreview(note).slice(0, 200) : t`Open chat`}
       style={{ top }}
       className={signLook(isOpen, onPaper)}
     >
-      {note ? <NoteIcon size={14} /> : <ChatIcon size={14} />}
+      {note ? <CommentIcon size={14} /> : <ChatIcon size={14} />}
     </button>
   );
 }

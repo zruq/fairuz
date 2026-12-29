@@ -86,7 +86,7 @@ const bar = () => document.querySelector('[role="toolbar"]');
 
 it('has the buttons that ask to be there, and gives them the words without a file', async () => {
   const t = await show([], <Chat />);
-  expect(bar()!.textContent).toBe('QuoteAsk in side chatSave wordExplain it');
+  expect(bar()!.textContent).toBe('Add to chatAsk in side chatSave wordExplain it');
   expect(run).not.toHaveBeenCalled();
   selectWall();
   await t.press('Save word');
@@ -138,5 +138,5 @@ it('has none of a plugin that is off', async () => {
       plugins: { flashcards: false },
     }),
   );
-  expect(bar()!.textContent).toBe('QuoteAsk in side chat');
+  expect(bar()!.textContent).toBe('Add to chatAsk in side chat');
 });

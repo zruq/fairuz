@@ -215,7 +215,6 @@ const WORDING: { [C in ServerMessageCode]: Wording<C> } = {
   grading_interrupted: () => msg`Grading stopped before it finished.`,
   grading_unreadable: () => msg`The grading couldn’t be read. Try again.`,
   words_unread: () => msg`Fairuz couldn’t finish reading this. Try again.`,
-  note_reply_empty: () => msg`The note came back empty. Try again.`,
   profile_changed: () => msg`Your note was also changed outside Fairuz.`,
   project_text_changed: () => msg`This was also changed somewhere else.`,
   tutor_note_full: ({ note }) =>

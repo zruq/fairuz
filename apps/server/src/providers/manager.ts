@@ -1304,7 +1304,12 @@ export class ProviderManager {
   ): string {
     return replaceAttachments(content, (ref, label) => {
       const { kind, id } = ref;
-      if (kind === 'quote') return `[quoted from a reply of yours: “${ref.text}”]`;
+      if (kind === 'quote') {
+        const note = this.db.getNotePage(id);
+        return note?.projectId === projectId
+          ? `[quoted from the note “${note.title}” (notePageId=${id}): “${ref.text}”]`
+          : `[quoted from a reply of yours: “${ref.text}”]`;
+      }
       if (kind === 'capture') {
         const crop = this.db.getCrop(id);
         return crop?.projectId === projectId ? `[${this.captureName(crop)}]` : label;

@@ -32,6 +32,7 @@ import {
   StartEntry,
   useDays,
 } from './days.tsx';
+import { ToChat } from './to-chat.tsx';
 import { useTopics } from './topics.ts';
 import { finishWork, getWork, StartWork, useWork, WorkSheets } from './work.tsx';
 
@@ -42,6 +43,7 @@ export function fairuzNextFor(pluginId: string): typeof next {
     useNotesOnPages,
     openNote: (itemId, noteId) => openNote(startedPlugin(pluginId), itemId, noteId),
 
+    ToChat,
     StartChat: (props) => createElement(StartChat, { ...props, plugin: startedPlugin(pluginId) }),
     mentionOf,
     AddFile,

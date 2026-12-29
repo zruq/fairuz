@@ -12,19 +12,41 @@ import {
   useQuizRunData,
   useResourcesData,
 } from './use-workbench-data.ts';
-import { pdfBeside, type ProjectTabs, shownDocumentTab } from './workbench-tabs.ts';
+import {
+  pdfBeside,
+  type ProjectTabs,
+  shownDocumentTab,
+  TAB_KINDS,
+  type WorkbenchTab,
+} from './workbench-tabs.ts';
 
 const NONE: Topic = { kind: 'none' };
 
-/** What is on screen beside a chat, for what to say about it. */
-export function useTopic(projectId: string | undefined, tabs: ProjectTabs): Topic {
+type Viewed = Pick<WorkbenchTab, 'kind' | 'id' | 'page'>;
+
+function fromKey(key: string): Viewed | null {
+  const at = key.indexOf(':');
+  const kind = TAB_KINDS.find((one) => one === key.slice(0, at));
+  return kind ? { kind, id: key.slice(at + 1) } : null;
+}
+
+/**
+ * What a new chat will be about, for what to say about it: what is in its message box, by its
+ * `tabKey`, or else what is on screen beside it.
+ */
+export function useTopic(
+  projectId: string | undefined,
+  tabs: ProjectTabs,
+  aboutKey: string | null = null,
+): Topic {
   const { resources, isReady } = useResourcesData(projectId);
   const { artifacts } = useArtifactsData(projectId);
   const { notePages } = useNotePagesData(projectId);
   const { items: pluginItems } = useOpenItemsData(projectId);
   const skills = useSkillsInUse();
   const pages = usePageNames();
-  const shown = shownDocumentTab(tabs);
+  const beside = shownDocumentTab(tabs);
+  const shown: Viewed | null = aboutKey === null ? beside : fromKey(aboutKey);
   const item = shown?.kind === 'artifact' ? artifacts.find((a) => a.id === shown.id) : undefined;
   const quiz = item?.primitive === 'assessment' ? item : undefined;
   const { result } = useQuizRunData(quiz ? projectId : undefined, quiz?.id);
@@ -37,7 +59,7 @@ export function useTopic(projectId: string | undefined, tabs: ProjectTabs): Topi
   const isEmpty =
     (shown?.kind === 'note' && !notePages.find((n) => n.id === shown.id)?.excerpt.trim()) ||
     pluginItem?.dataVersion === null;
-  const viewed = shown && isEmpty ? pdfBeside(tabs, shown) : shown;
+  const viewed = beside && isEmpty && aboutKey === null ? pdfBeside(tabs, beside) : shown;
 
   if (!viewed) {
     if (resources.length === 0) return NONE;

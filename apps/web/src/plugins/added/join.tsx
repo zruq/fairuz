@@ -143,6 +143,7 @@ const IN_NEXT: Record<keyof NextOfItemKind, true> = {
   work: true,
   standing: true,
   Look: true,
+  hasOwnToChat: true,
 };
 const IN_WORK: Record<keyof Work, true> = {
   parts: true,

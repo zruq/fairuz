@@ -62,7 +62,7 @@ function card(item: object, attempt: Partial<Attempt>): HTMLElement {
             isAwaited={false}
             isJustIn
             isStart={false}
-            onDiscuss={nothing}
+            onToChat={nothing}
             onRetry={nothing}
             onRetake={nothing}
             onRegrade={nothing}

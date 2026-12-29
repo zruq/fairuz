@@ -1177,16 +1177,6 @@ export class LibraryService {
     return place && { spot: { pageNum, spot: { in: 'text', ...place } }, text: words ?? '' };
   }
 
-  /** What stands around a passage of a text, as Markdown. Null for a PDF. */
-  async textAround(
-    resource: Resource,
-    { spot }: Pick<Crop, 'spot'>,
-    characters: number,
-  ): Promise<string | null> {
-    const text = spot.in === 'text' ? await this.openText(resource) : null;
-    return text && spot.in === 'text' ? text.file.around(spot, characters) : null;
-  }
-
   /** What the learner makes of what is on their pages: see `FairuzDatabase.changeMarks`. */
   async changeMarks(
     cropIds: readonly string[],

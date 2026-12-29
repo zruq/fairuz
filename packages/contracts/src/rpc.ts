@@ -945,14 +945,6 @@ export const RpcRequestSchema = z.discriminatedUnion('method', [
   }),
   z.object({
     id: z.string().min(1),
-    method: z.literal('notePages.suggestForCrop'),
-    params: z.object({
-      cropId: z.string().min(1),
-      providerId: ProviderIdSchema,
-    }),
-  }),
-  z.object({
-    id: z.string().min(1),
     method: z.literal('notePages.detach'),
     params: z.object({
       notePageId: z.string().min(1),

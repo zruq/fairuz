@@ -278,7 +278,7 @@ describe('the menus of rows', () => {
     expect(menu.haveIcons).toBe(true);
     expect(menu.rows).toEqual([
       'Open to the side',
-      'Ask about it',
+      'Add to chat',
       'See highlights1',
       'See study aids1',
       'See chats1',
@@ -301,7 +301,7 @@ describe('the menus of rows', () => {
       mistakes: [{ artifactId: 'm', resolved: false } as Mistake],
     });
     const { rows } = await side.menu('The cardiac cycle');
-    expect(rows).toContain('Ask about it');
+    expect(rows).toContain('Add to chat');
     expect(rows.join()).not.toMatch(/p\. |71/);
     expect((await side.menu('Preload')).rows.join()).toContain('Go to p. 12');
     const menu = await side.menu('Chat 1');

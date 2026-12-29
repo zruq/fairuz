@@ -119,3 +119,8 @@ it('starts the study aid that fits what is said', () => {
     'Check what I already know',
   ]);
 });
+
+it('offers a comment only on one passage', () => {
+  expect(said({ kind: 'passage' })).toContain('Write a comment on it');
+  expect(said({ kind: 'attached' })).not.toContain('Write a comment on it');
+});

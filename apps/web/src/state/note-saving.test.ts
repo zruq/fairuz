@@ -129,8 +129,8 @@ async function write(kind: Kind, places: readonly Place[]) {
       let ms = 0;
       server.onTheWayMs = () => (ms += 10);
     },
-    /** Something in the menu of the note beside the file, or in that of its tab (`Note options`). */
-    choose: async (name: string, menu = 'Note actions') => {
+    /** Something in the menu of the note beside the file, or in that of its tab (`Comment options`). */
+    choose: async (name: string, menu = 'Comment actions') => {
       window.host.querySelector<HTMLElement>(`[aria-label="${menu}"]`)!.click();
       await pass(50);
       const items = [...document.querySelectorAll<HTMLElement>('[role="menuitem"]')];
@@ -140,10 +140,10 @@ async function write(kind: Kind, places: readonly Place[]) {
     /** In its tab, which stands beside the file. It takes as long as the server does. */
     deleteInTab: async (ms = 1_000) => {
       await show(['reader', 'tab']);
-      window.host.querySelector<HTMLElement>('[aria-label="Note options"]')!.click();
+      window.host.querySelector<HTMLElement>('[aria-label="Comment options"]')!.click();
       await pass(50);
       await press('[role="menuitem"]', 'Delete…');
-      await press('[role="dialog"] button', 'Delete note');
+      await press('[role="dialog"] button', 'Delete comment');
       await pass(ms);
     },
     /** All that is saved of any note, by what it is on. */
@@ -326,7 +326,7 @@ describe('a note or a highlight that goes while words wait to be saved', () => {
     await pass(2_000);
     t.type(' two');
     t.spreadOut();
-    await t.choose('Delete note');
+    await t.choose('Delete comment');
     expect(t.allSaved()).toEqual([]);
     expect(await t.canClose()).toBe(true);
     expect(t.allSaved()).toEqual([]);
@@ -339,7 +339,7 @@ describe('a note or a highlight that goes while words wait to be saved', () => {
     t.server.refuses = (method) => method === 'notePages.delete';
     t.server.busyMs = () => 1_500;
     t.type(' two');
-    void t.choose('Delete note');
+    void t.choose('Delete comment');
     await pass(100);
     t.type(' three');
     await pass(10_000);
@@ -352,7 +352,7 @@ describe('a note or a highlight that goes while words wait to be saved', () => {
     await pass(2_000);
     t.type(' two');
     t.spreadOut();
-    await t.choose('Move to Notes');
+    await t.choose('Turn into a note');
     expect(t.allSaved()).toEqual(['on its own: one two']);
   });
 
@@ -549,7 +549,7 @@ describe('a note that is open beside the page and deleted in its tab', () => {
     await t.show(['reader']);
     // Deleted, and the server has not got to anything else yet.
     expect([t.text(), t.allSaved()]).toEqual([undefined, []]);
-    expect(t.window.host.textContent).toContain('Opening note…');
+    expect(t.window.host.textContent).toContain('Opening comment…');
     await pass(15_000);
     t.toEnd();
     t.type(' three');
@@ -661,7 +661,7 @@ describe('a note that is open beside the page and deleted in its tab', () => {
       t.server.busyMs = () => 1_500;
       t.spreadOut();
       t.type(' two');
-      void t.choose('Delete note');
+      void t.choose('Delete comment');
       await pass(100);
       t.type(' three');
       await pass(20_000);
@@ -675,7 +675,7 @@ describe('a note that is open beside the page and deleted in its tab', () => {
   it('leaves the next one alone while they write in the one that was moved', async () => {
     const t = await beside();
     await t.show(['reader', 'tab']);
-    await t.choose('Move to Notes', 'Note options');
+    await t.choose('Turn into a note', 'Comment options');
     await t.show(['reader', 'moved']);
     t.window.setNoteAsked(true);
     await pass(100);
@@ -697,7 +697,7 @@ describe('a note that is open beside the page and deleted in its tab', () => {
     const t = await beside();
     t.type(' two');
     await t.show(['reader', 'tab'], 10);
-    await t.choose('Move to Notes', 'Note options');
+    await t.choose('Turn into a note', 'Comment options');
     expect(t.allSaved()).toEqual(['on its own: one two']);
     await t.show(['reader']);
     expect(t.text()).toBeUndefined();
@@ -804,7 +804,7 @@ describe('what the tutor adds', () => {
   });
 
   it('is there also where the learner had a note before', async () => {
-    for (const goodbye of ['Delete note', 'Move to Notes']) {
+    for (const goodbye of ['Delete comment', 'Turn into a note']) {
       const t = await write('highlight', ['reader']);
       t.type('Mine');
       await pass(2_000);
@@ -914,7 +914,7 @@ describe('what the tutor writes on a highlight whose note the learner has just b
   it('is an addition like any other: it says so, and Ctrl+Z takes out nothing else', async () => {
     const t = await begun();
     await pass(2_000);
-    expect(t.window.host.textContent).toContain('Added to your note.');
+    expect(t.window.host.textContent).toContain('Added.');
     t.undo();
     await pass(2_000);
     expect([t.text(), t.saved()]).toEqual(['one', 'one']);
@@ -1112,12 +1112,12 @@ describe('what the tutor writes on a highlight whose note the learner has just b
       await pass(1_000);
       if (place === 'tab') {
         await t.show(['tab']);
-        await t.choose('Delete…', 'Note options');
+        await t.choose('Delete…', 'Comment options');
         const dialog = document.querySelector('[role="dialog"]')!;
         const buttons = [...dialog.querySelectorAll('button')];
-        buttons.find(({ textContent }) => textContent === 'Delete note')!.click();
+        buttons.find(({ textContent }) => textContent === 'Delete comment')!.click();
         await pass(1_000);
-      } else await t.choose('Delete note');
+      } else await t.choose('Delete comment');
       t.refuse(false);
       expect(await t.canClose()).toBe(true);
       expect(t.allSaved(), place).toEqual([]);
@@ -1133,7 +1133,7 @@ describe('what the tutor writes on a highlight whose note the learner has just b
       t.server.tellTutorMade('crop_1', FROM_TUTOR);
       await pass(1_000);
       t.refuse(false);
-      if (what === 'moves') await t.choose('Move to Notes');
+      if (what === 'moves') await t.choose('Turn into a note');
       else await Promise.all([t.window.removeHighlight(true), pass(1_000)]);
       expect(await t.canClose()).toBe(true);
       await pass(5_000);
@@ -1149,7 +1149,7 @@ describe('what the tutor changes in a note', () => {
   const at = (replaces: string) => ({ replaces, orAtEnd: false });
   const line = (t: Awaited<ReturnType<typeof write>>) =>
     [...t.window.host.querySelectorAll<HTMLElement>('[role="status"]')].find((one) =>
-      one.textContent!.includes('changed this note'),
+      one.textContent!.includes('Changed by Fairuz'),
     );
   const paragraph = (text: string) => ({ type: 'paragraph', content: [{ type: 'text', text }] });
   const listItem = (...content: object[]) => ({ type: 'listItem', content });
@@ -1469,11 +1469,11 @@ describe('what the tutor changes in a note', () => {
       await pass(2_000);
       await press(t, 'Undo');
       expect(t.text()).toContain('a cat');
-      expect(t.window.host.textContent).toContain('is at the end of the note now');
+      expect(t.window.host.textContent).toContain('is at the end now');
       t.undo();
       await pass(2_000);
       expect(t.text()).not.toContain('a cat');
-      expect(t.window.host.textContent).not.toContain('is at the end of the note now');
+      expect(t.window.host.textContent).not.toContain('is at the end now');
       await t.show([], 2_000);
       await t.show(['tab'], 2_000);
       await press(t, 'Undo');
@@ -1622,7 +1622,7 @@ describe('what the tutor changes in a note', () => {
     t.server.tellTutorAdded(t.note().id, 'The second try.', place, 'turn_2');
     await pass(2_000);
     expect(t.text()).toBe('Mine. The second try.');
-    expect(t.window.host.textContent).toContain('Added to your note');
+    expect(t.window.host.textContent).toContain('Added.');
   });
 
   it('is kept for one reply at a time', async () => {
@@ -1643,7 +1643,9 @@ describe('what the tutor changes in a note', () => {
   describe('and how the note was before', () => {
     /** The menu of the note in its tab, or beside its file. */
     const menu = async (t: Awaited<ReturnType<typeof write>>) => {
-      const button = '[aria-label="Note options"], [aria-label="Note actions"]';
+      const button = ['Note options', 'Comment options', 'Comment actions']
+        .map((name) => `[aria-label="${name}"]`)
+        .join();
       t.window.host.querySelector<HTMLElement>(button)!.click();
       await pass(50);
       return [...document.querySelectorAll<HTMLElement>('[role="menuitem"]')];

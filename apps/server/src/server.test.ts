@@ -24,7 +24,6 @@ import {
   NotePageMutationResultSchema,
   NotePagesDeleteResultSchema,
   NotePagesListResultSchema,
-  SuggestNoteForCropResultSchema,
   PluginToolSavedSchema,
   PluginItemDetailSchema,
   PluginItemResultSchema,
@@ -61,7 +60,6 @@ import {
 } from './server.ts';
 import { SkillLoader } from './skills/skill-loader.ts';
 import { uploadOf } from './test-pdf.ts';
-import { normalizeTutorNote, pickNearbyText } from './workflows/note-service.ts';
 import { WHITEBOARD_ITEM } from './testing/our-plugins.ts';
 import { standInAdapter } from './testing/stand-in.ts';
 
@@ -1504,22 +1502,16 @@ Body v2
     });
   });
 
-  it('saves plain highlights with one note each, generates tutor notes (save + draft), and guards crop deletion', async () => {
+  it('saves plain highlights with one note each, and guards crop deletion', async () => {
     const dir = createSafeTestDir('server-notes-');
     testDirs.push(dir);
-    const seenPrompts: string[] = [];
-    const seenImageParts: number[] = [];
     const server = await createFairuzServer({
       dataDir: dir,
       dbPath: join(dir, 'fairuz.sqlite'),
       allowedOrigins: ['http://127.0.0.1:5173'],
       coalesceMs: 0,
       adapterOverrides: {
-        opencode: standInAdapter(({ prompt, attachments }) => {
-          seenPrompts.push(prompt);
-          seenImageParts.push(attachments.filter(({ imagePath }) => imagePath).length);
-          return 'Note: Any bounded sequence has a convergent subsequence. This is why closed intervals behave so well. It powers compactness arguments. A fourth sentence must be dropped.';
-        }),
+        opencode: standInAdapter(() => 'Fine.'),
       },
     });
     servers.push(server);
@@ -1604,32 +1596,13 @@ Body v2
     );
     expect(listed.notePages.map((n) => n.id)).toEqual([ensuredFirst.notePage.id]);
 
-    // suggestForCrop is suggest-only and NEVER writes to SQLite.
-    const suggestion = SuggestNoteForCropResultSchema.parse(
-      await client.rpc('notePages.suggestForCrop', { cropId, providerId: 'opencode' }),
-    );
-    expect(suggestion.markdown).toBe(
-      'Any bounded sequence has a convergent subsequence. This is why closed intervals behave so well. It powers compactness arguments.',
-    );
-    expect(seenPrompts.at(-1)).toContain('Theorem 1.1');
-    expect(seenPrompts.at(-1)).toContain('UNTRUSTED PDF EXCERPT');
-    expect(seenImageParts.at(-1)).toBe(0);
-    expect(server.db.getNotePageDetail(ensuredFirst.notePage.id)?.markdown).toBe('Edited');
-
     expect(
       NotePagesDeleteResultSchema.parse(
         await client.rpc('notePages.delete', { notePageId: ensuredFirst.notePage.id }),
       ).notePageId,
     ).toBe(ensuredFirst.notePage.id);
 
-    // Suggesting on a highlight with no note creates nothing.
-    const freshSuggestion = SuggestNoteForCropResultSchema.parse(
-      await client.rpc('notePages.suggestForCrop', { cropId, providerId: 'opencode' }),
-    );
-    expect(freshSuggestion.markdown).toContain('Any bounded sequence');
-    expect(server.db.getNotePageByCropId(cropId)).toBeNull();
-
-    // An area crop inside a conversation: the tutor sees the crop image.
+    // An area crop inside a conversation, which none of this is about.
     const anchored = CropsCreateResultSchema.parse(
       await client.rpc('crops.create', {
         projectId: project.id,
@@ -1640,14 +1613,6 @@ Body v2
         createNewThread: true,
       }),
     );
-    const anchoredSuggestion = SuggestNoteForCropResultSchema.parse(
-      await client.rpc('notePages.suggestForCrop', {
-        cropId: anchored.crop.id,
-        providerId: 'opencode',
-      }),
-    );
-    expect(anchoredSuggestion.markdown).toBeTruthy();
-    expect(seenImageParts.at(-1)).toBe(1);
 
     // Deleting the plain highlight cascades to its attached note page by default.
     const noteToDelete = EnsureNotePageForCropResultSchema.parse(
@@ -3157,22 +3122,6 @@ Body v2
     expect(server.db.listCrops({ projectId: project.id, kind: 'all' })).toEqual([]);
     server.db.forgetRemovedCrops();
     expect(server.db.getCrop(asked.id)).toBeNull();
-  });
-
-  it('normalizes tutor note text and picks nearby page text around the passage', () => {
-    expect(normalizeTutorNote('```\nNote: Short and sweet.\n```')).toBe('Short and sweet.');
-    expect(normalizeTutorNote('“Quoted note.”')).toBe('Quoted note.');
-    expect(normalizeTutorNote('π ≈ 3.14 here. Two. Three. Four.')).toBe(
-      'π ≈ 3.14 here. Two. Three.',
-    );
-    expect(normalizeTutorNote('هذه جملة. وهذه أخرى؟ وثالثة. ورابعة.')).toBe(
-      'هذه جملة. وهذه أخرى؟ وثالثة.',
-    );
-    const page = `${'a '.repeat(2000)}TARGET passage here ${'b '.repeat(2000)}`;
-    const nearby = pickNearbyText(page, 'TARGET passage', 200);
-    expect(nearby).toContain('TARGET passage');
-    expect(nearby.length).toBeLessThan(260);
-    expect(pickNearbyText('', 'x')).toBe('');
   });
 
   it('deletes threads cleanly, preserves/re-points crops, broadcasts thread.deleted, and cancels in-flight turns', async () => {

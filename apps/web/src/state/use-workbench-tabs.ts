@@ -212,11 +212,6 @@ export function useTabActions() {
         );
         goToFocused(false, atHand);
       },
-      /** Opens something with a new chat, to ask about it. */
-      askAbout: (ref: TabRef, startAt?: number) => {
-        const page = findTab(current(), tabKey(ref))?.tab.page ?? startAt;
-        goTo({ ...ref, ...(page ? { page } : {}) }, DRAFT_CHAT);
-      },
       /** Opens an item that is named in a note, where it still is one. */
       openMention: ({ kind, id }: MentionRef) => {
         if (kind !== 'chat') {

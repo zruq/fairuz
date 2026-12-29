@@ -22,10 +22,13 @@ export function NoteChangeLine({
       <span className="min-w-0 flex-1" dir="auto">
         {caption
           ? t({
-              message: `Fairuz changed this note: ${ph({ change: caption })}`,
-              comment: 'Above a note; change says in a few words what is different',
+              message: `Changed by Fairuz: ${ph({ change: caption })}`,
+              comment: 'Above a note or a comment; change says in a few words what is different',
             })
-          : t`Fairuz changed this note.`}
+          : t({
+              message: 'Changed by Fairuz.',
+              comment: 'Above a note or a comment that the tutor changed',
+            })}
       </span>
       <Button variant="ghost" onClick={onUndo}>
         <Trans>Undo</Trans>

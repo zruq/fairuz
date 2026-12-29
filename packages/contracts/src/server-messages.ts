@@ -147,7 +147,6 @@ export const SERVER_MESSAGE_PARAMS = {
   grading_unreadable: none,
   /** What the learner explained in their own words was not read to the end. */
   words_unread: none,
-  note_reply_empty: none,
   /** The learner's note about themselves was changed elsewhere since it was opened. */
   profile_changed: none,
   /** What a project is for, or how to work in it, was changed elsewhere since it was opened. */

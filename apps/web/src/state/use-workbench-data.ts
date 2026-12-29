@@ -70,8 +70,8 @@ import {
   useQueryClient,
 } from '@tanstack/react-query';
 import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useShallow } from 'zustand/react/shallow';
 import { appendNodesToStoredNote } from '../components/notes/highlight-to-note.ts';
-import { markdownToProseMirrorNodes } from '../components/notes/note-markdown.ts';
 import type { CaptureSubmission } from '../components/pdf/capture.ts';
 import { attachmentKey, attachmentKeysIn } from '../lib/composer-attachments.ts';
 import { readCachedProviderModels } from '../lib/provider-models-cache.ts';
@@ -153,6 +153,7 @@ import {
   pickedInNewChat,
   type RpcClientLike,
   useWorkbenchStore,
+  type WhichChat,
   workbenchStore,
 } from './workbench-store.ts';
 
@@ -292,20 +293,24 @@ export function useWaitingPassages(threadId: string | undefined): WaitingPassage
     threadId ? s.pendingCaptureIdsByThread[threadId] : undefined,
   );
   const messages = useWorkbenchStore((s) => (threadId ? s.queuedMessages[threadId] : undefined));
-  // What a message on its way has is in the box no more.
-  const textMeanwhile = useWorkbenchStore((s) =>
-    threadId && s.sendingChats[threadId] ? (s.composerTexts[threadId] ?? '') : null,
+  // What a message on its way has is in the box no more, unless they write about it again.
+  const isSending = useWorkbenchStore((s) => Boolean(threadId && s.sendingChats[threadId]));
+  const inText = useWorkbenchStore(
+    useShallow((s) =>
+      threadId && (isSending || messages?.length)
+        ? [...attachmentKeysIn(s.composerTexts[threadId] ?? '')]
+        : [],
+    ),
   );
   return useMemo(() => {
     const inQueue = new Set(messages?.flatMap(({ content }) => [...attachmentKeysIn(content)]));
     const all = new Set([...(threadDetail?.queuedCaptureIds ?? []), ...(addedHere ?? [])]);
-    const inText = textMeanwhile === null ? null : attachmentKeysIn(textMeanwhile);
     const isInBox = (id: string) => {
       const key = attachmentKey({ kind: 'capture', id });
-      return inText ? inText.has(key) : !inQueue.has(key);
+      return inText.includes(key) || (!isSending && !inQueue.has(key));
     };
     return { all, inBox: new Set([...all].filter(isInBox)) };
-  }, [threadDetail, addedHere, messages, textMeanwhile]);
+  }, [threadDetail, addedHere, messages, isSending, inText]);
 }
 
 export function useResourceCropsData(
@@ -1237,9 +1242,12 @@ export function useCreateCropMutation() {
       activeThreadId: string | undefined;
       submission: CaptureSubmission;
     }): Promise<{ crop: Crop; threadId: string | null }> => {
-      const picked = submission.mode === 'new_thread' ? pickedInNewChat(projectId) : undefined;
+      // What is added to a new chat begins it.
+      const isIntoNew = submission.mode === 'add_to_current' && !activeThreadId;
+      const isNewThread = submission.mode === 'new_thread' || isIntoNew;
+      const picked = isNewThread ? pickedInNewChat(projectId) : undefined;
       // `highlight` saves a plain highlight: no thread is created or joined, and the returned
-      // crop can then carry a note (`useCreateNoteMutation` / `useGenerateNoteMutation`).
+      // crop can then carry a note (`useEnsureCropNoteMutation`).
       const result = await getReadyRpcClient().createCrop({
         projectId,
         resourceId: resource.id,
@@ -1249,13 +1257,14 @@ export function useCreateCropMutation() {
         captureKind: submission.captureKind,
         extractedText: submission.extractedText,
         attachPng: submission.attachPng,
-        createNewThread: submission.mode === 'new_thread',
+        createNewThread: isNewThread,
         ai: picked,
         threadId: submission.mode === 'add_to_current' ? activeThreadId : undefined,
       });
 
       putInCropList(queryClient, result.crop);
 
+      if (isIntoNew && result.thread) takeUnsentAlong(projectId, result.thread.id);
       if (picked) forgetPicked(projectId);
       if (result.thread) {
         const nextThread = result.thread;
@@ -1274,10 +1283,13 @@ export function useCreateCropMutation() {
   });
 }
 
+/** What was written in the new chat that is open is in the chat that begins there. */
+const takeUnsentAlong = (projectId: string, threadId: string) =>
+  workbenchStore.getState().moveUnsent(newChatKey(projectId), threadId);
+
 /**
- * Starts a conversation about an existing highlight: creates an anchored thread titled from the
- * passage and attaches the crop to it, as "Ask" does at capture time. With `threadId`, attaches it
- * to that chat instead. `attachPng`: its text alone would lose something.
+ * Attaches an existing highlight to a chat, as at capture time: to the one that is open, or to a new
+ * one that is titled from the passage. `attachPng`: its text alone would lose something.
  */
 export function useDiscussCropMutation() {
   const queryClient = useQueryClient();
@@ -1285,15 +1297,19 @@ export function useDiscussCropMutation() {
     mutationFn: async ({
       crop,
       resourceTitle,
-      threadId,
+      activeThreadId,
+      which,
       attachPng,
     }: {
       crop: Crop;
       resourceTitle: string;
-      threadId?: string;
+      /** The chat that is open. None while that is a new one. */
+      activeThreadId: string | undefined;
+      which: WhichChat;
       attachPng: boolean;
     }): Promise<{ crop: Crop; threadId: string }> => {
       const client = getReadyRpcClient();
+      const threadId = which === 'open' ? activeThreadId : undefined;
       const title =
         threadTitleFromText(crop.extractedText) || `${resourceTitle}, p. ${crop.pageNum}`;
       const picked = threadId ? undefined : pickedInNewChat(crop.projectId);
@@ -1308,6 +1324,7 @@ export function useDiscussCropMutation() {
             pinned: false,
             ai: picked,
           });
+      if (thread && which === 'open') takeUnsentAlong(crop.projectId, thread.id);
       if (picked) forgetPicked(crop.projectId);
       const result = await client.attachCropToThread(crop.id, threadId ?? thread?.id ?? '', {
         attachPng,
@@ -1373,6 +1390,17 @@ function isOnItsWay(threadId: string, cropId: string): boolean {
     outgoingAttachments.has(key) ||
     queued.some(({ isGoing, content }) => isGoing && attachmentKeysIn(content).has(key))
   );
+}
+
+/**
+ * Puts a passage in the message box that is in a message waiting for its turn. The chat lets go of it
+ * once that one is sent, and then it is put back like one that was taken out, for what they write now.
+ */
+export function writeAgainAbout(threadId: string, crop: Crop, label: string): void {
+  const { takenOutCaptures, setTakenOutCaptures, putInBox } = workbenchStore.getState();
+  const others = (takenOutCaptures[threadId] ?? []).filter(({ id }) => id !== crop.id);
+  setTakenOutCaptures(threadId, [...others, crop]);
+  putInBox(threadId, { kind: 'item', ref: { kind: 'capture', id: crop.id }, label });
 }
 
 /** Whether it goes out with the next message of a chat. */
@@ -1454,41 +1482,6 @@ export function usePutCaptureBackMutation() {
       const { takenOutCaptures, setTakenOutCaptures } = workbenchStore.getState();
       const others = (takenOutCaptures[threadId] ?? []).filter((c) => c.id !== crop.id);
       setTakenOutCaptures(threadId, others);
-    },
-  });
-}
-
-/**
- * Asks the tutor for a short margin note on a highlight, and adds it to the note page there.
- * Owned by the query layer so that it still lands if the learner closes the card meanwhile.
- */
-export function useTutorHighlightNoteMutation(options?: { suppressGlobalError?: boolean }) {
-  const queryClient = useQueryClient();
-  const { effectiveProviderId } = useEffectiveProvider();
-  return useMutation({
-    meta: options?.suppressGlobalError ? { suppressGlobalError: true } : undefined,
-    mutationFn: async ({
-      cropId,
-      defaultResourceId,
-    }: {
-      cropId: string;
-      defaultResourceId?: string;
-    }): Promise<NotePage> => {
-      if (!effectiveProviderId) {
-        throw new Error(i18n._(msg`No AI provider is set up yet. Open Settings to choose one.`));
-      }
-      const rpc = getReadyRpcClient();
-      const suggested = await rpc.suggestNoteForCrop({ cropId, providerId: effectiveProviderId });
-      const blocks = markdownToProseMirrorNodes(suggested.markdown, { defaultResourceId });
-      const calloutNode: JSONContent = {
-        type: 'callout',
-        attrs: { tone: 'note' },
-        content:
-          blocks.length > 0
-            ? blocks
-            : [{ type: 'paragraph', content: [{ type: 'text', text: suggested.markdown }] }],
-      };
-      return addToHighlight(queryClient, cropId, [calloutNode], i18n._(msg`Added a note.`));
     },
   });
 }

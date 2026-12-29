@@ -321,8 +321,8 @@ describe('@fairuz/contracts', () => {
       RpcRequestSchema,
       {
         id: 'r',
-        method: 'notePages.suggestForCrop',
-        params: { cropId: 'crop_1', providerId: 'gpt' },
+        method: 'threads.editMessage',
+        params: { threadId: 'thr_1', messageId: 'msg_1', content: 'Why?', providerId: 'gpt' },
       },
       'params.providerId',
     ],

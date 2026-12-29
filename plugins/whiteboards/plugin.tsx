@@ -17,6 +17,7 @@ export default definePlugin({
       toImage: async (data) => (await import('./picture')).boardPicture(data),
       isEmpty: isBoardEmpty,
       carryOver,
+      next: { hasOwnToChat: true },
     },
   },
   tools: {

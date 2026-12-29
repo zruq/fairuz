@@ -328,7 +328,13 @@ it('goes for a question about a passage, and stays where there is text for later
   workbenchStore.getState().setComposerText(newChatKey('p'), '');
   const crop = { id: 'c', projectId: 'p', resourceId: 'r', pageNum: 1, extractedText: 'Roads' };
   await settle(() => {
-    void t.discuss({ crop: crop as Crop, resourceTitle: 'Law', attachPng: false });
+    void t.discuss({
+      crop: crop as Crop,
+      resourceTitle: 'Law',
+      attachPng: false,
+      activeThreadId: undefined,
+      which: 'new',
+    });
   });
   expect(t.models()[2]).toBe('opus');
 

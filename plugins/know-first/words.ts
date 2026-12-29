@@ -33,7 +33,11 @@ export const pleasePlan = text(
 export const start = text('Start reading', 'Commencer à lire', 'بدء القراءة');
 /** Opens a book. */
 export const open = text('Open', 'Ouvrir', 'فتح');
-export const inMargin = text('A note in the margin', 'Une note en marge', 'ملاحظة في الهامش');
+export const inMargin = text(
+  'A comment in the margin',
+  'Un commentaire en marge',
+  'تعليق في الهامش',
+);
 /** In the margin where a chapter begins; the subjects follow. */
 export const chapterUses = text(
   'This chapter uses',

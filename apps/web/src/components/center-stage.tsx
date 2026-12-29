@@ -70,7 +70,7 @@ import {
 } from './ui/icons.tsx';
 import { WorkGuide } from './guide/work-guide.tsx';
 import { ContextMenuPopup, MenuItem, MenuSeparator, MenuTrigger } from './ui/menu.tsx';
-import { artifactIcon } from './primitive-icons.ts';
+import { artifactIcon, noteIcon } from './primitive-icons.ts';
 import { Opening } from './ui/opening.tsx';
 
 // Each kind of tab loads its code on first use (the PDF engine is large).
@@ -338,6 +338,7 @@ function TabStrip({
   const { resources } = useResourcesData(projectId);
   const { items } = usePluginItemsData(projectId);
   const { artifacts } = useArtifactsData(projectId);
+  const { notePages } = useNotePagesData(projectId);
   const iconOf = (tab: WorkbenchTab) => {
     if (tab.kind === 'page') return PROJECT_PAGES[projectPage(tab)].Icon;
     if (tab.kind === 'chat' && sideChatIds.has(tab.id)) return SideChatIcon;
@@ -345,6 +346,8 @@ function TabStrip({
       const item = items.find(({ id }) => id === tab.id);
       return (item && itemKind(item)?.icon) ?? FileIcon;
     }
+    const note = tab.kind === 'note' && notePages.find(({ id }) => id === tab.id);
+    if (note) return noteIcon(note);
     const file = resources.find((res) => res.id === tab.id);
     if (file) return resourceIcon(file.kind);
     const saved = artifacts.find((art) => art.id === tab.id);

@@ -44,7 +44,6 @@ export const here = text(
   'أنت في الصفحة {page}',
 );
 
-export const askAbout = text('Ask about this', 'Poser une question à ce sujet', 'اسأل عن هذا');
 export const askToAdd = text(
   'Ask Fairuz to add it',
   'Demander à Fairuz de l’ajouter',

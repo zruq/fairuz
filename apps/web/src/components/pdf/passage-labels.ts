@@ -12,10 +12,10 @@ export function useNoteLabel(): (mark: Marked) => string {
   return ({ marginNote }) =>
     marginNote?.pluginId
       ? t({
-          message: `Note of “${ph({ plugin: pluginName(marginNote.pluginId) })}”`,
+          message: `Comment from “${ph({ plugin: pluginName(marginNote.pluginId) })}”`,
           comment: 'A note in the margin of a page; {plugin} is a plugin, such as “Glossary”',
         })
-      : t({ message: 'Note from Fairuz', comment: 'A note in the margin of a page' });
+      : t({ message: 'Comment from Fairuz', comment: 'In the margin of a page' });
 }
 
 /** What a screen reader says of a passage or an area the tutor marked; `text` is from the file. */
@@ -27,7 +27,7 @@ export function useTutorMarkLabel(): (text: string, mark: Marked) => string {
     mark.marginNote?.pluginId
       ? text
         ? t({
-            message: `Note of “${ph({ plugin: pluginName(mark.marginNote.pluginId) })}”: ${ph({ text })}`,
+            message: `Comment from “${ph({ plugin: pluginName(mark.marginNote.pluginId) })}”: ${ph({ text })}`,
             comment:
               'Screen-reader label of a passage with a note; {plugin} is a plugin, such as “Glossary”, and the text is from the file',
           })

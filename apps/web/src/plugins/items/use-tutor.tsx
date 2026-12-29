@@ -17,6 +17,7 @@ import {
   useState,
 } from 'react';
 import { useNewChat } from '../../components/chat/use-new-chat.ts';
+import { toChat } from '../../state/to-chat.ts';
 import { Button } from '../../components/ui/button.tsx';
 import { Stone } from '../../components/ui/stone.tsx';
 import { pictureFile } from '../../lib/pictures.ts';
@@ -160,13 +161,11 @@ export function useTutor({
       ...(await pictureFile(picture)),
     });
 
-  const report = (how: PluginReport['about'], text: string): PluginReport | null => {
+  const reportOf = (how: PluginReport['about'], text: string): PluginReport | null => {
     const words = shortened(text);
     if (!words) return null;
     const of = itemId ?? about?.itemId ?? null;
-    const said = { id: crypto.randomUUID(), pluginId, itemId: of, about: how, text: words };
-    workbenchStore.getState().addComposerReport(said);
-    return said;
+    return { id: crypto.randomUUID(), pluginId, itemId: of, about: how, text: words };
   };
 
   /** What it said had happened, which waits for the next message of a chat. */
@@ -409,8 +408,9 @@ export function useTutor({
   }
 
   // The view gets one tutor for as long as it is open.
-  const latest = useRef({ say, finish, ask, report, savePicture, requireAct, onHappened });
-  latest.current = { say, finish, ask, report, savePicture, requireAct, onHappened };
+  const own = { say, finish, ask, reportOf, savePicture, requireAct, onHappened };
+  const latest = useRef(own);
+  latest.current = own;
 
   const tutor = useMemo<Tutor>(() => {
     const finished = () => {
@@ -436,16 +436,22 @@ export function useTutor({
           workbenchStore.getState().forgetNews({ pluginId, itemId });
           return;
         }
-        lastNews.current = latest.current.report('happened', text);
+        const news = latest.current.reportOf('happened', text);
+        lastNews.current = news;
+        if (news) workbenchStore.getState().addComposerReport(news);
         latest.current.onHappened?.();
       },
       sendToChat: async (what) => {
         if (typeof what === 'string') {
-          latest.current.report('excerpt', what);
-          return;
+          const report = latest.current.reportOf('excerpt', what);
+          if (report) toChat({ kind: 'report', report });
+        } else if (what instanceof Blob) {
+          const drawing = await latest.current.savePicture(what);
+          toChat({ kind: 'drawing', drawing });
+        } else {
+          const ref = { kind: 'plugin_item', id: what.id } as const;
+          toChat({ kind: 'item', ref, label: what.title });
         }
-        const { addComposerDrawing } = workbenchStore.getState();
-        addComposerDrawing(await latest.current.savePicture(what));
       },
       start: (message) => {
         latest.current.requireAct('start');

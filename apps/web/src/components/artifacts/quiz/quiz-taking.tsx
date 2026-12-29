@@ -83,8 +83,8 @@ export interface QuizTakingProps {
     response: string;
     drawingId: string | null;
   }) => Promise<unknown>;
-  /** Puts one question in the chat box for the tutor, attached to this run. */
-  onAskTutor?: (input: { runId: string; itemId: string }) => void;
+  /** Puts one question in the message box of a chat, attached to this run. */
+  onToChat?: (question: { runId: string; itemId: string }) => void;
   onJumpToPage?: (pageNum: number, resourceId?: string) => void;
   onSaveDrawing?: (
     payload: PictureFile | ImageAttachResult,
@@ -135,7 +135,7 @@ export function QuizTaking({
   submitRun,
   submitting,
   submitError,
-  onAskTutor,
+  onToChat,
   checkWritten,
   onJumpToPage,
   onSaveDrawing,
@@ -329,11 +329,11 @@ export function QuizTaking({
     }
   }
 
-  async function askTutor(itemId: string) {
-    if (!onAskTutor) return;
+  async function toChat(itemId: string) {
+    if (!onToChat) return;
     // The message is attached to this run, which starts now if nothing was answered yet.
     const runId = await ensureRun();
-    onAskTutor({ runId, itemId });
+    onToChat({ runId, itemId });
   }
 
   function goToFinish() {
@@ -490,7 +490,7 @@ export function QuizTaking({
                 checkError={checkError?.itemId === item.id ? checkError.message : null}
                 disabled={locked}
                 missing={reviewing && !isAnswered(answers[item.id])}
-                onAskTutor={onAskTutor ? () => void askTutor(item.id) : undefined}
+                onToChat={onToChat ? () => void toChat(item.id) : undefined}
                 onJumpToPage={onJumpToPage}
                 onSaveDrawing={onSaveDrawing}
                 drawingUrl={drawingUrl}

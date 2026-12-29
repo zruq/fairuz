@@ -107,9 +107,9 @@ const CODE_RE =
  * `Why does [p. 10](fairuz-attachment:capture/crop_1) need this?`. Unlike a mention it is sent
  * with the message, which also records it (`captureIds`, `drawingIds`, `quizRef`, `reports`); a quiz
  * is named by its artifact, and by the question when it is about one (`quiz/art_1#item=q2`). Words
- * of a reply are all in the link, with the reply they are from (`quote/msg_1#text=…`), and
- * where in it when the same words come earlier too (`#item=2&text=…`): there is nothing else to
- * record.
+ * of a reply or a note are all in the link, with the reply or the note they are from
+ * (`quote/msg_1#text=…`), and where in a reply when the same words come earlier too
+ * (`#item=2&text=…`): there is nothing else to record.
  */
 export const ATTACHMENT_KINDS = ['capture', 'drawing', 'quiz', 'report', 'quote'] as const;
 export type AttachmentKind = (typeof ATTACHMENT_KINDS)[number];
@@ -191,6 +191,11 @@ export const standsFor = (link: AttachmentRef, attached: AttachmentRef) =>
 const ATTACHMENT_LINK_RE =
   /(?<!\\)\[((?:\\.|[^\\[\]]|\[(?:\\.|[^\\[\]])*\])*)\]\((fairuz-attachment:[^)\s]+)\)/gi;
 
+const ITEM_LINK_RE = new RegExp(
+  ATTACHMENT_LINK_RE.source.replace('fairuz-attachment:', 'fairuz-(?:attachment|ref):'),
+  'gi',
+);
+
 /** Puts something else where the attachments are in a Markdown message. */
 export function replaceAttachments(
   markdown: string,
@@ -227,6 +232,11 @@ export function attachmentsAsWords(markdown: string): string {
 /** The message without its attachments, as when only looking for words. */
 export function withoutAttachments(markdown: string): string {
   return replaceAttachments(markdown, () => '').trim();
+}
+
+/** What the learner wrote themselves: the message without its attachments and mentions. */
+export function withoutItems(markdown: string): string {
+  return mapOutsideCode(markdown, (prose) => prose.replace(ITEM_LINK_RE, '')).trim();
 }
 
 /** Changes the Markdown around code, and leaves the code as written. */

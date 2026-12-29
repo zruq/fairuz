@@ -316,18 +316,6 @@ export class TextFile {
     return words;
   }
 
-  /** So many characters of the page, with a passage of it or a picture in the middle, as Markdown. */
-  around(place: TextPlace, characters: number): string {
-    const range = this.rangeOf(this.pageOf(place));
-    if (!range) return '';
-    const { written, from, to } = range;
-    const picture = place.picture === undefined ? undefined : written.pictures[place.picture];
-    const middle = picture?.from ?? firstFrom(written.to, place.start + 1);
-    const start = Math.max(from, Math.min(middle - characters / 2, to - characters));
-    const text = piece(written, Math.floor(start), Math.min(to, Math.floor(start) + characters));
-    return start > from ? text.replace(/^\S*\s+/, '') : text;
-  }
-
   /** A passage in Markdown, for one whose words alone lose something; null for plain prose. */
   markdownAt({ part, start, end }: TextPlace): string | null {
     const written = this.writtenPart(part);

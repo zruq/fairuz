@@ -44,6 +44,9 @@ import { NoteEditor } from './note-editor.tsx';
 import { NoteTitle } from './note-title.tsx';
 import { ToolButton } from './note-toolbar.tsx';
 import { useNotePageSession } from './use-note-page-session.ts';
+import { toChat } from '../../state/to-chat.ts';
+import { ToChatButton } from '../chat/to-chat.tsx';
+import { clampQuote, quoteName } from '../../lib/side-chat.ts';
 import { Opening } from '../ui/opening.tsx';
 
 /** One rich note page tab or an attached highlight note opened as a page. */
@@ -100,6 +103,7 @@ function NotePageView({
   onDeleted: () => void;
 }) {
   const { t } = useLingui();
+  const optionsLabel = notePage.anchor ? t`Comment options` : t`Note options`;
   const pages = usePageNames();
   const navigate = useNavigate();
   const { keep, openMention } = useTabActions();
@@ -244,19 +248,21 @@ function NotePageView({
             <SearchIcon size={15} />
           </ToolButton>
         )}
-        <Button
-          icon={<CopyIcon size={13} />}
-          variant="ghost"
-          onClick={() => void copyMarkdown()}
+        <ToChatButton
           className={besideFind}
-        >
-          {copied ? t({ message: 'Copied', context: 'clipboard' }) : t`Copy as Markdown`}
-        </Button>
+          onClick={() =>
+            toChat({
+              kind: 'item',
+              ref: { kind: 'note', id: notePage.id },
+              label: notePage.title,
+            })
+          }
+        />
 
         <MenuRoot>
           <MenuTrigger
-            aria-label={t`Note options`}
-            title={t`Note options`}
+            aria-label={optionsLabel}
+            title={optionsLabel}
             render={<Button variant="ghost" icon={<MoreIcon size={15} />} className={besideFind} />}
           />
           <MenuPopup>
@@ -271,9 +277,15 @@ function NotePageView({
             {notePage.anchor ? (
               <MenuItem onClick={() => detachNotePage.mutate(notePage)}>
                 <NoteIcon size={14} />
-                <Trans>Move to Notes</Trans>
+                <Trans comment="What was written on a passage becomes a note, a page of its own">
+                  Turn into a note
+                </Trans>
               </MenuItem>
             ) : null}
+            <MenuItem closeOnClick={false} onClick={() => void copyMarkdown()}>
+              <CopyIcon size={14} />
+              {copied ? t({ message: 'Copied', context: 'clipboard' }) : t`Copy`}
+            </MenuItem>
             <NoteBeforeItem before={session.before} />
             <MenuItem onClick={() => setConfirmDelete(true)} danger>
               <TrashIcon size={14} />
@@ -312,7 +324,7 @@ function NotePageView({
         {session.blockedByOtherEditor ? (
           <div className="flex flex-1 flex-col items-center justify-center gap-2 p-6 text-center text-xs text-stone-600">
             <p>
-              <Trans>Close this note in the reader to edit it here.</Trans>
+              <Trans>Close this comment in the reader to edit it here.</Trans>
             </p>
           </div>
         ) : session.detail ? (
@@ -328,6 +340,11 @@ function NotePageView({
             marks={work?.marks}
             changes={session.changes}
             onStandings={session.setStandings}
+            onWordsToChat={(markdown) => {
+              const text = clampQuote(markdown);
+              const label = quoteName(text) ?? notePage.title;
+              toChat({ kind: 'item', ref: { kind: 'quote', id: notePage.id, text }, label });
+            }}
             // At its step, they go straight to writing.
             autoFocus={
               work?.isHere ? (session.detail.content === null ? 'first-line' : 'end') : undefined
@@ -393,7 +410,7 @@ function NotePageView({
           />
         ) : (
           <p className="p-4 text-xs text-stone-500">
-            {session.detailQuery.isError ? t`Could not open this note.` : <Opening />}
+            {session.detailQuery.isError ? t`Could not open this.` : <Opening />}
           </p>
         )}
       </div>

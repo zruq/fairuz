@@ -4,8 +4,9 @@ import { type ReactNode, type RefObject, useLayoutEffect, useRef } from 'react';
 import { useNoteLabel } from '../pdf/passage-labels.ts';
 import { usePlaceBeside } from '../pdf/use-place-beside.ts';
 import { RichMarkdown } from '../rich-markdown.tsx';
+import { ToChatButton } from '../chat/to-chat.tsx';
 import { Button } from '../ui/button.tsx';
-import { ChatIcon, TrashIcon } from '../ui/icons.tsx';
+import { TrashIcon } from '../ui/icons.tsx';
 
 /** What the tutor says about a passage, and what the learner said. */
 export function MarginNoteText({ note: { text, said } }: { note: MarginNote }) {
@@ -47,7 +48,7 @@ export function MarginNoteCard({
   lastLine,
   viewport,
   busy,
-  onAsk,
+  onToChat,
   onRemove,
   isDrawn = false,
   pluginId = null,
@@ -62,7 +63,7 @@ export function MarginNoteCard({
   lastLine: NormalizedBBox | undefined;
   viewport: RefObject<HTMLElement | null>;
   busy: boolean;
-  onAsk: () => void;
+  onToChat: () => void;
   onRemove: () => void;
 }) {
   const noteLabel = useNoteLabel();
@@ -91,16 +92,9 @@ export function MarginNoteCard({
     >
       {children}
       <div
-        className={`flex gap-0.5 ${isDrawn ? '-mx-4 mt-3 border-t border-stone-200 px-2 pt-1' : '-mx-2 mt-1'}`}
+        className={`flex flex-wrap gap-0.5 ${isDrawn ? '-mx-4 mt-3 border-t border-stone-200 px-2 pt-1' : '-mx-2 mt-1'}`}
       >
-        <Button
-          variant="ghost"
-          icon={<ChatIcon size={14} />}
-          aria-disabled={busy || undefined}
-          onClick={onAsk}
-        >
-          <Trans context="ask the tutor">Ask</Trans>
-        </Button>
+        <ToChatButton hasWords aria-disabled={busy || undefined} onClick={onToChat} />
         <Button
           variant="ghost"
           icon={<TrashIcon size={14} />}

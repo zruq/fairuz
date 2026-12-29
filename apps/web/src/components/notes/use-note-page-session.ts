@@ -149,7 +149,7 @@ export function formatAdditionNotice(
             message: `Added “${caption}”.`,
             comment: 'Notice on a note page; caption is the title of the added section',
           })
-        : t`Added to your note.`,
+        : t({ message: 'Added.', comment: 'Above a note or a comment that got something new' }),
     );
   } else if (applied.length > 1) {
     parts.push(
@@ -157,8 +157,8 @@ export function formatAdditionNotice(
         message: plural(
           { sectionCount: applied.length },
           {
-            one: 'Added # section to your note.',
-            other: 'Added # sections to your note.',
+            one: 'Added # section.',
+            other: 'Added # sections.',
           },
         ),
       }),
@@ -200,8 +200,7 @@ export function resetNoteAdditionSessionStateForTests(): void {
   uncommittedAdditions.clear();
 }
 
-const errorText = (err: unknown) =>
-  err instanceof Error ? err.message : t`Could not save this note.`;
+const errorText = (err: unknown) => (err instanceof Error ? err.message : t`Could not save this.`);
 
 interface EnsuredPage {
   notePage: NotePage;
@@ -590,7 +589,7 @@ export function useNotePageSession({
     if (!editor || !taken) return;
     if (taken.isLeft) {
       setNotice(
-        t`So much is different since that this can’t be undone here. How the note was before is in its ⋯ menu.`,
+        t`So much is different since that this can’t be undone here. How it was before is in the ⋯ menu.`,
       );
       setBeforeOpen(true);
       await settle(ofReply, 'kept');
@@ -601,9 +600,9 @@ export function useNotePageSession({
       atEnd > 0
         ? t({
             message: plural(atEnd, {
-              one: 'You have written in one of the places since, so what stood there before is at the end of the note now.',
+              one: 'You have written in one of the places since, so what stood there before is at the end now.',
               other:
-                'You have written in # of the places since, so what stood there before is at the end of the note now.',
+                'You have written in # of the places since, so what stood there before is at the end now.',
             }),
           })
         : null,

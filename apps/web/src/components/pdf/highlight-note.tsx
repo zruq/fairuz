@@ -22,7 +22,6 @@ import {
   useNotePagesData,
   useResourcesData,
   useSaveDrawingMutation,
-  useTutorHighlightNoteMutation,
 } from '../../state/use-workbench-data.ts';
 import { useIsUnsaved } from '../../state/autosave.ts';
 import {
@@ -38,7 +37,7 @@ import { NoteChangeLine } from '../notes/note-change-line.tsx';
 import { useNotePageSession } from '../notes/use-note-page-session.ts';
 import { lazyPart } from '../../lib/lazy-part.tsx';
 import { RichMarkdown } from '../rich-markdown.tsx';
-import { CloseIcon, MoreIcon, NoteIcon, NuqtaIcon, PlusIcon, TrashIcon } from '../ui/icons.tsx';
+import { CloseIcon, MoreIcon, NoteIcon, PlusIcon, TrashIcon } from '../ui/icons.tsx';
 import { MenuItem, MenuPopup, MenuRoot, MenuSeparator, MenuTrigger } from '../ui/menu.tsx';
 import { Button } from '../ui/button.tsx';
 
@@ -46,7 +45,7 @@ import { Button } from '../ui/button.tsx';
 const LazyNoteEditor = lazyPart(() => import('../notes/note-editor.tsx').then((m) => m.NoteEditor));
 
 /** What the learner just asked for on a highlight, for its note to act on once. */
-export type NoteIntent = 'write' | 'tutor';
+export type NoteIntent = 'write';
 
 interface HighlightNoteProps {
   crop: Crop;
@@ -112,7 +111,6 @@ function NoteOnHighlight({
   const detachNotePage = useDetachNotePageMutation({ suppressGlobalError: true });
   const deleteNotePage = useDeleteNotePageMutation();
   const keepUnsavedWords = useKeepUnsavedWords(crop.id);
-  const tutorNote = useTutorHighlightNoteMutation({ suppressGlobalError: true });
   const { resources } = useResourcesData(crop.projectId);
   const tabActions = useTabActions();
 
@@ -124,14 +122,13 @@ function NoteOnHighlight({
 
   // Until then it may have a note all the same, and an empty one would be saved over that.
   const areNotesKnown = useNotePagesData(crop.projectId).query.data !== undefined;
-  const generating = tutorNote.isPending;
   // It has words that were not saved. This one starts with them, once they are found. One that was
   // moved goes on by itself.
   const isLastLeaving = useIsUnsaved(last && isNoteDeleted(last.id) ? noteSaveKey(last.id) : '');
   const session = useNotePageSession({
     notePageId: attachedNote?.id ?? null,
     draftKey: draftSaveKey(crop.id),
-    isOpen: editorOpened && !generating && areNotesKnown && !isLastLeaving,
+    isOpen: editorOpened && areNotesKnown && !isLastLeaving,
     onEnsurePage: async (snapshot) => {
       return ensureCropNote.mutateAsync({
         cropId: crop.id,
@@ -152,16 +149,6 @@ function NoteOnHighlight({
     setFocusOnOpen(hadFocus);
   }, [hasWordsWaiting, editorOpened, hadFocus]);
 
-  async function runTutorNote() {
-    setError(null);
-    try {
-      await tutorNote.mutateAsync({ cropId: crop.id, defaultResourceId: resource.id });
-      setEditorOpened(true);
-    } catch (err) {
-      setError(errorText(err));
-    }
-  }
-
   const taken = useRef<NoteIntent | null>(null);
   useEffect(() => {
     if (!intent) {
@@ -171,14 +158,10 @@ function NoteOnHighlight({
     if (taken.current === intent) return;
     taken.current = intent;
     onIntentTaken();
-    if (intent === 'write') {
-      setEditorOpened(true);
-      // An editor still to come focuses itself; one already open is focused here.
-      setFocusOnOpen(true);
-      session.editorRef.current?.focus('end');
-    } else {
-      void runTutorNote();
-    }
+    setEditorOpened(true);
+    // An editor still to come focuses itself; one already open is focused here.
+    setFocusOnOpen(true);
+    session.editorRef.current?.focus('end');
     // eslint-disable-next-line react-hooks/exhaustive-deps -- once per request
   }, [intent]);
 
@@ -208,7 +191,7 @@ function NoteOnHighlight({
   }
 
   const problem = error ?? session.saveError;
-  if (!editorOpened && !generating && !problem) return null;
+  if (!editorOpened && !problem) return null;
 
   return (
     <div ref={boxRef} className="mt-2 text-sm text-stone-800">
@@ -220,7 +203,6 @@ function NoteOnHighlight({
         resources={resources}
         session={session}
         editorOpened={editorOpened}
-        generating={generating}
         autoFocus={focusOnOpen}
         onGoToTab={openAsPage}
         onEscape={onClose}
@@ -230,8 +212,8 @@ function NoteOnHighlight({
           attachedNote ? (
             <MenuRoot>
               <MenuTrigger
-                aria-label={t`Note actions`}
-                title={t`Note actions`}
+                aria-label={t`Comment actions`}
+                title={t`Comment actions`}
                 render={<Button variant="ghost" icon={<MoreIcon size={14} />} className="size-6" />}
               />
               <MenuPopup side="bottom" align="end">
@@ -241,17 +223,15 @@ function NoteOnHighlight({
                 </MenuItem>
                 <MenuItem onClick={() => void moveToNotes()}>
                   <PlusIcon size={14} />
-                  <Trans>Move to Notes</Trans>
-                </MenuItem>
-                <MenuItem disabled={generating} onClick={() => void runTutorNote()}>
-                  <NuqtaIcon size={14} className="text-nuqta!" />
-                  <Trans>Ask for a note</Trans>
+                  <Trans comment="What was written on a passage becomes a note, a page of its own">
+                    Turn into a note
+                  </Trans>
                 </MenuItem>
                 <NoteBeforeItem before={session.before} />
                 <MenuSeparator />
                 <MenuItem onClick={() => void removeNote()} danger>
                   <TrashIcon size={14} />
-                  <Trans>Delete note</Trans>
+                  <Trans>Delete comment</Trans>
                 </MenuItem>
               </MenuPopup>
             </MenuRoot>
@@ -298,7 +278,6 @@ interface AttachedNoteSectionProps {
   resources: Resource[];
   session: ReturnType<typeof useNotePageSession>;
   editorOpened: boolean;
-  generating: boolean;
   autoFocus: boolean;
   onGoToTab: () => void;
   onEscape: () => void;
@@ -315,7 +294,6 @@ function AttachedNoteSection({
   resources,
   session,
   editorOpened,
-  generating,
   autoFocus,
   onGoToTab,
   onEscape,
@@ -350,7 +328,7 @@ function AttachedNoteSection({
   const editorMountedRef = useRef(false);
   /** One that starts again takes the keyboard only when the last one had it, not from the chat. */
   const takesFocusRef = useRef(true);
-  if (generating || !editorOpened) {
+  if (!editorOpened) {
     editorMountedRef.current = false;
     takesFocusRef.current = true;
   }
@@ -369,23 +347,12 @@ function AttachedNoteSection({
   }
   const isElsewhere = session.blockedByOtherEditor && attachedNote !== null;
   const hasEditor =
-    !generating &&
-    editorOpened &&
-    !isElsewhere &&
-    (editorMountedRef.current || session.detail !== null);
+    editorOpened && !isElsewhere && (editorMountedRef.current || session.detail !== null);
   // What is put in from elsewhere waits for the next one then.
   const { setEditorReady } = session;
   useEffect(() => {
     if (!hasEditor) setEditorReady(false);
   }, [hasEditor, setEditorReady]);
-
-  if (generating) {
-    return (
-      <p className="text-stone-500">
-        <Trans>Writing note…</Trans>
-      </p>
-    );
-  }
 
   if (!editorOpened) return null;
 
@@ -401,7 +368,7 @@ function AttachedNoteSection({
             />
           ) : (
             <p className="text-stone-500">
-              <Trans>Empty note</Trans>
+              <Trans>Empty comment</Trans>
             </p>
           )}
         </div>
@@ -424,9 +391,9 @@ function AttachedNoteSection({
     return (
       <p className="text-xs text-stone-500">
         {session.detailQuery.isError ? (
-          <Trans>Could not open this note.</Trans>
+          <Trans>Could not open this comment.</Trans>
         ) : (
-          <Trans>Opening note…</Trans>
+          <Trans>Opening comment…</Trans>
         )}
       </p>
     );

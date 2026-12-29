@@ -8,6 +8,7 @@ import type {
   ErrorType,
   MentionKind,
   NonThreadPrimitive,
+  NotePage,
   ProviderAuthStatus,
   StepTargetKind,
   WorkStepKind,
@@ -123,6 +124,12 @@ export const MENTION_KIND_LABELS = {
   artifact: msg`Saved item`,
   chat: PRIMITIVE_LABELS.thread,
 } satisfies Record<MentionKind, MessageDescriptor>;
+
+/** What a note is called: one on a passage of a file is a comment. */
+export const noteLabel = ({ anchor }: Pick<NotePage, 'anchor'>): MessageDescriptor =>
+  anchor
+    ? msg({ message: 'Comment', comment: 'What somebody wrote on a passage of a book' })
+    : MENTION_KIND_LABELS.note;
 
 /** Shown when a mention or tutor step points at something that has since been deleted. */
 export const ITEM_MISSING_LABELS = {

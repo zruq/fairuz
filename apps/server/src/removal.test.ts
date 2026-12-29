@@ -197,7 +197,8 @@ describe('deleting a project', () => {
       contents: {
         files: 3,
         chats: 2,
-        notes: 1,
+        notes: 0,
+        comments: 1,
         highlights: 1,
         drawnPages: 0,
         savedItems: 0,
@@ -305,7 +306,7 @@ describe('removing a file', () => {
     const { notePage } = t.db.ensureNotePageForCrop({ cropId: other.crop.id });
 
     expect(await t.call('resources.contents', { resourceId: removed.id })).toEqual({
-      contents: { highlights: 1, notes: 1, drawnPages: 0 },
+      contents: { highlights: 1, comments: 1, drawnPages: 0 },
     });
     await t.call('resources.delete', { resourceId: removed.id });
 

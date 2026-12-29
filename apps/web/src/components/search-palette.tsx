@@ -25,7 +25,7 @@ import {
 } from 'react';
 import { itemDisplayTitle, noteDisplayTitle } from '../lib/default-titles.ts';
 import { isolate } from '../lib/isolate.ts';
-import { MENTION_KIND_LABELS, PRIMITIVE_LABELS, workLabel } from '../lib/labels.ts';
+import { MENTION_KIND_LABELS, noteLabel, PRIMITIVE_LABELS, workLabel } from '../lib/labels.ts';
 import { usePageNames } from '../lib/page-names.ts';
 import { entersNow, isQuestion, resultCount, typedPage, wordList } from '../lib/search-palette.ts';
 import { MOD } from '../lib/shortcuts.ts';
@@ -49,7 +49,7 @@ import {
 import { useChatPlacement, useTabActions } from '../state/use-workbench-tabs.ts';
 import { tabKey, useProjectTabs, visibleTabKeys } from '../state/workbench-tabs.ts';
 import { useWorkbenchStore } from '../state/workbench-store.ts';
-import { artifactIcon, PRIMITIVE_ICONS, studyAidIcon } from './primitive-icons.ts';
+import { artifactIcon, noteIcon, PRIMITIVE_ICONS, studyAidIcon } from './primitive-icons.ts';
 import {
   BookIcon,
   ChatIcon,
@@ -288,6 +288,8 @@ function PaletteBody({
       const of = plugin && itemKind(plugin);
       return of ? { icon: of.icon, iconLabel: t(of.name) } : { icon: FileIcon };
     }
+    const note = kind === 'note' && notePages.find((one) => one.id === id);
+    if (note) return { icon: noteIcon(note), iconLabel: t(noteLabel(note)) };
     const label =
       kind === 'highlight'
         ? t({ message: 'Highlight', context: 'noun' })

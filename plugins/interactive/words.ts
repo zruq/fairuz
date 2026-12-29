@@ -45,16 +45,8 @@ export const forget = text(
   'Recommencer et effacer ce que vous avez fait',
   'البدء من جديد ونسيان ما فعلته',
 );
-/** The same word as above the results of a quiz. */
-export const discuss = text('Discuss', 'En discuter', 'ناقش');
-/** In place of Discuss, when Fairuz planned what comes after it. */
+/** Only when Fairuz planned what comes after it. */
 export const done = text('Done', 'J’ai fini', 'انتهيت');
-/** Goes to the tutor as the learner’s message, with what they tried. */
-export const letsDiscuss = text(
-  'Let’s talk about “{title}”.',
-  'Parlons de « {title} ».',
-  'لنتحدّث عن «{title}».',
-);
 export const askToFix = text(
   'Ask Fairuz to fix it',
   'Demander à Fairuz de corriger',

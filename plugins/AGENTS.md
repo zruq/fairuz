@@ -344,7 +344,7 @@ By a name of your choice, such as `list` above. **It never changes once somethin
 - `about` is one sentence on the page they would be on, while there are none.
 - `openers` are up to three things to say to the tutor while one is open. They stand as buttons in a new chat, and a click sends them as the person's words.
 - `askForNew` has the button for a new one send this to the tutor, who makes it with a tool of the plugin, instead of making an empty one.
-- `readable` says that what `toMarkdown` gives reads well for people too, and not only for the tutor. The item is then found by its words in search, and its menu `⋯` has **Copy to a note** and **Copy as Markdown**. Leave it out when that would give an answer away, such as the backs of cards.
+- `readable` says that what `toMarkdown` gives reads well for people too, and not only for the tutor. The item is then found by its words in search, and its menu `⋯` has **Copy to a note** and **Copy**. Leave it out when that would give an answer away, such as the backs of cards.
 - `instructions` is for the tutor, in English, up to 500 characters: what to do with them by itself, such as keep them up to date with one of the plugin's tools. It goes with every message in a project that has one, after their names, and with none in the others. Leave it out for what they only change when somebody asks.
 - Beside a `message` there can be an `aid`, to start a study aid with it: one of the plugin's own by its name in `aids`, or one of the tutor's: `practice-drill`, `timed-practice` or `diagnostic-quiz`.
 - `inNote` lets one be put in a note, with `/`: what the menu calls it and says about it, what else they may type to find it, what one without a caption is called, and the width in pixels it needs.
@@ -419,7 +419,7 @@ A study aid is something they ask the tutor for with a click, such as “Make me
 
 ### Notes in the margin
 
-An item can have notes in the margins of the files of its project. Fairuz puts them there, draws a line under the words and a stone beside them, and opens the note with a click.
+An item can have notes in the margins of the files of its project. On the screen they are called comments, as is all that stands on a passage. Fairuz puts them there, draws a line under the words and a stone beside them, and opens the note with a click.
 
 ```tsx
 items: {
@@ -444,7 +444,7 @@ items: {
 - **`id` stays the same for the same note,** also when the tutor writes the item anew: by it Fairuz knows that the person took the note off, and leaves it off. So take it from what the note is about, such as the word, and never its number in the list. No two notes of an item have the same.
 - `place` is what `openFile` takes: the words of the passage, or its first and last with “…” between. Not found, the note stands at the top of the page. **A word often stands on a page more than once,** and then its first place counts. So for what the person selected, save `placeOf(passage)` in the button and give that: it is the exact place. For the tutor, look with `checkPassages`, which says when words fit several places.
 - **Without `text`** there is the icon of the item instead, which opens it. That is for an item that is about one passage as a whole.
-- **For buttons in a note** there is `NoteView`, a component that draws it in the place of its text, in a card 22rem wide. **Ask** and **Remove** are there already, below it. It gets all notes of the kind that have a text, so give those without buttons their text with `Markdown`:
+- **For buttons in a note** there is `NoteView`, a component that draws it in the place of its text, in a card 22rem wide. **Add to chat** and **Remove** are there already, below it. It gets all notes of the kind that have a text, so give those without buttons their text with `Markdown`:
 
   ```tsx
   function NoteView({ item, note }: NoteViewProps<List>) {
@@ -595,7 +595,13 @@ async function atEnd() {
 
 Some things take a click of theirs, so Fairuz has the button for it and you say where it goes:
 
-- **`StartChat`** sends a message in a new chat, for work that is about something else than what they were talking of: “Go over this with me”. With an `aid` it starts that, as an opener does. `mentionOf(item)` puts an item in the message, and the tutor then reads what `toMarkdown` gives of it. To go on in the chat they are in, there is `tutor.start`.
+- **`ToChat`** is **Add to chat**: it puts something in the message box of the chat that is open, for them to write about. Everything in Fairuz has it, with the same words, so use it for what somebody may want to ask about, and never a button of your own such as “Ask”. It sends nothing. An item has it beside its name already, so it is for a part of it. By default it is an icon with a tooltip; pass `hasWords` when it sits in a bar whose other buttons have words too. `what` is words for a part of something, with its name on the first line, a picture, or the item itself:
+
+```tsx
+<ToChat tutor={tutor} what={`${word.name}\n\n${word.meaning}`} />
+```
+
+- **`StartChat`** sends a message in a new chat, for work that is about something else than what they were talking of: “Go over this with me”. With an `aid` it starts that, as an opener does. `mentionOf(item)` puts an item in the message, and the tutor then reads what `toMarkdown` gives of it. To go on in the chat they are in, there is `tutor.start`. As these two send at once, their button says what comes of it, such as “Quiz me” or “Make a plan”.
 - **`AddFile`** adds something to read to their project: a page or a PDF by its `address`, or a file of their own. It gives you the id, for `openFile`. Save that with `changeItem`, since the view can be gone by the time it is there, and show a button that opens it from then on.
 - **`RememberKnown`** offers to remember what they said they know, in every project. Give it only what they ticked themselves, and save for which they have answered:
 

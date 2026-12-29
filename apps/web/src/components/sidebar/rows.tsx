@@ -1,6 +1,6 @@
 import { ph, plural } from '@lingui/core/macro';
 import { Trans, useLingui } from '@lingui/react/macro';
-import type { Resource } from '@fairuz/contracts';
+import type { MentionRef, Resource } from '@fairuz/contracts';
 import { useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import { MENTION_KIND_LABELS, PRIMITIVE_DELETE_MENU_LABELS, workLabel } from '../../lib/labels.ts';
@@ -19,7 +19,7 @@ import {
   useUpdateNotePageMutation,
 } from '../../state/use-workbench-data.ts';
 import { workbenchStore } from '../../state/workbench-store.ts';
-import type { TabRef } from '../../state/workbench-tabs.ts';
+import { ToChatRow } from '../chat/to-chat.tsx';
 import { DeleteArtifactDialog } from '../artifacts/artifact-menu.tsx';
 import { useMistakeOf } from '../artifacts/mistake/use-mistake.ts';
 import { DeleteChatDialog } from '../chat/delete-chat-dialog.tsx';
@@ -41,7 +41,6 @@ import {
 import { ResourceIcon } from '../resource-icon.tsx';
 import {
   BookIcon,
-  ChatIcon,
   CheckIcon,
   ExpandIcon,
   InfoIcon,
@@ -85,7 +84,7 @@ export function FileRow({
   const rename = useRenameResourceMutation();
   const menuLabel = useMenuLabel();
   const pageText = usePageText();
-  const { open, openPage, openToSide, askAbout } = useTabActions();
+  const { open, openPage, openToSide } = useTabActions();
   const [isShowingAbout, setShowingAbout] = useState(false);
   const [isRemoving, setRemoving] = useState(false);
   const { id, title, kind, pageCount } = file;
@@ -129,7 +128,7 @@ export function FileRow({
       menu={(startNaming) => (
         <>
           <OpenToSide onClick={() => openToSide(ref, page)} />
-          <AskAboutIt onClick={() => askAbout(ref, page)} />
+          <ToChatRow item={ref} title={title} />
           {about.length > 0 ? <MenuSeparator /> : null}
           {about.map(({ section, count, Icon }) => (
             <MenuItem key={section} onClick={() => openPage(section, id)}>
@@ -225,7 +224,7 @@ export function ChatRow({ thing, isOn }: { thing: ChatThing; isOn: boolean }) {
 /** What stands in “Recently opened”: neither a file nor a chat, which have lists of their own. */
 export type RecentThing = NoteThing | ItemThing | QuizThing | MistakeThing;
 
-export const refOf = (thing: RecentThing): TabRef => {
+export const refOf = (thing: RecentThing): MentionRef => {
   switch (thing.kind) {
     case 'note':
       return { kind: 'note', id: thing.note.id };
@@ -242,7 +241,7 @@ export function RecentRow({ thing, isOn }: { thing: RecentThing; isOn: boolean }
   const menuLabel = useMenuLabel();
   const far = useHowFar()(thing);
   const rename = useRename(thing);
-  const { open, openToSide, askAbout, close } = useTabActions();
+  const { open, openToSide, close } = useTabActions();
   const [isDeleting, setDeleting] = useState(false);
   const { title } = thing;
   const ref = refOf(thing);
@@ -267,7 +266,7 @@ export function RecentRow({ thing, isOn }: { thing: RecentThing; isOn: boolean }
         <>
           <OpenToSide onClick={() => openToSide(ref)} />
           <GoToPage thing={thing} />
-          <AskAboutIt onClick={() => askAbout(ref)} />
+          <ToChatRow item={ref} title={title} />
           <MenuSeparator />
           {thing.kind === 'mistake' ? <PutAway thing={thing} /> : null}
           {thing.kind === 'quiz' ? <PinWork thing={thing} /> : null}
@@ -352,15 +351,6 @@ const OpenToSide = ({ onClick }: { onClick: () => void }) => (
   <MenuItem onClick={onClick}>
     <SplitIcon size={16} />
     <Trans>Open to the side</Trans>
-  </MenuItem>
-);
-
-const AskAboutIt = ({ onClick }: { onClick: () => void }) => (
-  <MenuItem onClick={onClick}>
-    <ChatIcon size={16} />
-    <Trans comment="In the menu of a file, a note or the like: a new chat with it open beside">
-      Ask about it
-    </Trans>
   </MenuItem>
 );
 

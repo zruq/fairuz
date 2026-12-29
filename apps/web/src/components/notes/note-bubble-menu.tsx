@@ -4,6 +4,7 @@ import { type Editor, useEditorState } from '@tiptap/react';
 import { BubbleMenu } from '@tiptap/react/menus';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useTextMenu } from '../../state/text-menu.ts';
+import { ToChatButton } from '../chat/to-chat.tsx';
 import {
   BoldIcon,
   CheckIcon,
@@ -49,11 +50,14 @@ export function NoteBubbleMenu({
   editor,
   linkEditing,
   onLinkEditingChange,
+  onToChat,
   floating = false,
 }: {
   editor: Editor;
   linkEditing: boolean;
   onLinkEditingChange: (open: boolean) => void;
+  /** Puts what is selected in the message box of a chat. */
+  onToChat?: () => void;
   floating?: boolean;
 }) {
   const { t } = useLingui();
@@ -237,6 +241,19 @@ export function NoteBubbleMenu({
             <ToolButton label={t`Inline equation`} onClick={() => insertInlineMath(editor)}>
               <InlineMathIcon size={15} />
             </ToolButton>
+            {onToChat ? (
+              <>
+                <ToolDivider />
+                <ToChatButton
+                  // As the others here: the words stay selected.
+                  onMouseDown={(e) => e.preventDefault()}
+                  onClick={() => {
+                    onToChat();
+                    editor.view.dispatch(editor.state.tr.setMeta(pluginKey, 'hide'));
+                  }}
+                />
+              </>
+            ) : null}
           </>
         )}
       </div>

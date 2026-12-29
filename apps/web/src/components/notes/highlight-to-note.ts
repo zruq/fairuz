@@ -151,7 +151,7 @@ export function appendNodesToStoredNote(
   nodes: JSONContent[],
 ): { content: string; markdown: string } {
   const doc = storedNoteDoc(existingContent, existingMarkdown);
-  if (!doc) throw new Error(tNow`This note can’t be read, so nothing was added to it.`);
+  if (!doc) throw new Error(tNow`This can’t be read, so nothing was added to it.`);
 
   const prevBlocks = Array.isArray(doc.content) ? [...doc.content] : [];
   // Don't leave a stray empty starter paragraph above the first inserted highlight.

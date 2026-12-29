@@ -1306,7 +1306,9 @@ export class FairuzDatabase {
            (SELECT count(*) FROM threads t WHERE t.project_id = p.id AND (
               t.parent_message_id IS NULL
               OR EXISTS (SELECT 1 FROM messages WHERE thread_id = t.id))) AS chats,
-           (SELECT count(*) FROM note_pages WHERE project_id = p.id) AS notes,
+           (SELECT count(*) FROM note_pages WHERE project_id = p.id AND crop_id IS NULL) AS notes,
+           (SELECT count(*) FROM note_pages
+              WHERE project_id = p.id AND crop_id IS NOT NULL) AS comments,
            (SELECT count(*) FROM crops
               WHERE project_id = p.id AND source = 'learner') AS highlights,
            (SELECT count(DISTINCT i.resource_id || ':' || i.page_num) FROM ink_strokes i
@@ -1467,7 +1469,7 @@ export class FairuzDatabase {
     if (!this.getResource(resourceId)) return null;
     const row = this.db
       .prepare(
-        `SELECT count(*) AS highlights, count(n.id) AS notes,
+        `SELECT count(*) AS highlights, count(n.id) AS comments,
            (SELECT count(DISTINCT page_num) FROM ink_strokes WHERE resource_id = ?) AS drawnPages
          FROM crops c LEFT JOIN note_pages n ON n.crop_id = c.id
          WHERE c.resource_id = ? AND c.source = 'learner'`,

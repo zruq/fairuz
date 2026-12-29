@@ -469,23 +469,21 @@ button.concept-map-part-name:hover {
   gap: 6px;
   margin-top: 2px;
 }
-.concept-map-card-ask {
-  display: flex;
-  cursor: pointer;
-  align-items: baseline;
-  gap: 8px;
-  border-radius: 11px;
-  corner-shape: squircle;
-  padding: 7px 12px 7px 10px;
-  background: var(--color-tint);
-  color: var(--color-tint-words);
-  text-align: start;
-  font-weight: 500;
-  line-height: 1.45;
-  transition: background-color 0.15s;
+/* Aligns the ghost button’s icon with the card’s text edge. */
+.concept-map-card-chat {
+  margin-inline-start: -10px;
 }
-.concept-map-card-ask:hover {
-  background: var(--color-tint-over);
+/* A button whose name is a whole question, on as many lines as that takes. */
+.concept-map-card-ask {
+  height: auto;
+  align-items: baseline;
+  justify-content: start;
+  padding-block: 7px;
+  text-align: start;
+  line-height: 1.45;
+}
+.concept-map-card-ask > span {
+  white-space: normal;
 }
 .concept-map-card-ask > svg {
   flex-shrink: 0;

@@ -95,7 +95,7 @@ it('does not say that there is nothing when there are only drawings', () => {
 
 it('leaves drawings out where only notes or marks of Fairuz are asked for', () => {
   show([highlight(1), highlight(2), highlight(2, { byTutor: true })], [1, 2], [1]);
-  press('With notes');
+  press('Comments');
   expect(rows()).toEqual(['Page 1Words of page 1Mine']);
   press('From Fairuz');
   expect(rows()).toEqual(['Page 2Words of page 2']);

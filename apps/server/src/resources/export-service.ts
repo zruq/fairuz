@@ -226,7 +226,7 @@ function formatHighlightNotesSection(
     });
   }
 
-  if (entries.length === 0) return '_No highlight notes saved yet._\n';
+  if (entries.length === 0) return '_No comments saved yet._\n';
 
   entries.sort((a, b) => {
     const ra = resourceOrder.get(a.resourceId) ?? Number.MAX_SAFE_INTEGER;
@@ -344,7 +344,7 @@ export function exportProjectMarkdown(
     '## Notes',
     '',
     formatNotesSection(db, projectId, resources),
-    '## Highlight notes',
+    '## Comments',
     '',
     formatHighlightNotesSection(db, projectId, resources),
     ...formatPluginItems(db, projectId, titlesById),

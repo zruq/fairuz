@@ -15,7 +15,7 @@ export function appendNodesToSavedNote(
 ): { content: string; markdown: string } {
   const doc = storedNoteDoc(content, markdown);
   if (!doc || !canEdit(doc)) {
-    throw new Error(tNow`This note can’t be read, so nothing was added to it.`);
+    throw new Error(tNow`This can’t be read, so nothing was added to it.`);
   }
   return appendNodesToStoredNote(content, markdown, nodes);
 }

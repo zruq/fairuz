@@ -360,6 +360,12 @@ describe('Chat retry, edit & resend, and regenerate', () => {
       `Why is [quoted from a reply of yours: “${text}”] true?`,
     );
     const { projectId } = t.thread;
+    const note = t.db.createNotePage({ projectId, title: 'Lagrange' });
+    const ofNote = attachmentLink({ kind: 'quote', id: note.id, text }, '“every”');
+    await t.send(`Is ${ofNote} right?`, {});
+    expect(t.scripted.requests.at(-1)!.prompt).toContain(
+      `Is [quoted from the note “Lagrange” (notePageId=${note.id}): “${text}”] right?`,
+    );
     expect(exportProjectMarkdown(t.db, '', projectId, false).markdown).toContain(
       `Why is “${text}” true?`,
     );

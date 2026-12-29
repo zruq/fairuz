@@ -120,9 +120,9 @@ describe('use-note-page-session pure helpers', () => {
   it('formats addition notices for single, multiple, and failed additions', () => {
     expect(formatAdditionNotice([], 0)).toBeNull();
     expect(formatAdditionNotice([makeAddition('Key lemma')], 0)).toBe('Added “Key lemma”.');
-    expect(formatAdditionNotice([makeAddition(null)], 0)).toBe('Added to your note.');
+    expect(formatAdditionNotice([makeAddition(null)], 0)).toBe('Added.');
     expect(formatAdditionNotice([makeAddition('A'), makeAddition('B')], 1)).toBe(
-      'Added 2 sections to your note. One addition could not be inserted.',
+      'Added 2 sections. One addition could not be inserted.',
     );
   });
 

@@ -40,11 +40,11 @@ export function DeleteItemDialog({
                 message: plural(
                   { count: notesGoing },
                   {
-                    one: 'Its note in the margin of a page goes too. This can’t be undone.',
-                    other: 'Its # notes in the margins go too. This can’t be undone.',
+                    one: 'Its comment in the margin of a page goes too. This can’t be undone.',
+                    other: 'Its # comments in the margins go too. This can’t be undone.',
                   },
                 ),
-                comment: 'Before something is deleted that has notes in the margins of files',
+                comment: 'Before something is deleted that has comments in the margins of files',
               })
             : t`This can’t be undone.`
         }

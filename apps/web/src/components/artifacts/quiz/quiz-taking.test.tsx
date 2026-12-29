@@ -60,7 +60,7 @@ function render(node: ReactNode) {
   const press = (text: string, inside: ParentNode = host) =>
     act(() =>
       [...inside.querySelectorAll<HTMLElement>('button, [role=radio], [role=checkbox]')]
-        .find((el) => el.textContent?.includes(text))!
+        .find((el) => (el.getAttribute('aria-label') ?? el.textContent)?.includes(text))!
         .click(),
     );
   return { host, press };
@@ -467,37 +467,30 @@ it('takes “I don’t know yet” back when it is picked again', async () => {
   expect(sent.at(-1)?.q1).toMatchObject({ response: '', unknown: false });
 });
 
-it('helps only in practice, and elsewhere says what a question means', () => {
+it('helps only in practice, and takes a question to a chat in all', () => {
   const offered = (mode: 'practice' | 'diagnostic' | 'timed') => {
     // One from before still has its hints.
     const payload = AssessmentPayloadSchema.parse({ mode, items: RUN.items });
-    const { host, press } = taking(RUN, { payload, onAskTutor: () => {} });
+    const { host, press } = taking(RUN, { payload, onToChat: () => {} });
     if (mode === 'timed') press('Resume');
-    const labels = ['Hint', 'Ask', 'I don’t know yet'];
-    const first = host.querySelector('ol > li')!;
-    const words = first.textContent!;
-    const saysWhatItIsFor = first.querySelector('[title="Ask Fairuz what this question means"]');
+    const buttons = [...host.querySelectorAll('ol > li:first-child :is(button, [role=radio])')];
     close();
-    return {
-      buttons: labels.filter((label) => words.includes(label)),
-      onlyWhatItMeans: saysWhatItIsFor !== null,
-    };
+    const names = buttons.map((one) => one.getAttribute('aria-label') ?? one.textContent);
+    const looked = ['Hint', 'Add to chat', 'I don’t know yet'];
+    return looked.filter((name) => names.some((one) => one?.includes(name)));
   };
-  expect(offered('practice')).toEqual({ buttons: ['Hint', 'Ask'], onlyWhatItMeans: false });
-  expect(offered('diagnostic')).toEqual({
-    buttons: ['Ask', 'I don’t know yet'],
-    onlyWhatItMeans: true,
-  });
-  expect(offered('timed')).toEqual({ buttons: ['Ask'], onlyWhatItMeans: true });
+  expect(offered('practice')).toEqual(['Hint', 'Add to chat']);
+  expect(offered('diagnostic')).toEqual(['Add to chat', 'I don’t know yet']);
+  expect(offered('timed')).toEqual(['Add to chat']);
 });
 
 it('asks about the question it stands at, in a sitting that starts with that if need be', async () => {
   const about: unknown[] = [];
   const { press, second, wait } = taking(null, {
     payload: AssessmentPayloadSchema.parse({ mode: 'diagnostic', items: RUN.items }),
-    onAskTutor: (question) => about.push(question),
+    onToChat: (question) => about.push(question),
   });
-  press('Ask', second);
+  press('Add to chat', second);
   await wait(1);
   expect(about).toEqual([{ runId: 'run', itemId: 'q2' }]);
 });

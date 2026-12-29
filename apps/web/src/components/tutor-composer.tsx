@@ -5,6 +5,7 @@ import {
   type PluginReport,
   quizAttachment,
   withoutAttachments,
+  withoutItems,
 } from '@fairuz/contracts';
 import { Trans, useLingui } from '@lingui/react/macro';
 import { useNavigate } from '@tanstack/react-router';
@@ -183,14 +184,6 @@ export function TutorComposer({
     },
   });
 
-  const isFocusAsked = useWorkbenchStore((s) => s.composerFocus === chatKey);
-  const focusComposer = useWorkbenchStore((s) => s.focusComposer);
-  useEffect(() => {
-    if (!isFocusAsked) return;
-    focusComposer(null);
-    setFocusToken((n) => n + 1);
-  }, [isFocusAsked, focusComposer]);
-
   const { needsProviderSetup } = useEffectiveProvider();
   const { ai, choose: chooseAi } = useChatAi({ threadId: activeThreadId, projectId });
   const sendMessage = useSendMessageMutation();
@@ -356,7 +349,7 @@ export function TutorComposer({
       return;
     }
     const text = attachments.text().trim();
-    const box = withoutAttachments(text) ? '' : text;
+    const box = withoutItems(text) ? '' : text;
     const content = box ? `${box} ${message}` : message;
     send({ content, ...attachedIn(box), skillId, box });
   }

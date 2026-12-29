@@ -191,8 +191,6 @@ import {
   NotePageMutationResultSchema,
   NotePagesDeleteResultSchema,
   NotePagesListResultSchema,
-  type SuggestNoteForCropResult,
-  SuggestNoteForCropResultSchema,
   type AskTutorInput,
   AskTutorResultSchema,
   type ClaimPluginItemInput,
@@ -253,7 +251,6 @@ import { i18n } from '../i18n/i18n.ts';
 import { RpcError } from './server-messages.ts';
 
 /** Tutor note generation runs a live model turn, so it gets more time than ordinary calls. */
-export const NOTE_GENERATION_TIMEOUT_MS = 120_000;
 /** Reading a long book takes a minute; LibreOffice may take ten for each of two passes. */
 const FILE_IMPORT_TIMEOUT_MS = 25 * 60_000;
 /** A link can lead to a big file, which the app waits an hour for before it is imported. */
@@ -1134,15 +1131,6 @@ export class FairuzRpcClient {
   ): Promise<EnsureNotePageForCropResult> {
     return EnsureNotePageForCropResultSchema.parse(
       await this.call('notePages.ensureForCrop', input),
-    );
-  }
-
-  async suggestNoteForCrop(input: {
-    cropId: string;
-    providerId: ProviderId;
-  }): Promise<SuggestNoteForCropResult> {
-    return SuggestNoteForCropResultSchema.parse(
-      await this.call('notePages.suggestForCrop', input, NOTE_GENERATION_TIMEOUT_MS),
     );
   }
 

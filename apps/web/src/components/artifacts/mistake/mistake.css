@@ -42,8 +42,14 @@
   font-size: 14px;
   line-height: 22px;
 }
-.mistake-said svg {
+.mistake-said > svg {
   margin-top: 3px;
+}
+/* Its words begin where those of the reply do. */
+.mistake-said > button {
+  grid-column: 2;
+  justify-self: start;
+  margin-inline-start: -10px;
 }
 .mistake-said p {
   overflow-wrap: break-word;

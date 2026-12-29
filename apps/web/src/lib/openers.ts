@@ -24,7 +24,9 @@ export interface Opener {
 export type Topic =
   /** A tutor reply, in a chat beside it. */
   | { kind: 'reply' }
-  /** Passages and pictures waiting in the message box. */
+  /** One passage waiting in the message box, which can have a note of its own. */
+  | { kind: 'passage' }
+  /** Something else there, such as pictures or several passages. */
   | { kind: 'attached' }
   | {
       kind: 'page';
@@ -79,6 +81,18 @@ function allOpeners(topic: Topic, starts: readonly ProjectStart[]): Opener[] {
         say(msg`Explain this more simply`),
         say(msg`Why is this true?`),
         say(msg`Give me an example`),
+      ];
+    case 'passage':
+      return [
+        say(msg`Explain it more simply`),
+        say(
+          msg({
+            message: 'Write a comment on it',
+            comment:
+              'Message to the tutor, about a passage. The comment is then in the margin beside it',
+          }),
+        ),
+        say(msg`Ask me a question about it`),
       ];
     case 'attached':
       return [

@@ -38,8 +38,8 @@ export function ReplyActions({ content, pinned, note, regenerate, onSideChat }: 
   const notePage = note.kind === 'none' ? null : note.page;
   const saveNoteLabel =
     note.kind === 'save' && note.appends
-      ? t`Add to the highlight note on page ${notePage}`
-      : t`Save to a highlight note on page ${notePage}`;
+      ? t`Add to the comment on page ${notePage}`
+      : t`Save as a comment on page ${notePage}`;
 
   const visible = pinned || note.kind === 'saved';
   return (
@@ -55,7 +55,7 @@ export function ReplyActions({ content, pinned, note, regenerate, onSideChat }: 
             copied ? <CheckIcon size={14} className="text-indigo-600" /> : <CopyIcon size={14} />
           }
           aria-label={copied ? t`Copied` : t`Copy reply`}
-          title={copied ? t`Copied` : t`Copy (as Markdown)`}
+          title={copied ? t`Copied` : t`Copy`}
           onClick={() => {
             void navigator.clipboard.writeText(content).then(() => setCopied(true));
           }}
@@ -78,8 +78,8 @@ export function ReplyActions({ content, pinned, note, regenerate, onSideChat }: 
           variant="ghost"
           icon={<SideChatIcon size={14} />}
           onClick={onSideChat}
-          aria-label={t`Open side chat`}
-          title={t`Open side chat`}
+          aria-label={t`Ask in side chat`}
+          title={t`Ask in side chat`}
         />
       ) : null}
 
@@ -100,7 +100,7 @@ export function ReplyActions({ content, pinned, note, regenerate, onSideChat }: 
           onClick={note.onShow}
           className="ms-1 cursor-pointer text-xs text-indigo-700 hover:text-indigo-900"
         >
-          <Trans>Saved to highlight on page {notePage}</Trans>
+          <Trans>Saved as a comment on page {notePage}</Trans>
         </button>
       ) : null}
     </div>

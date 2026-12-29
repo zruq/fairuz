@@ -3,7 +3,7 @@ import { type ReactNode, type RefObject, useEffect, useMemo, useRef, useState } 
 import { keepOrder } from '../../state/recently-opened.ts';
 import { Button } from '../ui/button.tsx';
 import { ChevronRightIcon, MoreIcon } from '../ui/icons.tsx';
-import { ContextMenuPopup, MenuPopup, MenuRoot, MenuTrigger } from '../ui/menu.tsx';
+import { ContextMenuPopup, givesFocusBack, MenuPopup, MenuRoot, MenuTrigger } from '../ui/menu.tsx';
 import { NameInput } from '../ui/name-input.tsx';
 import './sidebar.css';
 
@@ -71,7 +71,7 @@ export function SideRowWithMenu({
   const input = useRef<HTMLInputElement>(null);
   const items = menu(() => setNaming(true));
   // The name field after Rename, instead of what the menu hung on.
-  const finalFocus = () => input.current ?? true;
+  const finalFocus = () => input.current ?? givesFocusBack();
   if (isNaming) {
     return (
       <li className="side-row">

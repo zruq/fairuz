@@ -111,8 +111,8 @@ export function HighlightList({
               onClick={() => setFilter('with_notes')}
               className="fairuz-tab"
             >
-              <Trans comment="Filter: highlights that have a note, with their count">
-                With notes ({ph({ count: noted.length })})
+              <Trans comment="Filter: highlights that have a comment, with their count">
+                Comments ({ph({ count: noted.length })})
               </Trans>
             </button>
           ) : null}

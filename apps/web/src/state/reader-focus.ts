@@ -64,7 +64,10 @@ export interface PartStart {
  */
 interface ReaderFocusState {
   cropId: string | null;
+  /** Its comment is what should open, when it has one. */
+  isForComment: boolean;
   openCrop: (cropId: string) => void;
+  openComment: (cropId: string) => void;
   clear: () => void;
   /** At most one per PDF, by resource id. */
   passages: Readonly<Record<string, ShownPassage>>;
@@ -113,7 +116,9 @@ const only = (resourceId: string, page: number, text: ShownText | null, isBrief:
 
 export const useReaderFocus = create<ReaderFocusState>()((set) => ({
   cropId: null,
-  openCrop: (cropId) => set({ cropId }),
+  isForComment: false,
+  openCrop: (cropId) => set({ cropId, isForComment: false }),
+  openComment: (cropId) => set({ cropId, isForComment: true }),
   clear: () => set({ cropId: null }),
   passages: {},
   passagesTurnId: null,

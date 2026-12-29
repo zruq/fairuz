@@ -10,15 +10,14 @@ import {
 import type { ReactNode } from 'react';
 import { summarizeArtifact } from '../../lib/artifact-summary.ts';
 import { noteDisplayTitle } from '../../lib/default-titles.ts';
-import { MENTION_KIND_LABELS, workLabel } from '../../lib/labels.ts';
+import { noteLabel, workLabel } from '../../lib/labels.ts';
 import { directionOfText } from '../../lib/text-direction.ts';
 import { isPluginTool, stepTarget } from '../../lib/tool-labels.ts';
 import { itemKind } from '../../plugins/plugins.ts';
 import { useQuizRunData } from '../../state/use-workbench-data.ts';
 import { quizProgress } from '../artifacts/quiz/quiz-logic.ts';
 import { OUTCOME_LABELS } from '../artifacts/quiz/worksheet.tsx';
-import { artifactIcon } from '../primitive-icons.ts';
-import { NoteIcon } from '../ui/icons.tsx';
+import { artifactIcon, noteIcon } from '../primitive-icons.ts';
 
 /** What the tutor made in a reply, a row each, in the flow of a `TUTOR_REPLY`. */
 export function SavedItems({
@@ -108,23 +107,26 @@ export function WrittenNotes({
 }: {
   steps: readonly MessageStep[];
   notes: readonly NotePage[];
-  onOpen: (notePageId: string) => void;
+  onOpen: (note: NotePage) => void;
 }) {
   const { t } = useLingui();
   const rows = notesWritten(steps).flatMap((id) => notes.find((note) => note.id === id) ?? []);
   if (rows.length === 0) return null;
   return (
     <div className="space-y-1">
-      {rows.map((note) => (
-        <Row
-          key={note.id}
-          icon={<NoteIcon size={16} />}
-          title={noteDisplayTitle(note)}
-          action={t({ message: 'Open', context: 'open saved work' })}
-          fact={t(MENTION_KIND_LABELS.note)}
-          onOpen={() => onOpen(note.id)}
-        />
-      ))}
+      {rows.map((note) => {
+        const Icon = noteIcon(note);
+        return (
+          <Row
+            key={note.id}
+            icon={<Icon size={16} />}
+            title={noteDisplayTitle(note)}
+            action={t({ message: 'Open', context: 'open saved work' })}
+            fact={t(noteLabel(note))}
+            onOpen={() => onOpen(note)}
+          />
+        );
+      })}
     </div>
   );
 }

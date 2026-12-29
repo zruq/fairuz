@@ -107,7 +107,7 @@ function Card({ said = '', text = 'Law, War' }: { said?: string; text?: string }
         lastLine={bbox}
         viewport={viewport}
         busy={false}
-        onAsk={() => undefined}
+        onToChat={() => undefined}
         onRemove={() => undefined}
         onClose={closed}
       />
@@ -303,14 +303,18 @@ describe('the card of a note that its plugin gives no more, or in no order', () 
   const codes: [string, (data: Needs) => unknown, RegExp][] = [
     ['null for what has no note', (d) => [null, ...marginNotes(d), undefined, 7], /I know Law/],
     ['a set', (d) => new Set(marginNotes(d)), /I know Law/],
-    ['another id', (d) => marginNotes(d).map((one) => ({ ...one, id: 'new' })), /Law, War.*Ask/s],
-    ['nothing', () => undefined, /Law, War.*Ask/s],
+    [
+      'another id',
+      (d) => marginNotes(d).map((one) => ({ ...one, id: 'new' })),
+      /Law, War.*Remove/s,
+    ],
+    ['nothing', () => undefined, /Law, War.*Remove/s],
     [
       'an error',
       () => {
         throw new Error('No.');
       },
-      /Law, War.*Ask/s,
+      /Law, War.*Remove/s,
     ],
   ];
   it.each(codes)('is there with %s', async (_what, notesOf, says) => {
@@ -383,10 +387,10 @@ describe('a plugin that asks for its notes', () => {
 });
 
 it.each([
-  [[onPage(), onPage(FIRST, 'hint')], 'Its note in the margin of a page goes too.'],
+  [[onPage(), onPage(FIRST, 'hint')], 'Its comment in the margin of a page goes too.'],
   [
     [onPage(), onPage(FIRST, 'hint', { cropId: 'other' }), onPage(SECOND)],
-    'Its 2 notes in the margins go too.',
+    'Its 2 comments in the margins go too.',
   ],
   [[onPage(FIRST, 'hint', { goesWithItem: false })], ''],
 ])('says before an item is deleted how many notes go with it', async (notes, says) => {

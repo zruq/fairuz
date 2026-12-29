@@ -76,8 +76,9 @@ export type CreateProjectInput = z.infer<typeof CreateProjectInputSchema>;
 export const ProjectContentsSchema = z.object({
   files: z.number().int().nonnegative(),
   chats: z.number().int().nonnegative(),
-  /** Those on highlights too. */
   notes: z.number().int().nonnegative(),
+  /** Those on highlights. */
+  comments: z.number().int().nonnegative(),
   highlights: z.number().int().nonnegative(),
   /** Pages that were drawn on. */
   drawnPages: z.number().int().nonnegative(),
@@ -92,7 +93,7 @@ export type ProjectContents = z.infer<typeof ProjectContentsSchema>;
 export const ResourceContentsSchema = z.object({
   highlights: z.number().int().nonnegative(),
   drawnPages: z.number().int().nonnegative(),
-  notes: z.number().int().nonnegative(),
+  comments: z.number().int().nonnegative(),
 });
 export type ResourceContents = z.infer<typeof ResourceContentsSchema>;
 

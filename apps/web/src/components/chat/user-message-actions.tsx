@@ -31,7 +31,7 @@ export function UserMessageActions({
         variant="ghost"
         icon={copied ? <CheckIcon size={14} className="text-indigo-600" /> : <CopyIcon size={14} />}
         aria-label={copied ? t`Copied` : t`Copy message`}
-        title={copied ? t`Copied` : t`Copy (as Markdown)`}
+        title={copied ? t`Copied` : t`Copy`}
         onClick={() => {
           void navigator.clipboard.writeText(content).then(() => setCopied(true));
         }}

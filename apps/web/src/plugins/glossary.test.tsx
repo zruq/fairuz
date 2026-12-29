@@ -405,7 +405,7 @@ describe('looking things up', () => {
 
   it('takes a term to the chat', async () => {
     const t = await open([LIST]);
-    await press(within(t.entry('list'), 'Ask about this'));
+    await press(within(t.entry('list'), 'Add to chat'));
     const [report] = Object.values(workbenchStore.getState().composerReports).flat();
     expect(report).toMatchObject({ itemId: ID, about: 'excerpt' });
     expect(report!.text).toMatch(/^List\n\n\*\*List\*\* .*Elements in a fixed order\./s);
@@ -511,7 +511,7 @@ it('is copied as a text, with the pages in words', async () => {
   const t = await open([LIST]);
   await press(within(t.host, 'Options for Vector Spaces'));
   const copy = [...document.querySelectorAll<HTMLElement>('[role="menuitem"]')].find(
-    ({ textContent }) => textContent === 'Copy as Markdown',
+    ({ textContent }) => textContent === 'Copy',
   )!;
   await press(copy);
   for (let i = 0; i < 100 && copied.mock.calls.length === 0; i++) await settle();

@@ -207,14 +207,6 @@ describe('from the menu of a file', () => {
     await window.run((tabs) => tabs.openToSide(BOOK));
     expect(window.tabs()).toEqual([['page:overview'], ['pdf:book']]);
   });
-
-  it('asks about it in a new chat with it in sight', async () => {
-    const window = await open('/overview?projectId=p&threadId=c1', [READ], [chat('c1')]);
-    await window.run((tabs) => tabs.askAbout(BOOK, 7));
-    expect(window.path()).toBe(TAB_PATHS.pdf);
-    expect(window.search()).toMatchObject({ resourceId: 'book', page: 7, draftThread: true });
-    expect(window.tabs()).toEqual([['pdf:book']]);
-  });
 });
 
 describe('opening a project with a new chat', () => {

@@ -13,6 +13,7 @@ import {
   parseCitationHref,
   standsFor,
   withoutAttachments,
+  withoutItems,
   searchHitPdfs,
   extractMentionRefs,
   mentionHref,
@@ -337,6 +338,11 @@ describe('attachments', () => {
     expect(chatTitleFromMessage(md)).toBe('Is f on [0, 1] about p. 10?');
     expect(attachmentsAsLabels(`${md} \`${md}\``)).toContain('about p. 10? `Is [');
     expect(withoutAttachments(`[p. 10](${attachmentHref(capture)}) `)).toBe('');
+    const both = `[p. 10](${attachmentHref(capture)}) [A [b]](fairuz-ref:note/n1)`;
+    expect(withoutItems(`${both} `)).toBe('');
+    expect(withoutItems(`${both} and \`[c](fairuz-ref:note/n1)\``)).toBe(
+      'and `[c](fairuz-ref:note/n1)`',
+    );
   });
 
   it('are found between backticks the learner typed, and not inside code', () => {

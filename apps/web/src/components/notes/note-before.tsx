@@ -55,7 +55,7 @@ export function NoteBeforeDialog({
       <DialogContent
         wide
         title={t`Before Fairuz changed it`}
-        description={t`This is how the note was before the change. It stays here for a week after that, whatever you write in the note.`}
+        description={t`This is how it was before the change. It stays here for a week after that, whatever you write.`}
       >
         <Versions notePage={notePage} before={before} />
       </DialogContent>
@@ -138,12 +138,12 @@ function Versions({ notePage, before }: { notePage: NotePage; before: NotesBefor
             <RichMarkdown content={text.markdown} citedResourceId={notePage.anchor?.resourceId} />
           ) : (
             <p className="text-stone-600">
-              <Trans comment="A note, as it was before">There was nothing in it.</Trans>
+              <Trans comment="A note or a comment, as it was before">There was nothing here.</Trans>
             </p>
           )
         ) : (
           <p className="text-xs text-stone-500">
-            {query.isError ? t`Could not open this note.` : <Opening />}
+            {query.isError ? t`Could not open this.` : <Opening />}
           </p>
         )}
       </div>
@@ -157,7 +157,7 @@ function Versions({ notePage, before }: { notePage: NotePage; before: NotesBefor
       ) : null}
       <DialogFooter>
         <Button variant="ghost" disabled={!text} onClick={() => void copy()} className="me-auto">
-          {isCopied ? t({ message: 'Copied', context: 'clipboard' }) : t`Copy as Markdown`}
+          {isCopied ? t({ message: 'Copied', context: 'clipboard' }) : t`Copy`}
         </Button>
         <Button
           variant="secondary"

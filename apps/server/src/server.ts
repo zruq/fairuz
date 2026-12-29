@@ -52,7 +52,6 @@ import {
   TryPageResultSchema,
   NotePagesDeleteResultSchema,
   NotePagesListResultSchema,
-  SuggestNoteForCropResultSchema,
   ProfileResultSchema,
   ProjectsContentsResultSchema,
   ProjectsOverviewResultSchema,
@@ -188,7 +187,6 @@ import { PluginQuestions } from './plugins/plugin-questions.ts';
 import type { Trash } from './plugins/plugin-shell.ts';
 import type { ToolWindow } from './plugins/plugin-tool-calls.ts';
 import { answerSuggestion } from './workflows/remembering.ts';
-import { NoteService } from './workflows/note-service.ts';
 import { GuidedReadingService } from './guided/guided-reading-service.ts';
 import { MarginNotes } from './plugin-items/margin-notes.ts';
 import { mistakeOf, MistakeService } from './mistakes/mistake-service.ts';
@@ -276,7 +274,6 @@ export interface RunningFairuzServer {
   mcp: FairuzMcpServer;
   providers: ProviderManager;
   setup: ProviderSetupService;
-  notes: NoteService;
   quizzes: QuizService;
   work: WorkService;
   guided: GuidedReadingService;
@@ -359,7 +356,6 @@ async function dispatchRpcRequest(
     questions: PluginQuestions;
     addedPlugins: AddedPlugins;
     setup: ProviderSetupService;
-    notes: NoteService;
     quizzes: QuizService;
     days: DaysService;
     work: WorkService;
@@ -1001,11 +997,6 @@ async function dispatchRpcRequest(
         ctx.broadcastEvent({ kind: 'notePage.addition_added', projectId, notePage, addition });
       }
       const result = EnsureNotePageForCropResultSchema.parse(outcome);
-      return RpcResponseSchema.parse({ type: 'response', id: request.id, ok: true, result });
-    }
-    case 'notePages.suggestForCrop': {
-      const outcome = await ctx.notes.suggestForCrop(request.params);
-      const result = SuggestNoteForCropResultSchema.parse(outcome);
       return RpcResponseSchema.parse({ type: 'response', id: request.id, ok: true, result });
     }
     case 'notePages.detach': {
@@ -1927,12 +1918,6 @@ async function serve(
   const ownWords = new OwnWords({ db, mistakes, providers });
   ownWords.settleInterrupted();
 
-  const notes = new NoteService({
-    db,
-    library,
-    providers,
-  });
-
   const httpServer = createServer((req, res) => {
     const asked = addressOf(req);
     // Before the origin is looked at: a page of the tutor's has none, on purpose. The address itself
@@ -2233,7 +2218,6 @@ async function serve(
           questions,
           addedPlugins,
           setup,
-          notes,
           quizzes,
           days,
           work,
@@ -2363,7 +2347,6 @@ async function serve(
     mcp,
     providers,
     setup,
-    notes,
     quizzes,
     work,
     guided,

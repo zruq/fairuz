@@ -15,7 +15,7 @@ import {
   answersToMessage,
   isCutOff,
   attachmentsAsWords,
-  withoutAttachments,
+  withoutItems,
   extractAttachmentRefs,
   isMentionKind,
   bringsResult,
@@ -81,7 +81,13 @@ import { findRegeneratableReply, findUnansweredMessage } from '../lib/chat-resta
 import { MessageEditor } from './chat/message-editor.tsx';
 import { newChatKey, useWorkbenchStore, workbenchStore } from '../state/workbench-store.ts';
 import { markdownToProseMirrorNodes } from './notes/note-markdown.ts';
-import { type WaitingAttachment, withAllAttachments } from '../lib/composer-attachments.ts';
+import {
+  hasItems,
+  isOnePassage,
+  itemAlone,
+  type WaitingAttachment,
+  withAllAttachments,
+} from '../lib/composer-attachments.ts';
 import { messageDisplayContent, threadDisplayTitle } from '../lib/default-titles.ts';
 import { usePageNames } from '../lib/page-names.ts';
 import { usePluginOffText } from '../plugins/use-plugins.ts';
@@ -476,6 +482,7 @@ function ChatPane({ placement = 'side', focused = true, threadId }: TutorPanePro
   const addToHighlight = useAddToHighlightMutation();
   const appendToNotePage = useAppendNodesToNotePageMutation();
   const openCrop = useReaderFocus((s) => s.openCrop);
+  const openComment = useReaderFocus((s) => s.openComment);
   const showItem = useReaderFocus((s) => s.showItem);
   const showSource = useReaderFocus((s) => s.showSource);
   const [noteSavedFor, setNoteSavedFor] = useState<ReadonlySet<string>>(new Set());
@@ -498,13 +505,10 @@ function ChatPane({ placement = 'side', focused = true, threadId }: TutorPanePro
     setNoteSavedFor((prev) => new Set(prev).add(messageId));
   }
 
-  function showAnchorNote() {
-    if (!anchorCrop) return;
-    openCrop(anchorCrop.id);
-    void navigate({
-      to: '/',
-      search: (prev) => ({ ...prev, resourceId: anchorCrop.resourceId, page: anchorCrop.pageNum }),
-    });
+  /** Opens it beside its passage. */
+  function showComment({ cropId, resourceId, pageNum }: NonNullable<NotePage['anchor']>) {
+    openComment(cropId);
+    void navigate({ to: '/', search: (prev) => ({ ...prev, resourceId, page: pageNum }) });
   }
 
   const setCapturePicture = useSetCapturePictureMutation();
@@ -575,8 +579,10 @@ function ChatPane({ placement = 'side', focused = true, threadId }: TutorPanePro
 
   function openChatItem(ref: ItemRef, crop: Crop | null) {
     if (crop) openCapture(crop);
-    else if (ref.kind === 'quote') showQuote(ref);
-    else if (ref.kind === 'quiz') openItem('artifact', ref.id);
+    else if (ref.kind === 'quote') {
+      if (notePages.some(({ id }) => id === ref.id)) openItem('note', ref.id);
+      else showQuote(ref);
+    } else if (ref.kind === 'quiz') openItem('artifact', ref.id);
     else if (isMentionKind(ref.kind)) openItem(ref.kind, ref.id);
   }
 
@@ -814,17 +820,16 @@ function ChatPane({ placement = 'side', focused = true, threadId }: TutorPanePro
     activeMessages.length === 0 &&
     !activeStreamingTurn &&
     !work;
-  const shownTopic = useTopic(isUnused ? projectId : undefined, projectTabs);
-  const isWriting = useWorkbenchStore((s) =>
-    Boolean(withoutAttachments(s.composerTexts[chatKey] ?? '')),
-  );
-  const hasAttached = useWorkbenchStore(
-    (s) => extractAttachmentRefs(s.composerTexts[chatKey] ?? '').length > 0,
-  );
+  const isWriting = useWorkbenchStore((s) => Boolean(withoutItems(s.composerTexts[chatKey] ?? '')));
+  const hasAttached = useWorkbenchStore((s) => hasItems(s.composerTexts[chatKey] ?? ''));
+  const isAboutPassage = useWorkbenchStore((s) => isOnePassage(s.composerTexts[chatKey] ?? ''));
+  /** What the message will be about, when it is one whole thing of the project. */
+  const aboutKey = useWorkbenchStore((s) => itemAlone(s.composerTexts[chatKey] ?? ''));
+  const shownTopic = useTopic(isUnused ? projectId : undefined, projectTabs, aboutKey);
   const topic: Topic = isSideChat
     ? { kind: 'reply' }
-    : hasAttached
-      ? { kind: 'attached' }
+    : hasAttached && (aboutKey === null || shownTopic.kind === 'none')
+      ? { kind: isAboutPassage ? 'passage' : 'attached' }
       : shownTopic;
   const composer = useRef<TutorComposerHandle>(null);
   // It was made without a tutor, or its setup was skipped. After a first chat it is no longer new.
@@ -1151,9 +1156,10 @@ function ChatPane({ placement = 'side', focused = true, threadId }: TutorPanePro
           <WrittenNotes
             steps={msg.steps}
             notes={notePages}
-            onOpen={(id) => {
+            onOpen={({ id, anchor }) => {
               holdPlace();
-              openItem('note', id);
+              if (anchor) showComment(anchor);
+              else openItem('note', id);
             }}
           />
           {projectId ? (
@@ -1248,7 +1254,12 @@ function ChatPane({ placement = 'side', focused = true, threadId }: TutorPanePro
                 !anchorCrop || !msg.content
                   ? { kind: 'none' }
                   : noteSavedFor.has(msg.id)
-                    ? { kind: 'saved', page: anchorPage, onShow: showAnchorNote }
+                    ? {
+                        kind: 'saved',
+                        page: anchorPage,
+                        onShow: () =>
+                          anchorCrop && showComment({ ...anchorCrop, cropId: anchorCrop.id }),
+                      }
                     : {
                         kind: 'save',
                         page: anchorPage,

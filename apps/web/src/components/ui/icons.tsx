@@ -231,6 +231,16 @@ export function ChatIcon(props: IconProps) {
   );
 }
 
+/** Puts something in the chat that is open. */
+export function AddToChatIcon(props: IconProps) {
+  return (
+    <Icon {...props}>
+      <path d="M6.18 12.48A5.5 5.5 0 1 0 3.52 9.82L2.25 13.75Z" />
+      <path d="M8.5 5v5M6 7.5h5" />
+    </Icon>
+  );
+}
+
 /** A side chat: a line branching into a small chat bubble, like a reply thread. */
 export function SideChatIcon(props: IconProps) {
   return (

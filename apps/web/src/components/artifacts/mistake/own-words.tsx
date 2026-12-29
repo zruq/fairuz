@@ -6,6 +6,7 @@ import { serverMessageText } from '../../../lib/server-messages.ts';
 import { useCheckMistakeWordsMutation } from '../../../state/chat-ai.ts';
 import { useFocusResult } from '../quiz/use-focus-result.ts';
 import { Button } from '../../ui/button.tsx';
+import { ChatIcon } from '../../ui/icons.tsx';
 import { Problem, Quote, Said, Words, WritingField } from './mistake-parts.tsx';
 import { useDraft, useMistakeChat } from './use-mistake.ts';
 
@@ -139,7 +140,15 @@ export function OwnWords({
       ) : problem ? (
         <Problem error={problem} />
       ) : check?.status === 'done' && !(isEditing && check.isUnderstood) ? (
-        <Said>
+        <Said
+          end={
+            chat.isThere ? (
+              <Button variant="ghost" icon={<ChatIcon size={16} />} onClick={chat.show}>
+                <Trans>Open chat</Trans>
+              </Button>
+            ) : null
+          }
+        >
           <Words text={check.reply} />
         </Said>
       ) : null}

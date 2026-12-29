@@ -19,7 +19,7 @@ import {
   useThreadsData,
 } from '../../../state/use-workbench-data.ts';
 import { useTabActions } from '../../../state/use-workbench-tabs.ts';
-import { newChatKey, useWorkbenchStore } from '../../../state/workbench-store.ts';
+import { useWorkbenchStore } from '../../../state/workbench-store.ts';
 import { useNewChat } from '../../chat/use-new-chat.ts';
 import { useCitationText } from '../../use-citation-text.ts';
 
@@ -40,15 +40,10 @@ export function useDraft(id: string, projectId: string, saved: string) {
   return { text, setText, hadDraft };
 }
 
-/** The chat that goes on from the page. Until there is one, a new one is begun. */
-export function useMistakeChat(
-  { id, projectId, title }: Pick<Artifact, 'id' | 'projectId' | 'title'>,
-  chatId: string | null,
-) {
-  const { t } = useLingui();
-  const { newChat, open } = useTabActions();
+/** The chat that goes on from the page, once there is one. */
+export function useMistakeChat({ projectId }: Pick<Artifact, 'projectId'>, chatId: string | null) {
+  const { open } = useTabActions();
   const { threads } = useThreadsData(projectId);
-  const setComposerDraft = useWorkbenchStore((s) => s.setComposerDraft);
   const focusComposer = useWorkbenchStore((s) => s.focusComposer);
   const show = () => {
     if (!chatId) return;
@@ -56,22 +51,9 @@ export function useMistakeChat(
     focusComposer(chatId);
   };
   return {
+    /** False once it was deleted. */
+    isThere: threads.some((thread) => thread.id === chatId),
     show,
-    talk: () => {
-      if (threads.some((thread) => thread.id === chatId)) {
-        show();
-        return;
-      }
-      newChat();
-      setComposerDraft(
-        t({
-          message: `Can we talk about ${ph({ mistake: mentionLink({ kind: 'artifact', id }, title) })}?`,
-          comment:
-            'Drafted in the chat box; the learner sends it to the tutor as their own message. {mistake} is what the mistake is about',
-        }),
-        newChatKey(projectId),
-      );
-    },
   };
 }
 

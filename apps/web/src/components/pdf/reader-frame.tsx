@@ -123,7 +123,7 @@ function RemoveDialog({ confirmRemove, setConfirmRemove, removeConfirmed, busy }
         title={
           confirmRemove?.captureKind === 'crop' ? t`Remove this area?` : t`Remove this highlight?`
         }
-        description={t`Keep the attached note in Notes, or remove both?`}
+        description={t`Keep its comment as a note, or remove both?`}
       >
         <DialogFooter>
           <DialogClose
@@ -134,7 +134,7 @@ function RemoveDialog({ confirmRemove, setConfirmRemove, removeConfirmed, busy }
             }
           />
           <Button variant="secondary" disabled={busy} onClick={() => removeConfirmed(true)}>
-            <Trans context="when removing a highlight">Keep note</Trans>
+            <Trans context="when removing a highlight">Keep as a note</Trans>
           </Button>
           <Button variant="danger" disabled={busy} onClick={() => removeConfirmed(false)}>
             <Trans>Remove both</Trans>

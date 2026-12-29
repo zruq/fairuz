@@ -659,6 +659,7 @@ export function MapView({
               link={chosenLink || null}
               record={chosenIdea ? (records[map.ideas.indexOf(chosenIdea)] ?? null) : null}
               isOnPage={(place) => place.fileId === fileId && place.page === page}
+              projectId={projectId}
               tutor={tutor}
               scroller={scroller}
               picked={at(picked)}
