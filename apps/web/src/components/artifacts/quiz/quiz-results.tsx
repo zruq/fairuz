@@ -18,7 +18,7 @@ import { type ReactNode, useLayoutEffect, useRef, useState } from 'react';
 import { useLingui, Trans } from '@lingui/react/macro';
 import { useFormatters } from '../../../i18n/format.ts';
 import { serverMessageText } from '../../../lib/server-messages.ts';
-import { RichMarkdown } from '../../rich-markdown.tsx';
+import { QuizText } from './quiz-text.tsx';
 import { focusOnce, useFocusResult } from './use-focus-result.ts';
 import { useCitationText } from '../../use-citation-text.ts';
 import type { QuizNext } from './use-quiz-return.ts';
@@ -26,6 +26,7 @@ import { Button } from '../../ui/button.tsx';
 import { BookIcon, ChatIcon } from '../../ui/icons.tsx';
 import { InkScore } from './ink.tsx';
 import {
+  areChoicesPictures,
   formatClock,
   helpSummary,
   inkTiming,
@@ -438,7 +439,7 @@ function MarkedQuestion({
       onJumpToPage={onJumpToPage}
     >
       {isChoice ? (
-        <ChoiceList isSeveral={isSeveral}>
+        <ChoiceList isSeveral={isSeveral} arePictures={areChoicesPictures(item)}>
           {item.choices.map((choice, index) => {
             const isChosen = picks.includes(choice);
             const wrongPick = isChosen && !choice.right;
@@ -509,7 +510,7 @@ function MarkedQuestion({
         {hasWhy && showWhy ? (
           <div>
             {item.explanation || settled ? (
-              <RichMarkdown
+              <QuizText
                 content={item.explanation || item.expectedAnswer!}
                 onJumpToPage={onJumpToPage}
                 className="fairuz-prose-inherit"
@@ -520,7 +521,7 @@ function MarkedQuestion({
                   <Trans>Model answer</Trans>
                 </summary>
                 <div className="mt-1">
-                  <RichMarkdown
+                  <QuizText
                     content={item.expectedAnswer!}
                     onJumpToPage={onJumpToPage}
                     className="fairuz-prose-inherit"

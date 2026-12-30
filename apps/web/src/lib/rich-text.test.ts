@@ -211,6 +211,42 @@ describe('rich-text delimiter normalization, block splitting, and Bidi/LaTeX ren
     expect(rendered.html).toContain('<span>bad</span>');
   });
 
+  it('draws the pictures of Fairuz where a text can have some, and only words elsewhere', () => {
+    const render = (text: string, url: string | null = 'http://a/1?t=1&u="', isButton = false) => {
+      const [block] = splitMarkdownBlocks(text);
+      const drawn = { urlOf: () => url, isButton };
+      return renderRichBlock(block!, undefined, undefined, false, drawn).html;
+    };
+    const picture = '![A "graph" of $x_1$ <b>](fairuz-drawing:drw_1)';
+    const html = render(picture);
+    expect(html).toContain('src="http://a/1?t=1&amp;u=&quot;"');
+    expect(html).toContain('alt="A &quot;graph&quot; of x_1 &lt;b&gt;"');
+    expect(html).not.toContain('<button');
+    expect(render(picture, null, true)).toContain('[image: ');
+    expect(render(picture, undefined, true)).toContain('<button type="button"');
+    // Nothing from the web, and nothing in code.
+    expect(render('![A cat](https://a.b/cat.png)')).not.toContain('<img');
+    expect(render('`![A](fairuz-drawing:drw_1)`')).not.toContain('<img');
+    // Nor any that the search for pictures in a text doesn't find: nobody would know of them.
+    for (const unknown of [
+      '![A][r]\n\n[r]: fairuz-drawing:drw_1',
+      '![A](fairuz-drawing:drw_1 (b))',
+      // A formula or a page is one word by the time that Markdown is read.
+      '![A [b $[c]$]](fairuz-drawing:drw_1)',
+      '![A [b [p. 2]]](fairuz-drawing:drw_1)',
+    ]) {
+      expect(render(unknown)).toContain('A');
+      expect(render(unknown)).not.toContain('<img');
+    }
+    // Several by themselves stand side by side.
+    expect(render('![A](fairuz-drawing:a)\n![B](fairuz-drawing:b)')).toContain('fairuz-drawings');
+    expect(render('![A](fairuz-drawing:a) or ![B](fairuz-drawing:b)')).not.toContain(
+      'fairuz-drawings',
+    );
+    const [block] = splitMarkdownBlocks(picture);
+    expect(renderRichBlock(block!).html).not.toContain('<img');
+  });
+
   describe('citation links', () => {
     // PDF page 63 is printed 47, and PDF page 81 is printed 63.
     const namer: CitationNamer = (page, pdf) =>

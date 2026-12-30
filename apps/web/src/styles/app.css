@@ -543,6 +543,48 @@ body {
   display: inline-block;
 }
 
+/* A plot or a figure in a quiz. Most are drawn in black, so they stay on paper in the dark too. */
+.fairuz-drawing {
+  display: inline-block;
+  max-width: 100%;
+  margin-block: 0.25rem;
+  overflow: hidden;
+  border: 1px solid var(--color-stone-200);
+  border-radius: 0.5rem;
+  background: #ffffff;
+  color: #172225;
+  vertical-align: middle;
+}
+
+.fairuz-drawing img {
+  width: auto;
+  max-width: 100%;
+  height: auto;
+  max-height: var(--drawing-height, 26rem);
+}
+
+button.fairuz-drawing {
+  cursor: zoom-in;
+}
+
+/* Several in a row, to compare them. */
+.fairuz-drawings {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 0.5rem;
+}
+
+.fairuz-drawings > .fairuz-drawing {
+  flex: 0 1 calc(50% - 0.25rem);
+  min-width: min(12rem, 100%);
+  margin-block: 0;
+}
+
+.fairuz-drawings img {
+  margin-inline: auto;
+}
+
 .fairuz-math-inline {
   display: inline-block;
   direction: ltr;
@@ -749,7 +791,7 @@ body {
   box-decoration-break: clone;
 }
 
-[data-theme='dark'] :is(.fairuz-cutting-row, .fairuz-cutting-text, .fairuz-paper) {
+[data-theme='dark'] :is(.fairuz-cutting-row, .fairuz-cutting-text, .fairuz-paper, .fairuz-drawing) {
   filter: brightness(0.9);
 }
 
@@ -951,6 +993,22 @@ body {
   font-size: inherit;
   line-height: inherit;
   color: inherit;
+}
+
+/* A passage to work on is read like the question, not like something said beside it. */
+.fairuz-prose-question blockquote {
+  color: inherit;
+}
+
+/* Code, a table or a diagram begins beside the letter of its choice. */
+.fairuz-prose-inherit > :first-child > :is(pre, table):first-child,
+.fairuz-prose-inherit > .fairuz-mermaid-box:first-child {
+  margin-top: 0;
+}
+
+.fairuz-prose-inherit > :last-child > :is(pre, table):last-child,
+.fairuz-prose-inherit > .fairuz-mermaid-box:last-child {
+  margin-bottom: 0;
 }
 
 /*

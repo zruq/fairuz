@@ -144,6 +144,15 @@ describe('quiz logic', () => {
     expect(quizRefLabel('Groups', items, undefined)).toBe('Groups');
   });
 
+  it('calls a question by what it asks, not by the picture, table, code or passage it is about', () => {
+    const picture = '![A graph](fairuz-drawing:drw_1)';
+    const about = [picture, '| a |\n| - |', '```js\n1\n```', '> Call me Ishmael.'].join('\n\n');
+    const name = (prompt: string) => quizRefLabel('Quiz', [item('q1', { prompt })], 'q1');
+    expect(name(`${about}\n\nWhat is $x$?`)).toBe('What is x?');
+    expect(name(`What is in ${picture} here?`)).toBe('What is in here?');
+    expect(name(picture)).toBe('A graph');
+  });
+
   it('treats empty and whitespace-only written responses as unanswered', () => {
     expect(isAnswered({ ...EMPTY_ANSWER, response: '' })).toBe(false);
     expect(isAnswered({ ...EMPTY_ANSWER, response: '   \n\t  ' })).toBe(false);

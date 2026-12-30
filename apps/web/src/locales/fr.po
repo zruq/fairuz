@@ -1721,6 +1721,7 @@ msgid "Close"
 msgstr "Fermer"
 
 #: src/components/artifacts/quiz/draw-dialog.tsx
+#: src/components/ui/larger-picture.tsx
 msgctxt "close a dialog"
 msgid "Close"
 msgstr "Fermer"
@@ -5944,6 +5945,16 @@ msgstr "Voir les discussions"
 #: src/components/sidebar/rows.tsx
 msgid "See highlights"
 msgstr "Voir les surlignages"
+
+#: src/components/ui/larger-picture.tsx
+#: src/lib/rich-text.ts
+msgid "See it larger"
+msgstr "Voir en plus grand"
+
+#. Button at a picture. {words}: what is on the picture
+#: src/components/ui/larger-picture.tsx
+msgid "See larger: {words}"
+msgstr "Voir en plus grand : {words}"
 
 #. In the menu of a file: those made with it
 #: src/components/sidebar/rows.tsx

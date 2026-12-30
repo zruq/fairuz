@@ -7,6 +7,7 @@ import {
   ReactNodeViewRenderer,
   mergeAttributes,
 } from '@tiptap/react';
+import { PAPER } from '../../chat/tokens/cutting.tsx';
 import { TrashIcon } from '../../ui/icons.tsx';
 import { usePageNames } from '../../../lib/page-names.ts';
 import { CaptionField } from './caption-field.tsx';
@@ -53,7 +54,11 @@ function NoteImageView({ node, updateAttributes, deleteNode, selected }: ReactNo
       />
 
       {src ? (
-        <img src={src} alt={alt} className="mx-auto max-h-96 max-w-full rounded object-contain" />
+        <img
+          src={src}
+          alt={alt}
+          className={`${PAPER} mx-auto max-h-96 max-w-full rounded object-contain`}
+        />
       ) : (
         <div className="flex h-24 items-center justify-center rounded bg-stone-50 text-xs text-stone-500">
           <Trans>Image unavailable</Trans>

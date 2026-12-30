@@ -1,5 +1,5 @@
 import { type ReactNode, type Ref, useRef } from 'react';
-import { RichMarkdown } from '../../rich-markdown.tsx';
+import { QuizText } from './quiz-text.tsx';
 
 export function scrollBehavior(): ScrollBehavior {
   return window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth';
@@ -34,7 +34,7 @@ export function QuizWords({
     <>
       {instructions ? (
         <div>
-          <RichMarkdown
+          <QuizText
             content={instructions}
             onJumpToPage={onJumpToPage}
             className="fairuz-prose-inherit"

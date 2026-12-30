@@ -23,12 +23,14 @@ import { isTextInputTarget } from '../../composer/composer-keys.ts';
 import { useCitationText } from '../../use-citation-text.ts';
 import { SmartComposer } from '../../composer/smart-composer.tsx';
 import { MOD } from '../../notes/note-toolbar.tsx';
-import { RichMarkdown } from '../../rich-markdown.tsx';
+import { QuizText } from './quiz-text.tsx';
 import { BookIcon, BulbIcon, ChatIcon } from '../../ui/icons.tsx';
 import { PencilLoop, TickGlyph } from './ink.tsx';
 import {
+  areChoicesPictures,
   CONFIDENCE_LABELS,
   checkedOutcome,
+  hasPictures,
   quizKeyAction,
   writtenCheckOutcome,
 } from './quiz-logic.ts';
@@ -148,8 +150,9 @@ export function QuizQuestion({
       : written?.status === 'done'
         ? writtenOutcome
         : null;
-  // The page has the answer: it is help in practice, and elsewhere it waits until the answer is in.
-  const showsPage = helps || isChecked;
+  // The page has the answer: it is help in practice, and elsewhere it waits until the answer is in. A
+  // picture can be cut out of it, without the words that say what it shows, so there it always waits.
+  const showsPage = isChecked || (helps && !hasPictures(item));
   const sketchSrc = answer.drawingId ? (drawingUrl?.(answer.drawingId) ?? null) : null;
 
   /**
@@ -196,7 +199,10 @@ export function QuizQuestion({
   // The arrows move the selection within a group of radios (WAI-ARIA pattern), and only the focus
   // between check boxes.
   function onChoiceKeyDown(e: KeyboardEvent<HTMLDivElement>, index: number) {
-    const delta = e.key === 'ArrowDown' ? 1 : e.key === 'ArrowUp' ? -1 : 0;
+    const isRtl = getComputedStyle(e.currentTarget).direction === 'rtl';
+    const [ahead, back] = isRtl ? ['ArrowLeft', 'ArrowRight'] : ['ArrowRight', 'ArrowLeft'];
+    const delta =
+      e.key === 'ArrowDown' || e.key === ahead ? 1 : e.key === 'ArrowUp' || e.key === back ? -1 : 0;
     if (delta !== 0) {
       e.preventDefault();
       const next = (index + delta + rowCount) % rowCount;
@@ -266,7 +272,11 @@ export function QuizQuestion({
       onJumpToPage={onJumpToPage}
     >
       {isChoice ? (
-        <ChoiceList isSeveral={isSeveral} ariaLabel={t`Answers to question ${number}`}>
+        <ChoiceList
+          isSeveral={isSeveral}
+          arePictures={areChoicesPictures(item)}
+          ariaLabel={t`Answers to question ${number}`}
+        >
           {item.choices.map((choice, index) => {
             const selected = picks.includes(choice);
             // Once checked, the reason sits under the choice it explains: a wrong pick, and the answer.
@@ -372,7 +382,7 @@ export function QuizQuestion({
         <AfterAnswer ref={resultRef} role="status">
           <AnswerVerdict outcome={checked} item={item} response={answer.response} />
           {item.explanation ? (
-            <RichMarkdown
+            <QuizText
               content={item.explanation}
               onJumpToPage={onJumpToPage}
               className="fairuz-prose-inherit"

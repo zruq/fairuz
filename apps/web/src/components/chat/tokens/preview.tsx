@@ -25,6 +25,8 @@ import {
 } from '../../../state/use-workbench-data.ts';
 import { ChoiceDisc } from '../../artifacts/quiz/choice-disc.tsx';
 import { CrossGlyph, TickGlyph } from '../../artifacts/quiz/ink.tsx';
+import { askedIn } from '../../artifacts/quiz/quiz-logic.ts';
+import { QuizText } from '../../artifacts/quiz/quiz-text.tsx';
 import { OUTCOME_LABELS } from '../../artifacts/quiz/worksheet.tsx';
 import { useItemWords } from '../../../plugins/items/item-words.ts';
 import { usePluginName } from '../../../plugins/use-plugins.ts';
@@ -319,9 +321,9 @@ function Question({
   const checked = submitted || state?.outcome != null;
   const sketch = state?.drawingId ? drawingUrl(state.drawingId) : null;
   return (
-    <div className="space-y-2 text-sm">
+    <div className="space-y-2 [--drawing-height:9rem] text-sm">
       <div dir="auto">
-        <RichMarkdown content={question.prompt} />
+        <QuizText content={question.prompt} picturesStay />
       </div>
       {choice ? (
         <ul className="space-y-1.5">
@@ -344,7 +346,7 @@ function Question({
                   mark={mark}
                 />
                 <div className="min-w-0 flex-1" dir="auto">
-                  <RichMarkdown content={option.text} className="fairuz-prose-inherit" />
+                  <QuizText content={option.text} picturesStay className="fairuz-prose-inherit" />
                   {mark ? (
                     <span className="sr-only">
                       {mark === 'right'
@@ -354,7 +356,11 @@ function Question({
                   ) : null}
                   {mark === 'wrong' && option.why ? (
                     <div className="text-xs text-red-800">
-                      <RichMarkdown content={option.why} className="fairuz-prose-inherit" />
+                      <QuizText
+                        content={option.why}
+                        picturesStay
+                        className="fairuz-prose-inherit"
+                      />
                     </div>
                   ) : null}
                 </div>
@@ -432,7 +438,7 @@ function Results({ quiz, runId }: { quiz: ArtifactOf<'assessment'>; runId: strin
                 className={`min-w-0 ${outcome === 'correct' ? 'text-stone-500' : 'text-stone-900'}`}
                 dir="auto"
               >
-                <RichMarkdown content={item.prompt} className="fairuz-prose-inherit" />
+                <RichMarkdown content={askedIn(item.prompt)} className="fairuz-prose-inherit" />
               </div>
             </li>
           );

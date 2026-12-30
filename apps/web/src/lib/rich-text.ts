@@ -1,6 +1,7 @@
 import {
   citationLink,
   citedTextInAddress,
+  drawingIdOf,
   LINK_RE,
   type MarkdownPart,
   markdownParts,
@@ -8,6 +9,7 @@ import {
   parseAttachmentHref,
   parseCitationHref,
   parseMentionHref,
+  picturesIn,
 } from '@fairuz/contracts';
 import { msg, ph } from '@lingui/core/macro';
 import katex from 'katex';
@@ -130,6 +132,56 @@ const markedWithPictures = new Marked(SAFE, {
     },
   },
 });
+
+/** How pictures of Fairuz are shown (`fairuz-drawing:`), in the texts that can have some. */
+export interface DrawnPictures {
+  /** Null for one that can't be shown now. */
+  urlOf: (drawingId: string) => string | null;
+  /** Each is a button then, that shows it larger. */
+  isButton: boolean;
+}
+
+const markedWithDrawings = new Marked(SAFE, {
+  renderer: {
+    image({ href, tokens }) {
+      const drawingId = drawingIdOf(href);
+      if (!drawingId) return false;
+      const words = this.parser.parseInline(tokens, this.parser.textRenderer) || pictureName();
+      // Becomes a picture in `drawPictures`; raw HTML is escaped, so only this can write the tag.
+      return `<fairuz-picture id="${encodeURIComponent(drawingId)}" alt="${escapeHtml(words)}">`;
+    },
+  },
+});
+const DRAWN = /<fairuz-picture id="([^"]*)" alt="([^"]*)">/g;
+const ONLY_DRAWN = /^\s*(?:<fairuz-picture [^>]*>\s*){2,}$/;
+
+/**
+ * Puts the pictures in their places. `markdown` is what they were written in: Markdown has more ways to
+ * write one than are searched for elsewhere, and one that nobody knows of must not be shown.
+ */
+function drawPictures(html: string, { urlOf, isButton }: DrawnPictures, markdown: string): string {
+  const known = new Set(picturesIn(markdown).map(({ address }) => drawingIdOf(address)));
+  // `words` are escaped already.
+  return html.replace(DRAWN, (_m, encoded: string, words: string) => {
+    const id = decodeURIComponent(encoded);
+    const src = known.has(id) ? urlOf(id) : null;
+    if (!src) {
+      const said = words === escapeHtml(pictureName()) ? '' : words;
+      return `<span class="text-stone-500">${pictureInWords(said, `<bdi>${said}</bdi>`)}</span>`;
+    }
+    const picture = `<img src="${escapeHtml(src)}" alt="${words}">`;
+    if (!isButton) return `<span class="fairuz-drawing">${picture}</span>`;
+    const hint = escapeHtml(i18n._(msg`See it larger`));
+    return `<button type="button" class="fairuz-drawing" title="${hint}">${picture}</button>`;
+  });
+}
+
+/** The picture that a click was on, when it is one to see larger. */
+export function pressedPicture(target: EventTarget): { src: string; words: string } | null {
+  const button = target instanceof Element ? target.closest('button.fairuz-drawing') : null;
+  const picture = button?.querySelector('img');
+  return picture ? { src: picture.src, words: picture.alt } : null;
+}
 
 /** From the private use area, so no text holds it. */
 const PART = '\uE000';
@@ -368,13 +420,14 @@ function citation(
 
 /**
  * `citationText` names a cited PDF page; by default its number. `showsPictures`: those that the
- * window holds already, and never one from anywhere else.
+ * window holds already, and never one from anywhere else. `drawn` is for those that Fairuz has.
  */
 export function renderRichBlock(
   block: MarkdownBlock,
   citationText: CitationNamer = (pageNum) => ({ page: String(pageNum) }),
   canOpen: Openable = ALL_OPEN,
   showsPictures = false,
+  drawn: DrawnPictures | null = null,
 ): RenderedRichBlock {
   const text = block.kind === 'prose' && !block.complete ? withoutHalfLink(block.text) : block.text;
 
@@ -399,18 +452,19 @@ export function renderRichBlock(
 
   const html = renderText(text, citationText, canOpen, (safe) =>
     // Apply Bidi dir="auto" per prose block element
-    (showsPictures ? markedWithPictures : safeMarked)
+    (drawn ? markedWithDrawings : showsPictures ? markedWithPictures : safeMarked)
       .parse(safe, { async: false })
-      .replace(/<p>(.*?)<\/p>/gs, (paragraph, inside: string) =>
-        hasLetters(inside) ? `<p dir="auto">${inside}</p>` : paragraph,
-      )
+      .replace(/<p>(.*?)<\/p>/gs, (paragraph, inside: string) => {
+        if (ONLY_DRAWN.test(inside)) return `<p class="fairuz-drawings">${inside}</p>`;
+        return hasLetters(inside) ? `<p dir="auto">${inside}</p>` : paragraph;
+      })
       .replaceAll('<li>', '<li dir="auto">')
       // Lists too, or an RTL list keeps its markers on the left, outside the text.
       .replace(/<(ol|ul)(?=[\s>])/g, '<$1 dir="auto"')
       .replaceAll('<blockquote>', '<blockquote dir="auto">')
       .replace(/<(h[1-6])>/g, '<$1 dir="auto">'),
   );
-  return { html, mermaidSource: null };
+  return { html: drawn ? drawPictures(html, drawn, block.text) : html, mermaidSource: null };
 }
 
 /**

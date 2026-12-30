@@ -12,6 +12,8 @@ import {
   markChoices,
   PARTIAL_SCORE_THRESHOLD,
   type RunAnswer,
+  picturesIn,
+  replacePictures,
 } from '@fairuz/contracts';
 
 /** Where one question stands once the quiz is submitted. */
@@ -206,10 +208,28 @@ export function formatClock(totalSeconds: number): string {
   return `${m}:${String(s % 60).padStart(2, '0')}`;
 }
 
+/** Whether one is to be seen with the question before it is answered. */
+export const hasPictures = ({ prompt, choices }: AssessmentItem): boolean =>
+  [prompt, ...choices.map(({ text }) => text)].some((text) => picturesIn(text).length > 0);
+
+/** Each begins with a picture, if only below its letter. */
+export const areChoicesPictures = ({ choices }: AssessmentItem): boolean =>
+  choices.length > 0 && choices.every(({ text }) => /^\s*!\[/.test(text));
+
+/** What a question asks, without what it is about: a picture, a table, a piece of code, a passage. */
+export function askedIn(prompt: string): string {
+  const words = replacePictures(prompt, () => ' ')
+    .replace(/^ {0,3}(`{3,}|~{3,})[^\n]*\n[\s\S]*?(?:^ {0,3}\1[ \t]*$|(?![\s\S]))/gm, '')
+    .replace(/^[ \t]*[|>].*$/gm, '')
+    .trim();
+  // One that is all about it is called by that.
+  return words || replacePictures(prompt, (picture) => picture.words).trim();
+}
+
 /** First line of a Markdown prompt, flattened, for short references ("Question 3: …"). */
 export function promptSnippet(prompt: string, max = 60): string {
   // Plain text for one line: drop emphasis, code and math markers (the LaTeX itself stays).
-  const flat = prompt
+  const flat = askedIn(prompt)
     .replace(/[*`$#>]+/g, '')
     .replace(/\s+/g, ' ')
     .trim();

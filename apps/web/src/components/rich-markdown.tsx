@@ -28,14 +28,17 @@ import { usePageNames } from '../lib/page-names.ts';
 import {
   type CitationNamer,
   citedTextOf,
+  type DrawnPictures,
   type MarkdownBlock,
   type Openable,
+  pressedPicture,
   renderRichBlock,
   splitMarkdownBlocks,
 } from '../lib/rich-text.ts';
 import { fragmentToQuoteText, linkName } from '../lib/side-chat.ts';
 import { clickedLink, letSelect, pressLink } from '../lib/text-link.ts';
 import { useReaderFocus } from '../state/reader-focus.ts';
+import { LargerPicture, type ShownPicture } from './ui/larger-picture.tsx';
 
 const MermaidDiagramBlock = memo(function MermaidDiagramBlock({ source }: { source: string }) {
   const { t } = useLingui();
@@ -140,6 +143,7 @@ const MemoizedBlock = memo(function MemoizedBlock({
   opensPages,
   opensItems,
   showsPictures,
+  pictures,
   renderToken,
   numbers,
 }: {
@@ -148,6 +152,7 @@ const MemoizedBlock = memo(function MemoizedBlock({
   opensPages: boolean;
   opensItems: boolean;
   showsPictures: boolean;
+  pictures: DrawnPictures | null;
   renderToken?: RenderToken;
   numbers: string;
 }) {
@@ -156,7 +161,7 @@ const MemoizedBlock = memo(function MemoizedBlock({
   const [slots, setSlots] = useState<TokenSlot[]>([]);
   const rendered = useMemo(() => {
     const canOpen: Openable = { pages: opensPages, items: opensItems };
-    return renderRichBlock(block, citationText, canOpen, showsPictures);
+    return renderRichBlock(block, citationText, canOpen, showsPictures, pictures);
   }, [
     block.text,
     block.complete,
@@ -165,6 +170,7 @@ const MemoizedBlock = memo(function MemoizedBlock({
     opensPages,
     opensItems,
     showsPictures,
+    pictures,
     i18n.locale,
   ]);
   // The same object while the text is the same: React fills the block again when it is another.
@@ -220,6 +226,10 @@ interface RichMarkdownProps {
   onOpenMention?: (ref: MentionRef) => void;
   /** Shows pictures that the window holds already. Without this, a picture is only words. */
   showsPictures?: boolean;
+  /** Where the pictures of Fairuz are (`fairuz-drawing:`). Without this, they are only words. */
+  drawingUrl?: (drawingId: string) => string | null;
+  /** They are not to be opened from the text, as in a choice, which is a button itself. */
+  picturesStay?: boolean;
   renderToken?: RenderToken;
   drawn?: DrawnNumbers;
   className?: string;
@@ -239,11 +249,18 @@ export function RichMarkdown({
   citedResourceId,
   onOpenMention,
   showsPictures = false,
+  drawingUrl,
+  picturesStay = false,
   renderToken,
   drawn,
   className = '',
 }: RichMarkdownProps) {
   const { t } = useLingui();
+  const [larger, setLarger] = useState<ShownPicture | null>(null);
+  const pictures = useMemo<DrawnPictures | null>(
+    () => (drawingUrl ? { urlOf: drawingUrl, isButton: !picturesStay } : null),
+    [drawingUrl, picturesStay],
+  );
   const pages = usePageNames();
   const resourceId = citedResourceId ?? pages.onlyPdf ?? undefined;
   const citationText = useCallback<CitationNamer>(
@@ -362,6 +379,11 @@ export function RichMarkdown({
       drawn?.onPress(number, pointerType === 'touch');
       return;
     }
+    const picture = pressedPicture(event.target);
+    if (picture) {
+      setLarger(picture);
+      return;
+    }
     const link = clickedLink(event);
     if (!link) return;
     const { fairuzRefKind: kind, fairuzRefId: id, fairuzPage, fairuzPdf } = link.dataset;
@@ -384,6 +406,7 @@ export function RichMarkdown({
     opensPages: Boolean(onJumpToPage),
     opensItems: Boolean(onOpenMention),
     showsPictures,
+    pictures,
     renderToken,
     numbers: drawn?.numbers ?? '',
   };
@@ -412,6 +435,9 @@ export function RichMarkdown({
         />
       ))}
       {visibleTail ? <MemoizedBlock block={visibleTail} {...drawing} /> : null}
+      {pictures?.isButton ? (
+        <LargerPicture picture={larger} onClose={() => setLarger(null)} />
+      ) : null}
     </div>
   );
 }

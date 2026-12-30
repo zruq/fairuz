@@ -2,6 +2,7 @@ import { useLingui } from '@lingui/react/macro';
 import type { ComponentType, ReactNode } from 'react';
 import { itemKind } from '../../../plugins/plugins.ts';
 import { CrossGlyph, TickGlyph } from '../../artifacts/quiz/ink.tsx';
+import { askedIn } from '../../artifacts/quiz/quiz-logic.ts';
 import {
   ChatIcon,
   CropIcon,
@@ -162,7 +163,9 @@ function QuizToken({
     <Named
       icon={QuizIcon}
       ring={ring}
-      label={question ? <MathLabel text={question.prompt} /> : ref.itemId ? label : quiz.title}
+      label={
+        question ? <MathLabel text={askedIn(question.prompt)} /> : ref.itemId ? label : quiz.title
+      }
     >
       {outcome === 'correct' ? (
         <TickGlyph className="ms-0.5 h-2.5 w-3 shrink-0 text-correct" />

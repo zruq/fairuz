@@ -17,6 +17,8 @@ import {
   usePagePreviewUrlBuilder,
 } from '../../state/use-workbench-data.ts';
 import { FairuzMark } from '../brand/fairuz-mark.tsx';
+import { askedIn } from '../artifacts/quiz/quiz-logic.ts';
+import { QuizText } from '../artifacts/quiz/quiz-text.tsx';
 import { RichMarkdown } from '../rich-markdown.tsx';
 import { ArrowUpIcon, SearchIcon } from '../ui/icons.tsx';
 import { DoneInk } from './done-ink.tsx';
@@ -287,9 +289,13 @@ function QuizFace({ text, part, place, projectId, isSmall }: FaceProps & { text:
   const prompt = first?.prompt ?? text;
   const choices: { id: string; text?: string }[] = first?.choices.length ? first.choices : NOT_MADE;
   return (
-    <div className="space-y-3 p-5 text-sm">
+    <div className="space-y-3 p-5 text-sm [--drawing-height:7rem]">
       <div dir="auto" className="font-medium text-stone-950">
-        {isSmall ? prompt : <RichMarkdown content={prompt} className="fairuz-prose-inherit" />}
+        {isSmall ? (
+          askedIn(prompt)
+        ) : (
+          <QuizText content={prompt} picturesStay className="fairuz-prose-inherit" />
+        )}
       </div>
       {choices.map((choice) => (
         <div
@@ -300,7 +306,11 @@ function QuizFace({ text, part, place, projectId, isSmall }: FaceProps & { text:
             className={`size-4 shrink-0 border-[1.5px] border-edge ${first && takesSeveral(first) ? 'rounded-[0.25rem]' : 'rounded-full'}`}
           />
           {choice.text ? (
-            <RichMarkdown content={choice.text} className="fairuz-prose-inherit" />
+            <QuizText
+              content={choice.text}
+              picturesStay
+              className="fairuz-prose-inherit min-w-0 flex-1"
+            />
           ) : null}
         </div>
       ))}

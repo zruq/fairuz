@@ -138,6 +138,8 @@ A study aid needs no code. A few have some, such as the setup of a new project a
 
 To study with, the core itself has quizzes, pages of mistakes and notes. Everything else is an item of a plugin.
 
+What a quiz and a note say is Markdown. A picture in it is a link to one that Fairuz has: `![what is to be seen](fairuz-drawing:<id>)` (`packages/contracts/src/pictures.ts`). A note can also show a part of a page (`fairuz-crop:<id>`), which goes with its file. A quiz gets a copy instead (`workflows/question-pictures.ts`), because an answer outlives the file, and then it has to be known what was asked.
+
 ## Plugins
 
 A plugin adds something of its own: a page, a kind of item, a button on a selected passage, tools for the tutor, study aids. It is a folder with a `plugin.json`, which says what it has, and a `plugin.tsx`, which does it. [`plugins/AGENTS.md`](../plugins/AGENTS.md) shows how to write one, and [`plugins/fairuz.d.ts`](../plugins/fairuz.d.ts) is everything one can use.
@@ -210,7 +212,7 @@ After `pnpm package`, `pnpm package:smoke` starts the packaged server and tries 
 | Drawing on a page | `apps/web/src/components/ink`, `ink-store.ts` |
 | What the tutor draws | `tutor-drawings/`, `tools/draw-tools.ts`, `apps/web/src/components/drawn` |
 | The chat | `apps/web/src/components/tutor-pane.tsx`, `apps/web/src/components/chat` |
-| Quizzes and grading | `workflows/quiz-service.ts`, `apps/web/src/components/artifacts/quiz` |
+| Quizzes and grading | `workflows/quiz-service.ts`, `workflows/question-pictures.ts`, `apps/web/src/components/artifacts/quiz` |
 | Mistakes and what somebody still mixes up | `mistakes/`, `learning/`, `apps/web/src/components/artifacts/mistake` |
 | Reading a chapter together | `skills/reading/read-together.md`, `guided/`, `apps/web/src/components/guided` |
 | Search | `search/`, `apps/web/src/components/search-palette.tsx` |

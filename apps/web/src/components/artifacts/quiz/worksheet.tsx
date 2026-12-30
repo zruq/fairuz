@@ -15,11 +15,13 @@ import { useLingui, Trans } from '@lingui/react/macro';
 import { LIKELY_CAUSE_LABELS } from '../../../lib/labels.ts';
 import { useFormatters } from '../../../i18n/format.ts';
 import { RichMarkdown } from '../../rich-markdown.tsx';
+import { LargerButton } from '../../ui/larger-picture.tsx';
 import { Button } from '../../ui/button.tsx';
 import { BulbIcon } from '../../ui/icons.tsx';
 import { type ChoiceMark, ChoiceDisc } from './choice-disc.tsx';
 import { CrossGlyph, TickGlyph } from './ink.tsx';
 import type { ItemOutcome } from './quiz-logic.ts';
+import { QuizText, usePicturesIn } from './quiz-text.tsx';
 import { Stone } from '../../ui/stone.tsx';
 
 /** What a question has under it starts where its words start, past the number. */
@@ -94,7 +96,7 @@ export function QuestionShell({
         >
           {number}
         </span>
-        <RichMarkdown
+        <QuizText
           content={prompt}
           onJumpToPage={onJumpToPage}
           className="fairuz-prose-question min-w-0 flex-1"
@@ -111,18 +113,21 @@ export function QuestionShell({
  */
 export function ChoiceList({
   isSeveral = false,
+  arePictures = false,
   ariaLabel,
   children,
 }: {
   isSeveral?: boolean;
+  /** To look at next to each other, where there is room for two. */
+  arePictures?: boolean;
   /** What is answered with them. Absent when they are only read. */
   ariaLabel?: string;
   children: ReactNode;
 }) {
   const noteId = useId();
-  const className = `${isSeveral ? 'mt-1.5' : 'mt-3'} space-y-0.5 px-3`;
+  const className = `${isSeveral ? 'mt-1.5' : 'mt-3'} px-3 ${arePictures ? 'grid gap-1 @xl:grid-cols-2' : 'space-y-0.5'}`;
   return (
-    <>
+    <div className="@container">
       {isSeveral ? (
         <p id={noteId} className={`mt-2 text-[0.8125rem] text-stone-600 ${QUESTION_COLUMN}`}>
           <Trans comment="Under a quiz question of which several choices can be right">
@@ -142,7 +147,7 @@ export function ChoiceList({
       ) : (
         <ul className={className}>{children}</ul>
       )}
-    </>
+    </div>
   );
 }
 
@@ -200,9 +205,16 @@ export function ChoiceRow({
       : interactive
         ? 'hover:bg-tint'
         : '';
-  const className = `group/choice flex items-start gap-3 rounded-control px-2 py-2 text-[0.875rem] leading-normal text-stone-900 ${rowTone} ${
+  // In a choice that can be pressed, those of the reason are no buttons either.
+  const pictures = usePicturesIn(control && why ? `${text}\n\n${why}` : text);
+  const row = `rounded-control text-[0.875rem] leading-normal text-stone-900 ${rowTone} ${isAside ? 'col-span-full' : ''}`;
+  const className = `group/choice flex min-w-0 flex-1 items-start gap-3 rounded-control px-2 py-2 ${
     interactive ? 'cursor-pointer' : 'cursor-default'
   }`;
+  // Beside the choice and not in it: a radio hides from a screen reader that there is a button in it.
+  const larger = pictures.map((picture, i) => (
+    <LargerButton key={i} picture={picture} className="mt-1 me-1" />
+  ));
 
   const body = (
     <>
@@ -214,8 +226,8 @@ export function ChoiceRow({
         interactive={interactive}
       />
       <div className="min-w-0 flex-1">
-        <div className={isAside && !selected ? 'text-stone-600' : undefined}>
-          <RichMarkdown content={text} className="fairuz-prose-inherit" />
+        <div className={`[--drawing-height:14rem] ${isAside && !selected ? 'text-stone-600' : ''}`}>
+          <QuizText content={text} picturesStay className="fairuz-prose-inherit" />
         </div>
         {mark === 'right' ? (
           <span className="sr-only">
@@ -234,7 +246,11 @@ export function ChoiceRow({
               isRight ? 'text-correct-words' : 'text-danger-words'
             }`}
           >
-            <RichMarkdown content={why} className="fairuz-prose-inherit" />
+            <QuizText
+              content={why}
+              picturesStay={Boolean(control)}
+              className="fairuz-prose-inherit"
+            />
           </div>
         ) : null}
       </div>
@@ -251,7 +267,7 @@ export function ChoiceRow({
   );
 
   if (control) {
-    return (
+    const choice = (
       <div
         ref={control.ref}
         role={isSeveral ? 'checkbox' : 'radio'}
@@ -265,8 +281,19 @@ export function ChoiceRow({
         {body}
       </div>
     );
+    return (
+      <div className={`flex items-start ${row}`}>
+        {choice}
+        {larger}
+      </div>
+    );
   }
-  return <li className={className}>{body}</li>;
+  return (
+    <li className={`flex items-start ${row}`}>
+      <div className={className}>{body}</div>
+      {larger}
+    </li>
+  );
 }
 
 /** Says right and wrong without the color of the row. */
@@ -416,7 +443,7 @@ export function HintList({
               <span className="flex h-5 w-5 shrink-0 items-center justify-center text-amber-700">
                 <BulbIcon size={15} />
               </span>
-              <RichMarkdown
+              <QuizText
                 content={hint}
                 onJumpToPage={onJumpToPage}
                 className="fairuz-prose-inherit min-w-0 flex-1"
@@ -633,7 +660,7 @@ export function TutorGradeNote({
             <Trans>Model answer</Trans>
           </summary>
           <div className="mt-1">
-            <RichMarkdown
+            <QuizText
               content={expectedAnswer!}
               onJumpToPage={onJumpToPage}
               className="fairuz-prose-inherit"
@@ -647,7 +674,7 @@ export function TutorGradeNote({
             <Trans>Grading rubric</Trans>
           </summary>
           <div className="mt-1">
-            <RichMarkdown
+            <QuizText
               content={rubric!}
               onJumpToPage={onJumpToPage}
               className="fairuz-prose-inherit"
