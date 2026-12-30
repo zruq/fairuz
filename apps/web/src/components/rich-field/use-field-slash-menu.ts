@@ -15,7 +15,7 @@ import {
   type BlockActionContext,
   type BlockCommand,
 } from '../notes/note-blocks.ts';
-import { caretRectAt, useTrackedCaret } from '../notes/note-slash-menu.tsx';
+import { buttonRect, caretRectAt, useTrackedCaret } from '../notes/note-slash-menu.tsx';
 import { i18n } from '../../i18n/i18n.ts';
 import { PaperclipIcon, PenIcon } from '../ui/icons.tsx';
 
@@ -211,6 +211,8 @@ interface SlashState {
   query: string;
   from: number;
   to: number;
+  /** The `+` that opened it. What they look for is typed into the menu then, and not into the text. */
+  button?: HTMLElement;
 }
 
 export interface UseFieldSlashMenuOptions {
@@ -280,7 +282,10 @@ export function useFieldSlashMenu({
     const matches = filterSlashCommands(commands, slash.query);
     return limitResults ? limitResults(matches, slash.query) : matches;
   }, [commands, slash, enabled, disabled, limitResults]);
-  const slashOpen = Boolean(editor && enabled && !disabled && slash && matchingSlash.length > 0);
+  const isSearch = Boolean(slash?.button);
+  const slashOpen = Boolean(
+    editor && enabled && !disabled && slash && (isSearch || matchingSlash.length > 0),
+  );
   const slashOpenRef = useRef(slashOpen);
   slashOpenRef.current = slashOpen;
 
@@ -288,12 +293,25 @@ export function useFieldSlashMenu({
     if (slashRef.current) setSlash(null);
   }, []);
 
+  /** The text has lost the focus: to the search of the menu, or for good. */
+  const leaveText = useCallback(() => {
+    if (slashRef.current && !slashRef.current.button) setSlash(null);
+  }, []);
+
+  /** Back to the text, for those who came from there to the search. */
+  const closeSlash = useCallback(() => {
+    const wasSearch = Boolean(slashRef.current?.button);
+    setSlash(null);
+    if (wasSearch && editor && !editor.isDestroyed) editor.commands.focus();
+  }, [editor]);
+
   /** Opens or closes the "/" menu from the text before the caret. */
   const syncSlash = useCallback((instance: Editor) => {
     if (!enabledRef.current || disabledRef.current || instance.isDestroyed) {
       if (slashRef.current) setSlash(null);
       return;
     }
+    if (slashRef.current?.button && !instance.isFocused) return;
     const { $from, empty } = instance.state.selection;
     const parent = $from.parent;
     if (!empty || !parent.isTextblock || parent.type.name === 'codeBlock') {
@@ -316,24 +334,32 @@ export function useFieldSlashMenu({
     setSlash(next);
   }, []);
 
-  /** Opens the menu where the caret is with nothing typed, for a button that does the same. */
-  const openAtCaret = useCallback(() => {
-    if (!editor || editor.isDestroyed || disabledRef.current) return;
-    editor.commands.focus();
-    const { to } = editor.state.selection;
+  /** Opens the menu at a button, with a search. What they pick goes to where the caret is. */
+  const openFrom = useCallback(
+    (button: HTMLElement) => {
+      if (!editor || editor.isDestroyed || disabledRef.current) return;
+      const { to } = editor.state.selection;
+      setSlashIndex(0);
+      setSlash({ query: '', from: to, to, button });
+    },
+    [editor],
+  );
+
+  const search = useCallback((query: string) => {
     setSlashIndex(0);
-    setSlash({ query: '', from: to, to });
-  }, [editor]);
+    setSlash((now) => now && { ...now, query });
+  }, []);
 
   useEffect(() => {
     if (!enabled || disabled) setSlash(null);
   }, [enabled, disabled]);
 
   const slashFrom = slash?.from ?? null;
-  const getSlashCaret = useMemo(
-    () => (editor && slashFrom !== null && slashOpen ? () => caretRectAt(editor, slashFrom) : null),
-    [editor, slashFrom, slashOpen],
-  );
+  const slashButton = slash?.button ?? null;
+  const getSlashCaret = useMemo(() => {
+    if (!editor || slashFrom === null || !slashOpen) return null;
+    return () => (slashButton ? buttonRect(slashButton) : caretRectAt(editor, slashFrom));
+  }, [editor, slashFrom, slashButton, slashOpen]);
   const slashCaret = useTrackedCaret(getSlashCaret);
 
   const runSlashCommand = useCallback(
@@ -355,7 +381,7 @@ export function useFieldSlashMenu({
 
   const handleKeyDownCapture = useCallback(
     (e: ReactKeyboardEvent<HTMLDivElement>) => {
-      if (!slashOpen || matchingSlash.length === 0) return;
+      if (!slashOpen) return;
       const action = getSlashMenuKeyAction(
         {
           key: e.key,
@@ -371,21 +397,23 @@ export function useFieldSlashMenu({
       if (!action) return;
       e.preventDefault();
       e.stopPropagation();
-      if (action === 'next') {
+      if (action === 'close') {
+        closeSlash();
+      } else if (matchingSlash.length === 0) {
+        // They look for something that there is not. Nothing is picked, and nothing is sent.
+      } else if (action === 'next') {
         setSlashIndex((i) => (i + 1) % matchingSlash.length);
       } else if (action === 'prev') {
         setSlashIndex((i) => (i - 1 + matchingSlash.length) % matchingSlash.length);
       } else if (action === 'pick') {
         const picked = matchingSlash[Math.min(slashIndex, matchingSlash.length - 1)];
         if (picked) runSlashCommand(picked);
-      } else if (action === 'close') {
-        setSlash(null);
       } else if (action === 'submit') {
         setSlash(null);
         onSubmitRef.current?.();
       }
     },
-    [slashOpen, matchingSlash, slashIndex, runSlashCommand],
+    [slashOpen, matchingSlash, slashIndex, runSlashCommand, closeSlash],
   );
 
   return {
@@ -397,8 +425,12 @@ export function useFieldSlashMenu({
     activeIndex: Math.min(slashIndex, Math.max(0, matchingSlash.length - 1)),
     setActiveIndex: setSlashIndex,
     syncSlash,
-    openAtCaret,
+    openFrom,
+    /** Null while what they look for is typed into the text. */
+    search: isSearch ? { change: search, leave: clearSlash } : null,
     clearSlash,
+    leaveText,
+    closeSlash,
     runSlashCommand,
     handleKeyDownCapture,
   };

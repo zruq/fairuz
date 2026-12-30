@@ -4270,6 +4270,7 @@ msgstr "No reply was written. Try again."
 msgid "No reply yet."
 msgstr "No reply yet."
 
+#: src/components/notes/note-slash-menu.tsx
 #: src/components/search-palette.tsx
 msgid "No results"
 msgstr "No results"
@@ -5857,6 +5858,11 @@ msgstr "Search or ask…"
 #: src/components/search-palette.tsx
 msgid "Search the web for “{words}”"
 msgstr "Search the web for “{words}”"
+
+#. The field at the top of the menu of a +
+#: src/components/notes/note-slash-menu.tsx
+msgid "Search…"
+msgstr "Search…"
 
 #: src/lib/tool-labels.ts
 msgid "Searched the web"

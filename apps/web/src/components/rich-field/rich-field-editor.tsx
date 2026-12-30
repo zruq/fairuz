@@ -356,6 +356,7 @@ export default function RichFieldEditor({
   placeholderRef.current = placeholder;
   const syncSlashRef = useRef<(instance: Editor) => void>(() => {});
   const clearSlashRef = useRef<() => void>(() => {});
+  const leaveTextRef = useRef<() => void>(() => {});
   const slashOpenRef = useRef(false);
   const syncMentionRef = useRef<(instance: Editor) => void>(() => {});
   const clearMentionRef = useRef<() => void>(() => {});
@@ -502,7 +503,7 @@ export default function RichFieldEditor({
       usedRef.current = true;
     },
     onBlur() {
-      clearSlashRef.current();
+      leaveTextRef.current();
       clearMentionRef.current();
     },
     onUpdate({ editor: updated, transaction }) {
@@ -531,6 +532,7 @@ export default function RichFieldEditor({
   });
   syncSlashRef.current = slash.syncSlash;
   clearSlashRef.current = slash.clearSlash;
+  leaveTextRef.current = slash.leaveText;
   slashOpenRef.current = slash.slashOpen;
 
   const sections = useMemo(() => mentionSections(mentions ?? []), [mentions]);
@@ -617,6 +619,21 @@ export default function RichFieldEditor({
     [minRows, variant],
   );
 
+  const menuNode = menuButton ? (
+    <Button
+      variant="ghost"
+      icon={<PlusIcon size={16} />}
+      disabled={disabled}
+      aria-label={menuButton}
+      title={menuButton}
+      aria-haspopup="listbox"
+      aria-expanded={slash.slashOpen}
+      data-popup-open={slash.slashOpen || undefined}
+      // The caret stays in the text, where what they pick goes.
+      onMouseDown={(e) => e.preventDefault()}
+      onClick={(e) => (slash.slashOpen ? slash.closeSlash() : slash.openFrom(e.currentTarget))}
+    />
+  ) : null;
   const placement = resolveToolbarPlacement(toolbar);
   const toolbarNode = placement ? (
     <RichFieldToolbar
@@ -624,21 +641,9 @@ export default function RichFieldEditor({
       disabled={disabled}
       placement={placement}
       toolbarStart={
-        menuButton ? (
+        menuNode ? (
           <>
-            <Button
-              variant="ghost"
-              icon={<PlusIcon size={16} />}
-              disabled={disabled}
-              aria-label={menuButton}
-              title={menuButton}
-              aria-haspopup="listbox"
-              aria-expanded={slash.slashOpen}
-              data-popup-open={slash.slashOpen || undefined}
-              // The caret stays in the text, where the menu opens.
-              onMouseDown={(e) => e.preventDefault()}
-              onClick={() => (slash.slashOpen ? slash.clearSlash() : slash.openAtCaret())}
-            />
+            {menuNode}
             {toolbarStart}
           </>
         ) : (
@@ -687,6 +692,7 @@ export default function RichFieldEditor({
             query={slash.slash.query}
             onHover={slash.setActiveIndex}
             onPick={slash.runSlashCommand}
+            search={slash.search}
             groups={slashGroups}
             compact={submitOnEnter}
           />

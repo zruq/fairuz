@@ -44,7 +44,7 @@ export interface RichFieldProps {
   submitOnEnter?: boolean; // chat: Enter sends (outside lists and code blocks), Shift+Enter starts a new paragraph; Mod-Enter always sends
   slashCommands?: readonly BlockCommand[]; // everything the "/" menu offers (default: lists, quote, code, equations)
   slashGroups?: readonly string[]; // "/" menu section order when those commands use their own groups
-  menuButton?: string; // name of a "+" at the start of the toolbar row that opens the "/" menu
+  menuButton?: string; // name of a "+" at the start of the toolbar row that opens the "/" menu, with a search in it
   mentions?: readonly MentionOption[]; // enables the "@" menu: picking one inserts a mention chip
   attachmentsRef?: Ref<FieldAttachments>; // a message box: puts attachments in the text and takes them out; set once the editor is ready
 }

@@ -4270,6 +4270,7 @@ msgstr "لم يُكتب أي رد. حاول مرة أخرى."
 msgid "No reply yet."
 msgstr "لا يوجد رد بعد."
 
+#: src/components/notes/note-slash-menu.tsx
 #: src/components/search-palette.tsx
 msgid "No results"
 msgstr "لا نتائج"
@@ -5857,6 +5858,11 @@ msgstr "بحث أو سؤال…"
 #: src/components/search-palette.tsx
 msgid "Search the web for “{words}”"
 msgstr "البحث في الويب عن «{words}»"
+
+#. The field at the top of the menu of a +
+#: src/components/notes/note-slash-menu.tsx
+msgid "Search…"
+msgstr "بحث…"
 
 #: src/lib/tool-labels.ts
 msgid "Searched the web"
