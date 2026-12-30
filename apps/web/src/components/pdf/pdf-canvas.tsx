@@ -10,6 +10,8 @@ import type { OpenPdf } from './use-pdf-document.ts';
 const REDRAW_DELAY_MS = 140;
 /** The same while scrolling over a page too large to be sharp as a whole. */
 const SCROLL_SETTLE_MS = 80;
+/** Pages around those in view wait until these are on the screen. */
+const AROUND_DELAY_MS = 60;
 
 interface PdfCanvasProps {
   pdf: OpenPdf;
@@ -55,10 +57,14 @@ export function PdfCanvas({ pdf, page, width, canvasRef, viewport, onDrawn }: Pd
         }
         setIsWaitedFor(false);
       },
-      drawn.current === pdf ? REDRAW_DELAY_MS : 0,
+      drawn.current === pdf
+        ? REDRAW_DELAY_MS
+        : isInView(canvas, viewport?.current)
+          ? 0
+          : AROUND_DELAY_MS,
     );
     return () => window.clearTimeout(timer);
-  }, [pdf, page, width, dpr, ref]);
+  }, [pdf, page, width, dpr, ref, viewport]);
 
   const size = pdf.sizes[page - 1];
   const aspect = size ? size.height / size.width : 1;
