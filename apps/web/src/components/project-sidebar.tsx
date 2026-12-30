@@ -2,7 +2,7 @@ import { ph } from '@lingui/core/macro';
 import { Trans, useLingui } from '@lingui/react/macro';
 import { type Resource, shownWebAddress } from '@fairuz/contracts';
 import { useSearch } from '@tanstack/react-router';
-import { useMemo } from 'react';
+import { memo, useMemo } from 'react';
 import { SETTINGS_SHORTCUT } from '../lib/shortcuts.ts';
 import type { OverviewSection } from '../lib/workbench-search.ts';
 import { followingInto, useFollowingFiles } from '../state/following-files.ts';
@@ -47,7 +47,7 @@ const keyOf = ({ key }: Thing) => key;
  * The project sidebar: the pages of the project, and of everything in it what was used
  * last. All the rest is on the pages.
  */
-export function ProjectSidebar() {
+export const ProjectSidebar = memo(function ProjectSidebar() {
   const { t } = useLingui();
   const projectId = useSearch({ from: '__root__', select: (s) => s.projectId });
   return (
@@ -73,7 +73,7 @@ export function ProjectSidebar() {
       </ul>
     </aside>
   );
-}
+});
 
 function Lists({ projectId }: { projectId: string }) {
   const { t } = useLingui();

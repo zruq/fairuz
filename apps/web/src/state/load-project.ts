@@ -6,6 +6,7 @@ import {
   mistakesQueryOptions,
   notePagesQueryOptions,
   overviewQueryOptions,
+  pageLabelsQueryOptions,
   pluginItemsQueryOptions,
   projectCropsQueryOptions,
   projectsQueryOptions,
@@ -13,11 +14,12 @@ import {
   threadDetailQueryOptions,
   threadsQueryOptions,
 } from './query-options.ts';
+import { painted } from '../lib/painted.ts';
 import { workbenchStore } from './workbench-store.ts';
 import { chatInFront, DRAFT_CHAT_ID, getProjectTabs } from './workbench-tabs.ts';
 
-/** Longer than this, and it is better to show the page without it. */
-const MOST_MS = 300;
+/** The last page stays until the next one is loaded, but not longer than this. */
+const MOST_MS = 5000;
 
 /**
  * The chat a project opens with: the one asked for, else the one its panel had, else the one in front,
@@ -36,11 +38,8 @@ export function chatToOpen(
   return (threads.find(({ id }) => id === front) ?? threads[0])?.id;
 }
 
-/**
- * What the window shows of a project, before it is opened: so it comes up in one piece. What fails is
- * said where it is shown, so this never does.
- */
-export async function loadProject(
+/** Asks for what the window shows of a project. What fails is said where it is shown. */
+export async function askForProject(
   queryClient: QueryClient,
   projectId: string,
   threadId?: string,
@@ -51,14 +50,25 @@ export async function loadProject(
     ...threadsQueryOptions(projectId, true),
     staleTime: 'static',
   });
-  const all = Promise.allSettled([
+  const files = queryClient.query({
+    ...resourcesQueryOptions(projectId, true),
+    staleTime: 'static',
+  });
+  await Promise.allSettled([
     threads.then((list) => {
       const chat = chatToOpen(projectId, list, threadId);
       return chat
         ? queryClient.query({ ...threadDetailQueryOptions(chat, true), staleTime: 'static' })
         : undefined;
     }),
-    queryClient.query({ ...resourcesQueryOptions(projectId, true), staleTime: 'static' }),
+    files.then((list) =>
+      // The sidebar names pages by them.
+      Promise.allSettled(
+        list.map((file) =>
+          queryClient.query({ ...pageLabelsQueryOptions(file, true), staleTime: 'static' }),
+        ),
+      ),
+    ),
     queryClient.query({ ...notePagesQueryOptions(projectId, true), staleTime: 'static' }),
     queryClient.query({ ...artifactsQueryOptions(projectId, true), staleTime: 'static' }),
     queryClient.query({ ...mistakesQueryOptions(projectId, true), staleTime: 'static' }),
@@ -67,14 +77,35 @@ export async function loadProject(
     queryClient.query({ ...overviewQueryOptions(projectId, true), staleTime: 'static' }),
     queryClient.query({ ...guidedReadingsQueryOptions(projectId, true), staleTime: 'static' }),
   ]);
-  await atMost(all);
+}
+
+/** The project that is open or being opened, or the list of them (`undefined`). */
+let opening: { projectId: string | undefined; loaded: Promise<void> } | null = null;
+
+/**
+ * Loads a project, or the list of them, before the window goes there, so that it comes up in one
+ * piece. The last page stays until then, with `LoadingLine` over it. Asked again for the same one, as
+ * when somebody clicks twice, it is the same wait, and none for what is open.
+ */
+export function loadBeforeOpening(
+  queryClient: QueryClient,
+  projectId: string | undefined,
+  threadId?: string,
+): Promise<void> {
+  if (!opening || opening.projectId !== projectId) {
+    const loading = projectId
+      ? askForProject(queryClient, projectId, threadId)
+      : askForAll(queryClient);
+    // The line has to be there before the new page is drawn: nothing else is, as long as that takes.
+    opening = { projectId, loaded: Promise.all([atMost(loading), painted()]).then(() => {}) };
+  }
+  return opening.loaded;
 }
 
 /** The projects as they are now: the one that was just open comes first, and its page has changed. */
-export async function loadHome(queryClient: QueryClient): Promise<void> {
+async function askForAll(queryClient: QueryClient): Promise<void> {
   if (workbenchStore.getState().connection.status !== 'connected') return;
-  const projects = queryClient.query({ ...projectsQueryOptions(true), staleTime: 0 });
-  await atMost(Promise.allSettled([projects]));
+  await Promise.allSettled([queryClient.query({ ...projectsQueryOptions(true), staleTime: 0 })]);
 }
 
 export const atMost = (loading: Promise<unknown>) =>

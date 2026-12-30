@@ -153,6 +153,21 @@ describe('opening a project', () => {
     expect(window.path()).toBe(TAB_PATHS.pdf);
     expect(window.search()).toMatchObject({ resourceId: 'book', page: 7 });
   });
+
+  it('does not open again what was in front and is deleted', async () => {
+    const gone: TabRef = { kind: 'note', id: 'gone' };
+    useWorkbenchTabs.setState({
+      byProject: {
+        p: {
+          ...emptyProjectTabs(),
+          groups: [{ tabs: [{ ...gone, preview: false }], activeKey: tabKey(gone) }],
+        },
+      },
+    });
+    const window = await open('/note?projectId=p&notePageId=gone', [READ]);
+    expect(window.tabs()).toEqual([['page:overview']]);
+    expect(window.path()).toBe(TAB_PATHS.page);
+  });
 });
 
 describe('the overview', () => {

@@ -25,6 +25,7 @@ import { ItemPicture } from './item-picture.tsx';
 import { ItemSaver, said, type SaveStatus, unsavedOf } from './item-saver.ts';
 import { handleTheirChanges, useLeaveOutUndo } from './own-undo.ts';
 import { useItemTutor } from './use-tutor.tsx';
+import { useHoldsPage } from '../../components/held-page.tsx';
 import { Opening } from '../../components/ui/opening.tsx';
 
 /** Between two looks at whether somebody is still at it. */
@@ -120,6 +121,10 @@ function OpenItem({
   const [view, setView] = useState<ItemViewHandle | null>(null);
   const viewRef = useRef(view);
   viewRef.current = view;
+  /** It threw, or has said that what it has is on the screen. */
+  const [isThereNow, setIsThereNow] = useState(false);
+  // Only a view with a search of its own says so for sure.
+  useHoldsPage(kind.hasFind === true && !isThereNow);
   const server = useItemServer(item.projectId);
   const onStatusRef = useRef(onStatus);
   onStatusRef.current = onStatus;
@@ -247,6 +252,7 @@ function OpenItem({
       if (!isCurrent(start)) return;
       if (handle?.next?.handlesTutorChange === true) handleTheirChanges.add(kind);
       setView(handle);
+      setIsThereNow(true);
     },
     [start, isCurrent, kind],
   );
@@ -262,6 +268,7 @@ function OpenItem({
       }}
       onError={() => {
         setView(null);
+        setIsThereNow(true);
         if (!readOnly) void saver.viewStopped().catch(() => undefined);
       }}
       fallback={

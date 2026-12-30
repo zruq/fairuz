@@ -1174,6 +1174,80 @@ button.fairuz-drawing {
     visibility: hidden;
   }
 }
+/* The next page, and over it a still of the last one until that has loaded. */
+.held-page {
+  display: grid;
+  flex: 1;
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+  min-width: 0;
+  min-height: 0;
+}
+.held-page > *,
+.held-page > :last-child > * {
+  grid-area: 1 / 1;
+  min-width: 0;
+  min-height: 0;
+}
+.held-page > :last-child {
+  display: grid;
+  grid-template: inherit;
+  pointer-events: none;
+}
+.held-page > [data-held] {
+  opacity: 0;
+  pointer-events: none;
+}
+[data-still],
+[data-still] *,
+[data-still] ::before,
+[data-still] ::after {
+  animation: none !important;
+  transition: none !important;
+}
+[data-still] .fairuz-late {
+  visibility: hidden;
+}
+/* It moves only by `transform`: that goes on while the window is busy drawing the
+   next page. */
+.fairuz-loading-line {
+  position: fixed;
+  z-index: 50;
+  /* Along the lower edge of the title bar. */
+  inset: 3rem 0 auto;
+  pointer-events: none;
+  animation: fairuz-line-in 0.2s 0.1s both;
+}
+.fairuz-loading-line::before {
+  content: '';
+  position: absolute;
+  inset: -2px 0 auto;
+  height: 2px;
+  transform-origin: 0 50%;
+  background: var(--color-nuqta);
+  will-change: transform;
+  animation: fairuz-line-run 1.1s ease-in-out infinite;
+}
+.fairuz-loading-line:dir(rtl)::before {
+  animation-direction: reverse;
+}
+@keyframes fairuz-line-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes fairuz-line-run {
+  from {
+    transform: translateX(-35%) scaleX(0.3);
+  }
+  to {
+    transform: translateX(105%) scaleX(0.3);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .fairuz-loading-line::before {
+    animation: none;
+  }
+}
 /* The same words, until the editor is loaded. */
 .fairuz-field-hint {
   display: block;

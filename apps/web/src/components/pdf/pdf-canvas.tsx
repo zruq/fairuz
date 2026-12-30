@@ -1,7 +1,8 @@
 import type { NormalizedBBox } from '@fairuz/contracts';
-import { type RefObject, useEffect, useRef } from 'react';
+import { type RefObject, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { partInView } from '../../lib/page-layout.ts';
 import { canvasScale } from '../../lib/pdfium-browser.ts';
+import { useHoldsPage } from '../held-page.tsx';
 import { placed } from './page-marks.tsx';
 import type { OpenPdf } from './use-pdf-document.ts';
 
@@ -27,6 +28,13 @@ export function PdfCanvas({ pdf, page, width, canvasRef, viewport, onDrawn }: Pd
   const own = useRef<HTMLCanvasElement | null>(null);
   const ref = canvasRef ?? own;
   const drawn = useRef<OpenPdf | null>(null);
+  /** Until then the reader is not shown: a page would come up as empty paper. */
+  const [isWaitedFor, setIsWaitedFor] = useState(false);
+  useHoldsPage(isWaitedFor);
+  useLayoutEffect(() => {
+    if (ref.current && isInView(ref.current, viewport?.current)) setIsWaitedFor(true);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- only of the first drawing
+  }, []);
   const report = useRef(onDrawn);
   report.current = onDrawn;
 
@@ -45,6 +53,7 @@ export function PdfCanvas({ pdf, page, width, canvasRef, viewport, onDrawn }: Pd
           console.error(`[fairuz] could not draw page ${page}:`, err);
           report.current?.(false);
         }
+        setIsWaitedFor(false);
       },
       drawn.current === pdf ? REDRAW_DELAY_MS : 0,
     );
@@ -63,6 +72,12 @@ export function PdfCanvas({ pdf, page, width, canvasRef, viewport, onDrawn }: Pd
       ) : null}
     </>
   );
+}
+
+function isInView(canvas: Element, view: Element | null | undefined): boolean {
+  if (!view) return true;
+  const [page, seen] = [canvas.getBoundingClientRect(), view.getBoundingClientRect()];
+  return page.bottom >= seen.top && page.top <= seen.bottom;
 }
 
 /** The part of a page in view, drawn sharply over the rest. */

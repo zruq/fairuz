@@ -2,7 +2,7 @@ import type { MentionRef, Thread } from '@fairuz/contracts';
 import { useQueryClient } from '@tanstack/react-query';
 import { useLocation, useNavigate, useRouter, useSearch } from '@tanstack/react-router';
 import { useEffect, useMemo, useRef } from 'react';
-import { chatRefFromSearch, tabLocation, tabRefFromLocation } from '../lib/tab-location.ts';
+import { tabLocation, tabRefFromLocation } from '../lib/tab-location.ts';
 import {
   isTabPath,
   OVERVIEW_SECTIONS,
@@ -22,6 +22,7 @@ import {
   useResourcesData,
   useThreadsData,
 } from './use-workbench-data.ts';
+import { openingTab, withNamedTab } from './opening-address.ts';
 import { type ShowOptions, showTabs, tabsNow, withNamedChat } from './show-tabs.ts';
 import { isNewChatEmpty, useWorkbenchStore, workbenchStore } from './workbench-store.ts';
 import {
@@ -393,7 +394,7 @@ export function useTabsUrlSync() {
   // lag the pathname, and a new path with the old search would look like it names no tab.
   const href = useLocation({ select: (loc) => loc.href });
   const projectId = useSearch({ from: '__root__', select: (s) => s.projectId });
-  const { resources, isReady: resourcesReady } = useResourcesData(projectId);
+  const { resources, isReady: resourcesReady, query: resourcesQuery } = useResourcesData(projectId);
   const { artifacts, isReady: artifactsReady } = useArtifactsData(projectId);
   const { items, isReady: itemsReady } = useOpenItemsData(projectId);
   const { notePages, isReady: notePagesReady } = useNotePagesData(projectId);
@@ -411,9 +412,8 @@ export function useTabsUrlSync() {
       }),
     [router],
   );
-  // A string, not the list: an empty list is a new array on every render while loading.
-  const firstResourceId = resources[0]?.id;
-  const isUnread = resources.every((resource) => resource.lastViewedAt === null);
+  // Undefined while loading, and not a new empty list on every render.
+  const files = resourcesQuery.data;
 
   // Close tabs whose item was deleted, or whose plugin was turned off. Runs when the lists change,
   // not when tabs open, so an item opened right after it was made is never closed before the list
@@ -480,36 +480,18 @@ export function useTabsUrlSync() {
     if (target) {
       // Once per address, or a tab closed because its file was deleted would open again.
       if (isHandled) return;
-      const options = { preview: true, ...(target.kind === 'pdf' ? { page: search.page } : {}) };
-      const chat = chatRefFromSearch(search);
       useRecentlyOpened.getState().opened(projectId, tabKey(target));
-      update(projectId, (before) => {
-        const s = chat ? { ...before, panelChat: chat.id } : before;
+      update(projectId, (s) => {
         const isInPlace = isReturning.current && findTab(s, tabKey(target)) !== null;
-        return isInPlace ? revealTab(s, target, options) : openTab(s, target, options);
+        return withNamedTab(s, target, search, isInPlace ? revealTab : openTab);
       });
       return;
     }
 
-    // A project that is opened with a new chat has that where its last one was.
-    const named = chatRefFromSearch(search);
-    if (named && getProjectTabs(projectId)) {
-      update(projectId, (s) => (chatOfPanel(s).id === named.id ? s : bringChat(s, named)));
-    }
-    const state = getProjectTabs(projectId);
-    const focused = state ? focusedTab(state) : null;
-    if (focused) {
-      void navigate({ ...tabLocation(focused), replace: true });
-      return;
-    }
-    if (!resourcesReady) return;
-    if (!state && isUnread) {
-      const first = firstResourceId ? ({ kind: 'pdf', id: firstResourceId } as const) : named;
-      if (first) {
-        void navigate({ ...tabLocation(first), replace: true });
-        return;
-      }
-    }
-    void navigate({ ...tabLocation(OVERVIEW_TAB), replace: true });
-  }, [href, projectId, router, resourcesReady, isUnread, firstResourceId, update, navigate]);
+    // Mostly the router has been here before (`openingAddress`), and there is nothing left to find.
+    const opening = openingTab(projectId, search, files);
+    if (!opening) return;
+    if (getProjectTabs(projectId)) update(projectId, () => opening.tabs);
+    void navigate({ ...tabLocation(opening.front), replace: true });
+  }, [href, projectId, router, files, update, navigate]);
 }

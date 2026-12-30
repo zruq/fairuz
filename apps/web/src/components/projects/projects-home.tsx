@@ -6,7 +6,7 @@ import { useState } from 'react';
 import { SETTINGS_SHORTCUT } from '../../lib/shortcuts.ts';
 import { settingsAt } from '../../lib/workbench-search.ts';
 import { useHomeWidgets } from '../../plugins/use-plugins.ts';
-import { loadProject } from '../../state/load-project.ts';
+import { askForProject } from '../../state/load-project.ts';
 import { useDayNow } from '../../state/use-day-now.ts';
 import { useStartNewProject } from '../../state/use-start-new-project.ts';
 import {
@@ -68,7 +68,7 @@ export function ProjectsHome() {
   // Read as soon as it is pointed at, so that it opens at once.
   const point = (projectId: string | null) => {
     setPointed(projectId);
-    if (projectId) void loadProject(queryClient, projectId);
+    if (projectId) void askForProject(queryClient, projectId);
   };
   const pickDay = (next: string | null) => setPicked(next ? { day: next, on: today } : null);
 

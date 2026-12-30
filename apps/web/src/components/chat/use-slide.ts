@@ -1,4 +1,4 @@
-import { type RefObject, useEffect, useLayoutEffect, useRef } from 'react';
+import { type RefObject, useEffect, useEffectEvent, useLayoutEffect, useRef } from 'react';
 import { prefersStill } from './use-chat-place.ts';
 
 /** Less than this is not worth a movement. */
@@ -24,8 +24,7 @@ export function useSlide(ref: RefObject<HTMLElement | null>, along: 'x' | 'y', c
     return (along === 'x' ? box.left + box.width / 2 : box.top) - leftToGo();
   };
 
-  // Whatever is rendered can have moved it.
-  useLayoutEffect(() => {
+  const slide = () => {
     const at = measure();
     const before = last.current;
     last.current = at === null ? null : { at, cause };
@@ -38,7 +37,18 @@ export function useSlide(ref: RefObject<HTMLElement | null>, along: 'x' | 'y', c
       [{ transform: along === 'x' ? `translateX(${by}px)` : `translateY(${by}px)` }, {}],
       { duration: 280, easing: 'cubic-bezier(0.25, 0.8, 0.25, 1)' },
     );
-  });
+  };
+  // Whatever is rendered can have moved it, and so can what is beside it, with nothing rendered here.
+  useLayoutEffect(slide);
+  const slideAgain = useEffectEvent(slide);
+  useEffect(() => {
+    // Not its own size, which can stay the same.
+    const around = ref.current?.parentElement;
+    if (!around) return;
+    const observer = new ResizeObserver(() => slideAgain());
+    observer.observe(around);
+    return () => observer.disconnect();
+  }, [ref]);
   useEffect(() => {
     const onResize = () => {
       const at = measure();

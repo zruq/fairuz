@@ -36,6 +36,7 @@ import { Trans, useLingui } from '@lingui/react/macro';
 import { useNavigate, useSearch } from '@tanstack/react-router';
 import {
   Fragment,
+  memo,
   useCallback,
   useEffect,
   useEffectEvent,
@@ -185,14 +186,14 @@ interface TutorPaneProps {
 }
 
 /** One chat, or what is in its tab while it is not there. */
-export function TutorPane(props: TutorPaneProps) {
+export const TutorPane = memo(function TutorPane(props: TutorPaneProps) {
   const { threadId } = props;
   const projectId = useSearch({ from: '__root__', select: (s) => s.projectId });
   const { threads, isReady } = useThreadsData(projectId);
   const isThere = threadId === undefined || threads.some((thread) => thread.id === threadId);
   if (props.placement !== 'tab' || isThere) return <ChatPane {...props} />;
   return <NoChat threadId={threadId} isGone={isReady} />;
-}
+});
 
 function NoChat({ threadId, isGone }: { threadId: string; isGone: boolean }) {
   const tabActions = useTabActions();

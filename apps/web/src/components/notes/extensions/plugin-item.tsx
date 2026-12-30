@@ -53,6 +53,7 @@ import {
   type TargetLike,
 } from './plugin-item-logic.ts';
 import { decideItemSync } from './plugin-item-sync.ts';
+import { HoldsNoPage } from '../../held-page.tsx';
 import { Opening } from '../../ui/opening.tsx';
 
 const RESIZE_KEY_STEP = 24;
@@ -814,22 +815,25 @@ function OpenBlock({
           className={isExpanded ? 'min-h-0 flex-1' : 'shrink-0'}
           style={isExpanded ? undefined : { height: draftHeight }}
         >
-          {item && isReady ? (
-            <ItemEditor
-              ref={editorRef}
-              item={item}
-              kind={kind}
-              opening={id}
-              place="note"
-              onStatus={setStatus}
-              controls={controls}
-              expanded={isExpanded}
-            />
-          ) : (
-            <p className="flex h-full items-center justify-center text-xs text-stone-500">
-              <Opening />
-            </p>
-          )}
+          {/* The note is there to read before all that is in it. */}
+          <HoldsNoPage>
+            {item && isReady ? (
+              <ItemEditor
+                ref={editorRef}
+                item={item}
+                kind={kind}
+                opening={id}
+                place="note"
+                onStatus={setStatus}
+                controls={controls}
+                expanded={isExpanded}
+              />
+            ) : (
+              <p className="flex h-full items-center justify-center text-xs text-stone-500">
+                <Opening />
+              </p>
+            )}
+          </HoldsNoPage>
         </div>
       </div>
       {isExpanded ? null : <ResizeHandle height={draftHeight} onChange={setDraftHeight} />}

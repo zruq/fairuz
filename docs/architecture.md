@@ -31,7 +31,12 @@ flowchart LR
 
 The window and the server talk over one WebSocket. The window sends a request such as `threads.sendMessage` and gets one answer. The server also sends events that nobody asked for, such as a piece of a reply. All of both are in `packages/contracts/src/rpc.ts`. Whole files, pictures, the text of e-books and activities go over HTTP instead.
 
-Data comes through TanStack Query, and TanStack Router loads what a page needs before it changes to it: the `loader` of the root route reads a project, or the list of them, and waits 0.3 s at most. Until then the last page stays, so what depends on the page that is drawn asks `useShownPath` and not `useLocation`, which is ahead. Code that the first screen does without is a `lazyPart`, which is loaded when the window is idle.
+Data comes through TanStack Query. Nobody sees an empty page: the last one stays until the next has loaded what it shows, and a line runs under the title bar meanwhile (`LoadingLine`). Two things see to that:
+
+- TanStack Router reads a project, or the list of them, before it goes there (`loadBeforeOpening`, in the root route). What depends on the page that is drawn asks `useShownPath` and not `useLocation`, which is ahead. A project opens at an address that names its tab and its chat (`openingAddress`), because each new address draws the window again.
+- A page can load more once it is drawn, such as a file or an editor. `HeldPage` keeps a still of the last page over it until then, around the whole window and around each side with tabs. `Opening` holds the page back that it is on, and so does whatever calls `useHoldsPage`.
+
+Code that the first screen does without is a `lazyPart`, which is loaded when the window is idle.
 
 The window also has a line to the shell, `window.fairuz` (`apps/desktop/src/preload.ts`), for what a page in a browser can't do: where the server is, handing over a file, updates, the spelling, a problem report.
 

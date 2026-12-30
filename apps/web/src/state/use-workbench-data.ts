@@ -69,7 +69,7 @@ import {
   useQuery,
   useQueryClient,
 } from '@tanstack/react-query';
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useState } from 'react';
 import { useShallow } from 'zustand/react/shallow';
 import { appendNodesToStoredNote } from '../components/notes/highlight-to-note.ts';
 import type { CaptureSubmission } from '../components/pdf/capture.ts';
@@ -209,7 +209,8 @@ export function usePageLabelsSync(projectId: string | undefined) {
   const results = useQueries({ queries: resources.map((r) => pageLabelsQueryOptions(r, ready)) });
   // A string, not the results: they are a new array on every render.
   const loaded = results.map((r) => r.dataUpdatedAt).join();
-  useEffect(() => {
+  // Before the first picture, or a page would be “p. 12” for a moment and then “p. xii”.
+  useLayoutEffect(() => {
     usePageLabels.getState().set(
       resources.flatMap((r, i) => {
         const labels = results[i]?.data;

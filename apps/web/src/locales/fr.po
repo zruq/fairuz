@@ -4773,6 +4773,7 @@ msgstr "Ouverture de la page de connexion à {account}…"
 msgid "Opening your project…"
 msgstr "Ouverture de votre projet…"
 
+#: src/components/loading-line.tsx
 #: src/components/ui/opening.tsx
 msgctxt "loading"
 msgid "Opening…"

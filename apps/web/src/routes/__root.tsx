@@ -5,6 +5,7 @@ import {
   createRootRouteWithContext,
   Navigate,
   Outlet,
+  redirect,
   stripSearchParams,
   useLocation,
   useRouter,
@@ -18,7 +19,8 @@ import {
   WORKBENCH_SEARCH_DEFAULTS,
   WorkbenchSearchSchema,
 } from '../lib/workbench-search.ts';
-import { loadHome, loadProject } from '../state/load-project.ts';
+import { loadBeforeOpening } from '../state/load-project.ts';
+import { openingAddress } from '../state/opening-address.ts';
 import { useConnectAi } from '../state/connect-ai.ts';
 import { useKeepProviderChoice } from '../state/use-keep-provider-choice.ts';
 import { useLocaleSettingsSync } from '../state/use-locale-preference.ts';
@@ -35,14 +37,15 @@ export const Route = createRootRouteWithContext<RouterContext>()({
   search: {
     middlewares: [stripSearchParams(WORKBENCH_SEARCH_DEFAULTS)],
   },
-  loaderDeps: ({ search }) => ({ projectId: search.projectId }),
-  loader: ({ context, deps: { projectId }, location }) => {
-    if (!projectId) return loadHome(context.queryClient);
-    const { threadId } = parseWorkbenchSearch(location.search);
-    return loadProject(context.queryClient, projectId, threadId);
+  // Not in a `loader`: one that was open before is not loaded again there, though what was loaded can
+  // be gone by then.
+  beforeLoad: async ({ context: { queryClient }, location }) => {
+    const { projectId, threadId } = parseWorkbenchSearch(location.search);
+    await loadBeforeOpening(queryClient, projectId, threadId);
+    // To where a project really opens.
+    const address = openingAddress(queryClient, location);
+    if (address) throw redirect({ ...address, replace: true });
   },
-  // Only when a project is opened or left: from then on the page asks for what changes.
-  shouldReload: false,
   component: RootComponent,
   // `App` shows what takes the place of the whole window.
   errorComponent: false,

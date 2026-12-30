@@ -112,7 +112,8 @@ export function usePageScroll({
   const latest = useRef(column);
   const laidOut = column.pages.length > 0;
 
-  useEffect(() => {
+  // Before anything is drawn, so that the pages are there with the reader when the PDF is open already.
+  useLayoutEffect(() => {
     const el = viewport.current;
     if (!el) return;
     const measure = () => setView({ width: el.clientWidth, height: el.clientHeight });

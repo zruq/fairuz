@@ -12,6 +12,7 @@ import {
   type PointerEvent,
   type ReactNode,
   type RefObject,
+  memo,
   Suspense,
   useEffect,
   useRef,
@@ -72,6 +73,7 @@ import {
 import { WorkGuide } from './guide/work-guide.tsx';
 import { ContextMenuPopup, MenuItem, MenuSeparator, MenuTrigger } from './ui/menu.tsx';
 import { artifactIcon, noteIcon } from './primitive-icons.ts';
+import { HeldPage } from './held-page.tsx';
 import { Opening } from './ui/opening.tsx';
 
 // Each kind of tab loads its code on first use (the PDF engine is large).
@@ -133,7 +135,7 @@ function useTabTitle(projectId: string | undefined) {
  * The pages of the project itself are tabs like the others, and one of them opens when nothing else
  * is.
  */
-export function CenterStage() {
+export const CenterStage = memo(function CenterStage() {
   const projectId = useSearch({ from: '__root__', select: (s) => s.projectId });
   const tabs = useTabsOnScreen();
   const splitFraction = useWorkbenchTabs((s) => s.splitFraction);
@@ -221,7 +223,7 @@ export function CenterStage() {
       )}
     </main>
   );
-}
+});
 
 /**
  * A side keeps its key while another one opens before it or closes, so that the chat in it stays as
@@ -290,25 +292,31 @@ function TabGroupView({
         groupCount={groupCount}
       />
       <div className={`flex min-h-0 flex-1 flex-col ${focused ? 'work-stage' : ''}`}>
-        {/* An open tab is remembered. One that throws costs only itself, and can be closed. */}
-        <Contained
-          resetKey={group.activeKey}
-          instead={(startAgain) => <BrokenPage reset={startAgain} />}
+        <HeldPage
+          pageKey={group.activeKey ?? ''}
+          place={projectId}
+          className="flex min-h-0 flex-col"
         >
-          <StartsAgain resetKey={group.activeKey}>
-            {tab ? (
-              <Suspense
-                fallback={
-                  <p className="p-4 text-xs text-stone-500">
-                    <Opening />
-                  </p>
-                }
-              >
-                <TabContent key={tabKey(tab)} tab={tab} focused={focused} />
-              </Suspense>
-            ) : null}
-          </StartsAgain>
-        </Contained>
+          {/* An open tab is remembered. One that throws costs only itself, and can be closed. */}
+          <Contained
+            resetKey={group.activeKey}
+            instead={(startAgain) => <BrokenPage reset={startAgain} />}
+          >
+            <StartsAgain resetKey={group.activeKey}>
+              {tab ? (
+                <Suspense
+                  fallback={
+                    <p className="p-4 text-xs text-stone-500">
+                      <Opening />
+                    </p>
+                  }
+                >
+                  <TabContent key={tabKey(tab)} tab={tab} focused={focused} />
+                </Suspense>
+              ) : null}
+            </StartsAgain>
+          </Contained>
+        </HeldPage>
       </div>
     </section>
   );

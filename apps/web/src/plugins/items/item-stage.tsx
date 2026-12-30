@@ -47,6 +47,7 @@ import { TutorChangeButton } from './tutor-change.tsx';
 import { useCopyToSidebar, useNewItem } from './use-item-actions.ts';
 import { useItemLease } from './use-item-lease.ts';
 import { useKeptScroll } from './use-kept-scroll.ts';
+import { useHoldsPage } from '../../components/held-page.tsx';
 import { Opening } from '../../components/ui/opening.tsx';
 
 /** For so long nothing is shown of one that is being opened. After that it says so. */
@@ -136,7 +137,8 @@ function ItemTab({
   }
 
   /** The view's own buttons are on a line below the name, which stays at the top. */
-  const hasToolLine = kind.hasCover && kind.scrolls;
+  const hasToolLine = kind.hasCover === true && kind.scrolls === true;
+  useHoldsPage(hasToolLine && !isWhole);
   /** On a cover the name is larger, and goes before the words of the buttons. */
   const [tight, words] = hasToolLine
     ? ['@max-[44rem]:gap-0 @max-[44rem]:px-2', '@max-[44rem]:hidden']
@@ -329,10 +331,7 @@ function ItemTab({
       ) : null}
 
       {hasToolLine ? (
-        <div
-          ref={keptScroll.ref}
-          className={`item-stage min-h-0 flex-1 overflow-y-auto ${isWhole ? '' : 'opacity-0'}`}
-        >
+        <div ref={keptScroll.ref} className="item-stage min-h-0 flex-1 overflow-y-auto">
           <div className="item-page">
             {cover}
             <div data-words="" className="item-sheet">

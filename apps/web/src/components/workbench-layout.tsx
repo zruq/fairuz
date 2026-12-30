@@ -15,7 +15,7 @@ import { letterOf } from '../lib/shortcuts.ts';
 import { useShownPath } from '../lib/shown-location.ts';
 import { chatDisplayTitle } from '../lib/side-chat.ts';
 import { endSetup } from '../state/end-setup.ts';
-import { chatToOpen } from '../state/load-project.ts';
+import { chatToName } from '../state/opening-address.ts';
 import { takeNotAdded, useFollowingFiles } from '../state/following-files.ts';
 import { useNewProject } from '../state/new-project.ts';
 import { useWaitingFiles } from '../state/opened-files.ts';
@@ -30,6 +30,8 @@ import { StartsAgain } from './contained.tsx';
 import { ProjectSidebar } from './project-sidebar.tsx';
 import { ProjectsHome } from './projects/projects-home.tsx';
 import { ChatQueues } from './chat/chat-queues.tsx';
+import { HeldPage } from './held-page.tsx';
+import { LoadingLine } from './loading-line.tsx';
 import { CrashBar } from './report/crash-bar.tsx';
 import { TutorPane } from './tutor-pane.tsx';
 import { WorkbenchDialogsProvider } from './workbench-dialogs-context.tsx';
@@ -42,7 +44,6 @@ import {
   useTutorOpenRequests,
   threadIdOf,
 } from '../state/use-workbench-tabs.ts';
-import { chatInFront, DRAFT_CHAT_ID, getProjectTabs } from '../state/workbench-tabs.ts';
 import { useShowsOnboarding } from '../state/use-shows-onboarding.ts';
 import { Onboarding } from './onboarding/onboarding.tsx';
 import { PaneResizeHandle } from './pane-resize-handle.tsx';
@@ -134,49 +135,17 @@ export function WorkbenchLayout() {
   // Startup / project switch reconciliation for threadId using replace history. (Which PDF is
   // open is the tabs' business.)
   useEffect(() => {
-    if (!projectId) return;
-
-    let nextThreadId = threadId;
-    let nextDraftThread = draftThread;
-    let changed = false;
-
-    if (threadsReady) {
-      const validThread = threadId !== undefined && threads.some((t) => t.id === threadId);
-      if (draftThread && validThread) {
-        nextDraftThread = false;
-        changed = true;
-      } else if (draftThread && threadId === undefined) {
-        // Keep URL-backed draft chat intact across reloads and navigation.
-      } else {
-        // The one of the panel or in front when the window opens, else the last one.
-        const tabs = getProjectTabs(projectId);
-        const front = tabs ? chatInFront(tabs)?.tab.id : undefined;
-        const desiredThreadId = chatToOpen(projectId, threads, threadId);
-        if (front === DRAFT_CHAT_ID && desiredThreadId === undefined) {
-          nextThreadId = undefined;
-          nextDraftThread = true;
-          changed = true;
-        } else if (desiredThreadId !== threadId) {
-          nextThreadId = desiredThreadId;
-          changed = true;
-        }
-      }
-    }
-
-    if (changed) {
-      void navigate({
-        to: '.',
-        search: (prev) => ({
-          ...prev,
-          threadId: nextThreadId,
-          draftThread: nextDraftThread,
-        }),
-        // Settings can be open, whose page is in the hash, and the way back out of it in the state.
-        hash: true,
-        state: true,
-        replace: true,
-      });
-    }
+    if (!projectId || !threadsReady) return;
+    const named = chatToName(projectId, threads, { threadId, draftThread });
+    if (named.threadId === threadId && named.draftThread === draftThread) return;
+    void navigate({
+      to: '.',
+      search: (prev) => ({ ...prev, ...named }),
+      // Settings can be open, whose page is in the hash, and the way back out of it in the state.
+      hash: true,
+      state: true,
+      replace: true,
+    });
   }, [projectId, threadId, draftThread, threadsReady, threads, navigate]);
 
   // A new project that was opened by hand halfway is one like any other.
@@ -261,7 +230,12 @@ export function WorkbenchLayout() {
 
   return (
     <WorkbenchDialogsProvider value={dialogsContextValue}>
-      <div className="flex h-screen flex-col bg-stone-100 text-stone-900">
+      <LoadingLine />
+      <HeldPage
+        // Settings, a page of a plugin, the projects, or one of them.
+        pageKey={fullPage ? pathname : (projectId ?? '')}
+        className="flex h-screen flex-col bg-stone-100 text-stone-900"
+      >
         <WorkbenchHeader />
         <ChatQueues />
 
@@ -318,6 +292,8 @@ export function WorkbenchLayout() {
                   : mainColumns,
               }}
             >
+              {/* These three are in `memo`: news for the window alone, such as that the project was
+                  marked as opened, would draw all that is in them again. */}
               {sidebarOpen ? <ProjectSidebar /> : null}
               <CenterStage />
               {hasSideChat ? (
@@ -367,7 +343,7 @@ export function WorkbenchLayout() {
           submitting={decidingPermission}
           onDecide={(decision, optionId) => void respondPermission(decision, optionId)}
         />
-      </div>
+      </HeldPage>
     </WorkbenchDialogsProvider>
   );
 }
