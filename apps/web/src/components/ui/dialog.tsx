@@ -9,6 +9,7 @@ export function DialogContent({
   description,
   wide = false,
   narrow = false,
+  large = false,
   initialFocus,
   children,
 }: {
@@ -17,6 +18,8 @@ export function DialogContent({
   wide?: boolean;
   /** As wide as a month to pick a day from. */
   narrow?: boolean;
+  /** As the window has room for. What is in it fills it, and the title is only read aloud. */
+  large?: boolean;
   /** What gets the keyboard when it opens, if not the first thing in it. */
   initialFocus?: RefObject<HTMLElement | null>;
   children: ReactNode;
@@ -32,17 +35,17 @@ export function DialogContent({
       <div className="fixed inset-0 flex overflow-y-auto p-4">
         <BaseDialog.Popup
           initialFocus={initialFocus}
-          className={`fairuz-sheet is-dialog m-auto w-full p-5 ${wide ? 'max-w-xl' : narrow ? 'max-w-73' : 'max-w-md'}`}
+          className={`fairuz-sheet is-dialog m-auto w-full ${large ? 'relative h-full max-h-200 max-w-6xl overflow-clip' : `p-5 ${wide ? 'max-w-xl' : narrow ? 'max-w-73' : 'max-w-md'}`}`}
         >
-          <BaseDialog.Title className="text-sm font-semibold text-stone-900">
+          <BaseDialog.Title className={large ? 'sr-only' : 'text-sm font-semibold text-stone-900'}>
             {title}
           </BaseDialog.Title>
           {description ? (
-            <BaseDialog.Description className="mt-1 text-xs text-stone-600">
+            <BaseDialog.Description className={large ? 'sr-only' : 'mt-1 text-xs text-stone-600'}>
               {description}
             </BaseDialog.Description>
           ) : null}
-          <div className="mt-4">{children}</div>
+          {large ? children : <div className="mt-4">{children}</div>}
         </BaseDialog.Popup>
       </div>
     </BaseDialog.Portal>

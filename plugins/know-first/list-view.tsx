@@ -129,7 +129,7 @@ function Contents({
           ...part.needs.map((need) =>
             isTold(need) ? (
               <li key={need.id} className="know-first-shown">
-                <Told need={need} />
+                <Told need={need} direction={direction} />
                 {need.readings.length > 0 ? (
                   <Readings readings={need.readings} projectId={projectId} onAdded={added} />
                 ) : null}

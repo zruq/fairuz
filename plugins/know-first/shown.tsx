@@ -1,4 +1,5 @@
 import { lazy, Suspense, useState } from 'react';
+import { About } from './about';
 import { Line } from './line';
 import type { Need } from './list';
 
@@ -7,7 +8,7 @@ const PlacesMap = lazy(() => import('./places-map'));
 const Chart = lazy(() => import('./chart'));
 
 /** Something that is said right there, and shown where that is quicker. */
-export function Told({ need }: { need: Need }) {
+export function Told({ need, direction }: { need: Need; direction: 'rtl' | 'ltr' }) {
   const { name, told, places, dates, chart } = need;
   const [at, setAt] = useState<number | null>(() => {
     const first = places?.findIndex(({ about }) => about) ?? -1;
@@ -28,16 +29,19 @@ export function Told({ need }: { need: Need }) {
           ) : null}
           {place ? (
             <p aria-live="polite" className="know-first-told">
-              <b>
-                <bdi>{place.name}</bdi>
-              </b>{' '}
-              <bdi>{place.about}</bdi>
+              <About place={place} />
             </p>
           ) : null}
         </div>
         {places?.length ? (
           <Suspense fallback={<div className="know-first-map" style={{ aspectRatio: '1' }} />}>
-            <PlacesMap places={places} shown={at} onShow={setAt} />
+            <PlacesMap
+              name={name}
+              direction={direction}
+              places={places}
+              shown={at}
+              onShow={setAt}
+            />
           </Suspense>
         ) : null}
       </div>

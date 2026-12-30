@@ -3,7 +3,7 @@ import { scaleLinear } from 'd3-scale';
 import { line } from 'd3-shape';
 import { type PointerEvent, useId, useState } from 'react';
 import type { Bars as BarsOf, Chart as ChartOf, Lines as LinesOf } from './list';
-import { useWidth } from './use-width';
+import { useSize } from './use-size';
 
 /** A small drawing of numbers. */
 export default function Chart({ chart }: { chart: ChartOf }) {
@@ -78,7 +78,8 @@ const LEAST_WIDTH = 180;
 function Lines({ chart: { x: xName, y: yName, lines } }: { chart: LinesOf }) {
   const format = useWords();
   const id = useId();
-  const { ref, width: room } = useWidth<HTMLElement>();
+  const { ref, size } = useSize<HTMLElement>();
+  const room = size?.width ?? null;
   const width = Math.max(LEAST_WIDTH, room ?? USUAL_WIDTH);
   const plot = { left: 44, right: width - 20, top: 12, bottom: HEIGHT - 42 };
   const [at, setAt] = useState<number | null>(null);

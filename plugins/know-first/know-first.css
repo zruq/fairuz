@@ -290,67 +290,291 @@ button.know-first-part-title:hover {
 .know-first-world > :first-child {
   flex: 1 1 260px;
 }
+/*
+ * A map is a plate in the book and no control: land is paper, the sea has lines along its shore, and
+ * the names are printed on it in the reading face. What is pressed or chosen changes in its ink.
+ */
+.know-first-map,
+.know-first-corner {
+  --sea: #d6e9ec;
+  --land: #fcfdfd;
+  --shore: #4d7d8a;
+  --line-1: #93c4cd;
+  --line-2: #abd1d8;
+  --line-3: #c2dee3;
+}
+[data-theme='dark'] :is(.know-first-map, .know-first-corner) {
+  --sea: #112a32;
+  --land: #2c3538;
+  --shore: #6d98a4;
+  --line-1: #2c6472;
+  --line-2: #22505c;
+  --line-3: #193d47;
+}
 .know-first-map {
   position: relative;
   width: 260px;
   max-width: 100%;
-  overflow: hidden;
+  /* Not `hidden`: a place outside of it that gets the keyboard would scroll the map. */
+  overflow: clip;
   border-radius: 14px;
   corner-shape: squircle;
+  background: var(--sea);
 }
-.know-first-map svg {
+
+.know-first-coast {
+  position: relative;
   display: block;
   width: 100%;
   height: 100%;
+  fill: none;
+  stroke-linejoin: round;
 }
-.know-first-map path {
-  fill: var(--color-stone-300);
+.know-first-coast > [data-line] {
+  stroke: var(--line-2);
 }
-.know-first-map > :is(button, span) {
+.know-first-coast > [data-sea] {
+  stroke: var(--sea);
+}
+.know-first-coast > path {
+  fill: var(--land);
+  stroke: var(--shore);
+  stroke-width: 0.9;
+}
+.know-first-picture {
+  position: absolute;
+  max-width: none;
+  pointer-events: none;
+}
+
+/* All of the small map opens the large one, under the places that are pressed for themselves. */
+.know-first-larger {
+  position: absolute;
+  inset: 0;
+  cursor: zoom-in;
+  border-radius: inherit;
+  corner-shape: inherit;
+}
+.know-first-larger:focus-visible {
+  outline-offset: -2px;
+}
+/* A corner cut out of the plate, down to the page it is on. */
+.know-first-larger > span {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-end: 0;
+  display: grid;
+  width: 34px;
+  height: 32px;
+  place-items: center;
+  border-end-start-radius: 14px;
+  corner-shape: squircle;
+  background: var(--color-stone-100);
+  color: var(--color-tool);
+}
+.know-first-larger:hover > span {
+  color: var(--color-indigo-700);
+}
+
+.know-first-place {
   position: absolute;
   display: flex;
   align-items: center;
-  gap: 4px;
-  border-radius: 9px;
-  corner-shape: squircle;
-  padding: 2px 6px;
-  font-size: 13px;
-  font-weight: 500;
-  line-height: 16px;
+  gap: 1px;
+  border-radius: 8px;
+  padding: 2px 4px;
+  font-family: var(--font-reading);
+  font-size: 14px;
+  line-height: 18px;
   white-space: nowrap;
+  color: var(--color-stone-950);
 }
-.know-first-map > button {
+span.know-first-place {
+  pointer-events: none;
+}
+button.know-first-place {
   cursor: pointer;
 }
-.know-first-map i {
-  width: 8px;
-  height: 8px;
+/* The paper around a letter and a stone keeps the lines of the sea out of them. */
+.know-first-place bdi {
+  -webkit-text-stroke: 3px var(--land);
+  paint-order: stroke fill;
+}
+.know-first-place svg {
   flex-shrink: 0;
-  border-radius: 50%;
-  background: var(--color-main);
+  overflow: visible;
+  fill: var(--color-main);
+  stroke: var(--land);
+  stroke-width: 2.5;
+  stroke-linejoin: round;
+  paint-order: stroke fill;
+  transition:
+    scale 0.16s cubic-bezier(0.3, 0, 0.2, 1),
+    fill 0.16s;
 }
 /* The point stays where it is, and the name goes to the side of it that is free. */
-.know-first-map [data-side='right'] {
-  translate: -10px -50%;
+.know-first-place[data-side='right'] {
+  translate: -12px -50%;
 }
-.know-first-map [data-side='left'] {
+.know-first-place[data-side='left'] {
   flex-direction: row-reverse;
-  translate: calc(-100% + 10px) -50%;
+  translate: calc(-100% + 12px) -50%;
 }
-.know-first-map [data-side='below'] {
+.know-first-place[data-side='below'] {
   flex-direction: column;
-  translate: -50% -6px;
+  translate: -50% -10px;
 }
-.know-first-map [data-side='above'] {
+.know-first-place[data-side='above'] {
   flex-direction: column-reverse;
-  translate: -50% calc(-100% + 6px);
+  translate: -50% calc(-100% + 10px);
 }
-.know-first-map > button:hover {
+button.know-first-place:hover {
+  z-index: 1;
+  color: var(--color-indigo-700);
+}
+button.know-first-place:hover svg {
+  scale: 1.25;
+  fill: var(--color-nuqta);
+}
+button.know-first-place[aria-pressed='true'] {
+  z-index: 1;
+  font-weight: 700;
+}
+button.know-first-place[aria-pressed='true'] svg {
+  scale: 1.45;
+  fill: var(--color-nuqta);
+}
+/* Where there is no room for a name, its point has it when it is asked for. */
+.know-first-place[data-crowded]:not(:hover, :focus-visible) bdi {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+/* The others step back for it then. */
+.know-first-place bdi {
+  transition: opacity 0.16s;
+}
+.know-first-map:has([data-crowded]:is(:hover, :focus-visible))
+  .know-first-place:not(:hover, :focus-visible)
+  bdi {
+  opacity: 0.15;
+}
+
+.know-first-large {
+  position: absolute;
+  inset: 0;
+}
+.know-first-large > .know-first-map {
+  position: absolute;
+  inset: 0;
+  width: auto;
+  touch-action: none;
+  cursor: grab;
+  border-radius: inherit;
+  user-select: none;
+}
+.know-first-large > .know-first-map:active {
+  cursor: grabbing;
+}
+.know-first-large > .know-first-map:focus-visible {
+  outline-offset: -3px;
+}
+.know-first-large .know-first-place {
+  top: 0;
+  left: 0;
+  font-size: 16px;
+  line-height: 20px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  /* As the pictures under them do, in `large-coast.tsx`. */
+  .know-first-map[data-glides] .know-first-place {
+    transition: transform 0.22s cubic-bezier(0.3, 0, 0.2, 1);
+  }
+}
+
+/* What the map is used with, in corners of paper. The line keeps them apart from the land. */
+.know-first-corner {
+  position: absolute;
+  background: var(--color-sheet);
+  box-shadow: 0 0 0 1px var(--line-1);
+  corner-shape: squircle;
+}
+/* The title of the plate, in the ink of the cover that the item has. */
+.know-first-title {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-start: 0;
+  width: 340px;
+  max-width: calc(100% - 64px);
+  border-end-end-radius: 22px;
+  corner-shape: squircle;
+  background: var(--color-cover);
+  padding: 18px 24px 20px;
+  color: #d3e4e8;
+}
+.know-first-title[data-below] {
+  inset-block: auto 0;
+  border-end-end-radius: 0;
+  border-start-end-radius: 22px;
+}
+.know-first-title > h2 {
+  font-family: var(--font-reading);
+  font-size: 22px;
+  line-height: 30px;
+  text-wrap: balance;
+  color: #fff;
+}
+.know-first-title > p {
+  margin-top: 4px;
+  font-size: 15px;
+  line-height: 24px;
+  text-wrap: pretty;
+}
+.know-first-title > p:empty {
+  display: none;
+}
+.know-first-title b {
+  margin-inline-end: 0.25em;
+  font-weight: 600;
+  color: #fff;
+}
+.know-first-close {
+  inset-block-start: 0;
+  inset-inline-end: 0;
+  border-end-start-radius: 18px;
+  padding: 6px;
+}
+.know-first-zoom {
+  display: flex;
+  inset-block-end: 0;
+  inset-inline-end: 0;
+  border-start-start-radius: 18px;
+  padding: 6px;
+}
+.know-first-corner > button {
+  display: grid;
+  min-width: 32px;
+  height: 32px;
+  cursor: pointer;
+  place-items: center;
+  border-radius: 11px;
+  corner-shape: squircle;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--color-tint-words);
+}
+.know-first-corner > button:not(:has(svg)) {
+  padding-inline: 12px;
+}
+.know-first-corner > button:hover {
   background: var(--color-tint);
 }
-.know-first-map > button[aria-pressed='true'] {
-  background: var(--color-chosen);
-  color: var(--color-chosen-words);
+.know-first-corner > button:disabled {
+  background: none;
+  color: var(--color-off-words);
+  cursor: default;
 }
 
 .know-first-dates {

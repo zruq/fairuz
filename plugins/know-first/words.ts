@@ -33,6 +33,13 @@ export const pleasePlan = text(
 export const start = text('Start reading', 'Commencer à lire', 'بدء القراءة');
 /** Opens a book. */
 export const open = text('Open', 'Ouvrir', 'فتح');
+/** On a small map, opens it over the window. */
+export const largerMap = text('Larger map', 'Agrandir la carte', 'تكبير الخريطة');
+export const closer = text('Zoom in', 'Zoom avant', 'تكبير');
+export const further = text('Zoom out', 'Zoom arrière', 'تصغير');
+/** Back to all of it, after they came closer. */
+export const wholeMap = text('Whole map', 'Toute la carte', 'الخريطة كاملة');
+export const close = text('Close', 'Fermer', 'إغلاق');
 export const inMargin = text(
   'A comment in the margin',
   'Un commentaire en marge',

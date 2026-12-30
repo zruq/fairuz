@@ -23,6 +23,7 @@ vi.mock('@tanstack/react-router', () => ({
 const json = OUR_PLUGINS.find(({ id }) => id === 'know-first')!;
 setUpWindow([joined({ json, icons: {} }, code)]);
 afterEach(() => {
+  vi.restoreAllMocks();
   navigate.mockClear();
   workbenchStore.setState({ composerReports: {}, itemsOnScreen: {} });
 });
@@ -397,6 +398,39 @@ describe('the list in its tab', () => {
     const t = await open(LIST, { more: { listMarginNotes: async () => [] } });
     await vi.waitFor(() => expect(t.text()).toContain('His father was the pope.'));
     expect(t.button('The pope’s son')).toBeUndefined();
+  });
+
+  it('opens a map over the window, to come closer to and to press its places', async () => {
+    const places = [
+      { name: 'Florence', lat: 43.77, lon: 11.25, about: 'Where he wrote it' },
+      { name: 'Rome', lat: 41.9, lon: 12.48, about: 'Where the pope is' },
+    ];
+    const parts = [{ title: 'Kinds of States', needs: [{ name: 'Italy', places }] }];
+    const t = await open(ListSchema.parse({ ...SENT, parts }));
+    // jsdom has no layout, and a map is drawn for the room there is.
+    for (const side of ['clientWidth', 'clientHeight'] as const) {
+      vi.spyOn(HTMLElement.prototype, side, 'get').mockReturnValue(600);
+    }
+    await vi.waitFor(() => expect(t.button('Larger map')).toBeDefined());
+    await t.press('Larger map');
+    const dialog = () => document.querySelector('[role="dialog"]');
+    expect(dialog()!.textContent).toContain('Italy');
+    expect(dialog()!.textContent).toContain('Where he wrote it');
+
+    const rome = () => t.button('Rome')!.style.transform;
+    const whole = rome();
+    expect(t.button('Whole map')).toBeUndefined();
+    await t.press('Zoom in');
+    expect(rome()).not.toBe(whole);
+    await t.press('Whole map');
+    expect(rome()).toBe(whole);
+
+    await t.press('Rome');
+    expect(dialog()!.textContent).toContain('Where the pope is');
+    await t.press('Close');
+    await vi.waitFor(() => expect(dialog()).toBeNull());
+    // Beside the small one it is the same place.
+    expect(t.text()).toContain('Where the pope is');
   });
 
   it('leads nowhere once the file is gone', async () => {

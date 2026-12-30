@@ -140,10 +140,18 @@ export function TextField({
   return <input {...field} className={`fairuz-field min-w-0 ${className}`} style={style} />;
 }
 
-export function Dialog({ title, description, onClose, children, buttons, wide }: DialogProps) {
+export function Dialog({
+  title,
+  description,
+  onClose,
+  children,
+  buttons,
+  wide,
+  next,
+}: DialogProps) {
   return (
     <DialogRoot open onOpenChange={(isOpen) => !isOpen && onClose()}>
-      <DialogContent title={title} description={description} wide={wide}>
+      <DialogContent title={title} description={description} wide={wide} large={next?.isLarge}>
         {children}
         {buttons ? <DialogFooter>{buttons}</DialogFooter> : null}
       </DialogContent>

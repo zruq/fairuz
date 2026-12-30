@@ -16,6 +16,7 @@ declare module 'fairuz' {
   import type { ComponentProps, ComponentType, ReactElement, ReactNode } from 'react';
   import type {
     ExactPlace,
+    NextOfDialog,
     NextOfItemKind,
     NextOfItemViewHandle,
     NextOfItemViewProps,
@@ -715,6 +716,8 @@ declare module 'fairuz' {
      * `<form id="new-date">` and `<Button type="submit" form="new-date">`.
      */
     buttons?: ReactNode;
+    /** What may still change with an update, as `fairuz/next`. */
+    next?: NextOfDialog;
   }
   /** Open for as long as it is drawn. */
   export const Dialog: ComponentType<DialogProps>;
@@ -969,6 +972,15 @@ declare module 'fairuz/next' {
      * It counts while the view is on screen. When that stops or can't open, Fairuz's Undo is there.
      */
     handlesTutorChange?: boolean;
+  }
+  /** Of what a `Dialog` gets. */
+  export interface NextOfDialog {
+    /**
+     * As large as the window has room for: for something to look at closely, such as a map, and for no
+     * form. `children` fill it up to its edges. The title is only read aloud, so show it where it
+     * belongs, and have a button that closes it: `buttons` is for the others.
+     */
+    isLarge?: boolean;
   }
   /** In the learner's language. Never call something known or learned only since an AI says so. */
   export interface Standing {
