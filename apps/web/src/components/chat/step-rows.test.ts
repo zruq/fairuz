@@ -88,6 +88,14 @@ describe('step rows', () => {
     // It can give away the answer of a quiz.
     expect(pictures(true, false)).toBeUndefined();
     expect(pictures(false, true)).toBeUndefined();
+
+    // Called a plot only where it is seen: else the words would say that there is one.
+    const label = (isShown: boolean, showsWork: boolean) =>
+      toRows([plot(isShown)], undefined, { showsWork })[0]?.label;
+    expect(label(true, true)).toBe('Plotted a graph');
+    expect(label(true, false)).toBe('Ran a calculation');
+    expect(label(false, true)).toBe('Ran a calculation');
+    expect(toRows([plot(true), plot(false)])).toHaveLength(1);
   });
 
   it('shows no limit that helpers read past', () => {

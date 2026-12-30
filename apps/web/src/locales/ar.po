@@ -5116,6 +5116,10 @@ msgstr "مثبّت:"
 msgid "Plain paragraph"
 msgstr "فقرة عادية"
 
+#: src/lib/tool-labels.ts
+msgid "Plotted a graph"
+msgstr "أنشأ رسمًا بيانيًا"
+
 #: src/components/settings/plugin-shelf.tsx
 msgid "Plugin file"
 msgstr "ملف الإضافة"

@@ -408,6 +408,9 @@ function nameOfWork(
   return target ? itemTitle?.(target) : undefined;
 }
 
+/** Of a run of Python, where the learner sees what it drew. */
+export const describePlot = (): string => i18n._(msg`Plotted a graph`);
+
 /**
  * What did not work, in words of its own: “Saved” is no word for something that is lost. One that only
  * looks something up shares its words with others, since the tutor goes on without it.

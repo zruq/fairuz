@@ -21,6 +21,7 @@ import {
 import {
   baseToolName,
   describeFailure,
+  describePlot,
   describeReadingLimit,
   describeToolCall,
   describeUnderWay,
@@ -123,8 +124,13 @@ export function toRows(
           step,
         ));
     const opened = showsWork ? calculation : null;
+    const plots = opened?.showsPictures ? (opened.pictures ?? []) : [];
     const file = namesFiles && target?.kind === 'pdf' ? target : null;
-    const label = withFile(said, file ? (itemTitle?.(file) ?? file.title) : undefined);
+    // Only beside the plot: anywhere else these words would say that there is one to be seen later.
+    const label =
+      plots.length > 0 && !failed
+        ? describePlot()
+        : withFile(said, file ? (itemTitle?.(file) ?? file.title) : undefined);
     const previous = rows[rows.length - 1];
     // "Read page 89" twice in a row says nothing new; helpers read other pages each time.
     if (
@@ -148,7 +154,7 @@ export function toRows(
       tone: failed ? 'failed' : 'done',
       calculation: opened,
       target,
-      ...(opened?.showsPictures && opened.pictures ? { pictures: opened.pictures } : {}),
+      ...(plots.length > 0 ? { pictures: plots } : {}),
       ...(step.webPages ? { webPages: step.webPages } : {}),
     });
     addLimit(step, i, `${i}-limit`);
