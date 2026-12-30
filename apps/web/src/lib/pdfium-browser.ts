@@ -35,22 +35,29 @@ type BrowserPdfiumModule = WrappedPdfiumModule & {
 /** Very long pages (dense tables, indexes) are cut off here to keep page turns quick. */
 const MAX_CHARS_PER_PAGE = 20_000;
 
-let cachedModulePromise: Promise<BrowserPdfiumModule> | null = null;
+/**
+ * What a PDF is opened for. Nobody has looked yet at one that is being added, and PDFium can give up on
+ * it: so that one has a PDFium of its own, and what is being read stays open.
+ */
+type Purpose = 'reading' | 'adding';
 
-async function getBrowserPdfium(): Promise<BrowserPdfiumModule> {
-  if (!cachedModulePromise) {
-    cachedModulePromise = (async () => {
-      const response = await fetch(pdfiumWasmUrl);
-      if (!response.ok) {
-        throw new Error(`Failed to fetch PDFium WASM binary (${response.status})`);
-      }
-      const wasmBinary = await response.arrayBuffer();
-      const mod = (await initPdfium({ wasmBinary })) as BrowserPdfiumModule;
-      mod.PDFiumExt_Init();
-      return mod;
-    })();
-  }
-  return cachedModulePromise;
+const started: Partial<Record<Purpose, Promise<BrowserPdfiumModule>>> = {};
+
+function getBrowserPdfium(purpose: Purpose): Promise<BrowserPdfiumModule> {
+  return (started[purpose] ??= (async () => {
+    const response = await fetch(pdfiumWasmUrl);
+    if (!response.ok) {
+      throw new Error(`Failed to fetch PDFium WASM binary (${response.status})`);
+    }
+    const wasmBinary = await response.arrayBuffer();
+    // Once it gave up it works for no other file either: the next one gets a new one.
+    const onAbort = () => {
+      delete started[purpose];
+    };
+    const mod = (await initPdfium({ wasmBinary, onAbort })) as BrowserPdfiumModule;
+    mod.PDFiumExt_Init();
+    return mod;
+  })());
 }
 
 export interface PdfTextBox {
@@ -145,8 +152,11 @@ export class BrowserPdfDocument {
     this.producer = producerOf(mod, docPtr);
   }
 
-  static async open(pdfBytes: Uint8Array): Promise<BrowserPdfDocument> {
-    const mod = await getBrowserPdfium();
+  static async open(
+    pdfBytes: Uint8Array,
+    purpose: Purpose = 'reading',
+  ): Promise<BrowserPdfDocument> {
+    const mod = await getBrowserPdfium(purpose);
     const filePtr = mod.pdfium.wasmExports.malloc(pdfBytes.byteLength);
     if (!filePtr) {
       throw new Error('Failed to allocate WASM memory for PDF');

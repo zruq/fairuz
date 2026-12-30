@@ -258,6 +258,7 @@ const FORM_OBJECT = 5;
 export type SeenChars = (pageNum: number) => { chars: PageChar[]; adds: boolean } | null;
 
 interface OpenDocument {
+  mod: PdfiumModuleWithHeap;
   /** The bytes of the file, which PDFium reads from as long as it is open. */
   filePtr: number;
   size: number;
@@ -266,28 +267,44 @@ interface OpenDocument {
 
 const KEPT_OPEN_MS = 10_000;
 
+async function startPdfium(): Promise<PdfiumModuleWithHeap> {
+  const req = createRequire(import.meta.url);
+  const rawWasm = readFileSync(req.resolve('@embedpdf/pdfium/pdfium.wasm'));
+  const wasmBinary = rawWasm.buffer.slice(
+    rawWasm.byteOffset,
+    rawWasm.byteOffset + rawWasm.byteLength,
+  );
+  const mod = (await initPdfium({ wasmBinary })) as PdfiumModuleWithHeap;
+  mod.PDFiumExt_Init();
+  return mod;
+}
+
 export class PdfiumService {
-  private modulePromise: Promise<PdfiumModuleWithHeap> | null = null;
+  private started: Promise<PdfiumModuleWithHeap> | null = null;
   /** The file that was drawn from last. */
   private kept: OpenDocument | null = null;
   private lettingGo: NodeJS.Timeout | undefined;
 
-  private getModule(): Promise<PdfiumModuleWithHeap> {
-    if (!this.modulePromise) {
-      this.modulePromise = (async () => {
-        const req = createRequire(import.meta.url);
-        const wasmPath = req.resolve('@embedpdf/pdfium/pdfium.wasm');
-        const rawWasm = readFileSync(wasmPath);
-        const wasmBinary = rawWasm.buffer.slice(
-          rawWasm.byteOffset,
-          rawWasm.byteOffset + rawWasm.byteLength,
-        );
-        const mod = (await initPdfium({ wasmBinary })) as PdfiumModuleWithHeap;
-        mod.PDFiumExt_Init();
-        return mod;
-      })();
+  /**
+   * Does something with PDFium. It gives up on some files, such as one that draws itself without end,
+   * and then it works for no other file either: the next one gets a new PDFium.
+   */
+  private async withPdfium<T>(work: (mod: PdfiumModuleWithHeap) => T | Promise<T>): Promise<T> {
+    const started = (this.started ??= startPdfium());
+    // Whether it gave up on another file while this one waited. It has no memory left then, which can
+    // look like any error.
+    const isGone = () => this.started !== started;
+    try {
+      const mod = await started;
+      if (!isGone()) return await work(mod);
+    } catch (err) {
+      if (isGone()) return this.withPdfium(work);
+      if (!(err instanceof Error && err.name === 'RuntimeError')) throw err;
+      this.started = null;
+      this.kept = null;
+      throw userError('pdf_unreadable', {}, `PDFium gave up on the PDF: ${err.message}`);
     }
-    return this.modulePromise;
+    return this.withPdfium(work);
   }
 
   private open(mod: PdfiumModuleWithHeap, pdfBytes: Uint8Array): OpenDocument {
@@ -305,27 +322,28 @@ export class PdfiumService {
         'Unable to parse PDF document (invalid or encrypted PDF)',
       );
     }
-    return { filePtr, docPtr, size: pdfBytes.byteLength };
+    return { mod, filePtr, docPtr, size: pdfBytes.byteLength };
   }
 
-  private close(mod: PdfiumModuleWithHeap, { filePtr, docPtr }: OpenDocument): void {
+  private close({ mod, filePtr, docPtr }: OpenDocument): void {
     mod.FPDF_CloseDocument(docPtr);
     mod.pdfium.wasmExports.free(filePtr);
   }
 
-  private async withDocument<T>(
+  private withDocument<T>(
     pdfBytes: Uint8Array,
     fn: (mod: PdfiumModuleWithHeap, docPtr: number) => T | Promise<T>,
   ): Promise<T> {
-    const mod = await this.getModule();
-    // A large file is not in memory twice.
-    this.letGo(mod);
-    const document = this.open(mod, pdfBytes);
-    try {
-      return await fn(mod, document.docPtr);
-    } finally {
-      this.close(mod, document);
-    }
+    return this.withPdfium(async (mod) => {
+      // A large file is not in memory twice.
+      this.letGo();
+      const document = this.open(mod, pdfBytes);
+      try {
+        return await fn(mod, document.docPtr);
+      } finally {
+        this.close(document);
+      }
+    });
   }
 
   /**
@@ -334,25 +352,37 @@ export class PdfiumService {
    * can let go of the file in the middle of a drawing.
    */
   private drawIn(
-    mod: PdfiumModuleWithHeap,
     pdfBytes: Uint8Array,
-    draw: (docPtr: number) => DrawnRegion,
-  ): DrawnRegion {
-    clearTimeout(this.lettingGo);
-    this.lettingGo = setTimeout(() => this.letGo(mod), KEPT_OPEN_MS).unref();
-    const { kept } = this;
-    const isSame =
-      kept?.size === pdfBytes.byteLength &&
-      Buffer.from(mod.pdfium.HEAPU8.buffer, kept.filePtr, kept.size).equals(pdfBytes);
-    if (kept && isSame) return draw(kept.docPtr);
-    this.letGo(mod);
-    this.kept = this.open(mod, pdfBytes);
-    return draw(this.kept.docPtr);
+    draw: (mod: PdfiumModuleWithHeap, docPtr: number) => DrawnRegion,
+  ): Promise<DrawnRegion> {
+    return this.withPdfium((mod) => {
+      clearTimeout(this.lettingGo);
+      this.lettingGo = setTimeout(() => this.letGoLater(), KEPT_OPEN_MS).unref();
+      const { kept } = this;
+      const isSame =
+        kept?.mod === mod &&
+        kept.size === pdfBytes.byteLength &&
+        Buffer.from(mod.pdfium.HEAPU8.buffer, kept.filePtr, kept.size).equals(pdfBytes);
+      if (kept && isSame) return draw(mod, kept.docPtr);
+      this.letGo();
+      this.kept = this.open(mod, pdfBytes);
+      return draw(mod, this.kept.docPtr);
+    });
   }
 
-  private letGo(mod: PdfiumModuleWithHeap): void {
-    if (this.kept) this.close(mod, this.kept);
+  private letGo(): void {
+    const { kept } = this;
+    // First, so that one that can't be closed is not tried again for every other file.
     this.kept = null;
+    if (kept) this.close(kept);
+  }
+
+  /** Nobody waits for this, so what goes wrong here would end the server. */
+  private letGoLater(): void {
+    if (!this.kept) return;
+    this.withPdfium(() => this.letGo()).catch((err: unknown) => {
+      console.error('[fairuz] could not close a PDF:', err);
+    });
   }
 
   private withTextPage<T>(
@@ -763,20 +793,21 @@ export class PdfiumService {
     count: number,
     readImage: (index: number) => Promise<{ bytes: Uint8Array; turns: number }>,
   ): Promise<Buffer> {
-    const mod = await this.getModule();
-    const docPtr = mod.FPDF_CreateNewDocument();
-    if (!docPtr) throw new Error('Failed to create a PDF document');
-    try {
-      for (let i = 0; i < count; i++) {
-        const { bytes, turns } = await readImage(i);
-        if (!this.addImagePage(mod, docPtr, i, bytes, turns)) {
-          throw userError('image_unreadable', { page: i + 1 }, `Unreadable image ${i + 1}`);
+    return this.withPdfium(async (mod) => {
+      const docPtr = mod.FPDF_CreateNewDocument();
+      if (!docPtr) throw new Error('Failed to create a PDF document');
+      try {
+        for (let i = 0; i < count; i++) {
+          const { bytes, turns } = await readImage(i);
+          if (!this.addImagePage(mod, docPtr, i, bytes, turns)) {
+            throw userError('image_unreadable', { page: i + 1 }, `Unreadable image ${i + 1}`);
+          }
         }
+        return savePdf(mod, docPtr);
+      } finally {
+        mod.FPDF_CloseDocument(docPtr);
       }
-      return savePdf(mod, docPtr);
-    } finally {
-      mod.FPDF_CloseDocument(docPtr);
-    }
+    });
   }
 
   async putNotesUnderSlides(
@@ -784,7 +815,7 @@ export class PdfiumService {
     printed: Uint8Array,
     notes: SpeakerNotes,
   ): Promise<Buffer> {
-    return putNotesUnderSlides(await this.getModule(), slides, printed, notes);
+    return this.withPdfium((mod) => putNotesUnderSlides(mod, slides, printed, notes));
   }
 
   /** False when the picture cannot be read. */
@@ -915,8 +946,7 @@ export class PdfiumService {
     dpi = 216,
     ink?: DrawnOver,
   ): Promise<{ png: Buffer; width: number; height: number }> {
-    const mod = await this.getModule();
-    const { rgba, width, height } = this.drawIn(mod, pdfBytes, (docPtr) =>
+    const { rgba, width, height } = await this.drawIn(pdfBytes, (mod, docPtr) =>
       this.renderRegion(mod, docPtr, pageNum, bbox, dpi, ink),
     );
     return { png: await encodeRgbaToPng(rgba, width, height), width, height };
@@ -930,8 +960,7 @@ export class PdfiumService {
     ink?: DrawnOver,
   ): Promise<DrawnRegion> {
     const all = { x: 0, y: 0, width: 1, height: 1 };
-    const mod = await this.getModule();
-    return this.drawIn(mod, pdfBytes, (docPtr) =>
+    return this.drawIn(pdfBytes, (mod, docPtr) =>
       this.renderRegion(mod, docPtr, pageNum, all, dpi, ink),
     );
   }

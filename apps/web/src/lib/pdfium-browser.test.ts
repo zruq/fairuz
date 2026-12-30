@@ -174,6 +174,27 @@ describe('a file that is not a PDF', () => {
   });
 });
 
+describe('a file that PDFium gives up on', () => {
+  it('leaves what is being read alone, and the next one gets a new PDFium', async () => {
+    const good = pdfOf({ lines: [[100, 700, 'word']] });
+    const words = (doc: BrowserPdfDocument) => doc.getPageTextBoxes(1).map(({ text }) => text);
+    const read = await BrowserPdfDocument.open(good);
+    // It draws itself twice, and so without end.
+    const resources = '/Resources << /XObject << /F 5 0 R >> >>';
+    const endless = pdfFrom([
+      '<< /Type /Catalog /Pages 2 0 R >>',
+      '<< /Type /Pages /Kids [3 0 R] /Count 1 >>',
+      `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 200 200] ${resources} /Contents 4 0 R >>`,
+      '<< /Length 5 >>\nstream\n/F Do\nendstream',
+      `<< /Type /XObject /Subtype /Form /BBox [0 0 200 200] ${resources} /Length 11 >>\nstream\n/F Do /F Do\nendstream`,
+    ]);
+    const added = await BrowserPdfDocument.open(endless, 'adding');
+    expect(() => words(added)).toThrow('Aborted');
+    expect(words(read)).toEqual(['word']);
+    expect(words(await BrowserPdfDocument.open(good, 'adding'))).toEqual(['word']);
+  });
+});
+
 describe('how sharply a page is drawn', () => {
   it('is in full as wide as the reader, and less for the whole of a zoomed page', () => {
     expect(canvasScale(940, 1.414, 2)).toBe(2);

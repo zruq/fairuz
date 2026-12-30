@@ -49,7 +49,7 @@ export async function openItem(item: IntakeItem): Promise<Opened> {
 async function pdfCover(file: Blob): Promise<Cover[]> {
   // Not needed to start the app.
   const { BrowserPdfDocument } = await import('./pdfium-browser.ts');
-  const doc = await BrowserPdfDocument.open(new Uint8Array(await file.arrayBuffer()));
+  const doc = await BrowserPdfDocument.open(new Uint8Array(await file.arrayBuffer()), 'adding');
   try {
     const canvas = document.createElement('canvas');
     doc.renderPageToCanvas(1, canvas, COVER_WIDTH, 1);

@@ -37,6 +37,18 @@ export function textPdf(
   return pdfOf(objects);
 }
 
+/** For tests: a page with a drawing that draws itself twice, on which PDFium runs out of memory. */
+export function endlessPdf(): Buffer {
+  const resources = '/Resources << /XObject << /F 5 0 R >> >>';
+  return pdfOf([
+    '<< /Type /Catalog /Pages 2 0 R >>',
+    '<< /Type /Pages /Kids [3 0 R] /Count 1 >>',
+    `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 200 200] ${resources} /Contents 4 0 R >>`,
+    '<< /Length 5 >>\nstream\n/F Do\nendstream',
+    `<< /Type /XObject /Subtype /Form /BBox [0 0 200 200] ${resources} /Length 11 >>\nstream\n/F Do /F Do\nendstream`,
+  ]);
+}
+
 /** A box in points, from the bottom left of a page of 600 × 800. */
 type Rect = [x: number, y: number, width: number, height: number];
 
