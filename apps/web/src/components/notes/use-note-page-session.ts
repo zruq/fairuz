@@ -341,10 +341,12 @@ export function useNotePageSession({
   const [notice, setNotice] = useState<string | null>(null);
   const [resolveAttempts, setResolveAttempts] = useState(0);
   /** `opening` is null while another editor has the note, or this one is not open. */
-  const [claimState, setClaimState] = useState<{ id: string | null; opening: string | null }>({
-    id: pageId,
-    opening: null,
-  });
+  const [claimState, setClaimState] = useState<{
+    id: string | null;
+    opening: string | null;
+    /** Before it has asked, nobody is in its way. */
+    isBlocked?: boolean;
+  }>({ id: pageId, opening: null });
 
   // Acquire single-editor lock for this page, also while its words are not there yet.
   useEffect(() => {
@@ -363,7 +365,7 @@ export function useNotePageSession({
       return () => release?.();
     }
     // Blocked: take over as soon as the other editor (reader or tab) lets go.
-    setClaimState({ id: pageId, opening: null });
+    setClaimState({ id: pageId, opening: null, isBlocked: true });
     const unsubscribe = onNoteEditorReleased((releasedId) => {
       if (releasedId !== pageId || release) return;
       release = claimNoteEditor(pageId);
@@ -378,7 +380,7 @@ export function useNotePageSession({
   const opening = claimState.id === pageId ? claimState.opening : null;
   const claimed = opening !== null;
   const blockedByOtherEditor =
-    isOpen && pageId !== null && claimState.id === pageId && opening === null;
+    isOpen && pageId !== null && claimState.id === pageId && claimState.isBlocked === true;
   const { detail, query: detailQuery } = useNotePageOpening({ notePageId, draftKey, opening });
 
   const tellServerRef = useRef<(to: 'undone' | 'there') => void>(() => undefined);
