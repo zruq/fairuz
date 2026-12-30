@@ -23,7 +23,7 @@ import {
 } from 'react';
 import { createPortal } from 'react-dom';
 import { numberAt, withNumbers } from '../lib/drawn/numbers.ts';
-import { mermaidSvg } from '../lib/mermaid-svg.ts';
+import { drawnMermaid, mermaidSvg } from '../lib/mermaid-svg.ts';
 import { usePageNames } from '../lib/page-names.ts';
 import {
   type CitationNamer,
@@ -44,7 +44,7 @@ const MermaidDiagramBlock = memo(function MermaidDiagramBlock({ source }: { sour
   const { t } = useLingui();
   const rawId = useId();
   const safeId = `fairuz-mmd-${rawId.replace(/[^A-Za-z0-9_-]/g, '')}`;
-  const [svg, setSvg] = useState<string | null>(null);
+  const [svg, setSvg] = useState(() => drawnMermaid(safeId, source));
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
