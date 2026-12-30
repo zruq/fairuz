@@ -529,7 +529,17 @@ it('closes a timed quiz while it is paused, with the time that is left on it', a
   const items = [question('q1'), question('q2')];
   const payload = AssessmentPayloadSchema.parse({ mode: 'timed', timeLimitSeconds: 60, items });
   const answers = { q1: { ...EMPTY_ANSWER, questionId: 'q1-v1', response: 'a' } };
-  const { host, press, wait } = taking({ ...RUN, answers, elapsedSeconds: 10 }, { payload });
+  const saved: number[] = [];
+  const { host, press, wait } = taking(
+    { ...RUN, answers, elapsedSeconds: 10 },
+    {
+      payload,
+      saveAnswers: ({ elapsedSeconds }) => {
+        saved.push(elapsedSeconds);
+        return Promise.resolve();
+      },
+    },
+  );
   const button = (name: string) =>
     [...host.querySelectorAll('button')].filter((b) => b.textContent === name);
   const numbers = () => [...host.querySelectorAll<HTMLButtonElement>('nav button')];
@@ -551,6 +561,7 @@ it('closes a timed quiz while it is paused, with the time that is left on it', a
   await wait(20);
   expect(host.textContent).toContain('0:45');
   expect(host.textContent).not.toContain('Question q1');
+  expect(saved).toEqual([15]);
   // Pressed again, it goes on, and the keyboard is where the next answer goes.
   expect(document.activeElement?.textContent).toBe('Resume');
   press('Resume');

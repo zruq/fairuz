@@ -455,6 +455,8 @@ export function QuizTaking({
   function pause() {
     setCloses(true);
     setPaused(true);
+    // The time on the cover is the one they find when they come back.
+    autosave.touch();
   }
 
   /** Starts it, or goes on after a pause. */
