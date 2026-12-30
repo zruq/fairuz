@@ -50,6 +50,9 @@ const MAX_RUN_TIMEOUT_MS = 60_000;
 /** For the packages, which take seconds on a slow computer. The time for the code begins after them. */
 const LOAD_TIMEOUT_MS = 60_000;
 
+/** With names of its own. */
+const alone = (code: string) => `exec(${JSON.stringify(code)}, {"__name__": "__main__"})`;
+
 const STATE_IS_GONE = 'What earlier code in this reply defined is gone, and its files too.';
 
 function resolveWorkerScriptPath(): string {
@@ -388,7 +391,7 @@ export class PyodideSandboxRunner implements PythonSandboxRunner {
           type: 'run',
           id,
           nonce,
-          code,
+          code: input.isAlone ? alone(code) : code,
           packages: packagesFor(code),
           files: input.files ?? [],
           pictureLimits: PICTURE_LIMITS,

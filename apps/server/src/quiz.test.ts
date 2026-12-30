@@ -124,6 +124,17 @@ describe('parseGradingReply', () => {
     expect(grades.get('b')?.score).toBe(0.75);
     expect(grades.has('c')).toBe(false);
   });
+
+  it.each(['', 'markdown', 'text', 'plaintext', 'Markdown'])(
+    'reads a reply that is all in a block of code: “%s”',
+    (word) => {
+      const reply = `\`\`\`${word}\n## Item a\nscore: 1\n### Feedback\nFine.\n\`\`\``;
+      expect(parseGradingReply(reply, ['a']).get('a')).toMatchObject({
+        score: 1,
+        feedback: 'Fine.',
+      });
+    },
+  );
 });
 
 describe('QuizService', () => {

@@ -1885,7 +1885,7 @@ async function serve(
     emit: (state) => broadcastEvent({ kind: 'provider.setup_updated', state }),
   });
   const activity = (): ServerActivity => ({
-    turn: providers.isBusy(),
+    turn: providers.isBusy() || quizzes.isGrading(),
     install: setup.isRunning('install'),
     signIn: setup.isRunning('sign_in'),
     backup: backups.isBusy,
@@ -1894,6 +1894,7 @@ async function serve(
   const quizzes = new QuizService({
     db,
     providers,
+    python: options.sandboxRunner ?? defaultSandboxRunner!,
     onRunUpdated: (run) => {
       broadcastEvent({
         kind: 'assessmentRun.updated',
@@ -2316,6 +2317,8 @@ async function serve(
       settlesWithin(office.stopSetup(), OFFICE_STOP_WAIT_MS),
       defaultSandboxRunner && settlesWithin(defaultSandboxRunner.close(), CLOSE_WAIT_MS),
     ]);
+    // Grades that were waited for are saved as interrupted.
+    await settlesWithin(quizzes.settled(), CLOSE_WAIT_MS);
     for (const ws of clients) {
       ws.terminate();
     }

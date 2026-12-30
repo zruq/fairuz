@@ -36,6 +36,8 @@ export interface PythonRunInput {
   timeoutMs: number;
   /** Runs with the same one share what they define, until `endSession`. */
   sessionId?: string;
+  /** Sees nothing of what other runs of the session defined, and leaves them nothing. */
+  isAlone?: boolean;
   /** To be found in `/files`. */
   files?: Array<{ name: string; text: string }>;
 }

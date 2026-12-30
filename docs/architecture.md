@@ -111,6 +111,8 @@ The next message starts a new process. It goes on with the session that the AI t
 
 **Short jobs without a chat,** such as naming a chat or grading a written answer, go through `runTextGeneration`. They get no tools.
 
+**When a grade depends on a calculation,** the grader writes a short Python program for that answer instead of a grade. Fairuz runs it in the sandbox and asks once more, with what it printed (`workflows/grading-calculations.ts`). The other answers get their grades without waiting for it. There is one such round for each grading, and it has a limit of time. When a program fails, the answer is graded without it. The result is only one thing for the grader to go by, and the learner doesn't see it.
+
 **Helpers** read long material (`providers/reading-helpers.ts`). An AI gets worse when it holds too much at once, so there is a limit on what one reply and one chat may read (`tools/reading-budget.ts`). For more, the tutor sends helpers. Each is a short run of the same AI whose tools only read pages, and hands back what it found.
 
 ## The tutor's tools
@@ -212,7 +214,7 @@ After `pnpm package`, `pnpm package:smoke` starts the packaged server and tries 
 | Drawing on a page | `apps/web/src/components/ink`, `ink-store.ts` |
 | What the tutor draws | `tutor-drawings/`, `tools/draw-tools.ts`, `apps/web/src/components/drawn` |
 | The chat | `apps/web/src/components/tutor-pane.tsx`, `apps/web/src/components/chat` |
-| Quizzes and grading | `workflows/quiz-service.ts`, `workflows/question-pictures.ts`, `apps/web/src/components/artifacts/quiz` |
+| Quizzes and grading | `workflows/quiz-service.ts`, `workflows/question-pictures.ts`, `workflows/grading-calculations.ts`, `apps/web/src/components/artifacts/quiz` |
 | Mistakes and what somebody still mixes up | `mistakes/`, `learning/`, `apps/web/src/components/artifacts/mistake` |
 | Reading a chapter together | `skills/reading/read-together.md`, `guided/`, `apps/web/src/components/guided` |
 | Search | `search/`, `apps/web/src/components/search-palette.tsx` |
