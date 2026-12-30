@@ -1376,7 +1376,7 @@ msgstr "Block quote"
 msgid "Block type: {blockType}"
 msgstr "Block type: {blockType}"
 
-#: src/components/tutor-pane.tsx
+#: src/components/chat/live-reply.tsx
 msgid "Blocked a restricted action"
 msgstr "Blocked a restricted action"
 
@@ -2679,6 +2679,7 @@ msgctxt "chat pane title"
 msgid "Fairuz"
 msgstr "Fairuz"
 
+#: src/components/chat/live-reply.tsx
 #: src/components/onboarding/setup-step.tsx
 #: src/components/tutor-pane.tsx
 msgctxt "message author"
@@ -6858,9 +6859,9 @@ msgstr "These can’t be opened yet: {names}. If you can save them as PDF, add t
 #. Shown while the tutor works on a reply
 #. Shown while the tutor works on a reply
 #. Shown while the tutor works on a reply
+#: src/components/chat/live-reply.tsx
 #: src/components/onboarding/reading-status.tsx
 #: src/components/onboarding/setup-step.tsx
-#: src/components/tutor-pane.tsx
 msgid "Thinking"
 msgstr "Thinking"
 
@@ -7845,7 +7846,7 @@ msgctxt "message author"
 msgid "You"
 msgstr "You"
 
-#: src/components/tutor-pane.tsx
+#: src/components/chat/live-reply.tsx
 msgid "You allowed this step"
 msgstr "You allowed this step"
 
@@ -7871,7 +7872,7 @@ msgstr "You can only edit your own messages."
 msgid "You chose {chosen}, but it isn’t ready. {current} answers until it is."
 msgstr "You chose {chosen}, but it isn’t ready. {current} answers until it is."
 
-#: src/components/tutor-pane.tsx
+#: src/components/chat/live-reply.tsx
 msgid "You declined this step"
 msgstr "You declined this step"
 

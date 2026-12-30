@@ -40,6 +40,17 @@ vi.mock('../state/use-workbench-tabs.ts', async (original) => ({
     bringChat: () => Promise.resolve(),
   }),
 }));
+/** The text of each reply, every time it is drawn. */
+const drawn = vi.hoisted(() => [] as string[]);
+vi.mock('./chat/reply-text.tsx', async (original) => {
+  const { ReplyText } = await original<typeof import('./chat/reply-text.tsx')>();
+  return {
+    ReplyText: (props: Parameters<typeof ReplyText>[0]) => {
+      drawn.push(props.content);
+      return <ReplyText {...props} />;
+    },
+  };
+});
 
 setUpWindow();
 beforeEach(() => {
@@ -440,4 +451,25 @@ it('names the plugin for what happened beside a passage, where there is no item 
   const line = t.host.querySelector('.chat-news')!;
   expect(line.textContent).toBe('Fairuz saw what you did in Decks');
   expect(line.querySelector('[role="link"]')).toBeNull();
+});
+
+it('draws only the reply that comes in, and nothing before it, as its text grows', async () => {
+  const asked = { ...reply('', null), id: 'm2', role: 'user', content: 'And then?', steps: [] };
+  const t = await chat({ message: reply('', null), more: [asked as ThreadMessage] });
+  const comesIn = (text: string) =>
+    settle(() =>
+      workbenchStore.setState({
+        streamingTurns: { t: { threadId: 't', turnId: 'next', text, toolEvents: [] } },
+      }),
+    );
+  await comesIn('');
+  expect(t.host.querySelector('[aria-busy]')?.textContent).toBe('Thinking');
+  drawn.length = 0;
+  await comesIn('Then came');
+  await comesIn('Then came the road.');
+  expect([...new Set(drawn)]).toEqual(['Then came', 'Then came the road.']);
+  expect(t.host.querySelector('[aria-busy]')?.textContent).toContain('Then came');
+
+  await settle(() => workbenchStore.setState({ streamingTurns: {} }));
+  expect(t.host.querySelector('[aria-busy]')).toBeNull();
 });

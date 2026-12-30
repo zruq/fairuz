@@ -131,8 +131,8 @@ export function TutorComposer({
     (s) => s.rpcClient !== null && s.connection.status === 'connected',
   );
   const sendingTurn = useWorkbenchStore((s) => Boolean(s.sendingChats[chatKey]));
-  const streamingTurn = useWorkbenchStore((s) =>
-    activeThreadId ? (s.streamingTurns[activeThreadId] ?? null) : null,
+  const isStreaming = useWorkbenchStore((s) =>
+    Boolean(activeThreadId && s.streamingTurns[activeThreadId]),
   );
   const composerDraft = useWorkbenchStore((s) =>
     s.composerDraft?.chatKey === chatKey ? s.composerDraft.text : null,
@@ -209,7 +209,7 @@ export function TutorComposer({
   );
   const { messages } = useThreadDetailData(activeThreadId);
   const last = messages.at(-1) ?? null;
-  const replying = Boolean(sendingTurn || streamingTurn);
+  const replying = sendingTurn || isStreaming;
   const canSend = rpcReady && Boolean(projectId) && ai !== null;
 
   /** Sends a message now. When it can't be sent it is in the box again, with the error on the chat. */
@@ -385,7 +385,7 @@ export function TutorComposer({
       // The rest follow, one after each reply.
       ...queued.filter((q) => q.id !== id).map((q) => ({ ...q, held: false })),
     ]);
-    if (streamingTurn) void cancelTurn(activeThreadId);
+    if (isStreaming) void cancelTurn(activeThreadId);
   }
 
   function editQueued(id: string) {
@@ -465,7 +465,7 @@ export function TutorComposer({
           disabled={!rpcReady || !projectId || !ai}
           canSubmit={canSend && hasMessage && (Boolean(activeThreadId) || !replying)}
           submitLabel={replying ? t`Send after this reply` : t`Send`}
-          isStreaming={Boolean(streamingTurn)}
+          isStreaming={isStreaming}
           onCancelStreaming={() => {
             if (activeThreadId) void cancelTurn(activeThreadId);
           }}
@@ -488,11 +488,7 @@ export function TutorComposer({
           maxHeightClass="max-h-[40vh]"
           footerRight={
             ai ? (
-              <ModelSelector
-                ai={ai}
-                onChoose={chooseAi}
-                disabled={!rpcReady || sendingTurn || Boolean(streamingTurn)}
-              />
+              <ModelSelector ai={ai} onChoose={chooseAi} disabled={!rpcReady || replying} />
             ) : null
           }
           savingAttachment={saveDrawing.isPending}

@@ -25,7 +25,6 @@ import {
   questionsAsked,
   quizAttachment,
   recipesGot,
-  SAVE_QUIZ_TOOL,
   setupProposed,
   startsSuggested,
   standingProposal,
@@ -62,7 +61,6 @@ import {
   useRestartTurnMutation,
   useSendMessageMutation,
   type RestartTurnRequest,
-  useSkillsData,
 } from '../state/use-workbench-data.ts';
 import { forgetDraftAi, useChatAi } from '../state/chat-ai.ts';
 import {
@@ -101,10 +99,10 @@ import {
   reportName,
   useAttachmentNames,
 } from './chat/tokens/chat-items.tsx';
-import { MessageSteps, ReplySteps } from './chat/message-steps.tsx';
+import { LiveReply } from './chat/live-reply.tsx';
+import { ReplySteps } from './chat/message-steps.tsx';
 import { withoutCards } from './chat/step-rows.ts';
-import { useLiveSteps } from './chat/use-live-steps.ts';
-import { askedQuizIn, itemsIn } from './chat/use-quizzes-taken.ts';
+import { askedQuizIn, itemsIn, useIsQuizAid } from './chat/use-quizzes-taken.ts';
 import { AiPicker } from './ai/ai-picker.tsx';
 import { QuestionReplies } from './chat/replies.tsx';
 import { DrawnRows } from './chat/drawn-rows.tsx';
@@ -164,7 +162,6 @@ import { type ReplySelection, useReplySelection } from './chat/use-reply-selecti
 import { SideChatOriginCard } from './chat/side-chat-origin.tsx';
 import { PaneNotice } from './chat/pane-notice.tsx';
 import { IncompleteBadge } from './incomplete-badge.tsx';
-import { baseToolName, citedBySteps } from '../lib/tool-labels.ts';
 import { useLayoutPreferences } from '../state/layout-preferences.ts';
 import { ReadingEnd } from './guided/reading-in-chat.tsx';
 import { isReadingOn, useReadingOfChat } from './guided/use-guided-reading.ts';
@@ -337,9 +334,8 @@ function ChatPane({ placement = 'side', threadId }: TutorPaneProps) {
   const rpcReady = useWorkbenchStore(
     (s) => s.rpcClient !== null && s.connection.status === 'connected',
   );
-  const streamingTurn = useWorkbenchStore((s) =>
-    threadId ? (s.streamingTurns[threadId] ?? null) : null,
-  );
+  // Only whether: what comes in is drawn by `LiveReply` alone, or it would draw the whole chat again.
+  const isReplying = useWorkbenchStore((s) => Boolean(threadId && s.streamingTurns[threadId]));
   const threadErrors = useWorkbenchStore((s) => s.threadErrors);
   const dismissThreadError = useWorkbenchStore((s) => s.dismissThreadError);
   const setComposerDraft = useWorkbenchStore((s) => s.setComposerDraft);
@@ -619,7 +615,7 @@ function ChatPane({ placement = 'side', threadId }: TutorPaneProps) {
 
   const activeThreadError = threadId ? threadErrors[threadId] : undefined;
   // Retry, edit & resend, and regenerate re-run a turn in this chat, so it must be idle.
-  const chatBusy = Boolean(streamingTurn) || sendingThisChat;
+  const chatBusy = isReplying || sendingThisChat;
   const canRestart = Boolean(threadId && projectId && ai && rpcReady) && !chatBusy;
   const unansweredMessage = findUnansweredMessage(activeMessages);
   const regeneratableReply = findRegeneratableReply(activeMessages);
@@ -799,22 +795,20 @@ function ChatPane({ placement = 'side', threadId }: TutorPaneProps) {
   }
 
   // The latest finished reply keeps its actions visible; older ones show them on hover.
-  const latestReplyId = streamingTurn
+  const latestReplyId = isReplying
     ? null
     : ([...activeMessages].reverse().find((m) => m.role === 'assistant')?.id ?? null);
-  const activeStreamingTurn = streamingTurn;
   // Asking something in a chat tab opened in passing keeps the tab open.
-  const turnRunning = activeStreamingTurn !== null;
   useEffect(() => {
-    if (placement === 'tab' && turnRunning && threadId) keepTab(`chat:${threadId}`);
-  }, [placement, turnRunning, threadId, keepTab]);
+    if (placement === 'tab' && isReplying && threadId) keepTab(`chat:${threadId}`);
+  }, [placement, isReplying, threadId, keepTab]);
   // In the chat of a plan item the tutor speaks first.
   const isUnused =
     projectId !== undefined &&
     // Not one that is still coming in.
     (threadId === undefined || threadDetail !== null) &&
     activeMessages.length === 0 &&
-    !activeStreamingTurn &&
+    !isReplying &&
     !work;
   const isWriting = useWorkbenchStore((s) => Boolean(withoutItems(s.composerTexts[chatKey] ?? '')));
   const hasAttached = useWorkbenchStore((s) => hasItems(s.composerTexts[chatKey] ?? ''));
@@ -852,26 +846,14 @@ function ChatPane({ placement = 'side', threadId }: TutorPaneProps) {
     const groupOf = (key: string) => findTab(projectTabs, key)?.group ?? 0;
     return groupOf(tabKey(viewed)) < groupOf(tabKey(chatRef)) ? 'start' : 'end';
   }
-  const { liveSteps, permissionNotes, recipes } = useLiveSteps(activeStreamingTurn ?? undefined);
-  // Whether a quiz comes of what it looks up now can't be known. In a chat that has to do with one, it
-  // is told once the reply is there.
-  const { skills } = useSkillsData();
+  const isQuizAid = useIsQuizAid();
   const isAboutQuizzes =
     (chatQuizIds?.length ?? 0) > 0 ||
-    baseToolName(activeStreamingTurn?.writing ?? '') === SAVE_QUIZ_TOOL ||
-    [
-      ...recipes,
-      ...activeMessages.flatMap(({ skillId, steps }) => [skillId, ...recipesGot(steps)]),
-    ].some((id) =>
-      skills.some(
-        ({ frontmatter }) => frontmatter.id === id && frontmatter.primitive === 'assessment',
-      ),
-    );
+    activeMessages.some(({ skillId, steps }) => [skillId, ...recipesGot(steps)].some(isQuizAid));
 
   // The learner's place in the text, and what they sent here last, which has the page for its reply.
   const exchanges = useMemo(() => toExchanges(activeMessages), [activeMessages]);
-  const isWaiting =
-    chatBusy && (activeStreamingTurn !== null || activeMessages.at(-1)?.role === 'user');
+  const isWaiting = chatBusy && (isReplying || activeMessages.at(-1)?.role === 'user');
   const askedNow = isWaiting ? (exchanges.at(-1)?.id ?? null) : null;
   const lastSent = useLastSent((s) => s[chatKey]) ?? null;
   const sentId = lastSent?.id ?? null;
@@ -895,7 +877,7 @@ function ChatPane({ placement = 'side', threadId }: TutorPaneProps) {
   useEffect(() => {
     if (askedNow) noteSent(askedNow);
   }, [chatKey, askedNow]);
-  useEffect(() => updateReading(), [updateReading, exchanges, activeStreamingTurn?.text]);
+  useEffect(() => updateReading(), [updateReading, exchanges]);
   useShowMatch({ kind: 'chat', id: threadId }, timelineRef, release, holdHere);
 
   const exchangeOf = (id: string) =>
@@ -1326,52 +1308,18 @@ function ChatPane({ placement = 'side', threadId }: TutorPaneProps) {
         </div>
       ) : null}
 
-      {/* Active Streaming Turn */}
-      {activeStreamingTurn ? (
-        <article
-          aria-label={t({ message: 'Fairuz', context: 'message author' })}
-          aria-busy
-          data-turn={activeStreamingTurn.turnId}
-          className={TUTOR_REPLY}
-        >
-          <TutorSign working reply={activeStreamingTurn} />
-          <MessageSteps
-            steps={liveSteps}
-            live={!activeStreamingTurn.text || Boolean(activeStreamingTurn.writing)}
-            hidesSources={isAboutQuizzes || undefined}
-            itemTitle={itemTitle}
-            onOpenTarget={(target) => openStepTarget(target)}
-          />
-          {permissionNotes.map((note) => (
-            <p
-              key={note.id}
-              className={`text-xs ${note.approved ? 'text-stone-500' : 'text-red-700'}`}
-            >
-              {note.approved ? (
-                <Trans>You allowed this step</Trans>
-              ) : note.blockedByPolicy ? (
-                <Trans>Blocked a restricted action</Trans>
-              ) : (
-                <Trans>You declined this step</Trans>
-              )}
-            </p>
-          ))}
-          {activeStreamingTurn.text ? (
-            <ReplyText
-              steps={liveSteps}
-              onShowDrawing={showDrawingOf(activeStreamingTurn.turnId)}
-              content={activeStreamingTurn.text}
-              isStreaming
-              citedResourceId={citedBySteps(liveSteps, questionPdf)}
-              onJumpToPage={handleJumpToPage}
-              onOpenMention={openMention}
-            />
-          ) : liveSteps.length === 0 ? (
-            <p className="py-0.5 text-xs text-stone-500">
-              <Trans comment="Shown while the tutor works on a reply">Thinking</Trans>
-            </p>
-          ) : null}
-        </article>
+      {threadId && isReplying ? (
+        <LiveReply
+          threadId={threadId}
+          askedAbout={questionPdf}
+          isAboutQuizzes={isAboutQuizzes}
+          itemTitle={itemTitle}
+          onOpenTarget={openStepTarget}
+          onShowDrawing={showDrawingOf}
+          onJumpToPage={handleJumpToPage}
+          onOpenMention={openMention}
+          onGrown={updateReading}
+        />
       ) : null}
 
       {threadId && activeThreadError ? (

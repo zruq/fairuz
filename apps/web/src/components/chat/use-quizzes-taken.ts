@@ -3,7 +3,7 @@ import {
   extractMentionRefs,
   type ThreadMessage,
 } from '@fairuz/contracts';
-import { useQuizRunsData } from '../../state/use-workbench-data.ts';
+import { useQuizRunsData, useSkillsData } from '../../state/use-workbench-data.ts';
 
 /** The items a chat made, was asked about or was told of. Some of them can be quizzes. */
 export const itemsIn = (messages: readonly ThreadMessage[]): string[] =>
@@ -76,3 +76,12 @@ export const askedQuizIn = (messages: readonly ThreadMessage[]): string[] => {
   const asked = messages.findLast(({ quizRef }) => quizRef);
   return asked?.quizRef ? [asked.quizRef.artifactId] : [];
 };
+
+/** Whether a study aid makes quizzes, by its id. */
+export function useIsQuizAid(): (id: string | null | undefined) => boolean {
+  const { skills } = useSkillsData();
+  return (id) =>
+    skills.some(
+      ({ frontmatter }) => frontmatter.id === id && frontmatter.primitive === 'assessment',
+    );
+}

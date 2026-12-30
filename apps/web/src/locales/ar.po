@@ -1376,7 +1376,7 @@ msgstr "نص مقتبَس"
 msgid "Block type: {blockType}"
 msgstr "نوع الفقرة: {blockType}"
 
-#: src/components/tutor-pane.tsx
+#: src/components/chat/live-reply.tsx
 msgid "Blocked a restricted action"
 msgstr "مُنعت خطوة غير مسموح بها"
 
@@ -2679,6 +2679,7 @@ msgctxt "chat pane title"
 msgid "Fairuz"
 msgstr "فيروز"
 
+#: src/components/chat/live-reply.tsx
 #: src/components/onboarding/setup-step.tsx
 #: src/components/tutor-pane.tsx
 msgctxt "message author"
@@ -6858,9 +6859,9 @@ msgstr "لا يمكن فتح هذه الملفات بعد: {names}. إن أمك�
 #. Shown while the tutor works on a reply
 #. Shown while the tutor works on a reply
 #. Shown while the tutor works on a reply
+#: src/components/chat/live-reply.tsx
 #: src/components/onboarding/reading-status.tsx
 #: src/components/onboarding/setup-step.tsx
-#: src/components/tutor-pane.tsx
 msgid "Thinking"
 msgstr "يفكّر"
 
@@ -7845,7 +7846,7 @@ msgctxt "message author"
 msgid "You"
 msgstr "أنت"
 
-#: src/components/tutor-pane.tsx
+#: src/components/chat/live-reply.tsx
 msgid "You allowed this step"
 msgstr "سمحت بهذه الخطوة"
 
@@ -7871,7 +7872,7 @@ msgstr "لا يمكنك تعديل سوى رسائلك."
 msgid "You chose {chosen}, but it isn’t ready. {current} answers until it is."
 msgstr "اخترت {chosen} لكنه غير جاهز. سيجيب {current} إلى أن يصبح جاهزًا."
 
-#: src/components/tutor-pane.tsx
+#: src/components/chat/live-reply.tsx
 msgid "You declined this step"
 msgstr "رفضت هذه الخطوة"
 

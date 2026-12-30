@@ -1376,7 +1376,7 @@ msgstr "Citation en bloc"
 msgid "Block type: {blockType}"
 msgstr "Type de bloc : {blockType}"
 
-#: src/components/tutor-pane.tsx
+#: src/components/chat/live-reply.tsx
 msgid "Blocked a restricted action"
 msgstr "Fairuz a bloqué cette étape"
 
@@ -2679,6 +2679,7 @@ msgctxt "chat pane title"
 msgid "Fairuz"
 msgstr "Fairuz"
 
+#: src/components/chat/live-reply.tsx
 #: src/components/onboarding/setup-step.tsx
 #: src/components/tutor-pane.tsx
 msgctxt "message author"
@@ -6858,9 +6859,9 @@ msgstr "Ces fichiers ne s’ouvrent pas encore : {names}. Si vous pouvez les e
 #. Shown while the tutor works on a reply
 #. Shown while the tutor works on a reply
 #. Shown while the tutor works on a reply
+#: src/components/chat/live-reply.tsx
 #: src/components/onboarding/reading-status.tsx
 #: src/components/onboarding/setup-step.tsx
-#: src/components/tutor-pane.tsx
 msgid "Thinking"
 msgstr "Réflexion"
 
@@ -7845,7 +7846,7 @@ msgctxt "message author"
 msgid "You"
 msgstr "Vous"
 
-#: src/components/tutor-pane.tsx
+#: src/components/chat/live-reply.tsx
 msgid "You allowed this step"
 msgstr "Vous avez autorisé cette étape"
 
@@ -7871,7 +7872,7 @@ msgstr "Vous ne pouvez modifier que vos propres messages."
 msgid "You chose {chosen}, but it isn’t ready. {current} answers until it is."
 msgstr "Vous avez choisi {chosen}, mais ce service n’est pas prêt. {current} répond en attendant."
 
-#: src/components/tutor-pane.tsx
+#: src/components/chat/live-reply.tsx
 msgid "You declined this step"
 msgstr "Vous avez refusé cette étape"
 
