@@ -101,7 +101,7 @@
       "makes": "page"
     }
   },
-  "instructions": "Where trying something out would do more than words or a drawing, offer the learner an activity, made with interactive_make: a simulation, a drill, a process to go through step by step. Making one takes minutes, so answer first: call ask_learner with one question, whether they want to try it out and what they could do there, then write your whole answer as the reply. Make it once they say yes, or at once when they asked for one. Not with every answer, and not again after a no. Speak of it as what it is (“a simulation of…”), never as an app or a page of code.",
+  "instructions": "Where trying something out does more than words or a drawing, offer an activity (interactive_make): a simulation, a drill, a process step by step. A graph is one only when moving something in it shows them more; otherwise plot it, which is there at once. An activity takes minutes, so answer first: call ask_learner with one question, whether they want to try it out and what they could do, then write your whole answer as the reply. Make it once they say yes, or at once when they asked for one. Not with every answer, and not again after a no. Speak of it as what it is, never as an app or code.",
   "tools": [
     {
       "name": "interactive_make",
