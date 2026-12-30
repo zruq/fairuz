@@ -46,7 +46,6 @@ import { LaidOut, type Shell } from '../documents/laid-out.ts';
 import { readingParts } from '../documents/reading-text.ts';
 import { SAVED_PAGE_ENDING, savePage } from '../documents/saved-page.ts';
 import type { SourceDocument } from '../documents/source-document.ts';
-import { readWebPage } from '../documents/web-page.ts';
 import { openOnWeb, plainAddress, type WebPageOpener } from '../documents/web-pages.ts';
 import { readMarkdown, readPlainText } from '../documents/written-text.ts';
 import type { InkPages } from '../ink-store.ts';
@@ -512,6 +511,8 @@ export class LibraryService {
       );
     }
     const webAddress = plainAddress(found.page.address);
+    // It brings the largest of our packages, which the app would wait for each time it starts.
+    const { readWebPage } = await import('../documents/web-page.ts');
     const { title, document } = readWebPage(found.page, webAddress);
     return this.addText({
       projectId,
@@ -1339,7 +1340,7 @@ export class LibraryService {
       return { picture, ...printedOn({ ...pixels, data: pixels.rgba, channels: 4 }) };
     }
     const look = this.lookAt(text, resource.id, pageNum, picture);
-    return { picture, ...printedOn(pixelsOf(await this.laidOut.paint(look, text.assets))) };
+    return { picture, ...printedOn(pixelsOf(await this.laidOut.paint(look, await text.assets()))) };
   }
 
   /** Such a page or picture of a text, with the ink that is on it and lines of the tutor's. */
@@ -1388,7 +1389,7 @@ export class LibraryService {
       const png = text
         ? await this.laidOut.paint(
             this.lookAt(text, resource.id, pageNum, picture, tutor),
-            text.assets,
+            await text.assets(),
           )
         : await this.enlarged(resource, pageNum, shown, overPage(ink));
       this.requireResource(resource.id);
@@ -1470,7 +1471,7 @@ export class LibraryService {
       // A picture is drawn with nothing around it, or places in it would be off.
       const version = spot.picture === undefined ? LOOKS_VERSION : `${LOOKS_VERSION}-alone`;
       name = `text_${sha256Hex(Buffer.from([sha256, place, dpi, version].join(':'))).slice(0, 24)}`;
-      draw = () => this.laidOut.paint(lookOfPlace(file, spot, dpi, ink), assets);
+      draw = async () => this.laidOut.paint(lookOfPlace(file, spot, dpi, ink), await assets());
     } else {
       const bbox = pictureBox({ captureKind, bbox: spot.bbox });
       name = computeCropRenderCacheKey({
@@ -1678,7 +1679,7 @@ export class LibraryService {
       mark.part === part ? [[mark.start, mark.end]] : [],
     );
     const look = lookOfPage(text.file, pageNum, dpi, ink, onPart);
-    if (look) return this.laidOut.paint(look, text.assets);
+    if (look) return this.laidOut.paint(look, await text.assets());
     const { pageCount } = resource;
     throw userError(
       'page_out_of_range',

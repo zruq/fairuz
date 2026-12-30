@@ -45,6 +45,9 @@ const FONT_SCRAMBLING = new Set([
   'http://ns.adobe.com/pdf/enc#RC',
 ]);
 
+/** Where a book says which of its files are encrypted. */
+const ENCRYPTED_LIST = 'META-INF/encryption.xml';
+
 interface ManifestItem {
   path: string;
   type: string;
@@ -53,7 +56,7 @@ interface ManifestItem {
 
 type Entries = Record<string, Uint8Array>;
 
-function openZip(bytes: Uint8Array): Entries {
+function openZip(bytes: Uint8Array, isNeeded = (_name: string): boolean => true): Entries {
   let total = 0;
   let count = 0;
   try {
@@ -62,7 +65,7 @@ function openZip(bytes: Uint8Array): Entries {
         total += originalSize;
         count += 1;
         if (total > MAX_UNZIPPED_BYTES || count > MAX_ENTRIES) throw new Error('Too much inside');
-        return !/\.(?:js|mp3|m4a|m4v|mp4|og[agv]|webm|smil)$/i.test(name);
+        return isNeeded(name) && !/\.(?:js|mp3|m4a|m4v|mp4|og[agv]|webm|smil)$/i.test(name);
       },
     });
   } catch (err) {
@@ -104,7 +107,7 @@ const childrenOf = (node: Element, name: string): Element[] =>
 function encryptedFiles(entries: Entries) {
   const fonts = new Set<string>();
   const others = new Set<string>();
-  const listed = entries['META-INF/encryption.xml'];
+  const listed = entries[ENCRYPTED_LIST];
   for (const data of listed ? elementsIn(parseXml(readText(listed))) : []) {
     if (localName(data) !== 'encrypteddata') continue;
     const [method] = childrenOf(data, 'encryptionmethod');
@@ -241,7 +244,7 @@ function assetsIn(entries: Entries, scrambled: ReadonlySet<string>): SourceDocum
 
 /** The same without the chapters, for a book whose text was made ready before. */
 export function readEpubAssets(bytes: Uint8Array): SourceDocument['assets'] {
-  const entries = openZip(bytes);
+  const entries = openZip(bytes, (name) => name === ENCRYPTED_LIST || typeOf(name) !== undefined);
   return assetsIn(entries, encryptedFiles(entries).fonts);
 }
 

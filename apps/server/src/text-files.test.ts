@@ -1,4 +1,12 @@
-import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import {
+  existsSync,
+  mkdirSync,
+  readdirSync,
+  readFileSync,
+  renameSync,
+  rmSync,
+  writeFileSync,
+} from 'node:fs';
 import { join } from 'node:path';
 import {
   PAINTED_FILE,
@@ -10,6 +18,7 @@ import {
 import { afterEach, beforeEach, describe, expect, it } from 'vite-plus/test';
 import { FairuzDatabase } from './db.ts';
 import { desktopShell, type PagePainter } from './documents/laid-out.ts';
+import { bodyOf } from './documents/reading-text.ts';
 import { resolveStoragePaths } from './paths.ts';
 import { encodeRgbaToPng } from './pdf/png-encoder.ts';
 import { PdfiumService } from './pdf/pdfium-service.ts';
@@ -19,6 +28,8 @@ import type { ParentChannel } from './shell-channel.ts';
 import { chapter, epub, NAV } from './test-epub.ts';
 import { textPdf, uploadOf } from './test-pdf.ts';
 import { createTestDir, removeTestDir } from './test-support.ts';
+import { unpackText } from './texts/saved-text.ts';
+import { writePart } from './texts/written.ts';
 import { FairuzToolExecutor } from './tools/tool-handlers.ts';
 
 const PNG = encodeRgbaToPng(new Uint8Array(4 * 30 * 20).fill(255), 30, 20);
@@ -159,6 +170,34 @@ describe('a file with a text of its own', () => {
     const other = text.root.replace(/[0-9a-f](?=\/$)/, (digit) => (digit === '0' ? '1' : '0'));
     expect(await library.texts.serve(`${other}parts/0`)).toBeNull();
     expect(await library.texts.serve(`/reading/${file.id}//parts/0`)).toBeNull();
+  });
+
+  it('has parts as long as what is written of them, which is not written to know that', async () => {
+    const odd = chapter(
+      `<h1>É  one</h1><style>p { color: red }</style><script>x()</script><p>a <math><msub><mi>H</mi><mn>2</mn></msub></math>​ b<br/>c&#x1F44D;</p><ul><li>d</li></ul><table><tr><td>e</td><td></td></tr></table><pre>f\n  g</pre><p><img src="../img/a.png" alt="h"/></p>`,
+    );
+    const book = epub({ ...BOOK, files: { ...BOOK.files, 'text/1.xhtml': odd } });
+    for (const file of [
+      await add('Odd.epub', book),
+      await add('odd.md', '# A\n\n- $x^2$ `b  c`'),
+    ]) {
+      const { textPath } = db.getSavedText(file.id)!;
+      const { parts } = await unpackText(readFileSync(textPath));
+      const { length } = writePart(bodyOf(parts[0]!.body), parts[0]!.unseen);
+      expect(length).toBeGreaterThan(2);
+      expect((await library.texts.read(file.id))!.parts[0]!.length).toBe(length);
+    }
+  });
+
+  it('opens without its pictures, which come when they are asked for', async () => {
+    const file = await add('Cells.epub', epub(BOOK));
+    const away = `${file.filePath}.away`;
+    renameSync(file.filePath, away);
+    const text = (await library.texts.read(file.id))!;
+    const picture = () => library.texts.serve(`${text.root}files/OEBPS/img/a.png`);
+    await expect(picture()).rejects.toThrow('ENOENT');
+    renameSync(away, file.filePath);
+    expect((await picture())?.bytes).toEqual(new Uint8Array([1, 2, 3]));
   });
 
   it('is none for a PDF', async () => {

@@ -4,6 +4,7 @@ import {
   firstFrom,
   type InkPlace,
   isSpace,
+  lengthWithoutSpaces,
   pageOfPlace,
   parseSearchQuery,
   type Passage,
@@ -145,6 +146,7 @@ export class TextFile {
   readonly parts: readonly SavedPart[];
   readonly pageStarts: readonly PageStart[];
   private readonly saved: SavedText;
+  private readonly lengths: Array<number | undefined> = [];
   private readonly written: Array<WrittenPart | undefined> = [];
   private readonly shown: Array<ShownText | undefined> = [];
   private readonly finder: TextFinder;
@@ -445,7 +447,8 @@ export class TextFile {
   }
 
   private lengthOf(part: number): number {
-    return this.writtenPart(part).length;
+    // As long as it is written: a book opens at once when not every chapter has to be written first.
+    return (this.lengths[part] ??= lengthWithoutSpaces(this.parts[part]!.text));
   }
 
   private writtenPart(part: number): WrittenPart {

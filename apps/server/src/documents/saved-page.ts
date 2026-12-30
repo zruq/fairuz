@@ -1,5 +1,6 @@
 import { strFromU8, strToU8, unzipSync, zipSync } from 'fflate';
 import { z } from 'zod';
+import type { SourceDocument } from './source-document.ts';
 import type { SeenPage } from './web-page.ts';
 
 /** How the file of a web page ends: a web page as it was seen, with its pictures. */
@@ -50,3 +51,10 @@ export function readSavedPage(bytes: Uint8Array): SeenPage {
     ),
   };
 }
+
+/** What a picture is called in the text, by its place among those that were saved with the page. */
+export const pictureName = (index: number): string => `pictures/${index}`;
+
+/** The pictures of a page, for its text that was made ready before. */
+export const picturesOf = ({ pictures }: SeenPage): SourceDocument['assets'] =>
+  new Map([...pictures.values()].map((picture, i) => [pictureName(i), picture]));

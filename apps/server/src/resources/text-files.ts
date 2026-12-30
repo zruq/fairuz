@@ -1,6 +1,5 @@
 import { createHmac, timingSafeEqual } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
-import { setImmediate } from 'node:timers/promises';
 import {
   hasOwnText,
   READING_PATH,
@@ -12,9 +11,8 @@ import type { FairuzDatabase } from '../db.ts';
 import { readEpubAssets } from '../documents/epub.ts';
 import { MATH_FONT_FILE } from '../documents/laid-out.ts';
 import { cleanAgain, withoutWindowHeights } from '../documents/reading-text.ts';
-import { readSavedPage } from '../documents/saved-page.ts';
+import { picturesOf, readSavedPage } from '../documents/saved-page.ts';
 import { type Asset, MATH_FONT_PATH, type SourceDocument } from '../documents/source-document.ts';
-import { picturesOf } from '../documents/web-page.ts';
 import { unpackText } from '../texts/saved-text.ts';
 import { TextFile } from '../texts/text-file.ts';
 
@@ -25,7 +23,8 @@ const FORGET_AFTER_MS = 10 * 60_000;
 export interface OpenText {
   sha256: string;
   file: TextFile;
-  assets: SourceDocument['assets'];
+  /** Pictures, styles and fonts, unzipped when the first of them is asked for. */
+  assets: () => Promise<SourceDocument['assets']>;
 }
 
 /** The texts of files that are not PDFs, opened when they are asked for. */
@@ -108,7 +107,7 @@ export class TextFiles {
     }
     if (folder !== 'files') return null;
     if (path === MATH_FONT_PATH) return { type: 'font/woff2', bytes: await readMathFont() };
-    const asset = open.assets.get(path);
+    const asset = (await open.assets()).get(path);
     if (!asset?.type.startsWith('text/css')) return asset ?? null;
     const css = withoutWindowHeights(Buffer.from(asset.bytes).toString('utf8'));
     return { type: asset.type, bytes: Buffer.from(css) };
@@ -129,14 +128,21 @@ export class TextFiles {
   private async readSaved(resource: Resource): Promise<OpenText | null> {
     const saved = this.db.getSavedText(resource.id);
     if (!saved) return null;
-    const text = unpackText(await readFile(saved.textPath));
+    const text = await unpackText(await readFile(saved.textPath));
     if (!saved.pageStarts.every(({ part }) => part < text.parts.length)) {
       throw new Error('Its pages are of another text');
     }
-    // A big book takes a second or two in all: others get a turn between the steps.
-    await setImmediate();
-    const assets = await this.assetsOf(resource);
-    return { sha256: resource.sha256, file: new TextFile(text, saved.pageStarts), assets };
+    let assets: ReturnType<OpenText['assets']> | null = null;
+    return {
+      sha256: resource.sha256,
+      file: new TextFile(text, saved.pageStarts),
+      assets: () =>
+        (assets ??= this.assetsOf(resource).catch((err: unknown) => {
+          // The file can be there again the next time.
+          assets = null;
+          throw err;
+        })),
+    };
   }
 
   /** Pictures, styles and fonts come from the file itself. */

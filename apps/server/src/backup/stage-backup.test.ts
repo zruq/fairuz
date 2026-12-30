@@ -10,12 +10,12 @@ import { join } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
 import { unzipSync, type Zippable, zipSync } from 'fflate';
 import { afterEach, beforeEach, expect, it } from 'vite-plus/test';
-import { gzipSync } from 'node:zlib';
+import { gunzipSync, gzipSync } from 'node:zlib';
 import { ReadingPartSchema } from '@fairuz/contracts';
 import { FairuzDatabase } from '../db.ts';
 import { TextFiles } from '../resources/text-files.ts';
 import { createTestDir, removeTestDir } from '../test-support.ts';
-import { type SavedText, unpackText } from '../texts/saved-text.ts';
+import type { SavedText } from '../texts/saved-text.ts';
 import { makeBackup } from './make-backup.ts';
 import { LAST_BACKUP, lookAtBackup, stageBackup } from './stage-backup.ts';
 import { stagedDir } from './swap-data.ts';
@@ -245,7 +245,7 @@ it('has e-books and notes with their saved text, and nothing that was put into i
   const edit = (rewrite: (text: SavedText) => unknown) =>
     change((files) => {
       const name = Object.keys(files).find((one) => one.endsWith('.text.gz'))!;
-      const text = unpackText(files[name] as Uint8Array);
+      const text = JSON.parse(gunzipSync(files[name] as Uint8Array).toString()) as SavedText;
       files[name] = gzipSync(JSON.stringify(rewrite(text)));
     });
   edit((text) => {

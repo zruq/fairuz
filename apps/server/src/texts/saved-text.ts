@@ -1,4 +1,5 @@
-import { gunzipSync, gzipSync } from 'node:zlib';
+import { promisify } from 'node:util';
+import { gunzip, gzipSync } from 'node:zlib';
 import {
   compareStarts,
   pointOf,
@@ -117,9 +118,9 @@ export const packText = (text: SavedText): Buffer => gzipSync(JSON.stringify(tex
 const MOST_BYTES = 256 * 1024 * 1024;
 
 /** Throws for one that is damaged. It can also come out of somebody else's backup. */
-export function unpackText(bytes: Uint8Array): SavedText {
-  const text = gunzipSync(bytes, { maxOutputLength: MOST_BYTES }).toString('utf8');
-  return SavedTextSchema.parse(JSON.parse(text)) as SavedText;
+export async function unpackText(bytes: Uint8Array): Promise<SavedText> {
+  const text = await promisify(gunzip)(bytes, { maxOutputLength: MOST_BYTES });
+  return SavedTextSchema.parse(JSON.parse(text.toString('utf8'))) as SavedText;
 }
 
 /** The pages of a text, cut once: where each begins, and what the printed book calls it. */

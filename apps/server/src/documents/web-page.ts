@@ -5,6 +5,7 @@ import { parseHTML } from 'linkedom';
 import { shownWebAddress, addressOf, decoded } from '@fairuz/contracts';
 import { userError } from '../user-error.ts';
 import { formulaHtml, writeOutFences } from './formulas.ts';
+import { pictureName } from './saved-page.ts';
 import {
   elementsIn,
   escapeHtml,
@@ -347,10 +348,3 @@ function showPicture(image: Element, { pictures }: SeenPage, document: SourceDoc
   }
   image.attribs = { src: name ? `/${name}` : src, alt, ...(width ? { width } : {}) };
 }
-
-/** What a picture is called in the text, by its place among those that were saved with the page. */
-const pictureName = (index: number): string => `pictures/${index}`;
-
-/** The pictures of a page, for its text that was made ready before. */
-export const picturesOf = ({ pictures }: SeenPage): SourceDocument['assets'] =>
-  new Map([...pictures.values()].map((picture, i) => [pictureName(i), picture]));
