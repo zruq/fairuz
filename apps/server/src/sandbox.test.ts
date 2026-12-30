@@ -9,6 +9,7 @@ import { join } from 'node:path';
 import type { PythonSandboxResult } from '@fairuz/contracts';
 import { afterAll, describe, expect, it } from 'vite-plus/test';
 import { PyodideSandboxRunner } from './sandbox/pyodide-sandbox.ts';
+import { packagesFor } from './sandbox/python-packages.ts';
 import type { PythonRunInput } from './tools/python-tool.ts';
 
 describe('Hardened Pyodide/WASM child-process sandbox', () => {
@@ -196,6 +197,29 @@ print("POISONED")
   }, 30_000);
 });
 
+describe('the packages that a run gets', () => {
+  it.each([
+    ['print(sum(range(10)))', []],
+    ['import numpy as np', ['numpy']],
+    ['from scipy.stats import norm', ['scipy']],
+    // From here on, an earlier run has done the imports.
+    ['f = lambdify(x, erf(x))', ['scipy']],
+    ['print(sample(X), stats.sample(X))', ['scipy']],
+    ['a.corr(b, method="spearman"); df.corr("kendall")', ['scipy']],
+    ['s.interpolate(method="cubic")', ['scipy']],
+    ['s.rolling(3, win_type="hamming").mean()', ['scipy']],
+    ['df.plot(kind="density")', ['scipy', 'matplotlib']],
+    ['df.plot.kde()', ['scipy', 'matplotlib']],
+    ['dendrogram(Z)', ['matplotlib']],
+    // SciPy takes the most of all, so what looks like these and does without it must not load it.
+    ['s.interpolate(); df.sample(5); random.sample(a, 2); s.rolling(3).mean()', []],
+    ['ax.hist(a, density=True)', ['matplotlib']],
+    ['density(X)(x)', []],
+  ])('%s', (code, packages) => {
+    expect(packagesFor(code)).toEqual(packages);
+  });
+});
+
 describe.concurrent('Python that lasts for a reply', () => {
   const runner = new PyodideSandboxRunner();
   // Loading the packages takes ten times as long in CI as on a good computer.
@@ -206,12 +230,17 @@ describe.concurrent('Python that lasts for a reply', () => {
     await runner.close();
   });
 
-  it('has NumPy, SymPy, pandas and Matplotlib', async () => {
+  it('has NumPy, SciPy, SymPy, pandas and Matplotlib', async () => {
     const result = await run(`
 import numpy as np, sympy as sp, pandas as pd
+from scipy import integrate, optimize, stats
 x = sp.symbols("x")
 assert sp.integrate(x ** 2, x) == x ** 3 / 3
 assert np.allclose(np.linalg.eigvalsh([[2, 1], [1, 2]]), [1, 3])
+assert np.isclose(stats.ttest_ind([1, 2, 3], [4, 5, 6]).pvalue, 0.0213, atol=1e-4)
+t = np.linspace(0, 1, 20)
+assert np.allclose(optimize.curve_fit(lambda t, a, b: a * np.exp(b * t), t, 2 * np.exp(t))[0], [2, 1])
+assert np.isclose(integrate.solve_ivp(lambda t, y: -y, (0, 1), [1], rtol=1e-8).y[0, -1], np.exp(-1))
 print(pd.DataFrame({"a": [1, 3]})["a"].mean())
 `);
     expect(result).toMatchObject({ passed: true, stdout: '2.0\n', stderr: '' });
@@ -286,6 +315,24 @@ for name in "bcdefg":
       expect(result.pictures).toHaveLength(1);
     }
     runner.endSession(sessionId);
+  }, 120_000);
+
+  it('has SciPy for what needs it without naming it', async () => {
+    const [sympy, pandas] = ['needs-scipy-1', 'needs-scipy-2'];
+    const [, inSympy, , inPandas] = await Promise.all([
+      run('import numpy as np\nfrom sympy import *\nx = symbols("x")\nf = gamma(x)', {
+        sessionId: sympy,
+      }),
+      run('print(lambdify(x, f)(np.array([1.0, 5.0])))', { sessionId: sympy }),
+      run('import pandas as pd\ns = pd.Series([1.0, None, 9.0, 16.0, 25.0])', {
+        sessionId: pandas,
+      }),
+      run('print(round(s.interpolate("cubic")[1], 6))', { sessionId: pandas }),
+    ]);
+    expect(inSympy).toMatchObject({ passed: true, stdout: '[ 1. 24.]\n', stderr: '' });
+    expect(inPandas).toMatchObject({ passed: true, stdout: '4.0\n', stderr: '' });
+    runner.endSession(sympy);
+    runner.endSession(pandas);
   }, 120_000);
 
   it('keeps variables and files within a session, and from every other', async () => {
@@ -557,7 +604,8 @@ except (OSError, NotImplementedError):
     45_000,
   );
 
-  // Calling these ends the worker. What counts is that nothing came of it.
+  // Calling these ends the worker. What counts is that nothing came of it. SciPy brings a library of
+  // its own that is linked to the rest, OpenBLAS, so it is there as well.
   it.skipIf(!runtime)(
     'runs neither JavaScript nor programs through ctypes',
     async () => {
@@ -572,14 +620,16 @@ except (OSError, NotImplementedError):
             runUnder(
               runtime!,
               `
-import ctypes
+import ctypes, scipy.linalg
 call = getattr(ctypes.CDLL(None), "${name}")
 call.argtypes, call.restype = [ctypes.c_char_p], ctypes.c_int
 assert call(${JSON.stringify(text)}.encode()) not in (0, 42), "reached"`,
             ),
           ),
         );
-        for (const { stderr } of results) expect(stderr).not.toContain('AssertionError');
+        for (const { stderr } of results) {
+          expect(stderr).not.toMatch(/AssertionError|ImportError|ModuleNotFoundError/);
+        }
         expect(existsSync(mark)).toBe(false);
       } finally {
         rmSync(dir, { recursive: true, force: true });

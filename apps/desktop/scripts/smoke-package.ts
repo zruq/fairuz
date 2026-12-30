@@ -223,7 +223,7 @@ async function run(): Promise<void> {
     'sandbox.runPython',
     {
       claim: 'Its packages are there',
-      code: 'import numpy, sympy, pandas\nimport matplotlib.pyplot as plt\nplt.plot([1, 2])',
+      code: 'import numpy, sympy, pandas\nfrom scipy import optimize\nimport matplotlib.pyplot as plt\nplt.plot([1, optimize.brentq(lambda x: x - 2, 0, 3)])',
       timeoutMs: 60_000,
     },
   );

@@ -107,7 +107,7 @@ What is left: an activity could ask for something private. What somebody types i
 
 ## Python
 
-The tutor can run Python to calculate, to plot and to go through the text of files. It runs in Pyodide, which is Python in WebAssembly, with NumPy, SymPy, pandas and Matplotlib. No AI has a shell. Each reply that needs Python gets a process of its own, which keeps what was defined until the reply is over:
+The tutor can run Python to calculate, to plot and to go through the text of files. It runs in Pyodide, which is Python in WebAssembly, with NumPy, SciPy, SymPy, pandas and Matplotlib. No AI has a shell. Each reply that needs Python gets a process of its own, which keeps what was defined until the reply is over:
 
 - Node's permission model lets it read its own folder and that of its packages. It can't write, start programs or load native code, and its environment is empty.
 - That model doesn't cover the network in the Node that Electron brings. So everything that could open a connection is taken out before the code runs.

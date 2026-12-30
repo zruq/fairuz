@@ -2,21 +2,25 @@ import { existsSync, realpathSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
 /** What Python has besides its standard library. What these need comes along (`scripts/`). */
-export const PYTHON_PACKAGES = ['numpy', 'sympy', 'matplotlib', 'pandas'] as const;
+export const PYTHON_PACKAGES = ['numpy', 'scipy', 'sympy', 'matplotlib', 'pandas'] as const;
 export type PythonPackage = (typeof PYTHON_PACKAGES)[number];
 
 /**
- * By a word in the code. Plots of SymPy and pandas need Matplotlib, which they don't import, and an
- * earlier run can have imported those: `plot3d(x)` is all there is to go by then.
+ * By a word in the code. Some of them need another without importing it: plots of SymPy, pandas and
+ * SciPy need Matplotlib, and `lambdify` and parts of pandas need SciPy. An earlier run can have done
+ * the imports, so `plot3d(x)` or `s.interpolate("cubic")` is all there is to go by then.
  */
 const NEEDED_FOR: Record<PythonPackage, RegExp> = {
   numpy: /\bnumpy\b/,
+  // `sample` is that of SymPy, not `df.sample`. `hist(density=True)` needs none, `kind="density"` does.
+  scipy:
+    /\b(scipy|lambdify|kendall|spearman|win_type|kde|to_coo)\b|\binterpolate\((?!\))|(?<!\.)\bsample(_iter)?\(|\bstats\.sample|\.density\(|["']density["']/,
   sympy: /\b(sympy|mpmath)\b/,
-  matplotlib: /\b(matplotlib|mpl_toolkits|pylab|PIL)\b|plot|\.hist\b/,
+  matplotlib: /\b(matplotlib|mpl_toolkits|pylab|PIL)\b|plot|\.hist\b|\bdendrogram\b/,
   pandas: /\bpandas\b/,
 };
 
-/** Loading all of them takes seconds and 300 MB, so a run gets those that its code names. */
+/** Loading all of them takes seconds and 500 MB, so a run gets those that its code names. */
 export const packagesFor = (code: string): PythonPackage[] =>
   PYTHON_PACKAGES.filter((name) => NEEDED_FOR[name].test(code));
 
