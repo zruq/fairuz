@@ -1,6 +1,6 @@
 import type { MessageDescriptor } from '@lingui/core';
 import { msg, ph, plural } from '@lingui/core/macro';
-import { Trans, useLingui } from '@lingui/react/macro';
+import { Plural, Trans, useLingui } from '@lingui/react/macro';
 import {
   answerTo,
   type AssessmentItem,
@@ -31,7 +31,7 @@ import { useLayoutPreferences } from '../../../state/layout-preferences.ts';
 import { Button } from '../../ui/button.tsx';
 import { formatClock } from './quiz-logic.ts';
 import { QuizQuestion } from './quiz-question.tsx';
-import { focusOnce } from './use-focus-result.ts';
+import { focusOnce, isFocusLost } from './use-focus-result.ts';
 import { type SketchServer, useAnswerDesk } from './use-answer-desk.ts';
 import { ItemCover } from '../item/item-cover.tsx';
 import { ItemMap, type MapEntry } from '../item/item-map.tsx';
@@ -126,6 +126,58 @@ function Clock({ elapsedRef, limit }: { elapsedRef: { current: number }; limit: 
   );
 }
 
+/** On the cover of a timed quiz that is closed: its clock, which stands still, and how it goes on. */
+function ClosedClock({
+  seconds,
+  questionCount,
+  isNew,
+  closes,
+}: {
+  seconds: number;
+  questionCount: number;
+  /** Nobody has started it yet. */
+  isNew: boolean;
+  /** It was open until now. */
+  closes: boolean;
+}) {
+  const { t } = useLingui();
+  const time = formatClock(seconds);
+  return (
+    <div className={closes ? 'fairuz-unfold' : undefined}>
+      <div className="item-closed-words">
+        <p className="item-closed-time">
+          {isNew ? (
+            <Trans comment="The time for a timed quiz, as minutes:seconds in large digits">
+              <span>{time}</span>{' '}
+              <Plural value={questionCount} one="for # question" other="for # questions" />
+            </Trans>
+          ) : (
+            <Trans comment="Time left on a paused quiz, as minutes:seconds in large digits">
+              <span>{time}</span> left
+            </Trans>
+          )}
+        </p>
+        {isNew ? (
+          <>
+            <p>
+              <Trans>You can pause anytime. When the time is up, your answers are submitted.</Trans>
+            </p>
+            <p>{t(MODE_RULES.timed)}</p>
+          </>
+        ) : (
+          <p>
+            <Trans>Paused. The questions are hidden until you resume.</Trans>
+          </p>
+        )}
+      </div>
+    </div>
+  );
+}
+
+/** Whether something was done in a sitting. One from Retake is there before its clock runs. */
+const isBegun = (run: AssessmentRun) =>
+  run.elapsedSeconds > 0 || Object.values(run.answers).some(isAnswered);
+
 /**
  * A quiz being taken: every question on one worksheet, answered in any order and submitted at
  * the end. Answers autosave to the run, so a reload resumes where the learner was. The tutor can
@@ -162,8 +214,10 @@ export function QuizTaking({
   const [reviewing, setReviewing] = useState(false);
   const [checkError, setCheckError] = useState<{ itemId: string; message: string } | null>(null);
   // A timed quiz starts on request; one resumed later waits paused so time does not run unseen.
-  const [started, setStarted] = useState(!timed || run !== null);
-  const [paused, setPaused] = useState(timed && run !== null);
+  const [started, setStarted] = useState(!timed || (run !== null && isBegun(run)));
+  const [paused, setPaused] = useState(timed && started);
+  // The cover closes before their eyes when they pause, and is closed already when they come back.
+  const [closes, setCloses] = useState(false);
 
   const answersRef = useRef(answers);
   answersRef.current = answers;
@@ -174,6 +228,7 @@ export function QuizTaking({
   const thinkingRef = useRef(0);
   const submittedRef = useRef(false);
   const finishRef = useRef<HTMLElement>(null);
+  const clockButtonRef = useRef<HTMLButtonElement>(null);
   const finishHeadingId = useId();
 
   // Another sitting replaced this one (started elsewhere): take its answers.
@@ -327,10 +382,15 @@ export function QuizTaking({
     return () => clearInterval(id);
   }, [running, limit, timed, autosave]);
 
-  // Start, Resume and Retake go away with the press: the keyboard goes to the first question to do.
+  // After Start, Resume and Retake, the keyboard goes to the first question to do. A timed quiz that
+  // is taken again is closed first: there it goes to what starts it.
   const isGoingOn = useRef(isJustStarted);
   useLayoutEffect(() => {
-    if (!isGoingOn.current || !started || paused) return;
+    if (!isGoingOn.current || paused) return;
+    if (!started) {
+      if (isFocusLost()) clockButtonRef.current?.focus();
+      return;
+    }
     isGoingOn.current = false;
     const next = items.find(({ id }) => !isAnswered(answersRef.current[id])) ?? items[0];
     if (next) focusOnce(cardOf(next.id));
@@ -392,6 +452,21 @@ export function QuizTaking({
     onToChat({ runId, itemId });
   }
 
+  function pause() {
+    setCloses(true);
+    setPaused(true);
+  }
+
+  /** Starts it, or goes on after a pause. */
+  function open() {
+    // The button goes on being there as Pause, but the keyboard goes to the questions.
+    clockButtonRef.current?.blur();
+    isGoingOn.current = true;
+    setStarted(true);
+    setPaused(false);
+    void ensureRun();
+  }
+
   function goToFinish() {
     setReviewing(true);
     finishRef.current?.scrollIntoView({ behavior: scrollBehavior(), block: 'end' });
@@ -401,10 +476,9 @@ export function QuizTaking({
   const blank = items
     .map((item, index) => ({ item, number: index + 1 }))
     .filter(({ item }) => !isAnswered(answers[item.id]));
-  const locked = !started || paused || submitting;
   const allAnswered = blank.length === 0;
-  const showClock = timed && limit !== null && started;
-  const showActiveControls = started && !paused;
+  const isOpen = started && !paused;
+  const showClock = timed && limit !== null && isOpen;
   const entries: MapEntry[] = items.map((item, index) => {
     const answer = answers[item.id];
     const done = isAnswered(answer);
@@ -450,87 +524,55 @@ export function QuizTaking({
           </QuizWords>
         }
         menu={menu}
+        closed={
+          !isOpen && limit !== null ? (
+            <ClosedClock
+              seconds={Math.max(0, limit - elapsedRef.current)}
+              questionCount={items.length}
+              isNew={!started}
+              closes={closes}
+            />
+          ) : null
+        }
         tools={
           <>
-            {showActiveControls ? (
-              <ItemMap
-                label={t({ message: 'Questions', context: 'quiz question map' })}
-                entries={entries}
-                onGo={scrollToQuestion}
-              />
-            ) : null}
-            <p className="item-tools-note">{status}</p>
-            {showClock || showActiveControls ? (
-              <div className="item-tools-end">
-                {showClock ? (
-                  <>
-                    <Clock elapsedRef={elapsedRef} limit={limit} />
-                    <Button
-                      variant="ghost"
-                      onClick={() => setPaused((p) => !p)}
-                      disabled={submitting}
-                    >
-                      {paused ? <Trans>Resume</Trans> : <Trans>Pause</Trans>}
-                    </Button>
-                  </>
-                ) : null}
-                {showActiveControls ? (
-                  <Button variant={allAnswered ? 'primary' : 'ghost'} onClick={goToFinish}>
-                    <Trans context="finish a quiz">Finish</Trans>
-                  </Button>
-                ) : null}
-              </div>
-            ) : null}
+            <ItemMap
+              label={t({ message: 'Questions', context: 'quiz question map' })}
+              entries={entries}
+              onGo={isOpen ? scrollToQuestion : undefined}
+            />
+            {/* Before the start, the cover says how many there are. */}
+            {started || run?.itemIds ? <p className="item-tools-note">{status}</p> : null}
+            <div className="item-tools-end">
+              {showClock ? <Clock elapsedRef={elapsedRef} limit={limit} /> : null}
+              {/* One button in one place, so that the keyboard stays on it when they pause. */}
+              {timed ? (
+                <Button
+                  ref={clockButtonRef}
+                  variant={isOpen ? 'ghost' : 'primary'}
+                  onClick={isOpen ? pause : open}
+                  disabled={submitting}
+                >
+                  {isOpen ? (
+                    <Trans>Pause</Trans>
+                  ) : started ? (
+                    <Trans>Resume</Trans>
+                  ) : (
+                    <Trans>Start quiz</Trans>
+                  )}
+                </Button>
+              ) : null}
+              {isOpen ? (
+                <Button variant={allAnswered ? 'primary' : 'ghost'} onClick={goToFinish}>
+                  <Trans context="finish a quiz">Finish</Trans>
+                </Button>
+              ) : null}
+            </div>
           </>
         }
       />
 
-      {!started ? (
-        <section className="item-card mt-4 p-6">
-          <div className="space-y-3">
-            <p className="text-sm text-stone-900">
-              {t({
-                message: plural(
-                  { questionCount: items.length },
-                  {
-                    one: `# question · ${ph({ time: formatClock(limit ?? 0) })} limit. You can pause anytime; answers auto-submit when time expires.`,
-                    other: `# questions · ${ph({ time: formatClock(limit ?? 0) })} limit. You can pause anytime; answers auto-submit when time expires.`,
-                  },
-                ),
-                comment: 'The time limit of a timed quiz, as minutes:seconds',
-              })}
-            </p>
-            <p className="text-xs text-stone-600">{t(MODE_RULES[payload.mode])}</p>
-            <Button
-              variant="primary"
-              onClick={() => {
-                isGoingOn.current = true;
-                setStarted(true);
-                void ensureRun();
-              }}
-            >
-              <Trans>Start quiz</Trans>
-            </Button>
-          </div>
-        </section>
-      ) : paused ? (
-        <section className="item-card mt-4 p-6">
-          <div className="space-y-3">
-            <p className="text-sm text-stone-900">
-              <Trans>Paused. The questions are hidden until you resume.</Trans>
-            </p>
-            <Button
-              variant="primary"
-              onClick={() => {
-                isGoingOn.current = true;
-                setPaused(false);
-              }}
-            >
-              <Trans>Resume</Trans>
-            </Button>
-          </div>
-        </section>
-      ) : (
+      {isOpen ? (
         <>
           <ol ref={cardsRef} className="mt-4 space-y-4">
             {items.map((item, index) => (
@@ -544,7 +586,7 @@ export function QuizTaking({
                 offersUnknown={payload.mode === 'diagnostic'}
                 onCheckWritten={checkWritten ? () => void checkWrittenAnswer(item.id) : undefined}
                 checkError={checkError?.itemId === item.id ? checkError.message : null}
-                disabled={locked}
+                disabled={submitting}
                 missing={reviewing && !isAnswered(answers[item.id])}
                 onToChat={onToChat ? () => void toChat(item.id) : undefined}
                 onJumpToPage={onJumpToPage}
@@ -620,7 +662,7 @@ export function QuizTaking({
             </div>
           </SummaryCard>
         </>
-      )}
+      ) : null}
     </div>
   );
 }

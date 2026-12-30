@@ -23,7 +23,8 @@ export function ItemMap({
 }: {
   label: string;
   entries: readonly MapEntry[];
-  onGo: (id: string) => void;
+  /** Not given while the parts are out of sight: then it only says how they stand. */
+  onGo?: (id: string) => void;
 }) {
   return (
     <nav
@@ -38,7 +39,8 @@ export function ItemMap({
             data-tone={tone}
             aria-label={name}
             title={name}
-            onClick={() => onGo(id)}
+            disabled={!onGo}
+            onClick={() => onGo?.(id)}
           >
             <span>{face}</span>
           </button>

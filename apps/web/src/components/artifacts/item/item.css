@@ -180,6 +180,57 @@
   color: #b9d6dc;
 }
 
+/* Closed, as an exam before it starts and while it is paused: the cover lies over all of its paper,
+   and only the edges show. */
+.item-closed {
+  /* Over the edge of the cover, where a seam would show. */
+  margin-top: -1px;
+}
+.item-closed + .item-tools {
+  --edge: color-mix(in srgb, var(--color-cover) 26%, var(--color-white));
+  margin-bottom: 11px;
+  padding-block-end: 18px;
+  box-shadow:
+    0 4px 0 var(--color-white),
+    0 5px 0 var(--edge),
+    0 9px 0 var(--color-white),
+    0 10px 0 var(--edge);
+}
+[data-theme='dark'] .item-closed + .item-tools {
+  --edge: color-mix(in srgb, var(--color-cover) 45%, #000);
+}
+.item-closed-words {
+  padding: 26px 22px 34px;
+  font-size: 15px;
+  line-height: 1.5;
+  text-wrap: balance;
+  color: #b9d6dc;
+}
+.item-closed-words > p + p {
+  margin-top: 4px;
+}
+/* The clock that stands still. */
+.item-closed-time {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 8px 10px;
+  margin-bottom: 12px;
+  line-height: 1;
+}
+.item-closed-time > span {
+  /* The digits have room at their sides, which shows at this size. */
+  margin-inline: -0.03em;
+  font-family: var(--font-reading);
+  /* Drawn as the title is: for this size, the font has hairlines. */
+  font-variation-settings: 'opsz' 28;
+  font-size: clamp(56px, 12cqi, 88px);
+  font-weight: 420;
+  font-variant-numeric: lining-nums tabular-nums;
+  letter-spacing: -0.025em;
+  color: #fff;
+}
+
 /* Its questions, each a number to go to. */
 .item-map {
   display: flex;
@@ -201,7 +252,6 @@
   display: grid;
   min-width: 25px;
   height: 25px;
-  cursor: pointer;
   place-items: center;
   border-radius: 9px;
   corner-shape: squircle;
@@ -212,7 +262,10 @@
   font-variant-numeric: tabular-nums;
   color: var(--words);
 }
-.item-map button:hover {
+.item-map button:enabled {
+  cursor: pointer;
+}
+.item-map button:enabled:hover {
   box-shadow: inset 0 0 0 1.5px rgb(255 255 255 / 0.65);
 }
 .item-map [data-tone='full'] {
@@ -256,7 +309,7 @@
   padding: 0;
   background: none;
 }
-.item-map[data-dashes] button:hover {
+.item-map[data-dashes] button:enabled:hover {
   box-shadow: none;
   opacity: 0.75;
 }
@@ -367,6 +420,9 @@
   .item-map,
   .item-facts {
     padding-inline-start: 6px;
+  }
+  .item-closed-words {
+    padding: 22px 18px 28px;
   }
 }
 @container (max-width: 26rem) {

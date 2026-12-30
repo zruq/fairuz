@@ -551,11 +551,6 @@ msgstr "{questionCount, plural, zero {أجبت عن {answeredCount} من # (إع
 msgid "{questionCount, plural, one {{answeredCount} of # answered} other {{answeredCount} of # answered}}"
 msgstr "{questionCount, plural, zero {أجبت عن {answeredCount} من #} one {أجبت عن {answeredCount} من #} two {أجبت عن {answeredCount} من #} few {أجبت عن {answeredCount} من #} many {أجبت عن {answeredCount} من #} other {أجبت عن {answeredCount} من #}}"
 
-#. The time limit of a timed quiz, as minutes:seconds
-#: src/components/artifacts/quiz/quiz-taking.tsx
-msgid "{questionCount, plural, one {# question · {time} limit. You can pause anytime; answers auto-submit when time expires.} other {# questions · {time} limit. You can pause anytime; answers auto-submit when time expires.}}"
-msgstr "{questionCount, plural, zero {لا أسئلة · المدة {time}. يمكنك الإيقاف المؤقت في أي وقت؛ وتُسلَّم الإجابات تلقائيًا عند انتهاء الوقت.} one {سؤال واحد · المدة {time}. يمكنك الإيقاف المؤقت في أي وقت؛ وتُسلَّم الإجابات تلقائيًا عند انتهاء الوقت.} two {سؤالان · المدة {time}. يمكنك الإيقاف المؤقت في أي وقت؛ وتُسلَّم الإجابات تلقائيًا عند انتهاء الوقت.} few {# أسئلة · المدة {time}. يمكنك الإيقاف المؤقت في أي وقت؛ وتُسلَّم الإجابات تلقائيًا عند انتهاء الوقت.} many {# سؤالًا · المدة {time}. يمكنك الإيقاف المؤقت في أي وقت؛ وتُسلَّم الإجابات تلقائيًا عند انتهاء الوقت.} other {# سؤال · المدة {time}. يمكنك الإيقاف المؤقت في أي وقت؛ وتُسلَّم الإجابات تلقائيًا عند انتهاء الوقت.}}"
-
 #: src/components/artifacts/quiz/quiz-taking.tsx
 msgid "{questionCount, plural, one {Question answered} other {All # questions answered}}"
 msgstr "{questionCount, plural, zero {أجبت عن كل الأسئلة} one {أجبت عن السؤال} two {أجبت عن السؤالين} few {أجبت عن كل الأسئلة (#)} many {أجبت عن كل الأسئلة (#)} other {أجبت عن كل الأسئلة (#)}}"
@@ -762,6 +757,16 @@ msgstr "<0>{label}</0>، بعد تحديده، في قائمة ⋯"
 #: src/components/settings/plugin-places.tsx
 msgid "<0>{message}</0>, beside the first pages of a file"
 msgstr "<0>{message}</0>، بجانب الصفحات الأولى من ملف"
+
+#. The time for a timed quiz, as minutes:seconds in large digits
+#: src/components/artifacts/quiz/quiz-taking.tsx
+msgid "<0>{time}</0> {questionCount, plural, one {for # question} other {for # questions}}"
+msgstr "<0>{time}</0> {questionCount, plural, zero {بلا أسئلة} one {للإجابة عن سؤال واحد} two {للإجابة عن سؤالين} few {للإجابة عن # أسئلة} many {للإجابة عن # سؤالًا} other {للإجابة عن # سؤال}}"
+
+#. Time left on a paused quiz, as minutes:seconds in large digits
+#: src/components/artifacts/quiz/quiz-taking.tsx
+msgid "<0>{time}</0> left"
+msgstr "المتبقي <0>{time}</0>"
 
 #. reason explains why the connection failed (it may be in English)
 #: src/components/workbench-layout.tsx
@@ -7895,6 +7900,10 @@ msgstr "يمكنك مواصلة استخدام فيروز في هذه الأثن
 #: src/lib/server-messages.ts
 msgid "You can only edit your own messages."
 msgstr "لا يمكنك تعديل سوى رسائلك."
+
+#: src/components/artifacts/quiz/quiz-taking.tsx
+msgid "You can pause anytime. When the time is up, your answers are submitted."
+msgstr "يمكنك الإيقاف المؤقت في أي وقت. وعند انتهاء الوقت تُسلَّم إجاباتك."
 
 #. chosen and current are names of AI services, e.g. Claude and ChatGPT
 #: src/components/settings/provider-list.tsx

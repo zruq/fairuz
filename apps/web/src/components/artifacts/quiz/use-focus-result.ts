@@ -1,7 +1,8 @@
 import { useLayoutEffect, useRef } from 'react';
 
 /** Whether what had the focus is gone, so that nobody loses their place when it is given on. */
-const isFocusLost = () => !document.activeElement || document.activeElement === document.body;
+export const isFocusLost = () =>
+  !document.activeElement || document.activeElement === document.body;
 
 /** Gives a lost focus to something that is not a control, and scrolls to it. */
 export function focusOnce(element: HTMLElement | null) {

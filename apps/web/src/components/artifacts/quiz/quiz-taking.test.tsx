@@ -476,7 +476,7 @@ it('helps only in practice, and takes a question to a chat in all', () => {
     // One from before still has its hints.
     const payload = AssessmentPayloadSchema.parse({ mode, items: RUN.items });
     const { host, press } = taking(RUN, { payload, onToChat: () => {} });
-    if (mode === 'timed') press('Resume');
+    if (mode === 'timed') press('Start quiz');
     const buttons = [...host.querySelectorAll('ol > li:first-child :is(button, [role=radio])')];
     close();
     const names = buttons.map((one) => one.getAttribute('aria-label') ?? one.textContent);
@@ -523,6 +523,54 @@ it('takes the keyboard to the questions when a timed quiz starts or goes on', ()
   close();
   const answers = { q1: { ...EMPTY_ANSWER, questionId: 'q1-v1', response: 'a' } };
   expect(pressed(taking({ ...RUN, answers }, { payload }).host, 'Resume')).toBe('Question 2');
+});
+
+it('closes a timed quiz while it is paused, with the time that is left on it', async () => {
+  const items = [question('q1'), question('q2')];
+  const payload = AssessmentPayloadSchema.parse({ mode: 'timed', timeLimitSeconds: 60, items });
+  const answers = { q1: { ...EMPTY_ANSWER, questionId: 'q1-v1', response: 'a' } };
+  const { host, press, wait } = taking({ ...RUN, answers, elapsedSeconds: 10 }, { payload });
+  const button = (name: string) =>
+    [...host.querySelectorAll('button')].filter((b) => b.textContent === name);
+  const numbers = () => [...host.querySelectorAll<HTMLButtonElement>('nav button')];
+  expect(host.textContent).toContain('0:50');
+  expect(host.textContent).not.toContain('Question q1');
+  expect(button('Resume')).toHaveLength(1);
+  // They say what has an answer, but there is nothing to go to.
+  expect(numbers().map((b) => [b.dataset.tone, b.disabled])).toEqual([
+    ['full', true],
+    ['open', true],
+  ]);
+
+  press('Resume');
+  await wait(5);
+  expect(numbers().every((b) => !b.disabled)).toBe(true);
+  const [pause] = button('Pause');
+  pause!.focus();
+  act(() => pause!.click());
+  await wait(20);
+  expect(host.textContent).toContain('0:45');
+  expect(host.textContent).not.toContain('Question q1');
+  // Pressed again, it goes on, and the keyboard is where the next answer goes.
+  expect(document.activeElement?.textContent).toBe('Resume');
+  press('Resume');
+  expect(document.activeElement?.getAttribute('aria-label')).toBe('Question 2');
+});
+
+it('starts the clock of a timed quiz only when they say so, also when it is taken again', async () => {
+  const items = [question('q1'), question('q2')];
+  const payload = AssessmentPayloadSchema.parse({ mode: 'timed', timeLimitSeconds: 60, items });
+  // As from Retake: the sitting is there, and nothing was done in it.
+  const { host, wait } = taking(RUN, { payload, isJustStarted: true });
+  const start = document.activeElement as HTMLElement;
+  expect(start.textContent).toBe('Start quiz');
+  await wait(20);
+  expect(host.textContent).toContain('1:00 for 2 questions');
+  expect(host.textContent).not.toMatch(/Paused|Resume|Question q1/);
+  act(() => start.click());
+  expect(document.activeElement?.getAttribute('aria-label')).toBe('Question 1');
+  await wait(5);
+  expect(host.textContent).toContain('0:55');
 });
 
 it('keeps to its own questions when another quiz with the same ids is open beside it', () => {

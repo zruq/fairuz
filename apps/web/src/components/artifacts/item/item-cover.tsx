@@ -15,6 +15,7 @@ export function ItemCover({
   about,
   end,
   menu,
+  closed,
   tools,
   isAlone = false,
   label,
@@ -30,6 +31,8 @@ export function ItemCover({
   /** Beside the title, such as a score. */
   end?: ReactNode;
   menu: ReactNode;
+  /** What stands on it while the item is closed, with its paper out of sight. */
+  closed?: ReactNode;
   tools?: ReactNode;
   /** Nothing joins it, as with the cards of a quiz. */
   isAlone?: boolean;
@@ -74,6 +77,7 @@ export function ItemCover({
         {end}
         {menu}
       </header>
+      {closed ? <div className="fairuz-on-ink item-closed">{closed}</div> : null}
       {tools ? (
         <div ref={bar} data-alone={isAlone || undefined} className="fairuz-on-ink item-tools">
           {tools}

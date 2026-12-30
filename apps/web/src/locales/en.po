@@ -551,11 +551,6 @@ msgstr "{questionCount, plural, one {{answeredCount} of # answered (retrying {re
 msgid "{questionCount, plural, one {{answeredCount} of # answered} other {{answeredCount} of # answered}}"
 msgstr "{questionCount, plural, one {{answeredCount} of # answered} other {{answeredCount} of # answered}}"
 
-#. The time limit of a timed quiz, as minutes:seconds
-#: src/components/artifacts/quiz/quiz-taking.tsx
-msgid "{questionCount, plural, one {# question · {time} limit. You can pause anytime; answers auto-submit when time expires.} other {# questions · {time} limit. You can pause anytime; answers auto-submit when time expires.}}"
-msgstr "{questionCount, plural, one {# question · {time} limit. You can pause anytime; answers auto-submit when time expires.} other {# questions · {time} limit. You can pause anytime; answers auto-submit when time expires.}}"
-
 #: src/components/artifacts/quiz/quiz-taking.tsx
 msgid "{questionCount, plural, one {Question answered} other {All # questions answered}}"
 msgstr "{questionCount, plural, one {Question answered} other {All # questions answered}}"
@@ -762,6 +757,16 @@ msgstr "<0>{label}</0>, once you select it, in the menu ⋯"
 #: src/components/settings/plugin-places.tsx
 msgid "<0>{message}</0>, beside the first pages of a file"
 msgstr "<0>{message}</0>, beside the first pages of a file"
+
+#. The time for a timed quiz, as minutes:seconds in large digits
+#: src/components/artifacts/quiz/quiz-taking.tsx
+msgid "<0>{time}</0> {questionCount, plural, one {for # question} other {for # questions}}"
+msgstr "<0>{time}</0> {questionCount, plural, one {for # question} other {for # questions}}"
+
+#. Time left on a paused quiz, as minutes:seconds in large digits
+#: src/components/artifacts/quiz/quiz-taking.tsx
+msgid "<0>{time}</0> left"
+msgstr "<0>{time}</0> left"
 
 #. reason explains why the connection failed (it may be in English)
 #: src/components/workbench-layout.tsx
@@ -7895,6 +7900,10 @@ msgstr "You can keep using Fairuz while it runs."
 #: src/lib/server-messages.ts
 msgid "You can only edit your own messages."
 msgstr "You can only edit your own messages."
+
+#: src/components/artifacts/quiz/quiz-taking.tsx
+msgid "You can pause anytime. When the time is up, your answers are submitted."
+msgstr "You can pause anytime. When the time is up, your answers are submitted."
 
 #. chosen and current are names of AI services, e.g. Claude and ChatGPT
 #: src/components/settings/provider-list.tsx
