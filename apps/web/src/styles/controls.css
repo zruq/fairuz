@@ -275,7 +275,8 @@
     --words: var(--color-tint-words);
     box-shadow: var(--shadow-sheet);
   }
-  .fairuz-btn.is-floating:hover {
+  /* Also with its menu open: a tint alone would let through what it lies on. */
+  .fairuz-btn.is-floating:is(:hover, [data-popup-open]) {
     --body: color-mix(in srgb, var(--color-tint-words) 9%, var(--color-sheet));
   }
   .fairuz-btn.is-floating:active {

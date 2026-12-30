@@ -117,7 +117,7 @@ import { SelectionBar } from './chat/selection-bar.tsx';
 import { CHAT_LINES, topIn } from './chat/chat-lines.ts';
 import { useLastSent } from './chat/last-sent.ts';
 import { useChatPlace } from './chat/use-chat-place.ts';
-import { showQuoted, useCopyQuote } from './chat/use-quotes.ts';
+import { type Plot, showQuoted, useCopyFromChat } from './chat/use-quotes.ts';
 import { useReadingLine } from './chat/use-reading-line.ts';
 import { useSlide } from './chat/use-slide.ts';
 import { isContentEditableTarget } from './composer/composer-keys.ts';
@@ -977,20 +977,28 @@ function ChatPane({ placement = 'side', focused = true, threadId }: TutorPanePro
   const messageIds = useMemo(() => new Set(activeMessages.map(({ id }) => id)), [activeMessages]);
   const hasMessage = useCallback((id: string) => messageIds.has(id), [messageIds]);
   const noteTargets = useNoteTargets(projectId);
-  const copyQuote = useCopyQuote(projectId);
+  const { copyQuote, copyPlot } = useCopyFromChat(projectId);
   const [copiedTo, setCopiedTo] = useState<string | null>(null);
-  async function copyToNote({ messageId, markdown }: ReplySelection, target: NotePage | null) {
-    const reply = activeMessages.find((m) => m.id === messageId);
-    if (!activeThread || !reply) return;
-    clearReplySelection();
+  async function sayWhere(copying: Promise<NotePage | null>) {
     setCopyError(null);
+    setCopiedTo(null);
     try {
-      const page = await copyQuote(markdown, activeThread, reply.citedResourceId, target);
-      setCopiedTo(page?.title ?? null);
+      setCopiedTo((await copying)?.title ?? null);
     } catch {
       setCopyError(t`Could not copy this to a note.`);
     }
   }
+  function copyToNote({ messageId, markdown }: ReplySelection, target: NotePage | null) {
+    const reply = activeMessages.find((m) => m.id === messageId);
+    if (!activeThread || !reply) return;
+    clearReplySelection();
+    void sayWhere(copyQuote(markdown, activeThread, reply.citedResourceId, target));
+  }
+  const plotNotes = activeThread && {
+    targets: noteTargets,
+    onCopy: (plot: Plot, target: NotePage | null) =>
+      void sayWhere(copyPlot(plot, activeThread, target)),
+  };
   const [copyError, setCopyError] = useState<string | null>(null);
 
   function renderMessage(msg: ThreadMessage) {
@@ -1050,6 +1058,7 @@ function ChatPane({ placement = 'side', focused = true, threadId }: TutorPanePro
               savedAt={msg.createdAt}
               steps={withoutCards(msg.steps)}
               itemTitle={itemTitle}
+              plotNotes={plotNotes ?? undefined}
               onOpenTarget={(target) => openStepTarget(target)}
             />
           ) : null}
@@ -1423,7 +1432,7 @@ function ChatPane({ placement = 'side', focused = true, threadId }: TutorPanePro
               onSideChat={() =>
                 void startSideChat(replySelection.messageId, clampQuote(replySelection.markdown))
               }
-              onCopyToNote={(target) => void copyToNote(replySelection, target)}
+              onCopyToNote={(target) => copyToNote(replySelection, target)}
             />
           ) : null}
 

@@ -3,6 +3,7 @@ import {
   ASK_LEARNER_TOOL,
   type LearnerQuestion,
   type MessageStep,
+  type NotePage,
   type Project,
   type ProviderDescriptor,
   type PluginItem,
@@ -104,6 +105,7 @@ async function chat({
 } = {}) {
   const sent: Parameters<FairuzRpcClient['sendMessage']>[0][] = [];
   const asked: Parameters<FairuzRpcClient['startProjectSetup']>[0][] = [];
+  const notes: Parameters<FairuzRpcClient['createNotePage']>[0][] = [];
   const thread = { id: 't', projectId: 'p', title: 'Setup', parentThreadId: null } as Thread;
   const none = async () => [];
   const provider = {
@@ -156,6 +158,10 @@ async function chat({
         asked.push(input);
         return { thread, userMessage: reply('', null), turnId: 'turn' };
       },
+      createNotePage: async (input) => {
+        notes.push(input);
+        return { ...input, id: 'np', anchor: null, excerpt: '' } as unknown as NotePage;
+      },
       acceptProjectSetup: async () => ({ id: 'p' }) as Project,
       sendMessage: (input) => {
         sent.push(input);
@@ -165,7 +171,7 @@ async function chat({
   );
   await settle();
   const box = () => t.host.querySelector<HTMLElement>('.chat-box')!;
-  return { ...t, sent, asked, box };
+  return { ...t, sent, asked, notes, box };
 }
 
 it('asks which AI to use where nobody can answer, in the place of the message box', async () => {
@@ -228,6 +234,44 @@ it('sends a day that is marked with the words in the message box', async () => {
   await settle();
   await t.press('Send');
   expect(t.sent).toMatchObject([{ answerRef: { answers: [['2099-01-14', 'only the oral']] } }]);
+});
+
+it('saves a plot to a note, with what it shows and the way back to the chat', async () => {
+  const output = {
+    claim: 'The slope of $f$',
+    code: '',
+    stdout: '',
+    stderr: '',
+    passed: true,
+    durationMs: 1,
+    showsPictures: true,
+    pictures: [{ drawingId: 'drw_1', width: 9, height: 3 }],
+  };
+  const said = reply('run_python_sandbox', {});
+  const message = { ...said, steps: [{ ...said.steps[0]!, output }] };
+  const t = await chat({ message });
+  const bootstrap = { httpUrl: 'http://127.0.0.1:1', sessionToken: 'token' };
+  await settle(() =>
+    workbenchStore.setState({ connection: { status: 'connected', bootstrap } as never }),
+  );
+  const save = t.host.querySelector<HTMLElement>('[aria-label="Save to note"]')!;
+  await settle(() => save.click());
+  await settle();
+  const anew = [...document.querySelectorAll<HTMLElement>('[role=menuitem]')].find((item) =>
+    item.textContent.includes('New note'),
+  );
+  await settle(() => anew!.click());
+  await settle();
+  const [note] = t.notes;
+  expect(note).toMatchObject({ projectId: 'p', title: 'Notes on Setup' });
+  // By its id, which is what keeps the picture when the chat is gone.
+  const { content } = JSON.parse(note!.content!) as { content: object[] };
+  expect(content).toMatchObject([
+    { type: 'noteImage', attrs: { drawingId: 'drw_1', caption: 'The slope of f' } },
+    { type: 'paragraph', content: [{ attrs: { kind: 'chat', id: 't' } }] },
+  ]);
+  expect(note!.markdown).toContain('![The slope of f](fairuz-drawing:drw_1)');
+  expect(opened).toEqual([[{ kind: 'note', id: 'np' }, { keep: true }]]);
 });
 
 it('says that something was finished, and not as the learner', async () => {

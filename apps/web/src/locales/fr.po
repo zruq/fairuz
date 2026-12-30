@@ -5768,6 +5768,10 @@ msgstr "Enregistrer comme note à part"
 msgid "Save to a highlight note on page {notePage}"
 msgstr "Enregistrer dans une note de surlignage, page {notePage}"
 
+#: src/components/chat/message-steps.tsx
+msgid "Save to note"
+msgstr "Enregistrer dans une note"
+
 #. A note that could not be saved before is saved now
 #: src/components/note-field.tsx
 #: src/components/pdf/highlight-note.tsx

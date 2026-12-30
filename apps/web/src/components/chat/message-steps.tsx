@@ -1,8 +1,18 @@
 import { useLingui } from '@lingui/react/macro';
-import type { PythonPicture, PythonSandboxResult, StepTarget, WebPage } from '@fairuz/contracts';
+import type {
+  NotePage,
+  PythonPicture,
+  PythonSandboxResult,
+  StepTarget,
+  WebPage,
+} from '@fairuz/contracts';
 import { type ComponentProps, useState } from 'react';
 import { siteOf } from '../../lib/tool-labels.ts';
-import { ChevronDownIcon } from '../ui/icons.tsx';
+import { NoteTargetItems } from '../notes/note-target-items.tsx';
+import type { NoteTarget } from '../notes/use-note-targets.ts';
+import { Button } from '../ui/button.tsx';
+import { ChevronDownIcon, NoteIcon } from '../ui/icons.tsx';
+import { MenuPopup, MenuRoot, MenuTrigger } from '../ui/menu.tsx';
 import { LargerPicture, type ShownPicture } from '../ui/larger-picture.tsx';
 import { type ItemTitle, type LiveStep, type StepRow, toRows } from './step-rows.ts';
 import { isCalculation } from './tries.ts';
@@ -10,7 +20,14 @@ import { useDrawingImageUrlBuilder } from '../../state/use-workbench-data.ts';
 import { PAPER } from './tokens/cutting.tsx';
 import { MathLabel } from './tokens/math-label.tsx';
 import { Stone } from '../ui/stone.tsx';
+import type { Plot } from './use-quotes.ts';
 import { useShowsWork } from './use-quizzes-taken.ts';
+
+interface PlotNotes {
+  targets: readonly NoteTarget[];
+  /** `null` for a new page. */
+  onCopy: (plot: Plot, target: NotePage | null) => void;
+}
 
 /**
  * What the tutor did while answering, in plain words. Calculations open to show the work, and web
@@ -24,6 +41,7 @@ export function MessageSteps({
   itemTitle,
   namesFiles,
   showsWork,
+  plotNotes,
   onOpenTarget,
 }: {
   steps: readonly LiveStep[];
@@ -34,6 +52,8 @@ export function MessageSteps({
   namesFiles?: boolean;
   /** Calculations can be opened: no quiz they belong to is still to be taken. */
   showsWork?: boolean;
+  /** Where a plot can be saved to. */
+  plotNotes?: PlotNotes;
   /** Opens what a step worked on ("Drew on your whiteboard" opens that board). */
   onOpenTarget?: (target: StepTarget) => void;
 }) {
@@ -48,6 +68,7 @@ export function MessageSteps({
           row={row}
           first={i === 0}
           pending={live && i === rows.length - 1}
+          plotNotes={plotNotes}
           onOpenTarget={onOpenTarget}
         />
       ))}
@@ -83,12 +104,14 @@ function StepItem({
   row,
   first,
   pending,
+  plotNotes,
   onOpenTarget,
 }: {
   row: StepRow;
   /** Beside the tutor's mark, which stands in for the step's own dot. */
   first: boolean;
   pending: boolean;
+  plotNotes?: PlotNotes;
   onOpenTarget?: (target: StepTarget) => void;
 }) {
   const { t } = useLingui();
@@ -128,7 +151,7 @@ function StepItem({
         ) : null}
       </button>
       {row.calculation && row.pictures ? (
-        <Pictures pictures={row.pictures} label={row.calculation.claim} />
+        <Pictures pictures={row.pictures} label={row.calculation.claim} notes={plotNotes} />
       ) : null}
       {open && row.calculation ? <Calculation calculation={row.calculation} /> : null}
       {open && row.webPages ? <WebPageList pages={row.webPages} /> : null}
@@ -207,7 +230,16 @@ function Calculation({ calculation }: { calculation: PythonSandboxResult }) {
  * What Python drew. Plots are black on white, so they stay on paper in the dark too. A chat is narrow
  * for several of them in one picture, so a press shows it larger.
  */
-function Pictures({ pictures, label }: { pictures: readonly PythonPicture[]; label: string }) {
+function Pictures({
+  pictures,
+  label,
+  notes,
+}: {
+  pictures: readonly PythonPicture[];
+  label: string;
+  /** Without it, they can only be looked at. */
+  notes?: PlotNotes;
+}) {
   const { t } = useLingui();
   const urlOf = useDrawingImageUrlBuilder();
   const [larger, setLarger] = useState<ShownPicture | null>(null);
@@ -216,21 +248,42 @@ function Pictures({ pictures, label }: { pictures: readonly PythonPicture[]; lab
       {pictures.map(({ drawingId, width, height }) => {
         const url = urlOf(drawingId);
         return url ? (
-          <button
-            key={drawingId}
-            type="button"
-            onClick={() => setLarger({ src: url, words: label })}
-            title={t`See it larger`}
-            className="block max-w-full cursor-zoom-in rounded-xl"
-          >
-            <img
-              src={url}
-              alt={label}
-              width={width}
-              height={height}
-              className={`${PAPER} h-auto max-w-full rounded-xl border border-stone-200`}
-            />
-          </button>
+          <div key={drawingId} className="group/plot relative w-fit max-w-full">
+            <button
+              type="button"
+              onClick={() => setLarger({ src: url, words: label })}
+              title={t`See it larger`}
+              className="block max-w-full cursor-zoom-in rounded-xl"
+            >
+              <img
+                src={url}
+                alt={label}
+                width={width}
+                height={height}
+                className={`${PAPER} h-auto max-w-full rounded-xl border border-stone-200`}
+              />
+            </button>
+            {notes ? (
+              <MenuRoot>
+                <MenuTrigger
+                  aria-label={t`Save to note`}
+                  title={t`Save to note`}
+                  render={
+                    <Button
+                      icon={<NoteIcon size={14} />}
+                      className="is-floating absolute end-1.5 top-1.5 size-7 opacity-0 group-hover/plot:opacity-100 focus-visible:opacity-100 data-popup-open:opacity-100 pointer-coarse:opacity-100"
+                    />
+                  }
+                />
+                <MenuPopup align="end" className="max-h-80 max-w-64 overflow-y-auto">
+                  <NoteTargetItems
+                    targets={notes.targets}
+                    onCopy={(target) => notes.onCopy({ drawingId, claim: label }, target)}
+                  />
+                </MenuPopup>
+              </MenuRoot>
+            ) : null}
+          </div>
         ) : null;
       })}
       <LargerPicture picture={larger} onClose={() => setLarger(null)} />

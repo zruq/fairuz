@@ -53,6 +53,7 @@ function shown(
             quizIds={quizIds}
             savedAt="2026-12-24T10:00"
             steps={steps}
+            plotNotes={{ targets: [], onCopy: () => {} }}
           />
         </QueryClientProvider>
       </I18nProvider>,
@@ -91,7 +92,7 @@ it('shows a plot larger, and nothing of it while a quiz waits', () => {
   const hidden = plotted(['quiz']);
   expect(hidden.querySelector('img')).toBeNull();
   expect(hidden.querySelectorAll('button')).toHaveLength(1);
-  expect(hidden.innerHTML).not.toMatch(/slope|drw_1|larger/);
+  expect(hidden.innerHTML).not.toMatch(/slope|drw_1|larger|note/);
 });
 
 it('keeps calculations closed until the quiz of the reply was taken: they hold its answers', () => {

@@ -5768,6 +5768,10 @@ msgstr "Save as a note of its own"
 msgid "Save to a highlight note on page {notePage}"
 msgstr "Save to a highlight note on page {notePage}"
 
+#: src/components/chat/message-steps.tsx
+msgid "Save to note"
+msgstr "Save to note"
+
 #. A note that could not be saved before is saved now
 #: src/components/note-field.tsx
 #: src/components/pdf/highlight-note.tsx

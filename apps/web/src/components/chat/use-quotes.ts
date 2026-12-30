@@ -1,6 +1,7 @@
 import { useLingui } from '@lingui/react/macro';
 import { ph } from '@lingui/core/macro';
-import type { NotePage, Thread } from '@fairuz/contracts';
+import { markdownToPlainLine, type NotePage, type Thread } from '@fairuz/contracts';
+import type { JSONContent } from '@tiptap/react';
 import { chatDisplayTitle } from '../../lib/side-chat.ts';
 import { findQuoted } from '../../lib/text-matches.ts';
 import {
@@ -37,35 +38,24 @@ export function showQuoted(reply: Element, quote: string, place?: string): Range
 }
 
 /**
- * Copies words of a reply to a note page, with the way back to their chat. A new page opens; for one
- * that is not on screen, it resolves with the page they are on now.
+ * Copies words of a reply to a note page, or a plot in it, with the way back to their chat. A new page
+ * opens; for one that is not on screen, it resolves with the page they are on now.
  */
-export function useCopyQuote(projectId: string | undefined) {
+export function useCopyFromChat(projectId: string | undefined) {
   const { t } = useLingui();
   const tabActions = useTabActions();
   const createNotePage = useCreateNotePageMutation();
   const appendToNotePage = useAppendNodesToNotePageMutation();
 
-  return async (
-    quote: string,
+  async function add(
     chat: Thread,
-    citedResourceId: string | null,
     target: NotePage | null,
-  ): Promise<NotePage | null> => {
+    nodesWith: (from: JSONContent) => JSONContent[],
+  ): Promise<NotePage | null> {
     if (!projectId) return null;
     const name = chatDisplayTitle(chat);
     const from = { type: 'resourceMention', attrs: { kind: 'chat', id: chat.id, label: name } };
-    const nodes = [
-      {
-        type: 'blockquote',
-        content: [
-          ...markdownToProseMirrorNodes(quote, {
-            defaultResourceId: citedResourceId ?? undefined,
-          }),
-          { type: 'paragraph', content: [from] },
-        ],
-      },
-    ];
+    const nodes = nodesWith({ type: 'paragraph', content: [from] });
     if (target) {
       const { notePage, insertedLive } = await appendToNotePage.mutateAsync({
         notePage: target,
@@ -82,5 +72,31 @@ export function useCopyQuote(projectId: string | undefined) {
     const created = await createNotePage.mutateAsync({ projectId, title, ...stored });
     tabActions.open({ kind: 'note', id: created.id }, { keep: true });
     return null;
+  }
+
+  return {
+    copyQuote: (
+      quote: string,
+      chat: Thread,
+      citedResourceId: string | null,
+      target: NotePage | null,
+    ) =>
+      add(chat, target, (from) => {
+        const words = markdownToProseMirrorNodes(quote, {
+          defaultResourceId: citedResourceId ?? undefined,
+        });
+        return [{ type: 'blockquote', content: [...words, from] }];
+      }),
+    copyPlot: ({ drawingId, claim }: Plot, chat: Thread, target: NotePage | null) =>
+      add(chat, target, (from) => {
+        const words = markdownToPlainLine(claim);
+        return [{ type: 'noteImage', attrs: { drawingId, alt: words, caption: words } }, from];
+      }),
   };
+}
+
+/** A picture that Python drew for the learner, and what the tutor says it shows. */
+export interface Plot {
+  drawingId: string;
+  claim: string;
 }
