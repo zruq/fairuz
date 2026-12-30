@@ -565,7 +565,7 @@ export const en = {
       ],
       opens: [
         'Which files can you open?',
-        'PDFs, Word files, e-books, slides, web pages, and photos of pages. But no audio, no video and no spreadsheets. And no copy-protected books, such as most of those from the Kindle store.',
+        'PDFs, Word files, e-books, slides, web pages, photos of pages, and tables from Excel or in CSV. I can calculate with those, too. But no audio and no video. And no copy-protected books, such as most of those from the Kindle store.',
       ],
       scans: [
         'And old, scanned books?',
@@ -1112,7 +1112,7 @@ export const en = {
         ['you add a web page', 'a request to open it, without your cookies', 'its website'],
         ['you set up an AI', 'a request to download it', 'the company that makes it'],
         [
-          'you open your first Word file or slides',
+          'you open your first Word file, slides, or an XLS or ODS table',
           'a request to download LibreOffice',
           'the website of LibreOffice',
         ],

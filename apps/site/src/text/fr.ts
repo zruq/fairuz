@@ -506,7 +506,7 @@ export const fr: SiteText = {
       ],
       opens: [
         'Quels fichiers pouvez-vous ouvrir ?',
-        'PDF, Word, livres numériques, diapositives, pages web, et même des pages scannées ou prises en photo. Par contre, ni audio, ni vidéo, ni tableurs. Et pas de livres protégés contre la copie, comme la plupart de ceux qu’on achète sur Kindle.',
+        'PDF, Word, livres numériques, diapositives, pages web, tableaux Excel ou CSV, et même des pages scannées ou prises en photo. Avec les tableaux, je sais aussi calculer. Par contre, ni audio, ni vidéo. Et pas de livres protégés contre la copie, comme la plupart de ceux qu’on achète sur Kindle.',
       ],
       scans: [
         'Et les vieux livres scannés ?',
@@ -1061,7 +1061,7 @@ export const fr: SiteText = {
           'l’entreprise qui la développe',
         ],
         [
-          'vous ouvrez votre premier fichier Word ou vos premières diapositives',
+          'vous ouvrez votre premier fichier Word, vos premières diapositives ou un tableau XLS ou ODS',
           'une demande pour télécharger LibreOffice',
           'le site de LibreOffice',
         ],
