@@ -1,13 +1,14 @@
 import { useLingui } from '@lingui/react/macro';
-import type {
-  NotePage,
-  PythonPicture,
-  PythonSandboxResult,
-  StepTarget,
-  WebPage,
+import {
+  type NotePage,
+  type PythonPicture,
+  type PythonSandboxResult,
+  SAVE_QUIZ_TOOL,
+  type StepTarget,
+  type WebPage,
 } from '@fairuz/contracts';
 import { type ComponentProps, useState } from 'react';
-import { siteOf } from '../../lib/tool-labels.ts';
+import { baseToolName, siteOf } from '../../lib/tool-labels.ts';
 import { NoteTargetItems } from '../notes/note-target-items.tsx';
 import type { NoteTarget } from '../notes/use-note-targets.ts';
 import { Button } from '../ui/button.tsx';
@@ -21,7 +22,7 @@ import { PAPER } from './tokens/cutting.tsx';
 import { MathLabel } from './tokens/math-label.tsx';
 import { Stone } from '../ui/stone.tsx';
 import type { Plot } from './use-quotes.ts';
-import { useShowsWork } from './use-quizzes-taken.ts';
+import { useIsQuizOpen, useQuizzesTaken, useShowsWork } from './use-quizzes-taken.ts';
 
 interface PlotNotes {
   targets: readonly NoteTarget[];
@@ -41,6 +42,7 @@ export function MessageSteps({
   itemTitle,
   namesFiles,
   showsWork,
+  hidesSources = steps.some(({ toolName }) => baseToolName(toolName) === SAVE_QUIZ_TOOL),
   plotNotes,
   onOpenTarget,
 }: {
@@ -52,13 +54,18 @@ export function MessageSteps({
   namesFiles?: boolean;
   /** Calculations can be opened: no quiz they belong to is still to be taken. */
   showsWork?: boolean;
+  /**
+   * Leaves out what was looked up, and on which page: a quiz of the reply is still to be taken. While
+   * the reply is written, that is as soon as there is one, if nobody knows it before.
+   */
+  hidesSources?: boolean;
   /** Where a plot can be saved to. */
   plotNotes?: PlotNotes;
   /** Opens what a step worked on ("Drew on your whiteboard" opens that board). */
   onOpenTarget?: (target: StepTarget) => void;
 }) {
   const { t } = useLingui();
-  const rows = toRows(steps, itemTitle, { namesFiles, showsWork });
+  const rows = toRows(steps, itemTitle, { namesFiles, showsWork, hidesSources });
   if (rows.length === 0) return null;
   return (
     <ul aria-label={t`What Fairuz did`}>
@@ -76,19 +83,27 @@ export function MessageSteps({
   );
 }
 
-/** The steps of a saved reply. Calculations stay closed while they could answer a quiz. */
+const NONE: readonly string[] = [];
+
+/**
+ * The steps of a saved reply. Calculations stay closed while they could answer a quiz, and what the
+ * tutor read for a quiz is not told before that was taken: one of its own, or that it was asked about.
+ */
 export function ReplySteps({
   projectId,
   ownQuizIds,
   quizIds,
+  askedQuizIds = NONE,
   savedAt,
   ...props
-}: Omit<ComponentProps<typeof MessageSteps>, 'live' | 'showsWork'> & {
+}: Omit<ComponentProps<typeof MessageSteps>, 'live' | 'showsWork' | 'hidesSources'> & {
   projectId: string;
   /** Those the reply saved. Null while it is not known which items are quizzes. */
   ownQuizIds: readonly string[] | null;
   /** Those its chat is about, and the one on screen. */
   quizIds: readonly string[] | null;
+  /** The one that was asked about before it, if there is one. Null as above. */
+  askedQuizIds?: readonly string[] | null;
   savedAt: string;
 }) {
   const hasWork = props.steps.some(isCalculation);
@@ -97,7 +112,10 @@ export function ReplySteps({
     quizIds: hasWork ? quizIds : [],
     savedAt,
   });
-  return <MessageSteps {...props} showsWork={showsWork} />;
+  const areOwnTaken = useQuizzesTaken(projectId, { quizIds: ownQuizIds, savedAt });
+  const isAskedOpen = useIsQuizOpen(projectId, askedQuizIds);
+  const hidesSources = !areOwnTaken || isAskedOpen;
+  return <MessageSteps {...props} showsWork={showsWork} hidesSources={hidesSources} />;
 }
 
 function StepItem({

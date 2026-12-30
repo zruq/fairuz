@@ -29,6 +29,14 @@ it('has no step while the tutor gets a recipe, so the chat still says that it is
   expect(stepsOf(...recipe, ...event('c', 'read_pdf_page'))).toBe('read_pdf_page');
 });
 
+it('knows which recipes the tutor got, though they are no step', () => {
+  const [call, result] = event('a', 'mcp__fairuz__get_recipe');
+  const Recipes = () =>
+    useLiveSteps({ toolEvents: [{ ...call!, input: { skillId: 'practice-drill' } }, result!] })
+      .recipes;
+  expect(renderToStaticMarkup(<Recipes />)).toBe('practice-drill');
+});
+
 it('does not take the result of a recipe for that of an earlier step with the same id', () => {
   const steps = stepsOf(...event('a', 'read_pdf_page'), ...event('a', 'get_recipe', true));
   expect(steps).toBe('read_pdf_page');

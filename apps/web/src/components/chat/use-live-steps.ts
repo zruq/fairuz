@@ -1,6 +1,7 @@
 import {
   DRAW_ON_PAGE_TOOL,
   drawnInResult,
+  GET_RECIPE_TOOL,
   helpersInResult,
   marksInResult,
   readingInResult,
@@ -47,6 +48,8 @@ export function useLiveSteps({
 }: Partial<Pick<StreamingTurnState, 'toolEvents' | 'writing' | 'text'>> = {}): {
   liveSteps: LiveStep[];
   permissionNotes: PermissionNote[];
+  /** The study aids whose recipe it got. That is no step to be seen. */
+  recipes: string[];
 } {
   // What it writes before it draws, or in a word before it puts that right, is not its reply yet.
   const isWriting = text.length - (toolEvents?.at(-1)?.textBefore ?? 0) >= REPLY_BEGINS_CHARS;
@@ -54,11 +57,16 @@ export function useLiveSteps({
     const steps: LiveStep[] = [];
     const byCall = new Map<string, LiveStep>();
     const notes: PermissionNote[] = [];
+    const recipes: string[] = [];
     for (const ev of toolEvents ?? []) {
       if (ev.kind === 'tool.call') {
         const callId = ev.id.replace(/_call$/, '');
         // A model may use an id again in the same turn: the result to come is not the earlier step's.
         byCall.delete(callId);
+        if (baseToolName(ev.toolName ?? '') === GET_RECIPE_TOOL) {
+          const { skillId } = (ev.input ?? {}) as { skillId?: unknown };
+          if (typeof skillId === 'string') recipes.push(skillId);
+        }
         if (isHidden(ev.toolName ?? '')) continue;
         const step: LiveStep = {
           toolName: ev.toolName ?? '',
@@ -104,6 +112,6 @@ export function useLiveSteps({
       steps.push({ toolName: writing, input: {}, isError: false, isUnderWay: true });
     }
     const liveSteps = lastTries(withOneStepForEach(steps)).map(asIfUnderWay);
-    return { liveSteps, permissionNotes: notes };
+    return { liveSteps, permissionNotes: notes, recipes };
   }, [toolEvents, writing, isWriting]);
 }

@@ -3906,6 +3906,10 @@ msgid "Looked for passages to mark"
 msgstr "بحث عن مقاطع ليضع علامات عليها"
 
 #: src/lib/tool-labels.ts
+msgid "Looked into your files"
+msgstr "اطّلع على ملفاتك"
+
+#: src/lib/tool-labels.ts
 msgid "Looked over your work"
 msgstr "اطّلع على عملك"
 

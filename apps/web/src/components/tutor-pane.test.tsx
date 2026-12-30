@@ -1,6 +1,8 @@
 // @vitest-environment jsdom
 import {
+  type Artifact,
   ASK_LEARNER_TOOL,
+  type AssessmentRunResult,
   type LearnerQuestion,
   type MessageStep,
   type NotePage,
@@ -14,6 +16,7 @@ import {
   type ThreadDetailResult,
   type ThreadMessage,
 } from '@fairuz/contracts';
+import { act } from 'react';
 import { beforeEach, expect, it, vi } from 'vite-plus/test';
 import type { FairuzRpcClient } from '../lib/rpc-client.ts';
 import { deckItem, layNothingOut, setUpWindow, settle, show } from '../plugins/testing/window.tsx';
@@ -95,6 +98,7 @@ async function chat({
   more = [],
   isSignedIn = true,
   items = [],
+  rpc = {},
 }: {
   project?: Partial<Project>;
   message?: ThreadMessage;
@@ -102,6 +106,8 @@ async function chat({
   more?: ThreadMessage[];
   isSignedIn?: boolean;
   items?: PluginItem[];
+  /** Other answers of the server. */
+  rpc?: Partial<FairuzRpcClient>;
 } = {}) {
   const sent: Parameters<FairuzRpcClient['sendMessage']>[0][] = [];
   const asked: Parameters<FairuzRpcClient['startProjectSetup']>[0][] = [];
@@ -167,6 +173,7 @@ async function chat({
         sent.push(input);
         return new Promise(() => {});
       },
+      ...rpc,
     },
   );
   await settle();
@@ -272,6 +279,73 @@ it('saves a plot to a note, with what it shows and the way back to the chat', as
   ]);
   expect(note!.markdown).toContain('![The slope of f](fairuz-drawing:drw_1)');
   expect(opened).toEqual([[{ kind: 'note', id: 'np' }, { keep: true }]]);
+});
+
+it('keeps to itself where it looks for a quiz that is open, as long as they talk about it', async () => {
+  const said = (id: string, artifactId: string | null): ThreadMessage => ({
+    ...reply('', null),
+    id,
+    role: 'user',
+    content: 'Why?',
+    steps: [],
+    turnId: null,
+    quizRef: artifactId ? ({ artifactId } as ThreadMessage['quizRef']) : null,
+  });
+  const read = (id: string, pageNum: number): ThreadMessage => ({
+    ...reply('read_pdf_page', { resourceId: 'r1', pageNum }),
+    id,
+    turnId: id,
+  });
+  const payload = { mode: 'practice', items: [] };
+  const quiz = {
+    id: 'q',
+    projectId: 'p',
+    primitive: 'assessment',
+    title: 'Roads',
+    payload,
+  } as unknown as Artifact;
+  const talk = { message: said('a', 'q'), more: [read('b', 7), said('c', null), read('d', 8)] };
+  const withRun = (status: string, artifacts = [quiz]): Partial<FairuzRpcClient> => ({
+    listArtifacts: async () => artifacts,
+    getCurrentQuizRun: async () =>
+      ({ run: { id: 'run', status }, history: [], attempts: [] }) as unknown as AssessmentRunResult,
+  });
+  const now = {
+    threadId: 't',
+    turnId: 'now',
+    text: '',
+    toolEvents: [
+      {
+        id: 'x_call',
+        kind: 'tool.call' as const,
+        label: '',
+        detail: '',
+        toolName: 'read_pdf_page',
+        input: { resourceId: 'r1', pageNum: 9 },
+      },
+    ],
+  };
+  const texts = async (more: Parameters<typeof chat>[0]) => {
+    const { host } = await chat(more);
+    const saved = host.textContent!;
+    await act(async () => workbenchStore.setState({ streamingTurns: { t: now } }));
+    const live = host.textContent!;
+    workbenchStore.setState({ streamingTurns: {} });
+    return { saved, live };
+  };
+
+  const open = await texts({ ...talk, rpc: withRun('in_progress') });
+  expect(open.saved).toContain('Looked into your files');
+  expect(open.live).not.toMatch(/page [789]/);
+
+  // Handed in, or deleted.
+  for (const rpc of [withRun('submitted'), withRun('in_progress', [])]) {
+    const { saved } = await texts({ ...talk, rpc });
+    expect(saved).toMatch(/page 7.*page 8/s);
+  }
+  // Nothing in this chat has to do with a quiz.
+  const none = await texts({ message: said('a', null), more: [read('b', 7)] });
+  expect(none.live).toMatch(/page 7.*page 9/s);
 });
 
 it('says that something was finished, and not as the learner', async () => {

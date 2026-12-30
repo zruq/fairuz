@@ -4,12 +4,13 @@ import { I18nProvider } from '@lingui/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { act } from 'react';
 import { createRoot } from 'react-dom/client';
+import { renderToStaticMarkup } from 'react-dom/server';
 import { afterEach, beforeEach, expect, it, vi } from 'vite-plus/test';
 import { i18n } from '../../i18n/i18n.ts';
 import { queryKeys } from '../../state/query-keys.ts';
 import { workbenchStore } from '../../state/workbench-store.ts';
-import { ReplySteps } from './message-steps.tsx';
-import { itemsIn } from './use-quizzes-taken.ts';
+import { MessageSteps, ReplySteps } from './message-steps.tsx';
+import { askedQuizIn, itemsIn } from './use-quizzes-taken.ts';
 
 const calculation = (claim: string): MessageStep => ({
   toolName: 'run_python_sandbox',
@@ -30,7 +31,8 @@ function shown(
   quizIds: string[] | null,
   handedIn: string | null = null,
   isOwn = true,
-  steps = [calculation('The answer is 3'), calculation('It is not 4')],
+  steps: MessageStep[] = [calculation('The answer is 3'), calculation('It is not 4')],
+  askedQuizIds?: string[] | null,
 ) {
   const cache = new QueryClient({ defaultOptions: { queries: { staleTime: Infinity } } });
   cache.setQueryData(queryKeys.quizRun('p', 'quiz'), {
@@ -51,6 +53,7 @@ function shown(
             projectId="p"
             ownQuizIds={isOwn ? quizIds : []}
             quizIds={quizIds}
+            askedQuizIds={askedQuizIds}
             savedAt="2026-12-24T10:00"
             steps={steps}
             plotNotes={{ targets: [], onCopy: () => {} }}
@@ -109,6 +112,63 @@ it('keeps calculations closed until the quiz of the reply was taken: they hold i
   // A reply about a question of a quiz that another chat made.
   expect(isOpen(['quiz'], null, false)).toEqual([false]);
   expect(isOpen(['quiz'], '2026-12-24T09:00', false)).toEqual([true, true]);
+});
+
+it('says where the tutor looked for a quiz only once it was taken', () => {
+  const steps: MessageStep[] = [
+    { toolName: 'read_pdf_page', isError: false, input: { resourceId: 'r', pageNum: 12 } },
+    { toolName: 'crop_region', isError: false, input: { resourceId: 'r', pageNum: 13 } },
+    { toolName: 'read_pdf_page', isError: true, input: { resourceId: 'r', pageNum: 14 } },
+    { toolName: 'search_pages', isError: false, input: { query: 'chain rule' } },
+    { toolName: 'find_items', isError: false, input: { kind: 'note', query: 'chain rule' } },
+    {
+      toolName: 'web_search',
+      isError: false,
+      input: { query: 'chain rule' },
+      webPages: [{ url: 'https://example.org/chain-rule', title: 'Chain rule' }],
+    },
+  ];
+  const words = (...args: Parameters<typeof shown>) => {
+    const { textContent } = shown(...args);
+    close();
+    return textContent;
+  };
+  for (const quizIds of [['quiz'], null]) {
+    const waiting = words(quizIds, null, true, steps);
+    expect(waiting).toContain('Looked into your files');
+    expect(waiting).toContain('Looked through your notes');
+    expect(waiting).not.toMatch(/\d|chain|example/i);
+  }
+  const all = [/page 12/, /page 13/, /page 14/, /sources for “chain rule”/];
+  for (const said of all) expect(words(['quiz'], '2026-12-24T11:00', true, steps)).toMatch(said);
+  // It only speaks of the quiz: what it read then was for something else.
+  for (const said of all) expect(words(['quiz'], null, false, steps)).toMatch(said);
+  // But when it was asked about a question that is still open, it was for that.
+  expect(words(['quiz'], null, false, steps, ['quiz'])).not.toMatch(/page 1|chain/);
+  expect(words(['quiz'], null, false, steps, null)).not.toMatch(/page 1|chain/);
+  // The quiz was handed in before they asked.
+  for (const said of all) {
+    expect(words(['quiz'], '2026-12-24T09:00', false, steps, ['quiz'])).toMatch(said);
+  }
+
+  // While the reply is written, from the moment that it has a quiz.
+  const live = (now: MessageStep[]) =>
+    renderToStaticMarkup(
+      <I18nProvider i18n={i18n}>
+        <MessageSteps steps={now} live />
+      </I18nProvider>,
+    );
+  expect(live(steps)).toContain('page 12');
+  expect(live([...steps, { toolName: 'save_quiz', isError: false }])).not.toMatch(/page 1|chain/);
+});
+
+it('takes what comes after a question about a quiz for one about it as well', () => {
+  const about = (artifactId: string) =>
+    ({ role: 'user', quizRef: { artifactId } }) as unknown as ThreadMessage;
+  const other = { quizRef: null } as unknown as ThreadMessage;
+  expect(askedQuizIn([other, about('one'), other, other])).toEqual(['one']);
+  expect(askedQuizIn([about('one'), other, about('two')])).toEqual(['two']);
+  expect(askedQuizIn([other])).toEqual([]);
 });
 
 it('knows what a chat is about from what it made, what was asked about, and mentions', () => {

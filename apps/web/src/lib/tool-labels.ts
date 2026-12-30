@@ -513,6 +513,38 @@ export const isPluginTool = (toolName: string): boolean =>
 /** Also of a plugin that is off: the chat still says what was done. */
 const pluginToolLabel = (toolName: string) => pluginTool(toolName)?.label;
 
+const READS_PAGES: ReadonlySet<string> = new Set([
+  'read_pdf_page',
+  'render_pdf_page',
+  'crop_region',
+]);
+const LOOKS_UP: ReadonlySet<string> = new Set([
+  ...READS_PAGES,
+  'read_highlights',
+  'search_pages',
+  'find_items',
+  'read_note',
+  'read_chat',
+  'read_plugin_item',
+  'get_artifact',
+  WEB_SEARCH_TOOL,
+]);
+
+/** Only that something was looked up, not what or on which page. Null for a tool that does something else. */
+export function describeLookup(
+  toolName: string,
+  input: unknown,
+  hasFailed: boolean,
+): string | null {
+  const tool = baseToolName(toolName);
+  if (!LOOKS_UP.has(tool)) return null;
+  if (hasFailed) return describeFailure(tool, {});
+  if (READS_PAGES.has(tool)) return i18n._(msg`Looked into your files`);
+  // Whether it searched the notes or the chats can be said.
+  const { kind } = (input ?? {}) as { kind?: unknown };
+  return describeToolCall(tool, { kind });
+}
+
 /** What the tutor is doing, for a tool that takes long. Null for one that has only a word for it done. */
 export function describeUnderWay(toolName: string, input?: unknown): string | null {
   // It can wait for the marks.

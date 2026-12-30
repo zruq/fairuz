@@ -21,6 +21,7 @@ import {
 import {
   baseToolName,
   describeFailure,
+  describeLookup,
   describePlot,
   describeReadingLimit,
   describeToolCall,
@@ -85,12 +86,17 @@ const withFile = (label: string, file: string | undefined): string =>
 
 /**
  * `showsWork` lets calculations be opened. They hold the answers of a quiz that is still to be
- * taken, and alike steps that say nothing more are one row.
+ * taken, and alike steps that say nothing more are one row. `hidesSources` leaves out what was looked
+ * up and where, for a reply that made such a quiz: a page or a search can give an answer away, too.
  */
 export function toRows(
   steps: readonly LiveStep[],
   itemTitle?: ItemTitle,
-  { namesFiles = false, showsWork = false }: { namesFiles?: boolean; showsWork?: boolean } = {},
+  {
+    namesFiles = false,
+    showsWork = false,
+    hidesSources = false,
+  }: { namesFiles?: boolean; showsWork?: boolean; hidesSources?: boolean } = {},
 ): StepRow[] {
   const rows: StepRow[] = [];
   const limitsShown = new Set<ReadingLimit>();
@@ -111,18 +117,22 @@ export function toRows(
     }
     const calculation = isCalculation(step) ? parseSandboxOutput(step.output) : null;
     const failed = hasFailed(step);
-    const target = stepTarget(step);
+    const lookup = hidesSources ? describeLookup(step.toolName, step.input, failed) : null;
+    const target = lookup ? null : stepTarget(step);
     // Quietly: the tutor usually works around it.
-    const said = failed
-      ? describeFailure(step.toolName, step.input, itemTitle)
-      : ((step.isUnderWay ? describeUnderWay(step.toolName, step.input) : null) ??
-        describeToolCall(
-          step.toolName,
-          step.input,
-          // Its name now, in the interface language; the stored one once it was deleted.
-          target && { ...target, title: itemTitle?.(target) ?? target.title },
-          step,
-        ));
+    const said =
+      lookup ??
+      (failed
+        ? describeFailure(step.toolName, step.input, itemTitle)
+        : ((step.isUnderWay ? describeUnderWay(step.toolName, step.input) : null) ??
+          describeToolCall(
+            step.toolName,
+            step.input,
+            // Its name now, in the interface language; the stored one once it was deleted.
+            target && { ...target, title: itemTitle?.(target) ?? target.title },
+            step,
+          )));
+    const webPages = lookup ? undefined : step.webPages;
     const opened = showsWork ? calculation : null;
     const plots = opened?.showsPictures ? (opened.pictures ?? []) : [];
     const file = namesFiles && target?.kind === 'pdf' ? target : null;
@@ -143,7 +153,7 @@ export function toRows(
       // Opened again to highlight a passage: the row shows that one.
       if (target?.passage) previous.target = target;
       const known = previous.webPages ?? [];
-      const found = (step.webPages ?? []).filter(({ url }) => !known.some((p) => p.url === url));
+      const found = (webPages ?? []).filter(({ url }) => !known.some((p) => p.url === url));
       if (found.length > 0) previous.webPages = [...known, ...found];
       addLimit(step, i, `${i}-limit`);
       return;
@@ -155,7 +165,7 @@ export function toRows(
       calculation: opened,
       target,
       ...(plots.length > 0 ? { pictures: plots } : {}),
-      ...(step.webPages ? { webPages: step.webPages } : {}),
+      ...(webPages ? { webPages } : {}),
     });
     addLimit(step, i, `${i}-limit`);
   });

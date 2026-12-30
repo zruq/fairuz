@@ -1053,6 +1053,7 @@ describe('@fairuz/web workbench-store', () => {
     const queryClient = createAppQueryClient();
     const invalidateSpy = vi.spyOn(queryClient, 'invalidateQueries');
     const store = createWorkbenchStore();
+    queryClient.setQueryData(queryKeys.artifacts('proj_1'), [{ id: 'art_0' }]);
 
     store.getState().handleServerEvent(
       {
@@ -1074,6 +1075,11 @@ describe('@fairuz/web workbench-store', () => {
     );
     expect(invalidateSpy).toHaveBeenCalledWith({ queryKey: queryKeys.artifacts('proj_1') });
     expect(queryClient.getQueryData(queryKeys.artifactDetail('art_1'))).toBeDefined();
+    // Known at once: the reply that made it comes next, and hides what gives answers away.
+    expect(queryClient.getQueryData(queryKeys.artifacts('proj_1'))).toMatchObject([
+      { id: 'art_1', primitive: 'assessment' },
+      { id: 'art_0' },
+    ]);
     // Nothing in the list of projects comes from it.
     expect(invalidateSpy).not.toHaveBeenCalledWith({ queryKey: queryKeys.projects });
 

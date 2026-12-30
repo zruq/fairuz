@@ -64,3 +64,15 @@ export function useShowsWork(
     areOwnTaken && quizIds !== null && quizzes.every((quiz) => quiz?.run?.status === 'submitted')
   );
 }
+
+/** Whether one of these quizzes is still to be handed in. Also while that is not known. */
+export function useIsQuizOpen(projectId: string, quizIds: readonly string[] | null): boolean {
+  const quizzes = useQuizRunsData(projectId, quizIds ?? []);
+  return quizIds === null || quizzes.some((quiz) => quiz?.run?.status !== 'submitted');
+}
+
+/** The quiz that was asked about last, up to this message: what comes after is about it as well. */
+export const askedQuizIn = (messages: readonly ThreadMessage[]): string[] => {
+  const asked = messages.findLast(({ quizRef }) => quizRef);
+  return asked?.quizRef ? [asked.quizRef.artifactId] : [];
+};

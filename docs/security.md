@@ -87,7 +87,7 @@ Each of the four AI tools can do much more by itself than Fairuz wants. So each 
 - Characters that can't be seen are refused in such texts.
 - Text from files, notes, earlier chats and plugins is marked as untrusted before the AI gets it. That helps, and guarantees nothing.
 
-**A web search** is the one way out that a file could try to use: it could get something private into the words of a search. The AI is told to keep them general, and every search in a chat is shown there, word for word. With Gemini, that goes for its helpers too. No AI may open a page: an address can carry far more out than a few words, and nobody would see it.
+**A web search** is the one way out that a file could try to use: it could get something private into the words of a search. The AI is told to keep them general, and every search in a chat is shown there, word for word. Only where a quiz is still to be taken does the chat leave the words out, as they can give an answer away. They are there once it is handed in. In a chat that has to do with a quiz, they also come only with the finished reply. With Gemini, that goes for its helpers too. No AI may open a page: an address can carry far more out than a few words, and nobody would see it.
 
 Two things are left with Antigravity, because nothing switches its search off. What it searches for outside of a chat, such as when it grades an answer, is shown nowhere. And if its search opened an address that it is given, Fairuz could not stop that. It didn't when we tried (1.6.4, 2026-12-27).
 

@@ -3906,6 +3906,10 @@ msgid "Looked for passages to mark"
 msgstr "Looked for passages to mark"
 
 #: src/lib/tool-labels.ts
+msgid "Looked into your files"
+msgstr "Looked into your files"
+
+#: src/lib/tool-labels.ts
 msgid "Looked over your work"
 msgstr "Looked over your work"
 

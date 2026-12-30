@@ -9,6 +9,7 @@ import {
   type CaptureKind,
   type Crop,
   type HealthPingResult,
+  type Artifact,
   type PermissionRequest,
   type WorkRef,
   WorkRefSchema,
@@ -671,8 +672,15 @@ export function createWorkbenchStore(deps: WorkbenchStoreDependencies = {}) {
         if (hasPendingArtifactUpdate(event.artifact.id)) {
           return;
         }
+        // At once: the reply that made it comes right after, and has to know that it is a quiz, or it
+        // shows for a moment what gives answers away.
+        const { artifact } = event;
+        queryClient.setQueryData<Artifact[]>(
+          queryKeys.artifacts(event.projectId),
+          (prev) => prev && [artifact, ...prev.filter(({ id }) => id !== artifact.id)],
+        );
         void queryClient.invalidateQueries({ queryKey: queryKeys.artifacts(event.projectId) });
-        queryClient.setQueryData(queryKeys.artifactDetail(event.artifact.id), event.artifact);
+        queryClient.setQueryData(queryKeys.artifactDetail(artifact.id), artifact);
         return;
       }
 

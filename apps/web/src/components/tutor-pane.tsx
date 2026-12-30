@@ -24,6 +24,8 @@ import {
   messageText,
   questionsAsked,
   quizAttachment,
+  recipesGot,
+  SAVE_QUIZ_TOOL,
   setupProposed,
   startsSuggested,
   standingProposal,
@@ -59,6 +61,7 @@ import {
   useRestartTurnMutation,
   useSendMessageMutation,
   type RestartTurnRequest,
+  useSkillsData,
 } from '../state/use-workbench-data.ts';
 import { forgetDraftAi, useChatAi } from '../state/chat-ai.ts';
 import {
@@ -94,7 +97,7 @@ import {
 import { MessageSteps, ReplySteps } from './chat/message-steps.tsx';
 import { withoutCards } from './chat/step-rows.ts';
 import { useLiveSteps } from './chat/use-live-steps.ts';
-import { itemsIn } from './chat/use-quizzes-taken.ts';
+import { askedQuizIn, itemsIn } from './chat/use-quizzes-taken.ts';
 import { AiPicker } from './ai/ai-picker.tsx';
 import { QuestionReplies } from './chat/replies.tsx';
 import { DrawnRows } from './chat/drawn-rows.tsx';
@@ -155,7 +158,7 @@ import { type ReplySelection, useReplySelection } from './chat/use-reply-selecti
 import { SideChatOriginCard } from './chat/side-chat-origin.tsx';
 import { PaneNotice } from './chat/pane-notice.tsx';
 import { IncompleteBadge } from './incomplete-badge.tsx';
-import { citedBySteps } from '../lib/tool-labels.ts';
+import { baseToolName, citedBySteps } from '../lib/tool-labels.ts';
 import { useLayoutPreferences } from '../state/layout-preferences.ts';
 import { ReadingEnd, ReadingWayOn } from './guided/reading-in-chat.tsx';
 import { isReadingOn, useReadingOfChat } from './guided/use-guided-reading.ts';
@@ -438,7 +441,8 @@ function ChatPane({ placement = 'side', focused = true, threadId }: TutorPanePro
   const artifactsById = useMemo(() => new Map(artifacts.map((art) => [art.id, art])), [artifacts]);
   const quizzesAmong = useCallback(
     (ids: readonly string[]) =>
-      artifactsReady
+      // Of a reply that made nothing, that is known at once.
+      artifactsReady || ids.length === 0
         ? [...new Set(ids)].filter((id) => artifactsById.get(id)?.primitive === 'assessment')
         : null,
     [artifactsById, artifactsReady],
@@ -847,7 +851,21 @@ function ChatPane({ placement = 'side', focused = true, threadId }: TutorPanePro
     const groupOf = (key: string) => findTab(projectTabs, key)?.group ?? 0;
     return groupOf(tabKey(viewed)) < groupOf(tabKey(chatRef)) ? 'start' : 'end';
   }
-  const { liveSteps, permissionNotes } = useLiveSteps(activeStreamingTurn ?? undefined);
+  const { liveSteps, permissionNotes, recipes } = useLiveSteps(activeStreamingTurn ?? undefined);
+  // Whether a quiz comes of what it looks up now can't be known. In a chat that has to do with one, it
+  // is told once the reply is there.
+  const { skills } = useSkillsData();
+  const isAboutQuizzes =
+    (chatQuizIds?.length ?? 0) > 0 ||
+    baseToolName(activeStreamingTurn?.writing ?? '') === SAVE_QUIZ_TOOL ||
+    [
+      ...recipes,
+      ...activeMessages.flatMap(({ skillId, steps }) => [skillId, ...recipesGot(steps)]),
+    ].some((id) =>
+      skills.some(
+        ({ frontmatter }) => frontmatter.id === id && frontmatter.primitive === 'assessment',
+      ),
+    );
 
   // The learner's place in the text, and what they sent here last, which has the page for its reply.
   const exchanges = useMemo(() => toExchanges(activeMessages), [activeMessages]);
@@ -1055,6 +1073,7 @@ function ChatPane({ placement = 'side', focused = true, threadId }: TutorPanePro
               projectId={projectId}
               ownQuizIds={ownQuizIds}
               quizIds={chatQuizIds}
+              askedQuizIds={quizzesAmong(askedQuizIn(activeMessages.slice(0, msgIndex)))}
               savedAt={msg.createdAt}
               steps={withoutCards(msg.steps)}
               itemTitle={itemTitle}
@@ -1313,6 +1332,7 @@ function ChatPane({ placement = 'side', focused = true, threadId }: TutorPanePro
           <MessageSteps
             steps={liveSteps}
             live={!activeStreamingTurn.text || Boolean(activeStreamingTurn.writing)}
+            hidesSources={isAboutQuizzes || undefined}
             itemTitle={itemTitle}
             onOpenTarget={(target) => openStepTarget(target)}
           />
