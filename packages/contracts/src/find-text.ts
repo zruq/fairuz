@@ -1,4 +1,5 @@
 import { firstFrom } from './in-order.ts';
+import { isSpace } from './reading-text.ts';
 
 /** How “Find in this file” compares text, on the pages, in the text of a file and in a note alike. */
 
@@ -44,38 +45,76 @@ export interface WordPoint {
   at: number;
 }
 
+/** A word as it is compared, and whether a letter or a number is first and last in it. */
+export interface FoldedWord {
+  same: string;
+  begins: boolean;
+  ends: boolean;
+}
+
 /** A text as it is compared, which can tell where in the text itself something was found. */
 export class FoldedText {
-  readonly words: readonly string[];
-  private readonly text: string;
-  /** Where each word is in `text`. */
-  private readonly starts: number[] = [];
+  /** Where each word begins in the text. */
+  readonly starts: number[] = [];
+  /** The same without counting spaces. */
+  readonly places: number[] = [];
   private readonly ends: number[] = [];
+  private readonly text: string;
+  private readonly folded: string;
+  /** Where each word is in `folded`. */
+  private readonly foldedStarts: number[] = [];
+  private readonly foldedEnds: number[] = [];
 
   /** `known`: words that were folded before, for texts that share many. */
-  constructor(text: string, known = new Map<string, string>()) {
-    this.words = text.split(/\s+/u).filter(Boolean);
+  constructor(text: string, known = new Map<string, FoldedWord>()) {
+    this.text = text;
     let folded = '';
-    let before = '';
-    for (const word of this.words) {
-      let same = known.get(word);
-      if (same === undefined) known.set(word, (same = foldForFind(word)));
-      if (needsSpace(before, same)) folded += ' ';
-      this.starts.push(folded.length);
+    let place = 0;
+    let isAfterWord = false;
+    for (let at = 0; at < text.length; at++) {
+      if (isSpace(text.charCodeAt(at))) continue;
+      const start = at;
+      let isPlain = true;
+      for (; at < text.length; at++) {
+        const code = text.charCodeAt(at);
+        if (isSpace(code)) break;
+        if (code >= 0x80 || code === HYPHEN) isPlain = false;
+      }
+      const word = text.slice(start, at);
+      let same: string;
+      let begins: boolean;
+      let ends: boolean;
+      if (isPlain) {
+        // Most words of an English book. To look each of them up takes longer than all the rest.
+        same = word.toLowerCase();
+        begins = isPlainLetter(same.charCodeAt(0));
+        ends = isPlainLetter(same.charCodeAt(same.length - 1));
+      } else {
+        ({ same, begins, ends } = knownWord(word, known));
+      }
+      if (isAfterWord && begins) folded += ' ';
+      this.starts.push(start);
+      this.ends.push(at);
+      this.places.push(place);
+      place += at - start;
+      this.foldedStarts.push(folded.length);
       folded += same;
-      this.ends.push(folded.length);
-      // Two characters: the last letter can be one of a pair.
-      if (same) before = same.slice(-2);
+      this.foldedEnds.push(folded.length);
+      if (same) isAfterWord = ends;
     }
-    this.text = folded;
+    this.folded = folded;
   }
 
   /** Every place of `needle`, a query as `foldQuery` gives it, from the first on. */
   *find(needle: string): Generator<{ start: WordPoint; end: WordPoint }> {
     if (!needle) return;
-    const { text, ends } = this;
+    const { folded, foldedEnds: ends } = this;
     let word = 0;
-    for (let at = text.indexOf(needle); at >= 0; at = text.indexOf(needle, at + needle.length)) {
+    for (
+      let at = folded.indexOf(needle);
+      at >= 0;
+      at = folded.indexOf(needle, at + needle.length)
+    ) {
       const end = at + needle.length;
       while (ends[word]! <= at) word += 1;
       let last = word;
@@ -85,14 +124,29 @@ export class FoldedText {
   }
 
   private pointAt(index: number, place: number, edge: 'start' | 'end'): WordPoint {
-    const word = this.words[index]!;
-    const within = place - this.starts[index]!;
+    const within = place - this.foldedStarts[index]!;
     if (within <= 0) return { word: index, at: 0 };
-    if (place >= this.ends[index]!) return { word: index, at: word.length };
+    const word = this.text.slice(this.starts[index], this.ends[index]);
+    if (place >= this.foldedEnds[index]!) return { word: index, at: word.length };
     const { at, foldedEnds } = lettersOf(word);
     const letter = firstFrom(foldedEnds, edge === 'start' ? within + 1 : within);
     return { word: index, at: at[edge === 'start' ? letter : letter + 1] ?? word.length };
   }
+}
+
+const HYPHEN = 0x2d;
+/** Of a word without accents and capitals. */
+const isPlainLetter = (code: number): boolean =>
+  (code >= 0x61 && code <= 0x7a) || (code >= 0x30 && code <= 0x39);
+
+function knownWord(word: string, known: Map<string, FoldedWord>): FoldedWord {
+  let folded = known.get(word);
+  if (!folded) {
+    const same = foldForFind(word);
+    folded = { same, begins: WORDLIKE_START.test(same), ends: WORDLIKE_END.test(same) };
+    known.set(word, folded);
+  }
+  return folded;
 }
 
 interface FoldedLetters {

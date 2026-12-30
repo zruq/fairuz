@@ -188,34 +188,19 @@ function highlightNamed(name: string, priority: number): Highlight {
   return one;
 }
 
-/** A paragraph, an entry of a list or a cell, which can tell where in it something is. */
+/** Finds words in a paragraph, an entry of a list or a cell, and tells where in it they are. */
 class Paragraph {
-  private readonly text: string;
   private readonly folded: FoldedText;
-  /** Where each word begins, once something was found. */
-  private starts: number[] | null = null;
 
   constructor(text: string) {
-    this.text = text;
     this.folded = new FoldedText(text);
   }
 
   *find(needle: string): Generator<{ start: number; end: number }> {
+    const placeOf = ({ word, at }: WordPoint) => this.folded.starts[word]! + at;
     for (const { start, end } of this.folded.find(needle)) {
-      yield { start: this.placeOf(start), end: this.placeOf(end) };
+      yield { start: placeOf(start), end: placeOf(end) };
     }
-  }
-
-  private placeOf({ word, at }: WordPoint): number {
-    if (!this.starts) {
-      let from = 0;
-      this.starts = this.folded.words.map((one) => {
-        const start = this.text.indexOf(one, from);
-        from = start + one.length;
-        return start;
-      });
-    }
-    return this.starts[word]! + at;
   }
 }
 
