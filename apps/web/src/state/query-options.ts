@@ -269,12 +269,15 @@ export function resourceCropsQueryOptions(
   });
 }
 
+/** What was loaded to open a page is not asked for again by the parts that then show it. */
+export const JUST_NOW_MS = 1000;
+
 /** Every highlight of a project. Read again each time it is shown: no list says when it changes. */
 export function projectCropsQueryOptions(projectId: string, ready: boolean) {
   return queryOptions({
     queryKey: queryKeys.crops(projectId, undefined),
     queryFn: ready ? () => getRequiredRpcClient().listCrops({ projectId }) : skipToken,
-    staleTime: 0,
+    staleTime: JUST_NOW_MS,
   });
 }
 
@@ -292,7 +295,7 @@ export function overviewQueryOptions(projectId: string, ready: boolean) {
   return queryOptions({
     queryKey: queryKeys.overview(projectId),
     queryFn: ready ? () => getRequiredRpcClient().getProjectOverview(projectId) : skipToken,
-    staleTime: 0,
+    staleTime: JUST_NOW_MS,
   });
 }
 

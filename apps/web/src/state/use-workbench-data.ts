@@ -120,6 +120,7 @@ import {
   mistakesQueryOptions,
   pdfFileQueryOptions,
   projectsQueryOptions,
+  JUST_NOW_MS,
   providerModelsQueryOptions,
   providersQueryOptions,
   providerSetupQueryOptions,
@@ -187,8 +188,12 @@ export function useProjectsData() {
 export function useRefreshProjects() {
   const queryClient = useQueryClient();
   useEffect(() => {
-    void queryClient.invalidateQueries({ queryKey: queryKeys.projects });
-    void queryClient.invalidateQueries({ queryKey: queryKeys.freeDays });
+    for (const queryKey of [queryKeys.projects, queryKeys.freeDays]) {
+      void queryClient.invalidateQueries({
+        queryKey,
+        predicate: ({ state }) => Date.now() - state.dataUpdatedAt > JUST_NOW_MS,
+      });
+    }
   }, [queryClient]);
 }
 

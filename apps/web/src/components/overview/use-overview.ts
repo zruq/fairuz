@@ -1,7 +1,7 @@
 import type { Resource } from '@fairuz/contracts';
 import { useLingui } from '@lingui/react/macro';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { useCallback, useEffect, useMemo } from 'react';
+import { useCallback, useEffect, useMemo, useRef } from 'react';
 import { chatDisplayTitle } from '../../lib/side-chat.ts';
 import { itemKind } from '../../plugins/plugins.ts';
 import { useDayNow } from '../../state/use-day-now.ts';
@@ -47,7 +47,11 @@ export function useOverviewData(projectId: string) {
 
   // A reply or a quiz that comes in while the page is shown.
   const lists = `${threads.query.dataUpdatedAt} ${artifacts.query.dataUpdatedAt}`;
+  const known = useRef({ projectId, lists });
   useEffect(() => {
+    const before = known.current;
+    known.current = { projectId, lists };
+    if (before.projectId !== projectId || before.lists === lists) return;
     // The sidebar and the page ask at the same time, and once is enough.
     void queryClient.invalidateQueries(
       { queryKey: queryKeys.overview(projectId) },
