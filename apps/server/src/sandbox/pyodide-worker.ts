@@ -5,6 +5,7 @@ import { Script } from 'node:vm';
 // Nothing but types from a file that the server imports as well: the build puts code that both have
 // outside this folder, where this process may not read, and Python would not start.
 import type { PICTURE_LIMITS, PicturesLeftOut } from './picture-limits.ts';
+import { MATPLOTLIBRC, PLOT_STYLE } from './plot-style.ts';
 import { PLOT_TEXT, SHAPER } from './plot-text.ts';
 
 interface WorkerRunRequest {
@@ -157,10 +158,8 @@ def _fairuz_collect():
     numbers = plt.get_fignums() if plt else []
     try:
         for i, number in enumerate(numbers[:${most}]):
-            figure = plt.figure(number)
-            width, height = figure.get_size_inches()
-            dpi = min(144, 1600 / max(width, height))
-            figure.savefig(f"${PICTURES_DIR}/{i}.png", format="png", dpi=dpi)
+            from _fairuz_plot_style import save
+            save(plt.figure(number), f"${PICTURES_DIR}/{i}.png")
     except Exception as error:
         raise RuntimeError(f"A plot could not be drawn: {error}") from None
     if numbers:
@@ -421,6 +420,11 @@ async function main(): Promise<void> {
   );
   FS.writeFile(`${packagesPath}/_fairuz_plot_text.py`, PLOT_TEXT);
   FS.writeFile(`${packagesPath}/_fairuz_shaper.py`, SHAPER);
+  FS.writeFile(`${packagesPath}/_fairuz_plot_style.py`, PLOT_STYLE);
+  FS.writeFile(`${packagesPath}/_fairuz_matplotlibrc`, MATPLOTLIBRC);
+  await pyodide.runPythonAsync(
+    `import os; os.environ["MATPLOTLIBRC"] = "${packagesPath}/_fairuz_matplotlibrc"`,
+  );
 
   // Lock down host globals after Pyodide init & before signaling ready.
   lockDownHostGlobals();
@@ -432,11 +436,13 @@ async function main(): Promise<void> {
     if (missing.length === 0 || !packagesDir) return;
     const quiet = () => {};
     await pyodide.loadPackage(missing, { messageCallback: quiet, errorCallback: quiet });
-    // In a file of its own, so that it costs nothing until the code imports Matplotlib.
-    const backends = `${packagesPath}/matplotlib/backends`;
-    if (missing.includes('matplotlib') && FS.analyzePath(backends).exists) {
-      const importsIt = '\nimport _fairuz_plot_text\n';
-      FS.writeFile(`${backends}/backend_agg.py`, importsIt, { flags: 'a' });
+    // From files of Matplotlib, so that ours cost nothing until the code imports it.
+    const matplotlib = `${packagesPath}/matplotlib`;
+    if (missing.includes('matplotlib') && FS.analyzePath(matplotlib).exists) {
+      const append = (path: string, line: string) =>
+        FS.writeFile(`${matplotlib}/${path}`, `\n${line}\n`, { flags: 'a' });
+      append('backends/backend_agg.py', 'import _fairuz_plot_text');
+      append('pyplot.py', 'import _fairuz_plot_style');
     }
     for (const name of missing) loaded.add(name);
   };

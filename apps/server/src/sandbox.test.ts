@@ -335,6 +335,79 @@ for name in "bcdefg":
     runner.endSession(pandas);
   }, 120_000);
 
+  it('has a style for plots that gives way to what the code says', async () => {
+    const result = await run(`
+import matplotlib.pyplot as plt
+
+def grid(draw):
+    ax = draw(plt.figure().add_subplot()) or plt.gca()
+    lines = [axis.get_gridlines()[0].get_visible() for axis in (ax.xaxis, ax.yaxis)]
+    return "".join("xy"[i] for i in (0, 1) if lines[i]) + ("|" if ax.spines.right.get_visible() else "")
+
+print(plt.rcParams["font.size"], grid(lambda ax: None), plt.gca().get_axisbelow())
+# Over a picture it would be in the way, and on a second axis it would not meet the first.
+print([grid(lambda ax: ax.imshow([[1, 2], [3, 4]]) and None), grid(lambda ax: ax.twinx())])
+# By itself, grid() turns off what is on, and one for y leaves the one for x.
+print([grid(lambda ax: ax.grid()), grid(lambda ax: ax.grid(True)), grid(lambda ax: ax.grid(False))])
+print([grid(lambda ax: ax.grid(axis="y", alpha=0.3)), grid(lambda ax: ax.yaxis.grid(True))])
+with plt.style.context("ggplot"):
+    print(plt.rcParams["font.size"], grid(lambda ax: None), plt.rcParams["grid.alpha"])
+plt.style.use("default")
+print([key for key in plt.rcParams if plt.rcParams[key] != plt.rcParamsDefault[key]])
+plt.close("all")`);
+    expect(result.stderr).toBe('');
+    expect(result.stdout.trim().split('\n')).toEqual([
+      '12.0 xy True',
+      "['', '|']",
+      "['xy', 'xy', '']",
+      "['y', 'y']",
+      '10.0 xy| 1.0',
+      '[]',
+    ]);
+  }, 120_000);
+
+  it('trims plots, and keeps them apart, unless the code has placed them', async () => {
+    const sessionId = 'trimmed';
+    const { stderr, pictures } = await run(
+      `
+import matplotlib.pyplot as plt
+plt.plot([1, 2])
+plt.figure(); plt.plot([1, 2]); plt.text(500, 1.5, "at a wrong place")
+beside = dict(bbox_to_anchor=(1, 1), loc="upper left")
+plt.figure(); plt.plot([1, 2], label="a line"); plt.legend(**beside)
+plt.figure(figsize=(15, 3)); plt.plot([1, 2], label="a line " * 9); plt.legend(**beside)`,
+      { sessionId },
+    );
+    expect(stderr).toBe('');
+    const [plain = 0, stray, legend, wide] = pictures!.map((picture) =>
+      Buffer.from(picture, 'base64').readUInt32BE(16),
+    );
+    // 6.4 inches at 144 dots.
+    expect(plain).toBeLessThan(870);
+    expect(stray).toBe(plain);
+    expect(legend).toBeGreaterThan(plain + 50);
+    expect(wide).toBeGreaterThan(1500);
+    expect(wide).toBeLessThanOrEqual(1601);
+
+    const pair = (more: string) =>
+      run(
+        `import matplotlib.pyplot as plt
+fig, axes = plt.subplots(1, 2)
+for ax in axes: ax.plot([1000, 2000]); ax.set_ylabel("A label")
+${more}`,
+        { sessionId },
+      );
+    const [untouched, tight, own] = [
+      await pair(''),
+      await pair('plt.tight_layout()'),
+      await pair('plt.subplots_adjust(wspace=1)'),
+    ];
+    for (const one of [untouched, tight, own]) expect(one.stderr).toBe('');
+    expect(untouched.pictures).toEqual(tight.pictures);
+    expect(own.pictures).not.toEqual(tight.pictures);
+    runner.endSession(sessionId);
+  }, 120_000);
+
   it('draws Arabic in plots', async () => {
     const sessionId = 'arabic';
     const drawn = await run(
