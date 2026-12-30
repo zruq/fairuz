@@ -270,6 +270,11 @@ describe('reading text files', () => {
     expect(() => readPlainText(Buffer.from(' \n'))).toThrow('Nothing in the text file');
   });
 
+  it('takes a few letters from Windows for French, also beside a euro sign', () => {
+    const bytes = Buffer.from('Article;Prix (\x80)\nCaf\xe9;2,50\nCr\xe8me;4,00\n', 'latin1');
+    expect(html(readPlainText(bytes))).toContain('Prix (€)\nCafé;2,50\nCrème');
+  });
+
   it('tells the encoding of old text by its letters', () => {
     const oneByte = (text: string, byteOf: (letter: string) => number) =>
       Uint8Array.from(text, (letter) => (letter < '\x80' ? letter.charCodeAt(0) : byteOf(letter)));
@@ -284,6 +289,37 @@ describe('reading text files', () => {
     const russian = 'Клетка является основной единицей жизни';
     const russianBytes = oneByte(russian, (letter) => letter.charCodeAt(0) - 0x410 + 0xc0);
     expect(html(readPlainText(russianBytes))).toContain(russian);
+  });
+
+  it.each([
+    ['windows-1250', 'Praha je hlavní město České republiky.'],
+    ['windows-1250', 'Babička peče koláče každou neděli.'],
+    ['windows-1254', 'Yarın sabah erken kalkmamız gerekiyor çünkü yolumuz uzun.'],
+    ['windows-1254', 'Kitap masanın üstünde duruyor.'],
+  ])('takes a sentence in %s for no French: %s', (encoding, text) => {
+    const letters = new TextDecoder(encoding).decode(Uint8Array.from({ length: 256 }, (_, i) => i));
+    const bytes = Buffer.from(Array.from(text, (letter) => letters.indexOf(letter)));
+    expect(html(readPlainText(bytes))).toContain(text);
+  });
+
+  it('tells it also by a few words', () => {
+    const french = 'Élève;Âge\nZoé;12\nFrançois;13';
+    expect(html(readPlainText(Buffer.from(french, 'latin1')))).toContain(french);
+    // Names and cities in Windows-1251, which have hardly a letter pair that says so.
+    const russian = Buffer.from(
+      'c8ecff3bc3eef0eee40ac8e2e0ed3bcceef1eae2e00aceebfce3e03bcae0e7e0edfc',
+      'hex',
+    );
+    expect(html(readPlainText(russian))).toContain('Иван;Москва\nОльга;Казань');
+    // What it goes by can end in the middle of a letter.
+    const word = Buffer.from('93fa967b8cea', 'hex');
+    const japanese = Buffer.concat([
+      Buffer.from('a'),
+      ...Array.from({ length: 20_000 }, () =>
+        Buffer.concat([word, Buffer.from('82cc95b68fcd8142', 'hex')]),
+      ),
+    ]);
+    expect(html(readPlainText(japanese))).toContain('日本語の文章。');
   });
 
   it('keeps UTF-8 text that is damaged in one place', () => {

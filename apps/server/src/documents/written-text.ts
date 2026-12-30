@@ -26,6 +26,9 @@ const isAscii = (byte: number): boolean => byte < 0x80;
 
 /** How much of a text is enough to tell its encoding. */
 const SAMPLE_BYTES = 64 * 1024;
+const EURO = 0x80;
+/** A euro sign and a word or two with an accent, as in a list of prices. */
+const FEW_SIGNS = 4;
 /** What `chardet` says of East Asian encodings when it has no reason to. */
 const GUESSWORK = 10;
 
@@ -33,12 +36,30 @@ const GUESSWORK = 10;
 function readOldText(bytes: Uint8Array): string {
   const first = bytes.findIndex((byte) => !isAscii(byte));
   const from = bytes.lastIndexOf(0x0a, first) + 1;
-  const isWindows = (name: string) => Number(name.startsWith('windows'));
-  const [likeliest] = analyse(bytes.subarray(from, from + SAMPLE_BYTES))
-    .filter(({ name, confidence }) => confidence > GUESSWORK && !/^(?:UTF|ISO-2022)/.test(name))
-    // A short text can fit two, and files come from Windows far more often.
-    .toSorted((a, b) => b.confidence - a.confidence || isWindows(b.name) - isWindows(a.name));
-  return new TextDecoder(likeliest?.name ?? 'windows-1252').decode(bytes);
+  const sample = bytes.subarray(from, from + SAMPLE_BYTES);
+  // A short text, or a table with a few words in it, can fit several. Files come from Windows far
+  // more often, and most of all from the west of Europe.
+  const usual = (name: string) =>
+    new TextDecoder(name).encoding === 'windows-1252' ? 2 : Number(name.startsWith('windows'));
+  // French prices look a little more like Romanian. Most who pay in euros write in this one. It must
+  // not be more than a little, nor for other texts: short ones in Czech or Turkish would be misread.
+  const signs = sample.filter((byte) => !isAscii(byte));
+  const hasPrices = signs.length < FEW_SIGNS && signs.includes(EURO);
+  const sureness = ({ name, confidence }: { name: string; confidence: number }) =>
+    hasPrices && usual(name) === 2 ? confidence * 1.4 : confidence;
+  const likely = analyse(sample)
+    .filter(
+      ({ name, confidence }) =>
+        confidence > (/^(?:windows|ISO-8859|KOI8)/.test(name) ? 0 : GUESSWORK) &&
+        !/^(?:UTF|ISO-2022)/.test(name),
+    )
+    .toSorted((a, b) => sureness(b) - sureness(a) || usual(b.name) - usual(a.name))
+    .map(({ name }) => name);
+  // One in which some of the bytes mean nothing is not the one it was written in. As a stream: the
+  // sample can end in the middle of a letter.
+  const fits = (name: string) =>
+    !new TextDecoder(name).decode(sample, { stream: true }).includes('\ufffd');
+  return new TextDecoder(likely.find(fits) ?? likely[0] ?? 'windows-1252').decode(bytes);
 }
 
 /** What no text in UTF-8 has a lot of. */
@@ -46,20 +67,24 @@ function readOldText(bytes: Uint8Array): string {
 const NOT_TEXT = /[\0-\u0008\u000e-\u001f\ufffd]/g;
 
 /**
- * UTF-16 that does not say so. Zeros give it away, with spaces and lines at least, and it makes no
+ * UTF-16, which may say so at its beginning. Else zeros give it away, with spaces and lines at least, and it makes no
  * sense as anything else. Read from the wrong end, it has no spaces.
  */
 function utf16Of(bytes: Uint8Array): string | null {
+  if (bytes[0] === 0xff && bytes[1] === 0xfe) return 'utf-16le';
+  if (bytes[0] === 0xfe && bytes[1] === 0xff) return 'utf-16be';
   const sample = bytes.subarray(0, SAMPLE_BYTES & ~1);
   if (!sample.includes(0)) return null;
   const plain = new TextDecoder().decode(sample);
   if ((plain.match(NOT_TEXT)?.length ?? 0) * 20 < plain.length) return null;
-  const spacesIn = (encoding: string) =>
-    new TextDecoder(encoding).decode(sample).match(/[ \n\u3000]/g)?.length ?? 0;
-  return spacesIn('utf-16be') > spacesIn('utf-16le') ? 'utf-16be' : 'utf-16le';
+  // Every sign of ASCII counts, not only spaces: a 0 from the wrong end is a wide space.
+  const plainIn = (encoding: string) =>
+    new TextDecoder(encoding).decode(sample).match(/[\t\n\r -~\u3000]/g)?.length ?? 0;
+  return plainIn('utf-16be') > plainIn('utf-16le') ? 'utf-16be' : 'utf-16le';
 }
 
-function textIn(bytes: Uint8Array): string {
+/** The text of a file, in whatever encoding it is, with one sign for a new line. */
+export function textIn(bytes: Uint8Array): string {
   const utf16 = utf16Of(bytes);
   const text = utf16 ? new TextDecoder(utf16).decode(bytes) : readText(bytes);
   const readable = isMisread(text) ? readOldText(bytes) : text;
