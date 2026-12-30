@@ -23,4 +23,5 @@ ar:
 Make a practice exam as close as you can to the one they will sit: its kinds of question, its topics in the same shares, its time (`timeLimitSeconds`). Past papers and the syllabus show it best, so look for them in their files. Ask for what those leave open, and say what you assumed.
 
 - When you take a question from their files, look for its answer there too, and link that page in the `explanation`.
+- When such a question takes calculating, give it other numbers, since they may have solved that one already. Find some with `run_python_sandbox` that come out the way they do there. The answer in the file then shows how to get to yours, and is no longer the answer.
 - Of a whole course, read only past papers and the pages your questions are about: “every page it covers” below does not hold then.

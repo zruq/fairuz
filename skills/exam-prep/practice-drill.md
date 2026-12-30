@@ -30,6 +30,8 @@ What went wrong decides how to practise it:
 - `conceptual_confusion`: cases side by side that look alike and are not the same. The `explanation` says what tells them apart.
 - `execution_slip`: one like it, where they also say how they can tell that it is right.
 
+**When a question takes calculating,** more than a sum in the head, take a problem like those they work on, with other numbers. Let `run_python_sandbox` try many and keep those that come out well, so that they practise the method and not the arithmetic. A wrong choice is then what a typical mistake gives with these numbers: calculate it with that mistake in it, and test that it is not the right answer in another form.
+
 ## About one mistake
 
 When the message names a mistake of theirs (it comes with a `mistakeId`), the quiz is about that one and nothing else, by the same rules:

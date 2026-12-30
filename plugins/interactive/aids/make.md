@@ -98,7 +98,7 @@ Headings, text, buttons, fields, sliders, tables and links are styled like Fairu
 
 ## Try it, then show it
 
-`interactive_make` runs the page and returns errors, its text and a picture, and with `steps` also what jumped (`moved`). Then **use it with `interactive_try` as they will**: guess wrong and right, go to the ends of the sliders, leave a field empty. **Check that it is true:** work out one or two cases from the pages before you look at what it says. Look at the picture: is it clear at once what to do first, and is the drawing on screen together with what changes it? With a `nextStep`, go on to the very end once: the answer has `saidDone` when the page said so. Do the same once with `width` 400: there the words take more lines.
+`interactive_make` runs the page and returns errors, its text and a picture, and with `steps` also what jumped (`moved`). Then **use it with `interactive_try` as they will**: guess wrong and right, go to the ends of the sliders, leave a field empty. **Check that it is true:** work out one or two cases from the pages, with `run_python_sandbox` where that takes a calculation, before you look at what it says. Look at the picture: is it clear at once what to do first, and is the drawing on screen together with what changes it? With a `nextStep`, go on to the very end once: the answer has `saidDone` when the page said so. Do the same once with `width` 400: there the words take more lines.
 
 Put right what is wrong with `interactive_change`. When it is good, show it with `open_item` (kind `plugin_item`, `beside` true), and say in one or two sentences what to do first. Do not explain what they are about to find out.
 
