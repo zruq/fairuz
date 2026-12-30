@@ -5,6 +5,7 @@ import { Script } from 'node:vm';
 // Nothing but types from a file that the server imports as well: the build puts code that both have
 // outside this folder, where this process may not read, and Python would not start.
 import type { PICTURE_LIMITS, PicturesLeftOut } from './picture-limits.ts';
+import { PLOT_TEXT, SHAPER } from './plot-text.ts';
 
 interface WorkerRunRequest {
   type: 'run';
@@ -73,10 +74,11 @@ interface PyodideLike {
   ): Promise<unknown>;
   FS: {
     mkdirTree(path: string): void;
-    writeFile(path: string, content: string): void;
+    writeFile(path: string, content: string, options?: { flags: string }): void;
     readFile(path: string): Uint8Array;
     readdir(path: string): string[];
     stat(path: string): { size: number };
+    analyzePath(path: string): { exists: boolean };
   };
 }
 
@@ -414,6 +416,11 @@ async function main(): Promise<void> {
   await pyodide.runPythonAsync(PYTHON_HARDEN_BOOTSTRAP);
   const versionRaw = await pyodide.runPythonAsync('import sys; sys.version.split()[0]');
   const pythonVersion = typeof versionRaw === 'string' ? versionRaw : 'unknown';
+  const packagesPath = String(
+    await pyodide.runPythonAsync('import site; site.getsitepackages()[0]'),
+  );
+  FS.writeFile(`${packagesPath}/_fairuz_plot_text.py`, PLOT_TEXT);
+  FS.writeFile(`${packagesPath}/_fairuz_shaper.py`, SHAPER);
 
   // Lock down host globals after Pyodide init & before signaling ready.
   lockDownHostGlobals();
@@ -425,6 +432,12 @@ async function main(): Promise<void> {
     if (missing.length === 0 || !packagesDir) return;
     const quiet = () => {};
     await pyodide.loadPackage(missing, { messageCallback: quiet, errorCallback: quiet });
+    // In a file of its own, so that it costs nothing until the code imports Matplotlib.
+    const backends = `${packagesPath}/matplotlib/backends`;
+    if (missing.includes('matplotlib') && FS.analyzePath(backends).exists) {
+      const importsIt = '\nimport _fairuz_plot_text\n';
+      FS.writeFile(`${backends}/backend_agg.py`, importsIt, { flags: 'a' });
+    }
     for (const name of missing) loaded.add(name);
   };
 

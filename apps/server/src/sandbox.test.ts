@@ -335,6 +335,88 @@ for name in "bcdefg":
     runner.endSession(pandas);
   }, 120_000);
 
+  it('draws Arabic in plots', async () => {
+    const sessionId = 'arabic';
+    const drawn = await run(
+      `
+import matplotlib.pyplot as plt
+fig, ax = plt.subplots()
+ax.plot([1, 2], label="السرعة $v = gt$")
+ax.set(title="Vitesse – السرعة", xlabel="الزمن (s)", ylabel=r"$\\text{المسافة}_{الأولى}$")
+ax.set_xticks([0, 1], ["الأول", "مُحَمَّد"])
+ax.annotate("القيمة\\n2", (1, 2))
+ax.legend()`,
+      { sessionId },
+    );
+    // Matplotlib itself says that it doesn't support Arabic, and has no letters for it in formulas.
+    expect(drawn).toMatchObject({ passed: true, stderr: '' });
+    expect(drawn.pictures).toHaveLength(1);
+
+    // From the left, in the shapes that Unicode has for letters that are joined.
+    const lines = [
+      ['سلام', '\ufee1\ufefc\ufeb3'],
+      ['لأن', '\ufee5\ufef7'],
+      ['بَبْب', '\ufe90\ufe92\ufe91'],
+      ['دار', '\ufead\ufe8d\ufea9'],
+      ['بعد 25 (م/ث)', '(\ufe99/\ufee1) 25 \ufeaa\ufecc\ufe91'],
+      ['من -5 (°C)', '(°C) -5 \ufee6\ufee3'],
+      ['x = 2 (لا)', 'x = 2 (\ufefb)'],
+      ['لا f(x) = 2x', 'f(x) = 2x \ufefb'],
+      ['Vitesse سلام', 'Vitesse \ufee1\ufefc\ufeb3'],
+      ['سلام Vitesse', 'Vitesse \ufee1\ufefc\ufeb3'],
+    ];
+    const { stdout } = await run(
+      `
+import json
+from _fairuz_shaper import visual
+print(json.dumps([visual(line) for line in json.loads(${JSON.stringify(JSON.stringify(lines.map(([line]) => line)))})]))`,
+      { sessionId },
+    );
+    expect(JSON.parse(stdout)).toEqual(lines.map(([, seen]) => seen));
+
+    // A mark makes no letter wider, and stands above the top or below the bottom of what it is on.
+    const marks = await run(
+      `
+from _fairuz_plot_text import outline
+from matplotlib.font_manager import FontProperties
+for letter in ["ب", "ط", "لا"]:
+    _, _, width, bottom, top = outline(FontProperties(), letter, False)
+    for mark in ["\\u064e", "\\u0650", "\\u0651\\u064e"]:
+        _, _, marked, low, high = outline(FontProperties(), letter + mark, False)
+        print(marked == width, bottom - low > 5, high - top > 5)`,
+      { sessionId },
+    );
+    const [above, below] = ['True False True', 'True True False'];
+    expect(marks.stdout.trim().split('\n')).toEqual([
+      above,
+      below,
+      above,
+      above,
+      below,
+      above,
+      above,
+      below,
+      above,
+    ]);
+    expect(marks.stderr).toBe('');
+    runner.endSession(sessionId);
+  }, 120_000);
+
+  it('loads what draws Arabic only for a plot that has some', async () => {
+    const sessionId = 'latin';
+    const { pictures } = await run(
+      'import sys, matplotlib.pyplot as plt\nplt.plot([1]); plt.title("Été $x^2$")',
+      { sessionId },
+    );
+    expect(pictures).toHaveLength(1);
+    const { stdout } = await run(
+      'print("_fairuz_plot_text" in sys.modules, "_fairuz_shaper" in sys.modules)',
+      { sessionId },
+    );
+    expect(stdout).toBe('True False\n');
+    runner.endSession(sessionId);
+  }, 120_000);
+
   it('keeps variables and files within a session, and from every other', async () => {
     const files = [{ name: 'a.json', text: '["été"]' }];
     await run('x = 41', { sessionId: 'a', files });
