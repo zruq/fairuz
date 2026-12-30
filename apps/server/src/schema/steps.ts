@@ -34,7 +34,12 @@ export type Step = (db: DatabaseSync) => void;
  * - When pages are read in another way, a step sets `pages_read` to 0 for the files to read again.
  *   Their old text can be found until then.
  */
-export const STEPS: readonly Step[] = [];
+export const STEPS: readonly Step[] = [
+  // Questions can have pictures in their text, as `fairuz-drawing:`. Nothing that was saved before is
+  // different. But a version from before would erase the pictures after a day, as nothing it knows of
+  // needs them.
+  () => {},
+];
 
 /** The version of a database that has had all of these. */
 export const versionWith = (steps: readonly Step[]): number => 1 + steps.length;

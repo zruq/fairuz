@@ -28,6 +28,7 @@ import type {
 } from '@fairuz/contracts';
 import {
   type Artifact,
+  type AssessmentItem,
   chatTitleFromMessage,
   cleanGeneratedTitle,
   attachmentsAsLabels,
@@ -173,6 +174,7 @@ import { killRemainingProcesses, settlesWithin } from './process-tree.ts';
 import { TurnStepRecorder } from './turn-steps.ts';
 import { quoteUntrustedTitle } from './untrusted-title.ts';
 import { mistakeOf, pageForTutor } from '../mistakes/mistake-service.ts';
+import { pictureAttachments, picturesRead } from '../workflows/question-pictures.ts';
 import { summarizeRun } from '../workflows/quiz-results.ts';
 import type {
   PermissionResolution,
@@ -1071,6 +1073,14 @@ export class ProviderManager {
    * in progress without one question.
    */
   private describeQuizRef(projectId: string, ref: QuizRef | null | undefined): string | null {
+    return this.aboutQuiz(projectId, ref)?.pointer ?? null;
+  }
+
+  /** With the question, when the pointer says itself what they read: its pictures go along then. */
+  private aboutQuiz(
+    projectId: string,
+    ref: QuizRef | null | undefined,
+  ): { pointer: string; toldIn?: AssessmentItem } | null {
     if (!ref) return null;
     const artifact = this.db.getArtifact(ref.artifactId);
     if (!artifact || artifact.projectId !== projectId || artifact.primitive !== 'assessment') {
@@ -1095,14 +1105,18 @@ export class ProviderManager {
         ...(takesSeveral(item) ? { note: 'Choose all that apply.' } : {}),
       };
       // The quiz as it is saved has the answers, which are of no use where it must not help.
-      const where =
-        helps && isInQuiz
-          ? 'Read the question with get_artifact.'
-          : `${isInQuiz ? '' : 'The quiz was changed since. '}What they read is: ${JSON.stringify(read)}`;
+      const isLookedUp = helps && isInQuiz;
+      const picturesOf = picturesRead(item).length > 0 ? `, picturesOf: ${item.id}` : '';
+      const where = isLookedUp
+        ? `Read the question with get_artifact${picturesOf}.`
+        : `${isInQuiz ? '' : 'The quiz was changed since. '}What they read is: ${JSON.stringify(read)}`;
       const help = helps
         ? 'Help them understand what the question asks and the ideas it rests on, but do not give its answer, say which choice is right or wrong, or check an answer they propose.'
         : 'As in an exam, say only what the question means, such as a word, a sign or what kind of answer it wants, and nothing about how to get to the answer, also when they ask for more.';
-      return `[About question ${index + 1} (itemId=${ref.itemId}) of quiz ${title} (artifactId=${artifact.id}), which the learner is taking now and has not submitted (runId=${run.id}). ${help} ${where}]`;
+      return {
+        pointer: `[About question ${index + 1} (itemId=${ref.itemId}) of quiz ${title} (artifactId=${artifact.id}), which the learner is taking now and has not submitted (runId=${run.id}). ${help} ${where}]`,
+        ...(isLookedUp ? {} : { toldIn: item }),
+      };
     }
     const about = index >= 0 ? `question ${index + 1} (itemId=${ref.itemId}) of ` : '';
     const [retake] = this.db.listAssessmentRuns(artifact.id, 'in_progress');
@@ -1110,11 +1124,13 @@ export class ProviderManager {
       ? ` They are also retaking the quiz now (runId=${retake.id}): do not give away answers to that run's questions.`
       : '';
     const pointer = `[About ${about}the learner's submitted answers to quiz ${title} (artifactId=${artifact.id}, runId=${run.id}). The run is finished, so discuss answers freely; read them with get_quiz_results using this runId${index >= 0 ? ' and itemId' : ''}.${retaking}]`;
-    if (index >= 0 || !goesBackToChat(artifact.payload)) return pointer;
+    if (index >= 0 || !goesBackToChat(artifact.payload)) return { pointer };
     const making = startOf(artifact, (skillId) => this.toolExecutor?.makingOf(skillId));
-    return making?.quizIsIn
-      ? withDecision(pointer, making.quizIsIn)
-      : `${pointer}\n${quizNextStepPointer(artifact.payload.nextStep)}`;
+    return {
+      pointer: making?.quizIsIn
+        ? withDecision(pointer, making.quizIsIn)
+        : `${pointer}\n${quizNextStepPointer(artifact.payload.nextStep)}`,
+    };
   }
 
   /**
@@ -1220,8 +1236,9 @@ export class ProviderManager {
       drawingIds,
       pictures = {},
       id: messageId,
+      quizRef,
     }: Pick<ThreadMessage, 'captureIds' | 'drawingIds'> &
-      Partial<Pick<ThreadMessage, 'id' | 'pictures'>>,
+      Partial<Pick<ThreadMessage, 'id' | 'pictures' | 'quizRef'>>,
   ): ProviderAttachment[] {
     const inThread = captureIds.length
       ? new Map(
@@ -1256,7 +1273,13 @@ export class ProviderManager {
       const drawing = this.db.getDrawing(id);
       return drawing?.projectId === thread.projectId ? [drawingAttachment(drawing)] : [];
     });
-    return [...captures, ...drawings];
+    const { toldIn } = this.aboutQuiz(thread.projectId, quizRef) ?? {};
+    const inQuestion = pictureAttachments(
+      this.db,
+      thread.projectId,
+      toldIn ? picturesRead(toldIn) : [],
+    );
+    return [...captures, ...drawings, ...inQuestion.filter(({ id }) => !drawingIds.includes(id))];
   }
 
   private captureAttachment(crop: Crop): ProviderAttachment {
@@ -2322,10 +2345,18 @@ export class ProviderManager {
     const drawingIds = replay
       ? replay.message.drawingIds.filter((id) => kept({ kind: 'drawing', id }))
       : (input.drawingIds ?? []);
+    // An explicit quiz reference wins over the tab in front when both name the same quiz.
+    const sentQuizRef = replay?.message.quizRef;
+    const requestedQuizRef = !replay
+      ? input.quizRef
+      : sentQuizRef && kept(quizAttachment(sentQuizRef))
+        ? sentQuizRef
+        : null;
     const attachments = this.messageAttachments(thread, {
       ...(replay ? { id: replay.message.id, pictures: replay.message.pictures } : {}),
       captureIds,
       drawingIds,
+      quizRef: requestedQuizRef,
     });
     const relevantCrops = captureIds.flatMap((id) => {
       const crop = this.db.getCrop(id);
@@ -2358,13 +2389,6 @@ export class ProviderManager {
             changedPlugins(plugins, given?.pluginsOn ?? null, (id) => this.db.isPluginOn(id)),
           ]
         : [];
-    // An explicit quiz reference wins over the tab in front when both name the same quiz.
-    const sentQuizRef = replay?.message.quizRef;
-    const requestedQuizRef = !replay
-      ? input.quizRef
-      : sentQuizRef && kept(quizAttachment(sentQuizRef))
-        ? sentQuizRef
-        : null;
     const skillId = replay ? replay.message.skillId : (input.skillId ?? null);
     const quizPointer = this.describeQuizRef(thread.projectId, requestedQuizRef);
     const quizRef = quizPointer ? (requestedQuizRef ?? null) : null;

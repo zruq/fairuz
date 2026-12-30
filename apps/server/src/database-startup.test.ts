@@ -22,7 +22,7 @@ import { dirname, join, resolve } from 'node:path';
 import { DatabaseSync, type SQLInputValue, StatementSync } from 'node:sqlite';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { afterEach, describe, expect, it, vi } from 'vite-plus/test';
-import { parseSearchQuery } from '@fairuz/contracts';
+import { parseSearchQuery, SaveArtifactInputSchema } from '@fairuz/contracts';
 import {
   DatabaseStartupError,
   type DatabaseStartupPhase,
@@ -210,7 +210,7 @@ function fill(db: DatabaseSync): void {
   insert(db, 'note_pages', { ...inProject, ...note });
 }
 
-/** A database of the first version. It is an old one for `upgrade`, and else a current one. */
+/** A database of today. It is an old one for `upgrade`. */
 function createDatabase(dbPath: string, { isFilled = true } = {}): void {
   const db = new FairuzDatabase(dbPath);
   // Waiting for the disk after every row would only make the tests slow.
@@ -261,7 +261,7 @@ function damageTable(dbPath: string, table: string, byte: number): void {
 
 /** An upgrade that goes wrong: it loses the file that passages and pages belong to. */
 const BROKEN_STEPS: readonly Step[] = [
-  LATER_STEPS[0]!,
+  ...LATER_STEPS.slice(0, -1),
   (db) => db.exec("DELETE FROM resources WHERE id = 'r1';"),
 ];
 
@@ -439,7 +439,7 @@ describe('new and current databases', () => {
     // Changed the schema? Databases that already have this version will not get the change. Leave the
     // first version as it is, add a step (`schema/steps.ts`), then update both values here.
     expect({ version: FairuzDatabase.SCHEMA_VERSION, fingerprint }).toEqual({
-      version: 1,
+      version: 2,
       fingerprint: '8cedcc49711aea3e',
     });
   });
@@ -714,7 +714,7 @@ describe('databases that are refused', () => {
       old.close();
       const before = readFileSync(dbPath);
       // Also by a version that is past it.
-      const steps = Array.from({ length: 60 }, () => LATER_STEPS[0]!);
+      const steps = Array.from({ length: 60 }, () => LATER_STEPS.at(-1)!);
       for (const options of [{}, { steps }]) {
         const err = await startupErrorFrom(openDatabase(dbPath, options));
         expect(err).toMatchObject({ reason: 'unreadable', detail: 'not a Fairuz database' });
@@ -959,10 +959,35 @@ describe('upgrading an older database', () => {
     expect((await startupErrorFrom(openDatabase(dbPath))).reason).toBe('too_new');
   });
 
+  it('keeps the quizzes of the first release, which can’t open them any more', async () => {
+    const dbPath = join(makeDir(), 'fairuz.sqlite');
+    const old = new FairuzDatabase(dbPath, { steps: [] });
+    const { id: projectId } = old.createProject({ name: 'Algebra' });
+    const item = { id: 'q1', kind: 'free_response', prompt: 'Why?', choices: [], hints: [] };
+    const payload = { mode: 'practice', timeLimitSeconds: null, instructions: '', items: [item] };
+    const quiz = SaveArtifactInputSchema.parse({
+      projectId,
+      primitive: 'assessment',
+      title: 'Groups',
+      payload,
+    });
+    const saved = old.saveArtifact(quiz);
+    const run = old.createAssessmentRun({ projectId, artifactId: saved.id, itemIds: null });
+    old.close();
+
+    const db = await openDatabase(dbPath);
+    expect(db.getArtifact(saved.id)).toEqual(saved);
+    expect(db.getAssessmentRun(run.id)).toEqual(run);
+    db.close();
+    // It would erase the pictures that questions can have since.
+    const reason = (await startupErrorFrom(openDatabase(dbPath, { steps: [] }))).reason;
+    expect(reason).toBe('too_new');
+  });
+
   it('runs each step once, from whichever version on', async () => {
     const dbPath = join(makeDir(), 'fairuz.sqlite');
     createDatabase(dbPath);
-    const steps = LATER_STEPS.slice(0, 1);
+    const steps = LATER_STEPS.slice(0, -1);
     (await openDatabase(dbPath, { steps })).close();
     const db = await upgrade(dbPath);
     expect(db.db.prepare('SELECT purpose FROM projects').get()).toEqual({ purpose: '!' });
@@ -1406,7 +1431,8 @@ describe('the backup', () => {
 
     (await upgrade(dbPath)).close();
     const [backup, ...others] = backupsIn(dir);
-    expect(backup).toMatch(/^fairuz-v1-\d{4}-\d\d-\d\d-[0-9a-f]{8}\.sqlite$/);
+    expect(backup).toMatch(/^fairuz-v\d-\d{4}-\d\d-\d\d-[0-9a-f]{8}\.sqlite$/);
+    expect(backup).toContain(`-v${FairuzDatabase.SCHEMA_VERSION}-`);
     expect(others).toEqual([]);
     // Alone in another folder, as someone would put it back.
     const restored = join(makeDir(), 'fairuz.sqlite');
@@ -1495,13 +1521,13 @@ describe('the backup', () => {
     for (let attempt = 0; attempt < 4; attempt++) {
       await startupErrorFrom(upgrade(dbPath, { steps: BROKEN_STEPS }));
       expect(backupsIn(dir)).toEqual([
-        expect.stringMatching(/^fairuz-v1-.*[0-9a-f]\.sqlite$/),
+        expect.stringMatching(/^fairuz-v\d-.*[0-9a-f]\.sqlite$/),
         'fairuz-v7.sqlite',
         'fairuz-v8.sqlite',
       ]);
     }
     (await upgrade(dbPath)).close();
-    expect(backupsIn(dir)).toEqual([expect.stringMatching(/^fairuz-v1-/), 'fairuz-v8.sqlite']);
+    expect(backupsIn(dir)).toEqual([expect.stringMatching(/^fairuz-v\d-2/), 'fairuz-v8.sqlite']);
   });
 
   it.each(['garbage', 'another database', 'half'])(

@@ -228,6 +228,11 @@ const IS_IN_A_NOTE = `(
 const isOnlyAsked = ({ source, thread_id }: CropRow) =>
   source === 'asked' || (source === 'removed_mark' && thread_id !== null);
 
+/** The questions of quizzes, and as they were asked: an answer outlives its quiz. Both can have pictures. */
+const TEXTS_OF_QUESTIONS = `
+  SELECT payload_json AS texts FROM artifacts WHERE primitive = 'assessment'
+  UNION ALL SELECT item_json FROM asked_questions`;
+
 /** The chat that a passage leads to: the first where it was asked about, else the first that has it. */
 const CHAT_OF_CROP = `(
   SELECT tc.thread_id FROM thread_captures tc WHERE tc.crop_id = crops.id
@@ -2088,7 +2093,7 @@ export class FairuzDatabase {
   /**
    * Returns true if any row across the database still references `drawingId` (the picture of an
    * item, an assessment attempt or run answer, a chat message attachment, a note page's
-   * JSON/Markdown, or a queued note addition).
+   * JSON/Markdown, a queued note addition, or a question, in its quiz or as it was asked).
    */
   private isDrawingReferenced(drawingId: string): boolean {
     const onItem = this.db
@@ -2171,7 +2176,10 @@ export class FairuzDatabase {
       if (drawingUriRe.test(row.markdown) || jsonIdRe.test(row.kept)) return true;
     }
 
-    return false;
+    const questions = this.db
+      .prepare(`SELECT texts FROM (${TEXTS_OF_QUESTIONS}) WHERE texts LIKE ? ESCAPE '\\'`)
+      .all(likePattern) as Array<{ texts: string }>;
+    return questions.some(({ texts }) => drawingUriRe.test(texts));
   }
 
   /**
@@ -2293,6 +2301,11 @@ export class FairuzDatabase {
       releaseDrawingUris(row.markdown);
       // A picture that was taken out comes back when that is undone.
       for (const match of row.kept.matchAll(/"((?:[^"\\]|\\.)*)"/g)) release(match[1]);
+    }
+    for (const { texts } of this.db.prepare(TEXTS_OF_QUESTIONS).iterate() as Iterable<{
+      texts: string;
+    }>) {
+      releaseDrawingUris(texts);
     }
 
     this.db.exec('BEGIN');
@@ -4634,6 +4647,17 @@ export class FairuzDatabase {
     const saved = this.getDrawing(id);
     if (!saved) throw new Error('Failed to load inserted drawing');
     return saved;
+  }
+
+  /** One of the project that is in this file, the oldest. */
+  drawingAt(projectId: string, imagePath: string): Drawing | null {
+    const row = this.db
+      .prepare(
+        `SELECT * FROM drawings WHERE project_id = ? AND image_path = ? AND kind = 'attachment'
+         ORDER BY created_at, id LIMIT 1`,
+      )
+      .get(projectId, toStoredPath(this.dataDir, imagePath)) as DrawingRow | undefined;
+    return row ? mapDrawingRow(row, this.dataDir) : null;
   }
 
   getDrawing(drawingId: string): Drawing | null {

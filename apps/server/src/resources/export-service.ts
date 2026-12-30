@@ -68,11 +68,12 @@ function formatArtifactSection(artifact: Artifact, titlesById: Map<string, strin
           lines.push('');
           if (takesSeveral(item)) lines.push('*Choose all that apply.*', '');
           for (const choice of item.choices) {
-            lines.push(`- **${choice.id}.** ${choice.text}`);
+            // Code or a table goes on under its letter.
+            lines.push(`- **${choice.id}.** ${choice.text.replaceAll('\n', '\n  ')}`);
           }
         }
         if (item.rubric) {
-          lines.push('', `> **Rubric:** ${item.rubric}`);
+          lines.push('', `> **Rubric:** ${item.rubric.replaceAll('\n', '\n> ')}`);
         }
         lines.push('');
       }

@@ -12,7 +12,9 @@ import {
   ChangeNoteToolInputSchema,
   CORRECT_FILES_TOOL,
   CorrectFilesToolInputSchema,
+  type AssessmentItem,
   type AssessmentRun,
+  drawingAddress,
   nextDefaultTitle,
   NOTE_PAGE_TITLE_MAX_CHARS,
   collectMarkdownMediaRefs,
@@ -125,6 +127,7 @@ import type { LibraryService } from '../resources/library-service.ts';
 import type { ProfileService } from '../resources/profile-service.ts';
 import type { SkillLoader } from '../skills/skill-loader.ts';
 import { weakSpots } from '../learning/weak-spots.ts';
+import { picturesBehind, picturesRead, withOwnPictures } from '../workflows/question-pictures.ts';
 import { buildQuizResultsForTutor, summarizeRun } from '../workflows/quiz-results.ts';
 import { numberingFields } from '../pdf/page-labels.ts';
 import { CHAT_TOOLS, readChat } from './chat-tools.ts';
@@ -212,9 +215,12 @@ import {
   notePageRef,
   type NoteRead,
   noteReadOn,
+  onOwnLines,
+  picturesInWords,
   summarizeNoteAddition,
   typedSigns,
   whyNotAnew,
+  withNotePictures,
 } from './note-tools.ts';
 import {
   itemForTutor,
@@ -491,6 +497,11 @@ export const FAIRUZ_STUDY_TOOLS: ToolJsonDefinition[] = [
       type: 'object',
       properties: {
         artifactId: { type: 'string', description: 'Artifact ID in the current project' },
+        picturesOf: {
+          type: 'string',
+          description:
+            'For a quiz with many pictures: the id of the question whose pictures you want to see. Without it you get the first ones',
+        },
       },
       required: ['artifactId'],
     },
@@ -1293,6 +1304,39 @@ export class FairuzToolExecutor {
     return picture;
   }
 
+  /**
+   * The pictures of questions, those first that the learner reads. Each says what it belongs to: the
+   * text of a question only has their ids. They count like what is in items of plugins, since a chat
+   * can be about one quiz for long.
+   */
+  private attachQuestionPictures(
+    scope: ToolExecutionScope,
+    asked: readonly { number: number; item: AssessmentItem }[],
+    images: ToolExecutionImage[],
+    budget: { totalBytes: number },
+  ): { picturesNotShown?: { questions: string[]; note: string } } {
+    const seen = new Set<string>();
+    const left = new Set<string>();
+    let isTooMuch = false;
+    for (const picturesOf of [picturesRead, picturesBehind]) {
+      for (const { number, item } of asked) {
+        for (const { drawingId, place } of picturesOf(item)) {
+          if (seen.has(drawingId)) continue;
+          seen.add(drawingId);
+          const label = `Question ${number} (itemId=${item.id}), ${place}: ${drawingAddress(drawingId)}`;
+          const picture = this.attachItemPicture(scope, drawingId, label, images, budget);
+          isTooMuch ||= picture.isTooMuch === true;
+          if (!picture.included) left.add(item.id);
+        }
+      }
+    }
+    if (left.size === 0) return {};
+    const note = isTooMuch
+      ? ITEM_LIMIT_NOTE
+      : 'Not all pictures of these questions are here. Ask for one of them by its id to see those.';
+    return { picturesNotShown: { questions: [...left], note } };
+  }
+
   /** A picture of a PDF counts as reading it, wherever it is found. */
   private attachCropImage(
     scope: ToolExecutionScope,
@@ -1739,7 +1783,10 @@ export class FairuzToolExecutor {
         const saved = artifactId ? this.db.getArtifact(artifactId) : null;
         const was = saved?.primitive === 'assessment' ? saved : null;
         const isStart = was !== null && startOf(was, (id) => this.makingOf(id)) !== null;
-        const quiz = quizToSave(isStart ? { ...sent, mode: was.payload.mode } : sent, was?.payload);
+        // Before the choices are put in their places, which go by what is in them.
+        const { db, library } = this;
+        const own = withOwnPictures({ db, library }, scope.projectId, sent);
+        const quiz = quizToSave(isStart ? { ...own, mode: was.payload.mode } : own, was?.payload);
         const starts = was ? null : this.quizStarts(scope, { mode: sent.mode, skillId });
         const { mistakeId } = quiz;
         if (mistakeId && this.db.getMistake(mistakeId)?.projectId !== scope.projectId) {
@@ -1937,6 +1984,11 @@ export class FairuzToolExecutor {
             : null;
           // As `save_quiz` takes it, so that all of it can be sent again.
           const { timeLimitSeconds, ...payload } = artifact.payload;
+          const asked = payload.items.map((item, i) => ({ number: i + 1, item }));
+          const wanted = asked.filter(({ item }) => item.id === input.picturesOf);
+          if (input.picturesOf && wanted.length === 0) {
+            throw new Error(`Question not in this quiz: ${input.picturesOf}`);
+          }
           return {
             warning: UNTRUSTED_ARTIFACT_HEADER,
             artifact: {
@@ -1946,6 +1998,12 @@ export class FairuzToolExecutor {
             latestRun: summary
               ? { ...summary, note: 'Call get_quiz_results for the learner’s answers.' }
               : null,
+            ...this.attachQuestionPictures(
+              scope,
+              input.picturesOf ? wanted : asked,
+              images,
+              imageBudget,
+            ),
           };
         }
         // As it is sent, so that a part of it can be sent again.
@@ -2007,7 +2065,19 @@ export class FairuzToolExecutor {
         if (input.itemId && questions.length === 0) {
           throw new Error(`Question not in this run: ${input.itemId}`);
         }
-        return { warning: UNTRUSTED_ARTIFACT_HEADER, ...results, questions };
+        const shown = new Set(questions.map(({ itemId }) => itemId));
+        const asked = run.items.map((item, i) => ({ number: i + 1, item }));
+        return {
+          warning: UNTRUSTED_ARTIFACT_HEADER,
+          ...results,
+          questions,
+          ...this.attachQuestionPictures(
+            scope,
+            asked.filter(({ item }) => shown.has(item.id)),
+            images,
+            imageBudget,
+          ),
+        };
       }
 
       case 'open_item': {
@@ -2456,7 +2526,13 @@ export class FairuzToolExecutor {
       }
 
       case APPEND_TO_NOTE_TOOL: {
-        const input = AppendToNoteToolInputSchema.parse(rawInput);
+        const sent = AppendToNoteToolInputSchema.parse(rawInput);
+        const input = {
+          ...sent,
+          markdown: withNotePictures(this.db, scope.projectId, sent.markdown),
+        };
+        const inWords = picturesInWords(input.markdown);
+        if (inWords.length > 0) throw new Error(`Nothing was written. ${onOwnLines(inWords)}`);
         this.requireRoomForAddition(scope.turnId);
         const { notePage, created, viaCrop } = this.resolveNotePage(
           scope,
@@ -2524,7 +2600,16 @@ export class FairuzToolExecutor {
         }
         const whyNot = this.whyNotAnew(notePage, scope);
         if (whyNot && input.markdown !== undefined) throw new Error(whyNot);
-        const changes = noteChanges(markdown, input);
+        const withPictures = (text: string) =>
+          withNotePictures(this.db, scope.projectId, text, markdown);
+        const anew = input.markdown && withPictures(input.markdown);
+        const changes = noteChanges(markdown, {
+          markdown: anew,
+          changes: input.changes?.map(({ find, replaceWith }) => ({
+            find,
+            replaceWith: withPictures(replaceWith),
+          })),
+        });
         const written = {
           notePageId: notePage.id,
           threadId: scope.threadId ?? null,
@@ -2541,7 +2626,7 @@ export class FairuzToolExecutor {
                 markdown,
                 place: { replaces, orAtEnd: false },
               }))
-            : [{ ...written, markdown: input.markdown ?? '' }],
+            : [{ ...written, markdown: anew ?? '' }],
         );
         // What it wrote itself it knows, and nothing else came in between.
         if (!whyNot) this.knowsAllOf(notePage, scope);

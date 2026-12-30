@@ -1,5 +1,13 @@
 import { createHash } from 'node:crypto';
-import { existsSync, lstatSync, mkdirSync, readdirSync, rmSync, statSync } from 'node:fs';
+import {
+  existsSync,
+  lstatSync,
+  mkdirSync,
+  readdirSync,
+  readFileSync,
+  rmSync,
+  statSync,
+} from 'node:fs';
 import { readFile } from 'node:fs/promises';
 import { basename, extname, isAbsolute, join, relative, resolve } from 'node:path';
 import type {
@@ -44,6 +52,7 @@ import { readMarkdown, readPlainText } from '../documents/written-text.ts';
 import type { InkPages } from '../ink-store.ts';
 import {
   ensureFileContent,
+  pngSize,
   readCachedPng,
   removeWithRetry,
   sha256Of,
@@ -1955,6 +1964,25 @@ export class LibraryService {
       width: input.width ?? null,
       height: input.height ?? null,
     });
+  }
+
+  /**
+   * A part of a page as a picture that stands for itself, so that it stays when the file goes. The
+   * same part gives the same one: a question that is saved again would be another one otherwise.
+   */
+  keepPicture({ projectId, imagePath }: Crop): Drawing {
+    const png = readFileSync(imagePath!);
+    const keptAt = join(this.paths.drawingsDir, `${sha256Hex(png)}.png`);
+    return (
+      this.db.drawingAt(projectId, keptAt) ??
+      this.saveDrawing({
+        projectId,
+        kind: 'attachment',
+        mimeType: 'image/png',
+        fileBase64: png.toString('base64'),
+        ...pngSize(imagePath!),
+      })
+    );
   }
 
   /**

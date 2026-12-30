@@ -8,16 +8,20 @@ import {
   choiceLetter,
   isChoiceItem,
   isWithHelp,
+  picturesIn,
   SAVE_QUIZ_TOOL,
   type ToolJsonDefinition,
 } from '@fairuz/contracts';
+import { PICTURE_SOURCES } from '../workflows/question-pictures.ts';
 import { CITATION, said, SAVED_ITEM } from './saved-item.ts';
 
 export const QUIZ_TOOLS: ToolJsonDefinition[] = [
   {
     name: SAVE_QUIZ_TOOL,
     description:
-      'Save a quiz for the learner. They open it from a card under your reply and answer it there, so do not repeat its questions in the chat. Work out every answer before you save it, with run_python_sandbox where that takes a calculation. Write all math as LaTeX in $...$, in every field, never as plain Unicode like GL_n(R).',
+      'Save a quiz for the learner. They open it from a card under your reply and answer it there, so do not repeat its questions in the chat. Work out every answer before you save it, with run_python_sandbox where that takes a calculation. All texts are Markdown, in the choices too: tables, code blocks, `mermaid` code blocks, a quote for a passage to work on, and pictures. Write all math as LaTeX in $...$, in every field, never as plain Unicode like GL_n(R). A picture is `![description](fairuz-drawing:<drawingId>)`: ' +
+      PICTURE_SOURCES +
+      '. Two on one line stand side by side. Take one where the question is about it, such as a graph to read, and never for decoration. Nothing that they see before they answer may give the answer away. Cut a figure without its caption or the words around it when these say too much; where it is from they see afterwards, so leave that out of your reply as well. A description is read to those who can’t see the picture: say what is to be seen in plain words, and not what it means. What the question has them read off or find in it, such as the height of a point, it must not say. In choices, describe all in the same way and at the same length.',
     jsonSchema: {
       type: 'object',
       properties: {
@@ -53,7 +57,9 @@ export const QUIZ_TOOLS: ToolJsonDefinition[] = [
                 description:
                   'mcq: they choose. short_answer and free_response: they write, and it is graded by `rubric`. Let them write what they have to produce, such as a proof, a translation or a reading of a passage.',
               },
-              prompt: said('The question, clear on its own'),
+              prompt: said(
+                'The question, clear on its own, with all it is about: the picture, table, code or passage',
+              ),
               choices: {
                 type: 'array',
                 description:
@@ -61,7 +67,9 @@ export const QUIZ_TOOLS: ToolJsonDefinition[] = [
                 items: {
                   type: 'object',
                   properties: {
-                    text: said('What they can choose'),
+                    text: said(
+                      'What they can choose: words, a formula, code or a picture. For something that is marked with a letter in a picture of the question, that letter alone, such as “B”, which then stands at B.',
+                    ),
                     right: {
                       type: 'boolean',
                       description:
@@ -104,17 +112,38 @@ export const QUIZ_TOOLS: ToolJsonDefinition[] = [
 const sizeOf = ({ text }: AssessmentChoice) => Number(text.replaceAll('$', ''));
 const hashOf = ({ text }: AssessmentChoice) => createHash('sha256').update(text).digest('hex');
 
+/** What a choice is called in a picture: “B”, “$B$” or “Curve B”. */
+const letterIn = ({ text }: AssessmentChoice) =>
+  /^(?:.*\s)?([A-Z])\.?$/s.exec(text.replaceAll(/[$*]/g, '').trim())?.[1];
+
+/**
+ * With a letter from the picture, at the place that has this letter on the page. The others fill the
+ * rest: one can be “None of them”. With more of those, a letter is something else, as in “ln x + C”.
+ */
+function atTheirLetters(choices: readonly AssessmentChoice[]): readonly AssessmentChoice[] {
+  const letters = choices.flatMap((choice) => letterIn(choice) ?? []);
+  if (new Set(letters).size < Math.max(2, choices.length - 1)) return choices;
+  const places = choices.map((_, i) =>
+    choices.find((choice) => letterIn(choice) === choiceLetter(i)),
+  );
+  const others = choices.filter((choice) => !places.includes(choice));
+  return places.flatMap((choice) => choice ?? others.shift() ?? []);
+}
+
 /**
  * Models put the right choice in the same few places, also when they are told not to, so it stands where
  * its words put it. That is no order anybody can see, but “True” and “False” have the same one at every
- * question. Numbers go by size. Since the tool says that the page mixes them, Claude writes the right one
- * first in four of five questions, which nobody may see: one does not go without the other.
+ * question. Numbers go by size, and letters of a picture by themselves: “Curve C” at A would be read
+ * wrongly. Since the tool says that the page mixes them, Claude writes the right one first in four of
+ * five questions, which nobody may see: one does not go without the other.
  */
-function mixed(choices: readonly AssessmentChoice[]): AssessmentChoice[] {
+function mixed({ prompt, choices }: AssessmentItem): AssessmentChoice[] {
   const areNumbers = choices.every((choice) => Number.isFinite(sizeOf(choice)));
-  return choices
-    .toSorted((a, b) => (areNumbers ? sizeOf(a) - sizeOf(b) : hashOf(a).localeCompare(hashOf(b))))
-    .map((choice, i) => ({ ...choice, id: choiceLetter(i).toLowerCase() }));
+  const sorted = choices.toSorted((a, b) =>
+    areNumbers ? sizeOf(a) - sizeOf(b) : hashOf(a).localeCompare(hashOf(b)),
+  );
+  const ordered = picturesIn(prompt).length > 0 ? atTheirLetters(sorted) : sorted;
+  return ordered.map((choice, i) => ({ ...choice, id: choiceLetter(i).toLowerCase() }));
 }
 
 /**
@@ -143,7 +172,7 @@ function inPlace(
 function placed(item: AssessmentItem, was: AssessmentPayload | undefined): AssessmentChoice[] {
   const saved = was?.items.find(({ id }) => id === item.id)?.choices ?? [];
   const isKnown = saved.some(({ text }) => item.choices.some((choice) => choice.text === text));
-  return isKnown ? inPlace(item.choices, saved) : mixed(item.choices);
+  return isKnown ? inPlace(item.choices, saved) : mixed(item);
 }
 
 /**

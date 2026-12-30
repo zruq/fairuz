@@ -91,6 +91,8 @@ export type ReadPdfPageToolInput = z.infer<typeof ReadPdfPageToolInputSchema>;
 
 export const GetArtifactToolInputSchema = z.object({
   artifactId: z.string().min(1),
+  /** The question of a quiz whose pictures it wants to see. Without it, the first ones of all. */
+  picturesOf: z.string().min(1).optional(),
 });
 export type GetArtifactToolInput = z.infer<typeof GetArtifactToolInputSchema>;
 

@@ -64,6 +64,7 @@ export * from './differences.ts';
 export * from './markdown-parts.ts';
 export * from './as-the-note-writes.ts';
 export * from './mentions.ts';
+export * from './pictures.ts';
 export * from './overview.ts';
 export * from './page-labels.ts';
 export * from './search-text.ts';

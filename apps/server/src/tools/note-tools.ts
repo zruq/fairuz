@@ -11,13 +11,19 @@ import {
   NOTE_ADDITION_CAPTION_MAX_CHARS,
   NOTE_CHANGES_MAX,
   NOTE_PAGE_MARKDOWN_MAX_CHARS,
+  drawingAddress,
+  type PictureInText,
+  pictureLink,
+  picturesIn,
   placesInNote,
   replaceInNote,
+  replacePictures,
   type ToolJsonDefinition,
   serializeNoteContentJsonToMarkdown,
   serializeProseMirrorToMarkdown,
 } from '@fairuz/contracts';
 import type { FairuzDatabase } from '../db.ts';
+import { PICTURE_SOURCES, pictureNamed } from '../workflows/question-pictures.ts';
 
 /**
  * Rich note page tools for the tutor: `read_note` returns derived Markdown (wrapped as
@@ -55,7 +61,9 @@ export const NOTE_TOOLS: ToolJsonDefinition[] = [
   {
     name: APPEND_TO_NOTE_TOOL,
     description:
-      'Write a note for the learner to keep, such as a summary, or add to the end of one that is there (never overwriting what they wrote). Say which one: a `noteTitle` that no note has makes a new note, and so does a `cropId` whose highlight has none. A new note is there at once. In one that is there, your text goes in as soon as it is open in Fairuz, and Ctrl+Z takes it out. To change what is in one, use change_note. Use standard Markdown (headings, lists, task lists, tables, `$...$` / `$$...$$` math, `mermaid` code blocks, and citations as in chat: `[p. 63](fairuz-resource:<resourceId>#page=81 "first words … last words")`), never raw JSON. The learner opens it from a row under your reply, so do not repeat in the chat what it says.',
+      'Write a note for the learner to keep, such as a summary, or add to the end of one that is there (never overwriting what they wrote). Say which one: a `noteTitle` that no note has makes a new note, and so does a `cropId` whose highlight has none. A new note is there at once. In one that is there, your text goes in as soon as it is open in Fairuz, and Ctrl+Z takes it out. To change what is in one, use change_note. Use standard Markdown (headings, lists, task lists, tables, `$...$` / `$$...$$` math, `mermaid` code blocks, and citations as in chat: `[p. 63](fairuz-resource:<resourceId>#page=81 "first words … last words")`), never raw JSON. A picture is `![description](fairuz-drawing:<drawingId>)` on a line of its own, and the line right under it is its caption: ' +
+      PICTURE_SOURCES +
+      '. The learner opens it from a row under your reply, so do not repeat in the chat what it says.',
     jsonSchema: {
       type: 'object',
       properties: {
@@ -128,6 +136,66 @@ export const NOTE_TOOLS: ToolJsonDefinition[] = [
 /** Whether the tutor reads something in the note as a picture only, as its plugin is off. */
 export const hidesItems = (note: { content: string | null } | null, doc: unknown): boolean =>
   collectNoteItemRefs(doc).length < collectNoteItemRefsFromJson(note?.content ?? null).length;
+
+/** Holds the place of a picture. From the private use area, so no text has it. */
+const PICTURE = '\uE000';
+/** By itself, or as the picture of a sketch, which is a link to that. */
+const ALONE = /^\s*(?:\uE000\d+\uE000|\[\uE000\d+\uE000\]\(fairuz-item:[^)\s]+\))\s*$/;
+const BEFORE_A_LINE = /^[ \t]*(?:>[ \t]?)*[ \t]*(?:(?:[-*+]|\d+[.)])[ \t]+)?(?:\[[ xX]\][ \t]+)?/;
+
+const addressesIn = (markdown: string): ReadonlySet<string> =>
+  new Set(picturesIn(markdown).map(({ address }) => address));
+
+/**
+ * What the tutor writes, with the pictures that it puts in as the note names them. A note shows a picture
+ * by itself on a line or in a cell, and only its words anywhere else. `now` is the note, whose pictures
+ * are there already. Throws with all that is wrong.
+ */
+export function withNotePictures(
+  db: FairuzDatabase,
+  projectId: string,
+  markdown: string,
+  now = '',
+): string {
+  const problems: string[] = [];
+  const known = addressesIn(now);
+  const isNew = ({ address }: PictureInText) => !known.has(address);
+  const written = replacePictures(markdown, (picture, link) => {
+    if (!isNew(picture)) return link;
+    const found = pictureNamed(db, projectId, picture);
+    if ('problem' in found) {
+      problems.push(found.problem);
+      return link;
+    }
+    const address =
+      'crop' in found ? `fairuz-crop:${found.crop.id}` : drawingAddress(found.drawingId);
+    return pictureLink(picture.words, address);
+  });
+  if (problems.length > 0) throw new Error(['Nothing was written.', ...problems].join('\n'));
+  return written;
+}
+
+/** New pictures in a note that would only be words there, by their addresses. */
+export function picturesInWords(note: string, was = ''): string[] {
+  const all: PictureInText[] = [];
+  const known = addressesIn(was);
+  const marked = replacePictures(note, (picture, link) => {
+    if (known.has(picture.address)) return link;
+    return `${PICTURE}${all.push(picture) - 1}${PICTURE}`;
+  });
+  return marked.split('\n').flatMap((line) => {
+    if (!line.includes(PICTURE)) return [];
+    const said = line.replace(BEFORE_A_LINE, '');
+    const parts = said.startsWith('|') ? said.split('|') : [said];
+    return parts.flatMap((part) => {
+      if (ALONE.test(part)) return [];
+      return [...part.matchAll(/\uE000(\d+)\uE000/g)].map(([, i]) => all[Number(i)]!.address);
+    });
+  });
+}
+
+export const onOwnLines = (addresses: readonly string[]) =>
+  `Put each picture on a line of its own, or it is only words in the note: ${addresses.join(', ')}.`;
 
 /** What is only linked in the Markdown of a note, and gone when its line is. */
 const kept = (markdown: string): Set<string> =>
@@ -236,6 +304,8 @@ export function noteChanges(
         `Nothing was changed: your text leaves out ${lost.join(', ')}. Put the lines with them where they belong, as read_note gives them. If the learner asked you to take one out, do that with \`changes\`.`,
       );
     }
+    const inWords = picturesInWords(markdown, all);
+    if (inWords.length > 0) throw new Error(`Nothing was changed. ${onOwnLines(inWords)}`);
     return all ? [{ replaces: all, ...asTheNoteWrites(all, markdown) }] : [];
   }
   const problems: string[] = [];
@@ -269,6 +339,8 @@ export function noteChanges(
     return { replaces, ...change };
   });
   if (now.length > NOTE_PAGE_MARKDOWN_MAX_CHARS) problems.push('The note would be too long.');
+  const inWords = picturesInWords(now, all);
+  if (inWords.length > 0) problems.push(onOwnLines(inWords));
   if (problems.length > 0) throw new Error(['Nothing was changed.', ...problems].join('\n'));
   return wanted;
 }

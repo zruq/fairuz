@@ -1,11 +1,9 @@
 import type { DatabaseSync } from 'node:sqlite';
-import type { Step } from '../schema/steps.ts';
+import { type Step, STEPS } from '../schema/steps.ts';
 
-/**
- * Steps that a later version could have. There are none to begin with, and the first real upgrade
- * must not be the first time that upgrades are tried.
- */
+/** Steps that a later version could have after those of today: more than any of these does so far. */
 export const LATER_STEPS: readonly Step[] = [
+  ...STEPS,
   // New columns, one of them made of what was there.
   (db) => {
     db.exec("ALTER TABLE projects ADD COLUMN color TEXT NOT NULL DEFAULT 'green';");

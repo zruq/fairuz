@@ -59,7 +59,7 @@ What Fairuz saves is in one folder. For the installed app that is `~/.config/Fai
 
 `browser/` also holds what the window keeps by itself: which tabs are open, and **what somebody wrote and has not sent yet**. So it is no cache that can be emptied.
 
-**The database** is SQLite, through the module that comes with Node. `db.ts` has most of the queries. The tables are in `schema/first-version.ts`, and every change since then is a step in `schema/steps.ts`, which has none yet. What a row looks like outside of the database is in `packages/contracts/src/domain.ts`. A database gets the steps it has not had yet when Fairuz starts, after a copy was made (`database-startup.ts`). The comment above the steps has the rules for a new one.
+**The database** is SQLite, through the module that comes with Node. `db.ts` has most of the queries. The tables are in `schema/first-version.ts`, and every change since then is a step in `schema/steps.ts`. What a row looks like outside of the database is in `packages/contracts/src/domain.ts`. A database gets the steps it has not had yet when Fairuz starts, after a copy was made (`database-startup.ts`). The comment above the steps has the rules for a new one.
 
 **Search** in a project works on an index of words in the same database (`search/`). It compares words without accents, finds “groupe” for “groupes”, and also a word that a line broke in two. “Find in this file” is something else: it looks for the letters just as they were typed (`packages/contracts/src/find-text.ts`).
 
