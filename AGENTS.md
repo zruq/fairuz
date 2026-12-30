@@ -34,6 +34,8 @@ A change is done when `pnpm check`, `pnpm test` and `pnpm i18n:check` pass.
 - A new way to study is a file in `skills/`, and something with its own data or screen is a plugin. Change the core only when neither can do it.
 - Our plugins use the same API as everybody's; only `interactive` goes past it. What the API lacks goes into `fairuz/next`. The core never asks which plugin something is from, and never looks into its data.
 - A new tool for the tutor goes into `apps/server/src/tools`, and all four AIs get it from there.
+- **Tools are what the tutor can do in the app,** such as search a book, comment on a passage or draw on a whiteboard, and they work in every chat. A study aid only puts them to use. When one seems to need a tool of its own, ask the person you work for first, and give the reason.
+- Limit the tutor only for a reason you can name: somebody's safety, their work, or something that was measured. Say what a tool does and what it is good for, and leave out cases that you only imagine.
 
 ## What people have saved
 
