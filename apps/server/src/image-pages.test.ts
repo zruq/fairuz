@@ -39,10 +39,8 @@ function quarters(): { data: Uint8Array; width: number; height: number } {
   return { data, width, height };
 }
 
-function quartersPng(): Buffer {
-  const { data, width, height } = quarters();
-  return encodeRgbaToPng(data, width, height);
-}
+const QUARTERS = quarters();
+const QUARTERS_PNG = await encodeRgbaToPng(QUARTERS.data, QUARTERS.width, QUARTERS.height);
 
 /** The same as a JPEG that says how the camera was held. */
 function quartersJpeg(orientation: number): Buffer {
@@ -91,7 +89,7 @@ const toPdf = (images: Array<{ bytes: Uint8Array; turns?: number }>) =>
 
 describe('pictures as pages', () => {
   it('reads the type, size and orientation of a picture', () => {
-    expect(readImageHeader(quartersPng())).toEqual({
+    expect(readImageHeader(QUARTERS_PNG)).toEqual({
       type: 'png',
       width: 80,
       height: 40,
@@ -118,7 +116,7 @@ describe('pictures as pages', () => {
   });
 
   it('refuses a picture too big to decode', () => {
-    const png = quartersPng();
+    const png = Buffer.from(QUARTERS_PNG);
     png.writeUInt32BE(100_000, 16);
     png.writeUInt32BE(100_000, 20);
     expect(readImageHeader(png)).toBeNull();
@@ -151,8 +149,8 @@ describe('pictures as pages', () => {
 
   it('turns a picture clockwise when asked, on top of its own orientation', async () => {
     const pdf = await toPdf([
-      { bytes: quartersPng(), turns: 1 },
-      { bytes: quartersPng(), turns: 2 },
+      { bytes: QUARTERS_PNG, turns: 1 },
+      { bytes: QUARTERS_PNG, turns: 2 },
       { bytes: quartersJpeg(6), turns: 3 },
     ]);
     expect(await quartersOf(pdf, 1)).toBe('BRWG');
@@ -170,7 +168,7 @@ describe('pictures as pages', () => {
 
   it('says which picture it could not read', async () => {
     await expect(
-      toPdf([{ bytes: quartersPng() }, { bytes: Buffer.from('not a picture') }]),
+      toPdf([{ bytes: QUARTERS_PNG }, { bytes: Buffer.from('not a picture') }]),
     ).rejects.toMatchObject({ notice: { code: 'image_unreadable', params: { page: 2 } } });
   });
 });
@@ -198,7 +196,7 @@ describe('importing pictures', () => {
 
   it('makes one document of several, in order', async () => {
     const pages = [
-      { uploadId: await upload(quartersPng()), turns: 0 },
+      { uploadId: await upload(QUARTERS_PNG), turns: 0 },
       { uploadId: await upload(quartersJpeg(6)), turns: 0 },
     ];
     const resource = await library.importImages({ projectId, title: 'Exercise sheet', pages });
@@ -216,7 +214,7 @@ describe('importing pictures', () => {
   });
 
   it('adds nothing when one of them is unreadable, and leaves nothing behind', async () => {
-    const good = await upload(quartersPng());
+    const good = await upload(QUARTERS_PNG);
     const bad = await upload(Buffer.from('not a picture'));
     const pages = [good, bad].map((uploadId) => ({ uploadId, turns: 0 }));
     await expect(library.importImages({ projectId, title: 'Sheet', pages })).rejects.toThrow();
@@ -225,7 +223,7 @@ describe('importing pictures', () => {
   });
 
   it('refuses more photos than the PDF engine has room for', async () => {
-    const uploadId = await upload(quartersPng());
+    const uploadId = await upload(QUARTERS_PNG);
     truncateSync(library.uploads.pathOf(uploadId), 401 * 1024 * 1024);
     await expect(
       library.importImages({ projectId, title: 'Album', pages: [{ uploadId, turns: 0 }] }),
@@ -233,7 +231,7 @@ describe('importing pictures', () => {
   });
 
   it('imports an uploaded PDF', async () => {
-    const pdf = await toPdf([{ bytes: quartersPng() }]);
+    const pdf = await toPdf([{ bytes: QUARTERS_PNG }]);
     const resource = await library.importResource({
       projectId,
       uploadId: await upload(pdf),

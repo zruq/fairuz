@@ -45,7 +45,7 @@ beforeEach(() => {
     painted.push(readFileSync(join(folder, files[work.source]!.name), 'utf8'));
     works.push(work);
     beside.push(Object.keys(files));
-    writeFileSync(join(folder, PAINTED_FILE), encodeRgbaToPng(new Uint8Array(16), 2, 2));
+    writeFileSync(join(folder, PAINTED_FILE), await encodeRgbaToPng(new Uint8Array(16), 2, 2));
     return [];
   };
   library = new LibraryService(db, paths, new PdfiumService(), { painter });

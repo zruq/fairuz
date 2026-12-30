@@ -55,7 +55,7 @@ beforeEach(() => {
     works.push(work);
     painted.push(readFileSync(join(folder, files[work.source]!.name), 'utf8'));
     const white = new Uint8Array(300 * 200 * 4).fill(255);
-    writeFileSync(join(folder, PAINTED_FILE), encodeRgbaToPng(white, 300, 200));
+    writeFileSync(join(folder, PAINTED_FILE), await encodeRgbaToPng(white, 300, 200));
     return [];
   };
   library = new LibraryService(db, paths, new PdfiumService(), { painter });
@@ -758,7 +758,7 @@ describe('a text', () => {
         'text/one.xhtml': chapter(
           `<p>${words}</p><p><img src="../img/a.png" alt="A clock"/></p><p>Then</p><p><img src="../img/a.png" alt="Another"/></p>`,
         ),
-        'img/a.png': encodeRgbaToPng(new Uint8Array(300 * 200 * 4).fill(255), 300, 200),
+        'img/a.png': await encodeRgbaToPng(new Uint8Array(300 * 200 * 4).fill(255), 300, 200),
       },
       manifest: '<item id="a" href="img/a.png" media-type="image/png"/>',
     });
@@ -827,7 +827,7 @@ async function addComic(): Promise<Resource> {
       files: {
         'text/one.xhtml': page('one'),
         'text/two.xhtml': page('two'),
-        'img/a.png': encodeRgbaToPng(new Uint8Array(300 * 200 * 4).fill(255), 300, 200),
+        'img/a.png': await encodeRgbaToPng(new Uint8Array(300 * 200 * 4).fill(255), 300, 200),
       },
       manifest: '<item id="a" href="img/a.png" media-type="image/png"/>',
       spine:
@@ -873,9 +873,9 @@ it('shows the ink of the learner in the second look', async () => {
   expect(readFileSync(inked!).equals(readFileSync(clean!))).toBe(false);
 });
 
-it('tells the tutor how large a picture is that the learner sends', () => {
+it('tells the tutor how large a picture is that the learner sends', async () => {
   const imagePath = join(dir, 'sent.png');
-  writeFileSync(imagePath, encodeRgbaToPng(new Uint8Array(30 * 20 * 4), 30, 20));
+  writeFileSync(imagePath, await encodeRgbaToPng(new Uint8Array(30 * 20 * 4), 30, 20));
   const sent = {
     id: 'crop_1',
     resourceTitle: 'Cells',

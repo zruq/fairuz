@@ -26,7 +26,7 @@ let runs: PythonRunInput[];
 /** What the desktop app was asked to draw. */
 let drawn: Array<{ html: string; work: Extract<PagePainterRequest['work'], { kind: 'paint' }> }>;
 
-const PNG = encodeRgbaToPng(new Uint8Array(4 * 30 * 20).fill(255), 30, 20);
+const PNG = await encodeRgbaToPng(new Uint8Array(4 * 30 * 20).fill(255), 30, 20);
 
 beforeEach(() => {
   dir = createTestDir('tables-');

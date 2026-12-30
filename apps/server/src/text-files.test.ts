@@ -32,7 +32,7 @@ import { unpackText } from './texts/saved-text.ts';
 import { writePart } from './texts/written.ts';
 import { FairuzToolExecutor } from './tools/tool-handlers.ts';
 
-const PNG = encodeRgbaToPng(new Uint8Array(4 * 30 * 20).fill(255), 30, 20);
+const PNG = await encodeRgbaToPng(new Uint8Array(4 * 30 * 20).fill(255), 30, 20);
 
 let dir: string;
 let db: FairuzDatabase;

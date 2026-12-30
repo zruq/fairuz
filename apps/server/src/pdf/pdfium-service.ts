@@ -257,8 +257,20 @@ const FORM_OBJECT = 5;
  */
 export type SeenChars = (pageNum: number) => { chars: PageChar[]; adds: boolean } | null;
 
+interface OpenDocument {
+  /** The bytes of the file, which PDFium reads from as long as it is open. */
+  filePtr: number;
+  size: number;
+  docPtr: number;
+}
+
+const KEPT_OPEN_MS = 10_000;
+
 export class PdfiumService {
   private modulePromise: Promise<PdfiumModuleWithHeap> | null = null;
+  /** The file that was drawn from last. */
+  private kept: OpenDocument | null = null;
+  private lettingGo: NodeJS.Timeout | undefined;
 
   private getModule(): Promise<PdfiumModuleWithHeap> {
     if (!this.modulePromise) {
@@ -278,11 +290,7 @@ export class PdfiumService {
     return this.modulePromise;
   }
 
-  private async withDocument<T>(
-    pdfBytes: Uint8Array,
-    fn: (mod: PdfiumModuleWithHeap, docPtr: number) => T | Promise<T>,
-  ): Promise<T> {
-    const mod = await this.getModule();
+  private open(mod: PdfiumModuleWithHeap, pdfBytes: Uint8Array): OpenDocument {
     const filePtr = mod.pdfium.wasmExports.malloc(pdfBytes.byteLength);
     if (!filePtr) {
       throw new Error('Failed to allocate WASM memory for PDF document');
@@ -297,12 +305,54 @@ export class PdfiumService {
         'Unable to parse PDF document (invalid or encrypted PDF)',
       );
     }
+    return { filePtr, docPtr, size: pdfBytes.byteLength };
+  }
+
+  private close(mod: PdfiumModuleWithHeap, { filePtr, docPtr }: OpenDocument): void {
+    mod.FPDF_CloseDocument(docPtr);
+    mod.pdfium.wasmExports.free(filePtr);
+  }
+
+  private async withDocument<T>(
+    pdfBytes: Uint8Array,
+    fn: (mod: PdfiumModuleWithHeap, docPtr: number) => T | Promise<T>,
+  ): Promise<T> {
+    const mod = await this.getModule();
+    // A large file is not in memory twice.
+    this.letGo(mod);
+    const document = this.open(mod, pdfBytes);
     try {
-      return await fn(mod, docPtr);
+      return await fn(mod, document.docPtr);
     } finally {
-      mod.FPDF_CloseDocument(docPtr);
-      mod.pdfium.wasmExports.free(filePtr);
+      this.close(mod, document);
     }
+  }
+
+  /**
+   * Draws in the file that was drawn from last, when it is the same: pages are asked for one after
+   * another, and to open a file can take longer than to draw a page. Nothing here waits, so nobody
+   * can let go of the file in the middle of a drawing.
+   */
+  private drawIn(
+    mod: PdfiumModuleWithHeap,
+    pdfBytes: Uint8Array,
+    draw: (docPtr: number) => DrawnRegion,
+  ): DrawnRegion {
+    clearTimeout(this.lettingGo);
+    this.lettingGo = setTimeout(() => this.letGo(mod), KEPT_OPEN_MS).unref();
+    const { kept } = this;
+    const isSame =
+      kept?.size === pdfBytes.byteLength &&
+      Buffer.from(mod.pdfium.HEAPU8.buffer, kept.filePtr, kept.size).equals(pdfBytes);
+    if (kept && isSame) return draw(kept.docPtr);
+    this.letGo(mod);
+    this.kept = this.open(mod, pdfBytes);
+    return draw(this.kept.docPtr);
+  }
+
+  private letGo(mod: PdfiumModuleWithHeap): void {
+    if (this.kept) this.close(mod, this.kept);
+    this.kept = null;
   }
 
   private withTextPage<T>(
@@ -865,10 +915,11 @@ export class PdfiumService {
     dpi = 216,
     ink?: DrawnOver,
   ): Promise<{ png: Buffer; width: number; height: number }> {
-    const { rgba, width, height } = await this.withDocument(pdfBytes, (mod, docPtr) =>
+    const mod = await this.getModule();
+    const { rgba, width, height } = this.drawIn(mod, pdfBytes, (docPtr) =>
       this.renderRegion(mod, docPtr, pageNum, bbox, dpi, ink),
     );
-    return { png: encodeRgbaToPng(rgba, width, height), width, height };
+    return { png: await encodeRgbaToPng(rgba, width, height), width, height };
   }
 
   /** The pixels of a page, for what looks at them itself. */
@@ -879,7 +930,8 @@ export class PdfiumService {
     ink?: DrawnOver,
   ): Promise<DrawnRegion> {
     const all = { x: 0, y: 0, width: 1, height: 1 };
-    return this.withDocument(pdfBytes, (mod, docPtr) =>
+    const mod = await this.getModule();
+    return this.drawIn(mod, pdfBytes, (docPtr) =>
       this.renderRegion(mod, docPtr, pageNum, all, dpi, ink),
     );
   }

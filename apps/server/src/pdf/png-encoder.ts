@@ -1,31 +1,13 @@
-import { deflateSync, inflateSync } from 'node:zlib';
+import { promisify } from 'node:util';
+import { crc32, deflate, inflateSync } from 'node:zlib';
 import jpeg from 'jpeg-js';
-
-const CRC_TABLE = new Uint32Array(256);
-for (let n = 0; n < 256; n++) {
-  let c = n;
-  for (let k = 0; k < 8; k++) {
-    c = (c & 1) !== 0 ? 0xedb88320 ^ (c >>> 1) : c >>> 1;
-  }
-  CRC_TABLE[n] = c >>> 0;
-}
-
-function crc32(buf: Uint8Array): number {
-  let crc = 0xffffffff;
-  for (let i = 0; i < buf.length; i++) {
-    const byte = buf[i] ?? 0;
-    crc = (CRC_TABLE[(crc ^ byte) & 0xff] ?? 0) ^ (crc >>> 8);
-  }
-  return (crc ^ 0xffffffff) >>> 0;
-}
 
 function makeChunk(type: string, data: Uint8Array): Buffer {
   const chunk = Buffer.alloc(12 + data.length);
   chunk.writeUInt32BE(data.length, 0);
   chunk.write(type, 4, 4, 'ascii');
   chunk.set(data, 8);
-  const crc = crc32(chunk.subarray(4, 8 + data.length));
-  chunk.writeUInt32BE(crc, 8 + data.length);
+  chunk.writeUInt32BE(crc32(chunk.subarray(4, 8 + data.length)), 8 + data.length);
   return chunk;
 }
 
@@ -35,7 +17,11 @@ const PNG_SIGNATURE = Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]);
  * Minimal deterministic RGBA -> PNG encoder using Node built-in zlib.
  * Zero native or third-party dependencies.
  */
-export function encodeRgbaToPng(rgba: Uint8Array, width: number, height: number): Buffer {
+export async function encodeRgbaToPng(
+  rgba: Uint8Array,
+  width: number,
+  height: number,
+): Promise<Buffer> {
   const expectedLength = width * height * 4;
   if (width <= 0 || height <= 0 || rgba.length < expectedLength) {
     throw new Error(`Invalid RGBA buffer (${rgba.length} bytes) for ${width}x${height}`);
@@ -58,7 +44,8 @@ export function encodeRgbaToPng(rgba: Uint8Array, width: number, height: number)
     raw.set(rgba.subarray(y * stride, (y + 1) * stride), rowStart + 1);
   }
 
-  const compressed = deflateSync(raw, { level: 6 });
+  // Level 6 takes up to three times as long, for a picture that is a few percent smaller at most.
+  const compressed = await promisify(deflate)(raw, { level: 4 });
 
   return Buffer.concat([
     PNG_SIGNATURE,

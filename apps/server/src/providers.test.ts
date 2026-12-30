@@ -34,9 +34,10 @@ function createSafeTestDir(prefix: string): string {
   return mkdtempSync(join(base, prefix));
 }
 
+const TINY_PNG = await encodeRgbaToPng(new Uint8Array(4 * 4 * 4).fill(200), 4, 4);
+
 function makeTinyPng(filePath: string): string {
-  const rgba = new Uint8Array(4 * 4 * 4).fill(200);
-  writeFileSync(filePath, encodeRgbaToPng(rgba, 4, 4));
+  writeFileSync(filePath, TINY_PNG);
   return filePath;
 }
 

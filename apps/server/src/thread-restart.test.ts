@@ -15,6 +15,8 @@ import type {
 } from './providers/types.ts';
 import { closedAfterTest, removeTestDir } from './test-support.ts';
 
+const TINY_PNG = await encodeRgbaToPng(new Uint8Array(4 * 4 * 4).fill(180), 4, 4);
+
 function createSafeTestDir(prefix: string): string {
   const base = resolve(dirname(fileURLToPath(import.meta.url)), '../../../.vitest-tmp');
   mkdirSync(base, { recursive: true });
@@ -99,7 +101,7 @@ function setup(prefix: string, dirs: string[]) {
     ai: { providerId: 'antigravity_cli', model: null, effort: null },
   });
   const png = join(dir, 'tiny.png');
-  writeFileSync(png, encodeRgbaToPng(new Uint8Array(4 * 4 * 4).fill(180), 4, 4));
+  writeFileSync(png, TINY_PNG);
   const addCrop = (id: string) =>
     db.insertCrop({
       id,
