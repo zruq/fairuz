@@ -445,8 +445,8 @@ describe('new and current databases', () => {
     // Changed the schema? Databases that already have this version will not get the change. Leave the
     // first version as it is, add a step (`schema/steps.ts`), then update both values here.
     expect({ version: FairuzDatabase.SCHEMA_VERSION, fingerprint }).toEqual({
-      version: 4,
-      fingerprint: '6d4d2be912928dd7',
+      version: 5,
+      fingerprint: 'fdc581ecf3be9aa9',
     });
   });
 

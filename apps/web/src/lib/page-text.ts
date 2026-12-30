@@ -346,27 +346,38 @@ export function lineStartAt(
   lines: readonly PageLine[],
   box: NormalizedBBox,
 ): LineStart {
-  const line = lines.find((one) => covers(one.box, box) || covers(box, one.box));
+  // The mark over an Arabic letter can be a line of its own, which lies in the word.
+  const line =
+    lines.find((one) => covers(one.box, box)) ?? lines.find((one) => covers(box, one.box));
   // A figure begins where it does, on the side its page is read from.
   const rtl = mostlyRtl(line ? words.slice(line.from, line.to + 1) : words);
   const at = line ? union(line.box, box) : box;
   return { x: rtl ? right(at) : at.x, rtl };
 }
 
-/** The passage under a point; of several, the shortest, since the others can be reached beside it. */
-export function passageAt<Passage extends { boxes: readonly NormalizedBBox[] }>(
+/** The passages under a point, the shortest first, and of the same words the last one. */
+export function passagesAt<Passage extends { boxes: readonly NormalizedBBox[] }>(
   passages: readonly Passage[],
   { x, y }: Point,
-): Passage | undefined {
+): Passage[] {
   const size = ({ boxes }: Passage) => boxes.reduce((sum, b) => sum + b.width * b.height, 0);
   return passages
     .filter(({ boxes }) =>
       boxes.some((b) => x >= b.x && x <= right(b) && y >= b.y && y <= bottom(b)),
     )
-    .reduce<Passage | undefined>(
-      (best, one) => (best && size(best) < size(one) ? best : one),
-      undefined,
-    );
+    .toReversed()
+    .toSorted((a, b) => size(a) - size(b));
+}
+
+/**
+ * Which of several in one place a press is for: a highlight and a comment can be on the same words. When
+ * one of them is open, it is the next.
+ */
+export function pressedOf<Crop extends { id: string }>(
+  there: readonly Crop[],
+  openId: string | null,
+): Crop | undefined {
+  return there[(there.findIndex(({ id }) => id === openId) + 1) % there.length];
 }
 
 const center = (w: PdfTextBox) => w.bbox.x + w.bbox.width / 2;

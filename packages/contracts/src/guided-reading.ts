@@ -65,7 +65,7 @@ export const GuidedReadingSchema = z.object({
   parts: z.array(GuidedPartSchema).min(1),
   /** The part they are at, from 0. */
   at: z.number().int().min(0).default(0),
-  /** The furthest part they were in: up to there, its notes are on the pages. */
+  /** The furthest part they were in: up to there, notes that came with the parts are on the pages. */
   reached: z.number().int().min(0).default(0),
   stage: z.enum(GUIDED_STAGES).default('reading'),
   /** The places the tutor has spoken at. */
@@ -126,6 +126,7 @@ const NoteInputSchema = z.object({
   pageNum: page,
   firstWords: PassageSchema.shape.firstWords.nullish().catch(undefined),
   lastWords: PassageSchema.shape.lastWords.nullish().catch(undefined),
+  around: PassageSchema.shape.around.nullish().catch(undefined),
   bbox: NormalizedBBoxSchema.nullish().catch(undefined),
   picture: PictureNumberSchema.nullish().catch(undefined),
   note: z.string().trim().min(1).max(GUIDED_NOTE_MAX_CHARS),

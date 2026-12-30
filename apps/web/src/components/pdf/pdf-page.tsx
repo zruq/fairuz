@@ -22,8 +22,9 @@ import {
   lineStartAt,
   nearestWord,
   needsPicture,
-  passageAt,
+  passagesAt,
   type Point,
+  pressedOf,
   snapToInk,
   stripsOf,
   textOf,
@@ -52,7 +53,7 @@ import type { PdfTextBox } from '../../lib/pdfium-browser.ts';
 import type { ItemsInReader } from '../../state/items-about.ts';
 import { inMarginFrom, ItemSign, MarginSign } from './margin-sign.tsx';
 import { PdfCanvas } from './pdf-canvas.tsx';
-import { stonesBefore } from './stones.ts';
+import { stonesBefore, withStones } from './stones.ts';
 import { useAskedLabel, useTutorMarkLabel } from './passage-labels.ts';
 import type { LabelledLink, OpenPdf } from './use-pdf-document.ts';
 import type { PageMatches } from './use-pdf-search.ts';
@@ -87,6 +88,8 @@ interface PdfPageProps extends ItemsInReader {
   /** Null for one that is not tinted. */
   toneOf: (crop: Crop) => MarkTone | null;
   openCropId: string | null;
+  /** The one whose card is open, if any: the last one opened keeps its tint without. */
+  cardCropId: string | null;
   /** This page's part of the selection that is waiting for an action. */
   pending: PendingSelection | null;
   /** Every drag draws an area, even over text. */
@@ -196,6 +199,7 @@ export function PdfPage({
   noteOf,
   toneOf,
   openCropId,
+  cardCropId,
   pending,
   forceArea,
   passageBoxes,
@@ -265,7 +269,13 @@ export function PdfPage({
     const tone = toneOf(mark.crop);
     return tone ? [{ ...mark, tone }] : [];
   });
-  const anchorAt = (p: Point) => passageAt(tinted, p)?.crop;
+  const anchorAt = (p: Point, cardId: string | null = null) =>
+    pressedOf(
+      passagesAt(tinted, p).map(({ crop }) => crop),
+      cardId,
+    );
+  /** What had its card open when the press began, which closes it. */
+  const cardAtPress = useRef<string | null>(null);
   // The tutor's marks last, over the learner's highlights, which they must not hide or be hidden by.
   const drawn = tinted.toSorted((a, b) => Number(a.crop.byTutor) - Number(b.crop.byTutor));
   const places = drawn.flatMap(({ crop, boxes }) => {
@@ -275,8 +285,8 @@ export function PdfPage({
     const isArea = crop.captureKind === 'crop';
     return { id: crop.id, crop, boxes, at, start: lineStartAt(words, lines, at), isArea };
   });
-  const before = stonesBefore(places);
-  const stones = places.map((place) => ({ ...place, before: before.get(place.id) }));
+  const stones = withStones(places);
+  const before = stonesBefore(stones);
 
   // After the page is there: a page flown past is gone before its links are looked for.
   const [links, setLinks] = useState(NO_LINKS);
@@ -372,6 +382,7 @@ export function PdfPage({
     }
     const start = pointAt(e.clientX, e.clientY);
     if (e.pointerType !== 'touch') {
+      cardAtPress.current = cardCropId;
       onPress();
       e.currentTarget.setPointerCapture(e.pointerId);
       startDrag(e.pointerId, start, forceArea || e.altKey);
@@ -421,7 +432,7 @@ export function PdfPage({
       onPress();
       const spot = pointAt(e.clientX, e.clientY);
       const link = linkAt(spot);
-      const tapped = anchorAt(spot);
+      const tapped = anchorAt(spot, cardCropId);
       if (link) onFollowLink(link, { unseen: true });
       else if (tapped) onOpenAnchor(tapped);
       return;
@@ -435,7 +446,7 @@ export function PdfPage({
       if (e.pointerType === 'touch') return;
       // Dragging selects a link's text; a click follows it, even inside a highlight.
       const link = linkAt(done.start);
-      const clicked = anchorAt(done.start);
+      const clicked = anchorAt(done.start, cardAtPress.current);
       if (link) onFollowLink(link);
       else if (clicked) onOpenAnchor(clicked);
     } else if (done.kind === 'text') {
@@ -531,7 +542,7 @@ export function PdfPage({
   const inMargin = inMarginFrom(place.height, [
     ...marks.flatMap(({ crop, boxes }) => {
       const note = noteOf(crop)?.excerpt.trim() ?? '';
-      // One with a note of the tutor's has its stone, and what is said about it is in that note.
+      // What is said about one with a note of the tutor's is in that note, which its words open.
       return note || (crop.threadId && !crop.marginNote)
         ? [{ id: crop.id, crop, note, y: boxes[0]?.y ?? crop.spot.bbox.y }]
         : [];
@@ -586,14 +597,14 @@ export function PdfPage({
             <TextStrips key={crop.id} boxes={boxes} tone={tone} />
           );
         })}
-        {stones.map(({ id, crop, boxes, start, before }) => (
+        {places.map(({ id, crop, boxes, start }) => (
           <TutorMark
             key={id}
             createdAt={crop.createdAt}
             area={crop.captureKind === 'crop' ? crop.spot.bbox : null}
             boxes={boxes}
             start={start}
-            before={before}
+            before={before.get(id)}
             open={id === openCropId}
           />
         ))}
@@ -731,7 +742,9 @@ export function PdfPage({
 
       {/* The stone of a note of the tutor's opens it, like its passage does. */}
       <StoneButtons
-        stones={stones.filter(({ crop }) => crop.marginNote && crop.pageNum === pageNum)}
+        stones={stones
+          .filter(({ crop }) => crop.marginNote && crop.pageNum === pageNum)
+          .map((stone) => ({ ...stone, before: before.get(stone.id) }))}
         openId={openCropId}
         onOpen={({ crop }) => onOpenAnchor(crop)}
       />

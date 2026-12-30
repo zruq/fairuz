@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vite-plus/test';
-import { nearestStone, type StonePlace, stonesBefore } from './stones.ts';
+import { nearestStone, type StonePlace, stonesBefore, withStones } from './stones.ts';
 
 const place = (id: string, y: number, more: Partial<StonePlace> = {}): StonePlace => ({
   id,
@@ -26,6 +26,24 @@ describe('stones in the margin', () => {
     const area = (id: string, y: number) => place(id, y, { at: { y, height: 0.4 }, isArea: true });
     expect(before(area('a', 0.2), area('b', 0.3), area('c', 0.2))).toEqual([0, 0, 1]);
     expect(before(area('a', 0.21), place('b', 0.2))).toEqual([0, 1]);
+  });
+});
+
+describe('which marks have a stone', () => {
+  const on = (pageNum: number, id: string, y = 0.2) => {
+    const bbox = { x: 0.1, y, width: 0.1, height: 0.02 };
+    return { id, crop: { pageNum, spot: { in: 'page' as const, bbox, boxes: [bbox] } } };
+  };
+  const shown = (...marks: ReturnType<typeof on>[]) => withStones(marks).map(({ id }) => id);
+
+  it('those of a page with one or two places, and none beside many', () => {
+    const [a, b, c] = [on(1, 'a', 0.1), on(1, 'b', 0.2), on(1, 'c', 0.3)];
+    expect(shown(a, b)).toEqual(['a', 'b']);
+    expect(shown(a, b, c)).toEqual([]);
+    // Another page of the same text goes by its own.
+    expect(shown(a, b, c, on(2, 'd'))).toEqual(['d']);
+    // A mark and a comment on the same words.
+    expect(shown(a, on(1, 'said at a', 0.1), b)).toEqual(['a', 'said at a', 'b']);
   });
 });
 

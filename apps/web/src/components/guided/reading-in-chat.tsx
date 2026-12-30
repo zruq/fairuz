@@ -83,10 +83,7 @@ function NotesRow({
       </span>
       <p className="text-sm font-semibold text-stone-950">
         {t({
-          message: plural(
-            { count: notes.length },
-            { one: '# comment in the margin', other: '# comments in the margin' },
-          ),
+          message: plural({ count: notes.length }, { one: '# comment', other: '# comments' }),
           comment: 'What the tutor left on the pages of what was read together',
         })}
       </p>

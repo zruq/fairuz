@@ -1,5 +1,6 @@
 import {
   compareStarts,
+  type Crop,
   type GuidedMove,
   type GuidedPart,
   type GuidedPartInput,
@@ -170,6 +171,8 @@ export class GuidedReadingService {
     const now = this.db.getGuidedReading(threadId);
     let reading: GuidedReading;
     let goesOn = false;
+    /** What was said at its pages in this reply already. */
+    let comments: Crop[] = [];
     if (isNew) {
       reading = {
         threadId,
@@ -190,8 +193,11 @@ export class GuidedReadingService {
       // It begins with this reply. What it was asked for at was somewhere in the one before.
       this.askedAt.set(threadId, AT_THE_START);
       this.movedOn.delete(threadId);
-      // The same message answered once more, or put right in the same reply: not two sets of notes.
-      if (now?.madeFor && now.madeFor === messageId) this.removeNotes(now);
+      // Put right in the same reply. Notes that come with it again are not to be there twice.
+      if (now?.madeFor && now.madeFor === messageId) {
+        if (input.notes.length > 0) this.removeNotes(now);
+        else comments = this.commentsOf(now.parts, file);
+      }
     } else {
       if (!now) throw new Error('What was read here is gone: its file was removed.');
       // Right after the last one, when it says more than there are.
@@ -202,6 +208,14 @@ export class GuidedReadingService {
       if (parts.length > 0 && from <= now.reached) {
         throw new Error(
           `They have been in part ${now.reached + 1} already: only the parts after it can be made anew.`,
+        );
+      }
+      // What was said there stays on its pages. So does what waits, unless it was sent again.
+      const replaced = parts.length > 0 ? now.parts.slice(from) : [];
+      comments = this.commentsOf(replaced, file);
+      if (input.notes.length === 0) {
+        notes.push(
+          ...replaced.flatMap(({ waiting }) => waiting.map((note) => ({ note, at: null }))),
         );
       }
       reading = {
@@ -243,7 +257,15 @@ export class GuidedReadingService {
       } else notFound.push({ what: `noteId ${noteId}`, why: 'There is no such note here.' });
     }
     const begins = isNew || goesOn;
-    return { reading: this.save(this.withNotesOnPages(file, reading)), begins, notFound };
+    reading = this.withNotesOnPages(file, withComments(reading, comments));
+    return { reading: this.save(reading), begins, notFound };
+  }
+
+  /** The tutor wrote new comments in this chat: those on what is read together in it belong to that. */
+  commented(threadId: string, crops: readonly Crop[]): void {
+    const reading = this.db.getGuidedReading(threadId);
+    const own = crops.filter(({ resourceId }) => resourceId === reading?.resourceId);
+    if (reading && own.length > 0) this.save(withComments(reading, own));
   }
 
   /**
@@ -303,6 +325,13 @@ export class GuidedReadingService {
     );
     if (hasPut) this.onMarksChanged?.(reading.projectId, reading.resourceId);
     return { ...reading, parts };
+  }
+
+  /** Those on the pages of a file that belong to these parts. */
+  private commentsOf(parts: readonly GuidedPart[], { id }: Resource): Crop[] {
+    return this.db
+      .listShownCrops(parts.flatMap(({ noteIds }) => noteIds))
+      .filter(({ resourceId }) => resourceId === id);
   }
 
   private removeNotes({ parts, projectId, resourceId }: GuidedReading): void {
@@ -376,7 +405,10 @@ export class GuidedReadingService {
       const place = mark && places[asked.indexOf(mark)];
       if (!place) return null;
       if ('problem' in place) {
-        notFound.push({ what: nameOf(i), why: whyNot(place.problem) });
+        const { problem } = place;
+        // More words before the end change nothing about where it is.
+        const why = problem.status === 'repeated' ? REPEATED_END : whyNot(problem);
+        notFound.push({ what: nameOf(i), why });
         return null;
       }
       const { text: quote, at } = place;
@@ -413,6 +445,30 @@ const bottomOf = (boxes: readonly { y: number; height: number }[]): number =>
   Math.max(...boxes.map(({ y, height }) => y + height));
 
 const boxesOf = ({ bbox, boxes }: PageSpot) => (boxes.length > 0 ? boxes : [bbox]);
+
+const REPEATED_END =
+  'Its last words are there more than once on the page: take more of the words before them as well.';
+
+/** With comments that stand on its pages, each in its part, and each once. */
+function withComments(reading: GuidedReading, crops: readonly Crop[]): GuidedReading {
+  if (crops.length === 0) return reading;
+  const known = new Set(reading.parts.flatMap(({ noteIds }) => noteIds));
+  const added = crops
+    .filter(({ id }) => !known.has(id))
+    .map(({ id, pageNum, spot }) => ({
+      id,
+      part: partOfNote(reading.parts, { pageNum, spot, at: null }, reading.reached),
+    }));
+  return {
+    ...reading,
+    parts: reading.parts.map((part, i) => ({
+      ...part,
+      noteIds: [
+        ...new Set([...part.noteIds, ...added.flatMap((one) => (one.part === i ? one.id : []))]),
+      ],
+    })),
+  };
+}
 
 /** The part a note is in. One outside them all goes with the part they are at. */
 export function partOfNote(

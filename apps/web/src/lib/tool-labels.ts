@@ -5,6 +5,7 @@ import {
   citedPdf,
   CORRECT_FILES_TOOL,
   DRAW_ON_PAGE_TOOL,
+  COMMENT_ON_PASSAGES_TOOL,
   MARK_PASSAGES_TOOL,
   markdownToPlainLine,
   MERGE_TOPICS_TOOL,
@@ -202,6 +203,27 @@ function describeMarking(done?: ToolOutcome): string {
       );
 }
 
+/** What came of it, as with marks. */
+function describeCommenting(done?: ToolOutcome): string {
+  const count = done?.marked?.cropIds.length ?? 0;
+  if (count > 0) {
+    return i18n._(
+      msg({
+        message: plural(count, { one: 'Wrote # comment', other: 'Wrote # comments' }),
+        comment: 'The tutor wrote comments on passages in a file',
+      }),
+    );
+  }
+  return done?.unmarked
+    ? i18n._(msg`Removed comments from a file`)
+    : i18n._(
+        msg({
+          message: 'Looked for passages to comment on',
+          comment: 'The tutor is looking in a file, or found none of them',
+        }),
+      );
+}
+
 /** What helpers read, and on which model once that is known. */
 function describeHelpers(input: unknown, helpers?: MessageStep['helpers']): string {
   const parts = (input as { parts?: unknown } | null | undefined)?.parts;
@@ -363,6 +385,8 @@ export function describeToolCall(
       return i18n._(msg`Read your highlights`);
     case MARK_PASSAGES_TOOL:
       return describeMarking(done);
+    case COMMENT_ON_PASSAGES_TOOL:
+      return describeCommenting(done);
     case DRAW_ON_PAGE_TOOL:
       return page
         ? i18n._(
@@ -449,6 +473,8 @@ export function describeFailure(
       return i18n._(msg`Couldn’t write down what Fairuz learned about your files`);
     case MARK_PASSAGES_TOOL:
       return i18n._(msg`Couldn’t mark passages in a file`);
+    case COMMENT_ON_PASSAGES_TOOL:
+      return i18n._(msg`Couldn’t write a comment`);
     case CORRECT_FILES_TOOL:
       return i18n._(msg`Couldn’t change how your files are read`);
     case PROPOSE_SETUP_TOOL:

@@ -11,7 +11,7 @@ import { marksOf } from './marks-of-reply.ts';
 export const ROW_LINK =
   'cursor-pointer rounded-xs font-medium text-indigo-700 underline decoration-indigo-300 underline-offset-[3px] hover:decoration-indigo-600';
 
-/** What the tutor marked in a reply, a row for each file, in the flow of a `TUTOR_REPLY`. */
+/** What the tutor marked or commented on in a reply, a row for each file, in the flow of a `TUTOR_REPLY`. */
 export function MarkedRows({
   projectId,
   steps,
@@ -23,14 +23,16 @@ export function MarkedRows({
   titleOf: (resourceId: string) => string | undefined;
   onShow: (mark: Crop) => void;
 }) {
-  const files = marksOf(steps);
-  return files.map(({ resourceId, cropIds }) => (
+  const rows = marksOf(steps);
+  const isOneFile = new Set(rows.map(({ resourceId }) => resourceId)).size < 2;
+  return rows.map(({ resourceId, cropIds, areComments }) => (
     <MarkedRow
-      key={resourceId}
+      key={`${areComments} ${resourceId}`}
       projectId={projectId}
       resourceId={resourceId}
       cropIds={cropIds}
-      title={files.length > 1 ? titleOf(resourceId) : undefined}
+      areComments={areComments}
+      title={isOneFile ? undefined : titleOf(resourceId)}
       onShow={onShow}
     />
   ));
@@ -40,12 +42,14 @@ function MarkedRow({
   projectId,
   resourceId,
   cropIds,
+  areComments,
   title,
   onShow,
 }: {
   projectId: string;
   resourceId: string;
   cropIds: readonly string[];
+  areComments: boolean;
   title: string | undefined;
   onShow: (mark: Crop) => void;
 }) {
@@ -78,13 +82,21 @@ function MarkedRow({
   if (!first) {
     return removed.length > 0 ? (
       <p role="status" className="flex items-baseline gap-2 text-xs text-stone-500">
-        {t({
-          message: plural(
-            { count: removed.length },
-            { one: '# mark removed', other: '# marks removed' },
-          ),
-          comment: 'Passages that the tutor had marked in a file',
-        })}
+        {areComments
+          ? t({
+              message: plural(
+                { count: removed.length },
+                { one: '# comment removed', other: '# comments removed' },
+              ),
+              comment: 'Those that the tutor had written on passages of a file',
+            })
+          : t({
+              message: plural(
+                { count: removed.length },
+                { one: '# mark removed', other: '# marks removed' },
+              ),
+              comment: 'Passages that the tutor had marked in a file',
+            })}
         <button
           type="button"
           disabled={isPending}
@@ -104,13 +116,18 @@ function MarkedRow({
         <MarksIcon size={16} />
       </span>
       <p className="font-semibold text-stone-950">
-        {t({
-          message: plural(
-            { count: marks.length },
-            { one: '# passage marked', other: '# passages marked' },
-          ),
-          comment: 'Under a reply of the tutor: how many passages it marked in a file',
-        })}
+        {areComments
+          ? t({
+              message: plural({ count: marks.length }, { one: '# comment', other: '# comments' }),
+              comment: 'Under a reply of the tutor: how many passages of a file it commented on',
+            })
+          : t({
+              message: plural(
+                { count: marks.length },
+                { one: '# passage marked', other: '# passages marked' },
+              ),
+              comment: 'Under a reply of the tutor: how many passages it marked in a file',
+            })}
       </p>
       <p className="mt-0.5 flex items-baseline gap-x-2.5 text-xs">
         <button type="button" onClick={() => onShow(first)} className={ROW_LINK}>

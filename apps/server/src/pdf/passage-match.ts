@@ -17,10 +17,21 @@ export interface PageChar {
   cell?: NormalizedBBox | null;
 }
 
+type End = 'firstWords' | 'lastWords';
+
 /** Why a passage was not found. */
 export type NoPassage =
   | { status: 'no_text' }
-  | { status: 'not_found' | 'repeated'; part: keyof Passage };
+  | { status: 'not_found'; part: End }
+  | {
+      status: 'repeated';
+      part: End;
+      /**
+       * Those it can be, each with some words around it, and which it is of all on the page, from 1. Only of
+       * a passage without `lastWords`.
+       */
+      places?: { number: number; around: string }[];
+    };
 
 export type PassageMatch =
   | {
@@ -34,8 +45,7 @@ export type PassageMatch =
       /** How many characters of the page come before it, in reading order. */
       at: number;
     }
-  | { status: 'no_text' }
-  | { status: 'not_found' | 'repeated'; part: keyof Passage };
+  | NoPassage;
 
 const LETTER = /(?![\u02b0-\u02ff])[\p{L}\p{N}]/u;
 /** Accents, including the spacing kind that TeX-made PDFs store beside a letter: "mˆeme". */
@@ -89,6 +99,8 @@ export function fold(chars: readonly string[]): Folded {
   let joined = false;
   let afterHyphen = false;
   chars.forEach((raw, at) => {
+    // The second half of a character that stands before it.
+    if (raw === '') return;
     if (LINE_BREAK_HYPHEN.has(raw)) {
       afterHyphen = true;
       return;
@@ -194,8 +206,54 @@ function locate(page: Folded, chars: readonly string[], quote: string): Range[] 
 }
 
 type Located =
-  | { status: 'found'; range: Range }
-  | { status: 'not_found' | 'repeated'; part: keyof Passage; start?: Range };
+  /** `isMeant`: it is where `around` says, or nothing was said about that. */
+  | { status: 'found'; range: Range; isMeant: boolean }
+  | { status: 'not_found'; part: End; start?: Range }
+  | Extract<NoPassage, { status: 'repeated' }>;
+
+const isWithin = (inner: Range, outer: Range) => outer.from <= inner.from && inner.to <= outer.to;
+
+/** The places that `around` can mean. In a table, only their numbers may tell them apart. */
+function amid(page: Folded, chars: readonly string[], places: Range[], around: string): Range[] {
+  const number = /^[("“]?(\d+)["”).:]*$/u.exec(latinDigits(around.trim()))?.[1];
+  const listed = places.length > 1 && number ? places[Number(number) - 1] : undefined;
+  if (listed) return [listed];
+  const stretches = locate(page, chars, around);
+  return places.filter((place) => stretches.some((stretch) => isWithin(place, stretch)));
+}
+
+/** How many words are taken on each side of a place, until it can be told from the others. */
+const WORDS_AROUND = [3, 6, 12, 20];
+/** In scripts without spaces, as many characters stand for a word. */
+const CHARS_PER_WORD = 12;
+
+/** Each place with what is around it, so that these words lead to it and to no other one if they can. */
+function inTheirPlaces(page: Folded, chars: readonly string[], places: Range[]) {
+  const outwards = (at: number, step: 1 | -1, words: number, end: number) => {
+    let left = words;
+    let isInWord = false;
+    for (let n = words * CHARS_PER_WORD; n > 0 && at !== end; n--) {
+      const char = chars[at + step]!;
+      // Not the second half of a character that stands before it.
+      const isBlank = char !== '' && /^\s*$/u.test(char);
+      if (isBlank && isInWord && --left === 0) break;
+      if (!isBlank) isInWord = true;
+      at += step;
+    }
+    return at;
+  };
+  return places.map(({ from, to }, i) => {
+    // Up to the next one: with two of them in it, it would lead to both.
+    const [before, after] = [places[i - 1]?.to ?? -1, places[i + 1]?.from ?? chars.length];
+    const texts = WORDS_AROUND.map((words) => {
+      const start = outwards(from, -1, words, Math.min(from, before + 1));
+      const end = outwards(to, 1, words, Math.max(to, after - 1));
+      return onOneLine(chars.slice(start, end + 1).join(''));
+    });
+    const own = texts.find((text) => amid(page, chars, places, text).length === 1);
+    return { number: i + 1, around: own ?? texts.at(-1)! };
+  });
+}
 
 /**
  * `startsBefore`: only what begins before this character. It may end after it. `takesFirst`: where it
@@ -210,20 +268,27 @@ export function locatePassage(
     takesFirst = false,
   }: { startsBefore?: number; takesFirst?: boolean } = {},
 ): Located {
-  const starts = locate(page, chars, passage.firstWords).filter(({ from }) => from < startsBefore);
+  const all = locate(page, chars, passage.firstWords).filter(({ from }) => from < startsBefore);
+  const meant = passage.around ? amid(page, chars, all, passage.around) : [];
+  const isMeant = !passage.around || meant.length > 0;
+  const starts = meant.length > 0 ? meant : all;
   const [start] = starts;
   if (!start) return { status: 'not_found', part: 'firstWords' };
   if (!passage.lastWords) {
     return starts.length === 1 || takesFirst
-      ? { status: 'found', range: start }
-      : { status: 'repeated', part: 'firstWords' };
+      ? { status: 'found', range: start, isMeant }
+      : {
+          status: 'repeated',
+          part: 'firstWords',
+          places: inTheirPlaces(page, chars, all).filter((_, i) => starts.includes(all[i]!)),
+        };
   }
   const ends = locate(page, chars, passage.lastWords);
   const pairs = starts.flatMap(({ from, to }) =>
     ends.flatMap((end) => (end.from >= from && end.to >= to ? [{ from, to: end.to }] : [])),
   );
   const [range] = pairs;
-  if (range && (pairs.length === 1 || takesFirst)) return { status: 'found', range };
+  if (range && (pairs.length === 1 || takesFirst)) return { status: 'found', range, isMeant };
   // Never the nearest one: of two possible ends, it would often cut the passage short.
   if (range) {
     const oneStart = pairs.every((p) => p.from === range.from);
@@ -688,7 +753,7 @@ export function matchPassage(
       const text = onOneLine(texts.slice(from, to + 1).join(''));
       if (boxes.length > 0) return { status: 'found', boxes, text, continues, at: from };
     }
-    if (found.status === 'repeated') return { status: 'repeated', part: found.part };
+    if (found.status === 'repeated') return found;
     if (found.status === 'not_found') missing ??= { status: 'not_found', part: found.part };
   }
   return missing ?? { status: 'not_found', part: 'firstWords' };

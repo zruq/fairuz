@@ -27,6 +27,8 @@ afterEach(async () => {
 interface Reply {
   meanwhile?: () => Promise<unknown>;
   calls?: unknown[];
+  /** What it says at passages, after those calls. */
+  comments?: { pageNum: number; firstWords: string; comment: string; theySaid?: string }[];
   fails?: boolean;
 }
 
@@ -92,12 +94,16 @@ async function setUp() {
       }),
     startTurn: (request) => {
       requests.push(request);
-      const { meanwhile, calls = [], fails } = script.shift() ?? {};
+      const { meanwhile, calls = [], comments = [], fails } = script.shift() ?? {};
       const run = async () => {
         await meanwhile?.();
         for (const input of calls) {
           const { output } = await callStudyTool(request, 'guide_reading', input);
           outputs.push(output as Record<string, unknown>);
+        }
+        if (comments.length > 0) {
+          const input = { resourceId: book.id, comments };
+          await callStudyTool(request, 'comment_on_passages', input);
         }
         if (fails) throw new Error('no connection');
         return { finalText: 'Here we go.', stopReason: 'end_turn' };
@@ -580,6 +586,132 @@ describe('reading together', () => {
     await send('Now page 3', { calls: [{ title: 'Page 3', parts: [page], notes: [note] }] });
     expect(reading().title).toBe('Page 3');
     expect(marks()).toEqual(['New.', 'Famous.']);
+  });
+
+  it('has the comments that the tutor writes on its pages, and lets go of them with their reply', async () => {
+    const { call, db, thread, book, script, idle, marks, send, reading } = await setUp();
+    const { notes: _, ...chapter } = CHAPTER;
+    const calls = [{ resourceId: book.id, ...chapter }];
+    const [equal, unjust] = [
+      { pageNum: 1, firstWords: 'made people equal', comment: 'In body and mind.' },
+      { pageNum: 3, firstWords: 'Nothing is unjust', comment: 'People disagree.' },
+    ];
+    script.push({ calls, comments: [equal, unjust] });
+    await call('threads.sendMessage', {
+      threadId: thread.id,
+      content: 'Guide me',
+      providerId: 'opencode',
+      skillId: READ_TOGETHER_SKILL_ID,
+    });
+    await idle();
+    // Each is there at once, and belongs to the part it stands in.
+    expect(marks()).toEqual(['In body and mind.', 'People disagree.']);
+    expect(reading().parts.map(({ noteIds }) => noteIds.length)).toEqual([1, 0, 1]);
+    const [cropId] = reading().parts[0]!.noteIds;
+    const later = { pageNum: 2, firstWords: 'not the battle alone', comment: 'Slow down.' };
+    expect(await send('And here?', { comments: [later] })).toContain(
+      `"In body and mind." (cropId=${cropId}, page 1)`,
+    );
+    expect(reading().parts.map(({ noteIds }) => noteIds.length)).toEqual([1, 1, 1]);
+
+    const again = async (reply: Reply, content?: string) => {
+      script.push(reply);
+      const messages = db.listMessages(thread.id);
+      await (content
+        ? call('threads.editMessage', {
+            threadId: thread.id,
+            messageId: messages[0]!.id,
+            content,
+            providerId: 'opencode',
+          })
+        : call('threads.regenerateReply', {
+            threadId: thread.id,
+            messageId: messages.at(-1)!.id,
+            providerId: 'opencode',
+          }));
+      await idle();
+    };
+    await again({});
+    expect(marks()).toEqual(['In body and mind.', 'People disagree.']);
+    // Put right in the same reply, the reading still has them.
+    await again({ calls: [...calls, ...calls], comments: [equal] }, 'Guide me through it');
+    expect(marks()).toEqual(['In body and mind.']);
+    expect(reading().parts.map(({ noteIds }) => noteIds.length)).toEqual([1, 0, 0]);
+  });
+
+  it('takes back only what the reply itself wrote when that is made again', async () => {
+    const { call, db, thread, project, script, idle, marks, send } = await setUp();
+    const equal = { pageNum: 1, firstWords: 'made people equal' };
+    const other = db.createThread({
+      projectId: project.id,
+      scope: 'project',
+      title: 'Another chat',
+      resourceId: null,
+      pageNum: null,
+      pinned: false,
+    });
+    script.push({
+      comments: [{ ...equal, comment: 'In body and mind.', theySaid: 'Also in strength?' }],
+    });
+    await call('threads.sendMessage', {
+      threadId: other.id,
+      content: 'Hi',
+      providerId: 'opencode',
+    });
+    await idle();
+    const said = () =>
+      db
+        .listCrops({ projectId: project.id, kind: 'marks' })
+        .map(({ marginNote }) => [marginNote?.text, marginNote?.said]);
+
+    // Another chat says something else there, twice, and something of its own.
+    const mine = { pageNum: 3, firstWords: 'Nothing is unjust', comment: 'People disagree.' };
+    await send('And you?', { comments: [{ ...equal, comment: 'Wrong.' }, mine] });
+    await send('Sure?', { comments: [{ ...equal, comment: 'Wronger.', theySaid: 'No.' }] });
+    expect(said()).toEqual([
+      ['Wronger.', 'No.'],
+      ['People disagree.', ''],
+    ]);
+    const [first] = db.listMessages(thread.id);
+    script.push({ fails: true, comments: [{ ...mine, comment: 'Stopped here.' }] });
+    await call('threads.editMessage', {
+      threadId: thread.id,
+      messageId: first!.id,
+      content: 'And you two?',
+      providerId: 'opencode',
+    });
+    await idle();
+    expect(said()).toEqual([
+      ['In body and mind.', 'Also in strength?'],
+      ['Stopped here.', ''],
+    ]);
+    // It failed before it said anything, so only the message knows of it.
+    script.push({});
+    await call('threads.retryTurn', { threadId: thread.id, providerId: 'opencode' });
+    await idle();
+    expect(marks()).toEqual(['In body and mind.']);
+  });
+
+  it('keeps comments with a reading whose parts are made anew, and none of another file', async () => {
+    const { db, thread, book, project, send, reading, server } = await setUp();
+    const { notes: _, ...chapter } = CHAPTER;
+    const last = { pageNum: 3, firstWords: 'Nothing is unjust', comment: 'People disagree.' };
+    await send('Guide me', { calls: [{ resourceId: book.id, ...chapter }], comments: [last] });
+    const anew = { title: 'The rest', fromPage: 2, toPage: 3, lookFor: 'What is war?' };
+    await send('Shorter', { calls: [{ fromPart: 2, parts: [anew] }] });
+    expect(reading().parts.map(({ noteIds }) => noteIds.length)).toEqual([0, 1]);
+
+    const sourcePath = join(dirs.at(-1)!, 'other.pdf');
+    writeFileSync(sourcePath, textPdf([...PAGES, ['One page more.']]));
+    const twin = await server.library.importResource({ projectId: project.id, sourcePath });
+    expect(twin.id).not.toBe(book.id);
+    await send('The other', {
+      calls: [
+        { resourceId: book.id, ...chapter },
+        { resourceId: twin.id, ...chapter },
+      ],
+    });
+    expect(db.getGuidedReading(thread.id)!.parts.flatMap(({ noteIds }) => noteIds)).toEqual([]);
   });
 
   it('keeps its notes apart from marks, also on the same words', async () => {

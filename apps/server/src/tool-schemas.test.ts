@@ -48,6 +48,7 @@ const TAKEN: Record<string, z.ZodType> = {
   get_reading_time: contracts.GetReadingTimeToolInputSchema,
   read_highlights: contracts.ReadHighlightsToolInputSchema,
   mark_passages: contracts.MarkPassagesToolInputSchema,
+  comment_on_passages: contracts.CommentOnPassagesToolInputSchema,
   draw_on_page: contracts.DrawOnPageToolInputSchema,
   guide_reading: contracts.GuideReadingToolInputSchema,
   suggest_to_remember: contracts.SuggestToRememberToolInputSchema,
@@ -181,6 +182,9 @@ const MEANT = [
   'save_quiz.items[].choices[].id is not told, and needed',
   // The app names what a citation shows.
   'save_quiz.items[].citation.label is not told',
+  // Chats from before comment_on_passages go on with these.
+  'guide_reading.notes is not told',
+  'guide_reading.keepAnswers is not told',
 ];
 
 const RECIPES = [

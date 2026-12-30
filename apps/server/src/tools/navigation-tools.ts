@@ -15,6 +15,7 @@ import {
 import type { FairuzDatabase } from '../db.ts';
 import { describePageNumbering } from '../pdf/page-labels.ts';
 import type { PlaceToMark } from '../resources/library-service.ts';
+import { AROUND, whyNot } from './mark-tools.ts';
 import { notePageRef } from './note-tools.ts';
 import { itemForTutor, noteOfItem, pluginItemRef } from './plugin-item-tools.ts';
 
@@ -52,7 +53,7 @@ export const NAVIGATION_TOOLS: ToolJsonDefinition[] = [
               type: 'string',
               maxLength: PASSAGE_QUOTE_MAX_CHARS,
               description:
-                'The first 5 to 10 words of the passage, copied as they are on the page, in its language. Prefer plain words to formulas, and take enough of them to occur only once on the page.',
+                'The first 5 to 10 words of the passage, copied as they are on the page, in its language. Prefer plain words to formulas.',
             },
             lastWords: {
               type: 'string',
@@ -60,6 +61,7 @@ export const NAVIGATION_TOOLS: ToolJsonDefinition[] = [
               description:
                 'The last 5 to 10 words, copied the same way. Leave out when firstWords is the whole passage.',
             },
+            around: AROUND,
           },
           required: ['firstWords'],
         },
@@ -211,12 +213,11 @@ export function describePassageMatch(match: PlaceToMark | null): string {
   if (found.status === 'no_text') {
     return `${nothing}: the page has no text to search (it may be a scan). Say where on the page to look.`;
   }
+  if (found.status === 'repeated') return `${nothing}. ${whyNot(found)}`;
   const problem =
-    found.status === 'repeated'
-      ? `${found.part} fits more than one place on the page. Call open_item again with more words`
-      : 'part' in found && found.part === 'lastWords'
-        ? 'lastWords was not found after firstWords, on this page or the next. Call open_item again with the words exactly as read_pdf_page returns them'
-        : 'firstWords was not found on the page. Check the page, and call open_item again with the words exactly as read_pdf_page returns them';
+    'part' in found && found.part === 'lastWords'
+      ? 'lastWords was not found after firstWords, on this page or the next. Call open_item again with the words exactly as read_pdf_page returns them'
+      : 'firstWords was not found on the page. Check the page, and call open_item again with the words exactly as read_pdf_page returns them';
   return `${nothing}: ${problem}, once at most; otherwise say where on the page to look.`;
 }
 

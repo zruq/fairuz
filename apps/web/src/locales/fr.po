@@ -148,10 +148,17 @@ msgstr "{comments, plural, one {# commentaire} other {# commentaires}}"
 msgid "{confidentMisses, plural, one {# confident miss. Start there: it may point to a misconception.} other {# confident misses. Start there: they may point to misconceptions.}}"
 msgstr "{confidentMisses, plural, one {# erreur malgré votre certitude. Commencez par là : elle peut révéler une idée fausse.} other {# erreurs malgré votre certitude. Commencez par là : elles peuvent révéler des idées fausses.}}"
 
+#. Those that the tutor had written on passages of a file
+#: src/components/chat/marked-rows.tsx
+msgid "{count, plural, one {# comment removed} other {# comments removed}}"
+msgstr "{count, plural, one {# commentaire retiré} other {# commentaires retirés}}"
+
+#. Under a reply of the tutor: how many passages of a file it commented on
 #. What the tutor left on the pages of what was read together
+#: src/components/chat/marked-rows.tsx
 #: src/components/guided/reading-in-chat.tsx
-msgid "{count, plural, one {# comment in the margin} other {# comments in the margin}}"
-msgstr "{count, plural, one {# commentaire en marge} other {# commentaires en marge}}"
+msgid "{count, plural, one {# comment} other {# comments}}"
+msgstr "{count, plural, one {# commentaire} other {# commentaires}}"
 
 #. Things that the tutor had drawn on pages of a file
 #: src/components/drawn/use-drawing-rows.tsx
@@ -244,6 +251,11 @@ msgstr "{count, plural, one {Ce que Fairuz sait de # fichier a changé} other {C
 #: src/components/add-files/opened-files.tsx
 msgid "{count, plural, one {Which project is this file for?} other {Which project are these # files for?}}"
 msgstr "{count, plural, one {À quel projet ajouter ce fichier ?} other {À quel projet ajouter ces # fichiers ?}}"
+
+#. The tutor wrote comments on passages in a file
+#: src/lib/tool-labels.ts
+msgid "{count, plural, one {Wrote # comment} other {Wrote # comments}}"
+msgstr "{count, plural, one {Écriture de # commentaire} other {Écriture de # commentaires}}"
 
 #: src/components/days/last-change.tsx
 msgid "{day} is kept free."
@@ -1768,6 +1780,11 @@ msgstr "Commentaire de « {plugin} » : {text}"
 #: src/components/pdf/passage-labels.ts
 msgid "Comment from Fairuz"
 msgstr "Commentaire de Fairuz"
+
+#. Screen-reader label of a passage with a comment; the text is from the file
+#: src/components/pdf/passage-labels.ts
+msgid "Comment from Fairuz: {text}"
+msgstr "Commentaire de Fairuz : {text}"
 
 #: src/components/notes/note-stage.tsx
 msgid "Comment options"
@@ -3883,6 +3900,11 @@ msgstr "Liste des pages que vous aviez ouvertes"
 
 #. The tutor is looking in a file, or found none of them
 #: src/lib/tool-labels.ts
+msgid "Looked for passages to comment on"
+msgstr "Recherche de passages à commenter"
+
+#. The tutor is looking in a file, or found none of them
+#: src/lib/tool-labels.ts
 msgid "Looked for passages to mark"
 msgstr "Recherche de passages à marquer"
 
@@ -5553,6 +5575,10 @@ msgstr "Supprimer ce surlignage ?"
 #: src/components/settings/plugin-page.tsx
 msgid "Remove…"
 msgstr "Retirer…"
+
+#: src/lib/tool-labels.ts
+msgid "Removed comments from a file"
+msgstr "Retrait de commentaires d’un fichier"
 
 #: src/lib/tool-labels.ts
 msgid "Removed marks from a file"

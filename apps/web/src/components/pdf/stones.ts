@@ -1,4 +1,4 @@
-import type { NormalizedBBox } from '@fairuz/contracts';
+import type { Crop, NormalizedBBox } from '@fairuz/contracts';
 import type { LineStart, Point } from '../../lib/page-text.ts';
 
 /** From the stone to the text it stands beside, in CSS pixels. */
@@ -21,6 +21,24 @@ export interface StonePlace {
   isArea?: boolean;
   /** How many stand in its place already (`stonesBefore`). */
   before?: number;
+}
+
+/**
+ * A stone leads to the one or two places of a page where the tutor has something. Beside more than
+ * that, stones only repeat the lines at the passages, and are in the way of who reads.
+ */
+const MOST_STONES = 2;
+
+/** Those with a stone. A mark and a comment on the same words are one place. */
+export function withStones<Mark extends { crop: Pick<Crop, 'pageNum' | 'spot'> }>(
+  marks: readonly Mark[],
+): Mark[] {
+  const places = new Map<number, Set<string>>();
+  for (const { crop } of marks) {
+    const onPage = places.get(crop.pageNum) ?? new Set();
+    places.set(crop.pageNum, onPage.add(JSON.stringify(crop.spot)));
+  }
+  return marks.filter(({ crop }) => places.get(crop.pageNum)!.size <= MOST_STONES);
 }
 
 /** Starts closer than this, in shares of the width, are of the same column. */

@@ -299,6 +299,44 @@ describe('a passage of a text', () => {
     const find = (firstWords: string) => library.findMark(file.id, { pageNum: 1, firstWords });
     expect(await find('The map method')).toMatchObject({ problem: { status: 'repeated' } });
     expect(await find('The `map` method')).toMatchObject({ spot: { spot: { start: 0 } } });
+    const amid = (around: string) =>
+      library.findMark(file.id, { pageNum: 1, firstWords: 'method', around });
+    expect(await amid('The `map` method returns')).toMatchObject({ spot: { spot: { start: 6 } } });
+    expect(await amid('The map method')).toMatchObject({ spot: { spot: { start: 26 } } });
+  });
+
+  it('is at each of the places that were listed, by its words and by its number', async () => {
+    const file = await add(
+      'b.md',
+      'The `map` method returns a list. The map method returns a map.\n\nIf $x$ is in $A$ then $x$ is in $B$. If x is in A then x is in B.\n\nYes 👍 it is. Yes 👍 it is not.',
+    );
+    const find = async (firstWords: string, around?: string) => {
+      const place = await library.findMark(file.id, { pageNum: 1, firstWords, around });
+      if ('spot' in place && place.spot.spot.in === 'text') return place.spot.spot.start;
+      const { problem } = place as { problem: { places?: { around: string }[] } };
+      return (problem.places ?? []).map(({ around: listed }) => listed);
+    };
+    for (const words of ['The map method', 'x is in', 'Yes', 'it is']) {
+      const places = (await find(words)) as string[];
+      expect(places.length).toBeGreaterThan(1);
+      const byWords = await Promise.all(places.map((place) => find(words, place)));
+      const byNumber = await Promise.all(places.map((_, i) => find(words, `${i + 1}`)));
+      expect(byWords).toEqual(byNumber);
+      expect(byWords).toEqual([...new Set(byWords)].toSorted((a, b) => Number(a) - Number(b)));
+    }
+  });
+
+  it('has whole words around each place, also beside signs that take two characters', async () => {
+    const file = await add('c.md', 'So 𝑎𝑏𝑐𝑑𝑒𝑓 maps here to 𝑢𝑣𝑤𝑥𝑦𝑧 at last, or it maps to nothing.');
+    const place = await library.findMark(file.id, { pageNum: 1, firstWords: 'maps' });
+    expect(place).toMatchObject({
+      problem: {
+        places: [
+          { around: 'So 𝑎𝑏𝑐𝑑𝑒𝑓 maps here to 𝑢𝑣𝑤𝑥𝑦𝑧' },
+          { around: 'last, or it maps to nothing.' },
+        ],
+      },
+    });
   });
 
   it('keeps powers, and the lines of code', async () => {

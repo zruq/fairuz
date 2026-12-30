@@ -91,6 +91,11 @@ describe('tool labels', () => {
     // Still looking, or found none.
     expect(label()).toBe('Looked for passages to mark');
     expect(label({})).toBe('Looked for passages to mark');
+    const said = (done?: Parameters<typeof describeToolCall>[3]) =>
+      describeToolCall('comment_on_passages', { resourceId: 'r1' }, null, done);
+    expect(said(marked('c1', 'c2'))).toBe('Wrote 2 comments');
+    expect(said({ unmarked: 1 })).toBe('Removed comments from a file');
+    expect(said()).toBe('Looked for passages to comment on');
   });
 
   it('ties a live reply to the PDF its saved version will have', () => {

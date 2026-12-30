@@ -41,7 +41,7 @@ export const HIGHLIGHT_TOOLS: ToolJsonDefinition[] = [
         yours: {
           type: 'boolean',
           description:
-            'What you marked in their files with mark_passages, instead of what they highlighted (default false)',
+            'What you marked and said in their files yourself (mark_passages, comment_on_passages), instead of what they highlighted (default false)',
         },
         pictures: {
           type: 'boolean',

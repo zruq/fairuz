@@ -98,6 +98,8 @@ export type SkillFrontmatter = z.infer<typeof SkillFrontmatterSchema>;
 
 /** Longest quote taken from either end of a passage: a few words, never a copied page. */
 export const PASSAGE_QUOTE_MAX_CHARS = 300;
+/** Of what is around a passage: a long sentence or two. */
+export const PASSAGE_AROUND_MAX_CHARS = 1000;
 
 /**
  * A passage on a PDF page, named by its first and last words. Only text to search for: it
@@ -107,5 +109,10 @@ export const PassageSchema = z.object({
   firstWords: z.string().trim().min(1).max(PASSAGE_QUOTE_MAX_CHARS),
   /** Left out when `firstWords` is the whole passage. */
   lastWords: z.string().trim().min(1).max(PASSAGE_QUOTE_MAX_CHARS).optional(),
+  /**
+   * For words that are on the page more than once: which one is meant, by what stands before and after
+   * it, or by its number in the list that a tool gave of them. It is no part of the passage.
+   */
+  around: z.string().trim().min(1).max(PASSAGE_AROUND_MAX_CHARS).optional(),
 });
 export type Passage = z.infer<typeof PassageSchema>;

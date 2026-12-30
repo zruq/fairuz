@@ -6,7 +6,8 @@ import {
   linesOf,
   nearestWord,
   needsPicture,
-  passageAt,
+  passagesAt,
+  pressedOf,
   readingOrder,
   sentencesOn,
   stripsOf,
@@ -326,17 +327,38 @@ describe('marks on a page', () => {
     expect(found.rtl).toBe(true);
     expect(found.x).toBeCloseTo(end.x + end.width);
 
+    // With the mark over a letter, which comes first where it is taken for a line.
+    const { words, lines } = readingOrder(arabic);
+    const { x, y, width } = arabic[1]!.bbox;
+    const mark = { box: { x: x + width / 3, y: y + 0.001, width: 0.005, height: 0.003 } };
+    const marked = [{ ...mark, from: 1, to: 1 }, ...lines];
+    expect(lineStartAt(words, marked, arabic[1]!.bbox).x).toBeCloseTo(end.x + end.width);
+
     // A figure is on no line.
     const figure = { x: 0.4, y: 0.5, width: 0.3, height: 0.2 };
     expect(start(english, figure)).toEqual({ x: 0.4, rtl: false });
   });
 
-  it('gives the shortest of the passages under the pointer', () => {
+  it('gives the passages under the pointer, the shortest first', () => {
     const long = { id: 'long', boxes: [{ x: 0.1, y: 0.2, width: 0.6, height: 0.02 }] };
     const short = { id: 'short', boxes: [{ x: 0.3, y: 0.2, width: 0.1, height: 0.02 }] };
-    const at = (x: number, y = 0.21) => passageAt([long, short], { x, y })?.id;
-    expect(at(0.35)).toBe('short');
-    expect(at(0.5)).toBe('long');
-    expect(at(0.5, 0.4)).toBeUndefined();
+    const same = { ...short, id: 'same' };
+    const at = (x: number, y = 0.21) =>
+      passagesAt([long, short, same], { x, y }).map(({ id }) => id);
+    expect(at(0.35)).toEqual(['same', 'short', 'long']);
+    expect(at(0.5)).toEqual(['long']);
+    expect(at(0.5, 0.4)).toEqual([]);
+  });
+
+  it('goes on to the next of them with every press', () => {
+    const there = [{ id: 'comment' }, { id: 'highlight' }];
+    const next = (openId: string | null) => pressedOf(there, openId)?.id;
+    expect([null, 'elsewhere', 'comment', 'highlight'].map(next)).toEqual([
+      'comment',
+      'comment',
+      'highlight',
+      'comment',
+    ]);
+    expect(pressedOf([], null)).toBeUndefined();
   });
 });

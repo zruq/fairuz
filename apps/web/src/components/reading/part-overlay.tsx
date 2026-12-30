@@ -16,7 +16,7 @@ import {
   StoneButtons,
   TutorMark,
 } from '../pdf/page-marks.tsx';
-import { stonesBefore } from '../pdf/stones.ts';
+import { stonesBefore, withStones } from '../pdf/stones.ts';
 import { inMarginFrom, ItemSign, MarginSign } from '../pdf/margin-sign.tsx';
 import { useAskedLabel, useTutorMarkLabel } from '../pdf/passage-labels.ts';
 import type { OpenPart } from './use-text-column.ts';
@@ -235,15 +235,18 @@ export function PartOverlay({
       .map(({ crop, box }) => ({ crop, note: noteOf(crop), y: box.y })),
     ...laid.items,
   ]);
-  const places = laid.crops.flatMap(({ crop, start }) =>
-    start ? { id: crop.id, crop, at: start, start } : [],
-  );
-  const before = stonesBefore(places);
+  const withStone = new Set(withStones(laid.crops.filter(({ crop }) => crop.byTutor)));
+  const stones = laid.crops.flatMap((one) => {
+    const { crop, start } = one;
+    return start && withStone.has(one) ? { id: crop.id, crop, at: start, start } : [];
+  });
+  const before = stonesBefore(stones);
 
   return (
     <>
       <div className="pointer-events-none absolute inset-0">
-        {laid.crops.map(({ crop, box, frame, rtl, start }) => {
+        {laid.crops.map((one) => {
+          const { crop, box, frame, rtl, start } = one;
           const tone = toneOf(crop);
           const text = crop.extractedText.slice(0, 80);
           return (
@@ -254,13 +257,13 @@ export function PartOverlay({
                   area={frame}
                   boxes={[]}
                   start={{ x: rtl ? frame.x + frame.width : frame.x, rtl }}
-                  before={before.get(crop.id)}
+                  before={withStone.has(one) ? 0 : null}
                   open={crop.id === openCropId}
                 />
               ) : (
                 <AreaCorners box={frame} tone={tone} />
               )}
-              {start && !frame ? (
+              {start && !frame && before.has(crop.id) ? (
                 <Stone
                   at={start}
                   start={start}
@@ -301,7 +304,7 @@ export function PartOverlay({
         {laid.pending ? <AreaCorners box={laid.pending} tone="pending" /> : null}
       </div>
       <StoneButtons
-        stones={places
+        stones={stones
           .filter(({ crop }) => crop.marginNote && crop.byTutor)
           .map((place) => ({ ...place, before: before.get(place.id) }))}
         openId={openCropId}

@@ -482,7 +482,8 @@ export function stepTargetFor(
       const page = args?.fromPage;
       return id ? { kind: 'pdf', id, ...(isPage(page) ? { page } : {}) } : null;
     }
-    case 'mark_passages': {
+    case 'mark_passages':
+    case 'comment_on_passages': {
       const id = nonEmptyString(args?.resourceId);
       return id ? { kind: 'pdf', id } : null;
     }

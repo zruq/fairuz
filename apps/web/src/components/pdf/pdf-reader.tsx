@@ -644,6 +644,7 @@ export function PdfReader({
                   noteOf={noteOf}
                   toneOf={inUse.toneOf}
                   openCropId={open?.cropId ?? null}
+                  cardCropId={open?.bar ? open.cropId : null}
                   pending={pending?.pageNum === n ? pending : null}
                   forceArea={areaTool || altHeld}
                   passageBoxes={passagePage === n ? passageBoxes : NO_BOXES}

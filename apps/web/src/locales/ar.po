@@ -148,10 +148,17 @@ msgstr "{comments, plural, zero {لا تعليقات} one {تعليق واحد} 
 msgid "{confidentMisses, plural, one {# confident miss. Start there: it may point to a misconception.} other {# confident misses. Start there: they may point to misconceptions.}}"
 msgstr "{confidentMisses, plural, zero {لا أخطاء فيما أجبت عنه بثقة.} one {أجبت بثقة عن سؤال واحد وأخطأت فيه. ابدأ به؛ فقد يدل على فهم خاطئ.} two {أجبت بثقة عن سؤالين وأخطأت فيهما. ابدأ بهما؛ فقد يدلّان على فهم خاطئ.} few {أجبت بثقة عن # أسئلة وأخطأت فيها. ابدأ بها؛ فقد تدل على فهم خاطئ.} many {أجبت بثقة عن # سؤالًا وأخطأت فيها. ابدأ بها؛ فقد تدل على فهم خاطئ.} other {أجبت بثقة عن # سؤال وأخطأت فيها. ابدأ بها؛ فقد تدل على فهم خاطئ.}}"
 
+#. Those that the tutor had written on passages of a file
+#: src/components/chat/marked-rows.tsx
+msgid "{count, plural, one {# comment removed} other {# comments removed}}"
+msgstr "{count, plural, zero {لم يُزل أي تعليق} one {أُزيل تعليق واحد} two {أُزيل تعليقان} few {أُزيلت # تعليقات} many {أُزيل # تعليقًا} other {أُزيل # تعليق}}"
+
+#. Under a reply of the tutor: how many passages of a file it commented on
 #. What the tutor left on the pages of what was read together
+#: src/components/chat/marked-rows.tsx
 #: src/components/guided/reading-in-chat.tsx
-msgid "{count, plural, one {# comment in the margin} other {# comments in the margin}}"
-msgstr "{count, plural, zero {لا تعليقات في الهامش} one {تعليق واحد في الهامش} two {تعليقان في الهامش} few {# تعليقات في الهامش} many {# تعليقًا في الهامش} other {# تعليق في الهامش}}"
+msgid "{count, plural, one {# comment} other {# comments}}"
+msgstr "{count, plural, zero {لا تعليقات} one {تعليق واحد} two {تعليقان} few {# تعليقات} many {# تعليقًا} other {# تعليق}}"
 
 #. Things that the tutor had drawn on pages of a file
 #: src/components/drawn/use-drawing-rows.tsx
@@ -244,6 +251,11 @@ msgstr "{count, plural, zero {لم يتغيّر ما يعرفه فيروز عن 
 #: src/components/add-files/opened-files.tsx
 msgid "{count, plural, one {Which project is this file for?} other {Which project are these # files for?}}"
 msgstr "{count, plural, zero {إلى أي مادة تريد إضافة هذه الملفات؟} one {إلى أي مادة تريد إضافة هذا الملف؟} two {إلى أي مادة تريد إضافة هذين الملفين؟} few {إلى أي مادة تريد إضافة هذه الملفات؟} many {إلى أي مادة تريد إضافة هذه الملفات؟} other {إلى أي مادة تريد إضافة هذه الملفات؟}}"
+
+#. The tutor wrote comments on passages in a file
+#: src/lib/tool-labels.ts
+msgid "{count, plural, one {Wrote # comment} other {Wrote # comments}}"
+msgstr "{count, plural, zero {لم يكتب أي تعليق} one {كتب تعليقًا واحدًا} two {كتب تعليقين} few {كتب # تعليقات} many {كتب # تعليقًا} other {كتب # تعليق}}"
 
 #: src/components/days/last-change.tsx
 msgid "{day} is kept free."
@@ -1768,6 +1780,11 @@ msgstr "تعليق من «{plugin}»: {text}"
 #: src/components/pdf/passage-labels.ts
 msgid "Comment from Fairuz"
 msgstr "تعليق من فيروز"
+
+#. Screen-reader label of a passage with a comment; the text is from the file
+#: src/components/pdf/passage-labels.ts
+msgid "Comment from Fairuz: {text}"
+msgstr "تعليق من فيروز: {text}"
 
 #: src/components/notes/note-stage.tsx
 msgid "Comment options"
@@ -3883,6 +3900,11 @@ msgstr "اطّلع على الصفحات التي كانت مفتوحة لديك
 
 #. The tutor is looking in a file, or found none of them
 #: src/lib/tool-labels.ts
+msgid "Looked for passages to comment on"
+msgstr "بحث عن مقاطع للتعليق عليها"
+
+#. The tutor is looking in a file, or found none of them
+#: src/lib/tool-labels.ts
 msgid "Looked for passages to mark"
 msgstr "بحث عن مقاطع ليضع علامات عليها"
 
@@ -5553,6 +5575,10 @@ msgstr "إزالة هذا التظليل؟"
 #: src/components/settings/plugin-page.tsx
 msgid "Remove…"
 msgstr "إزالة…"
+
+#: src/lib/tool-labels.ts
+msgid "Removed comments from a file"
+msgstr "أزال تعليقات من ملف"
 
 #: src/lib/tool-labels.ts
 msgid "Removed marks from a file"

@@ -155,7 +155,7 @@ describe('open_item', () => {
     const missed: Array<[number, object, string]> = [
       [1, { firstWords: 'A ring is' }, 'firstWords was not found'],
       [1, { firstWords: 'A group is', lastWords: 'two operations' }, 'lastWords was not found'],
-      [1, { firstWords: 'group' }, 'more than one place'],
+      [1, { firstWords: 'group' }, 'on the page more than once: 1. '],
       [2, { firstWords: 'A group is' }, 'no text to search'],
     ];
     for (const [page, asked, why] of missed) {

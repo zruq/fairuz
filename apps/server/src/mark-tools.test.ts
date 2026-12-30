@@ -132,7 +132,7 @@ describe('mark_passages', () => {
     expect(listed('marks')).toHaveLength(1);
     expect(notMarked?.map(({ why }) => why)).toEqual([
       expect.stringContaining('firstWords was not found'),
-      expect.stringContaining('more than one place'),
+      expect.stringContaining('more than once: 1. "A group is a set with an operation."'),
       expect.stringContaining('lastWords was not found'),
       expect.stringContaining('bbox'),
       expect.stringContaining('no such page'),

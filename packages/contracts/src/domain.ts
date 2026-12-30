@@ -217,7 +217,7 @@ export const MarginNoteSchema = z.object({
   text: z.string().min(1),
   /** The learner's own words about it, as they said them. */
   said: z.string().default(''),
-  /** The plugin whose items have it. Null for one of what was read together. */
+  /** The plugin whose items have it. Null for a comment of the tutor's. */
   pluginId: PluginIdSchema.nullable().default(null),
 });
 export type MarginNote = z.infer<typeof MarginNoteSchema>;

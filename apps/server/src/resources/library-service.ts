@@ -75,6 +75,7 @@ import { linesOnPapers, linesOver } from '../tutor-drawings/lines.ts';
 import { OfficeConverter } from '../office/convert.ts';
 import { OfficeApp } from '../office/office-app.ts';
 import { OfficePages } from '../office/office-pages.ts';
+import type { CommentOutcome, CommentToWrite } from '../tools/comment-tools.ts';
 import { type MarkOutcome, type MarkProblem, whatIsWrong } from '../tools/mark-tools.ts';
 import { userError } from '../user-error.ts';
 import { cameFrom } from './came-from.ts';
@@ -341,6 +342,32 @@ function readPagePng(imagePath: string): PagePng | null {
   const png = readCachedPng(imagePath);
   return png && { imagePath, width: png.readUInt32BE(16), height: png.readUInt32BE(20), png };
 }
+
+type MarkKind = 'mark' | 'note' | `of-${string}`;
+
+/** The same words of a page have one mark of a kind, whoever asks for it and however often. */
+const markId = (
+  { projectId, id: resourceId, sha256 }: Resource,
+  { pageNum, spot }: Placed,
+  kind: MarkKind,
+): string =>
+  computeDeterministicCropId({
+    projectId,
+    resourceId,
+    sha256,
+    pageNum,
+    spot,
+    dpi: CAPTURE_DPI,
+    kind,
+  });
+
+const NO_SUCH_COMMENT = 'There is no such comment of yours in this file.';
+const NO_SUCH_PASSAGE = 'Nothing in this file has this cropId.';
+/** Of a place that they made a highlight of, with a note of their own. */
+const IS_THEIRS =
+  'The learner made this passage a highlight of their own: write in its note with append_to_note.';
+const HOLDS_THEIR_WORDS =
+  'It holds what the learner said there, so only they take it off. You can change your own words.';
 
 /** Where the tutor's mark is in a text, or why it is nowhere. */
 function placeInText(file: TextFile, mark: TutorMarkInput, takesFirst: boolean): PlaceToMark {
@@ -1016,7 +1043,7 @@ export class LibraryService {
   async markPassages(
     resource: Resource,
     marks: readonly TutorMarkInput[],
-    { replace = false }: { replace?: boolean } = {},
+    { replace = false, madeIn = null }: { replace?: boolean; madeIn?: string | null } = {},
   ): Promise<{ outcomes: MarkOutcome[]; removed: number }> {
     const places = marks.length > 0 ? await this.placesToMark(resource, marks) : [];
     this.requireResource(resource.id);
@@ -1030,15 +1057,16 @@ export class LibraryService {
               kind: 'marks',
             })
           : [];
-      const ids = earlier.filter(({ marginNote }) => !marginNote).map(({ id }) => id);
-      this.db.changeMarks(ids, 'removed');
       const outcomes = places.map((place): MarkOutcome => {
         if (!('spot' in place)) return place;
         const { spot, text, continues } = place;
-        return { crop: this.putMark(resource, spot, text), continues };
+        return { crop: this.putMark(resource, spot, text, 'mark', { madeIn }), continues };
       });
       const made = new Set(outcomes.flatMap((one) => ('crop' in one ? [one.crop.id] : [])));
-      return { outcomes, removed: ids.filter((id) => !made.has(id)).length };
+      // Those that are marked again stay the marks of who made them, too.
+      const ids = earlier.flatMap(({ id, marginNote }) => (marginNote || made.has(id) ? [] : id));
+      this.db.changeMarks(ids, 'removed');
+      return { outcomes, removed: ids.length };
     });
   }
 
@@ -1046,9 +1074,82 @@ export class LibraryService {
    * A note of the tutor's in the margin of a passage, as a mark of its own. In place of an
    * earlier one on the same words, it keeps what the learner said there.
    */
-  putNote(resource: Resource, spot: Placed, passage: string, text: string): Crop {
-    const { id, marginNote } = this.putMark(resource, spot, passage, 'note');
-    return this.db.setMarginNote(id, { text, said: marginNote?.said ?? '' })!;
+  putNote(
+    resource: Resource,
+    spot: Placed,
+    passage: string,
+    text: string,
+    { said, madeIn = null }: { said?: string; madeIn?: string | null } = {},
+  ): Crop {
+    // Not from one that was taken off: that is over, with all that was said there.
+    const [there] = this.db.listShownCrops([markId(resource, spot, 'note')]);
+    const { id } = this.putMark(resource, spot, passage, 'note', { madeIn });
+    const note = { text, said: said ?? there?.marginNote?.said ?? '' };
+    return this.db.setMarginNote(id, note, { by: madeIn, isNew: !there })!;
+  }
+
+  /** Writes what the tutor says at passages, each by itself: what can't be there keeps no other out. */
+  async commentOn(
+    resource: Resource,
+    comments: readonly CommentToWrite[],
+    /** The turn of the reply that writes them. */
+    madeIn: string | null = null,
+  ): Promise<CommentOutcome[]> {
+    const marks = comments.flatMap((one) => ('mark' in one ? one.mark : []));
+    const places = marks.length > 0 ? await this.placesToMark(resource, marks) : [];
+    this.requireResource(resource.id);
+    const write = (
+      { place, passage, continues }: { place: Placed; passage: string; continues: boolean },
+      text: string,
+      said?: string,
+    ): CommentOutcome => {
+      const isNew = this.db.listShownCrops([markId(resource, place, 'note')]).length === 0;
+      const crop = this.putNote(resource, place, passage, text, { said, madeIn });
+      return crop.marginNote ? { crop, continues, isNew } : { why: IS_THEIRS };
+    };
+    return this.db.transaction(() =>
+      comments.map((one): CommentOutcome => {
+        if ('cropId' in one) {
+          const own = this.commentOfTutor(resource, one.cropId);
+          if (own) {
+            const { text, said } = own.marginNote;
+            const next = { text: one.text ?? text, said: one.said ?? said };
+            const crop = this.db.setMarginNote(own.id, next, { by: madeIn })!;
+            return { crop, continues: false };
+          }
+          const passage = this.db.getCrop(one.cropId);
+          if (passage?.resourceId !== resource.id) return { why: NO_SUCH_PASSAGE };
+          if (!one.text) return { why: 'There is no comment of yours, so it needs `comment`.' };
+          const { extractedText } = passage;
+          const at = { place: passage, passage: extractedText, continues: false };
+          return write(at, one.text, one.said);
+        }
+        const place = places[marks.indexOf(one.mark)]!;
+        if ('problem' in place) return place;
+        const { spot, text: words, continues } = place;
+        return write({ place: spot, passage: words, continues }, one.text, one.said);
+      }),
+    );
+  }
+
+  /** Takes comments of the tutor's off, but for those that hold words of the learner's. */
+  removeComments(resource: Resource, cropIds: readonly string[]) {
+    const notRemoved: { cropId: string; why: string }[] = [];
+    const ids = [...new Set(cropIds)].filter((cropId) => {
+      const crop = this.commentOfTutor(resource, cropId);
+      const why = !crop ? NO_SUCH_COMMENT : crop.marginNote.said ? HOLDS_THEIR_WORDS : null;
+      if (why) notRemoved.push({ cropId, why });
+      return !why;
+    });
+    this.db.changeMarks(ids, 'removed');
+    return { removed: ids, notRemoved };
+  }
+
+  private commentOfTutor(resource: Resource, cropId: string) {
+    const [crop] = this.db.listShownCrops([cropId]);
+    const { marginNote = null } = crop ?? {};
+    if (!crop || crop.resourceId !== resource.id || !marginNote || marginNote.pluginId) return null;
+    return { ...crop, marginNote };
   }
 
   /**
@@ -1056,7 +1157,7 @@ export class LibraryService {
    * than one can have a note on the same words, and each plugin has a mark of its own.
    */
   putPlaceOfNotes(resource: Resource, spot: Placed, passage: string, pluginId: string): Crop {
-    return this.putMark(resource, spot, passage, `of-${pluginId}`, pluginId);
+    return this.putMark(resource, spot, passage, `of-${pluginId}`, { pluginId });
   }
 
   /** A mark of the tutor's, where `placesToMark` found it. */
@@ -1064,20 +1165,12 @@ export class LibraryService {
     resource: Resource,
     { pageNum, spot }: Placed,
     text: string,
-    kind: 'mark' | 'note' | `of-${string}` = 'mark',
-    pluginId?: string,
+    kind: MarkKind,
+    by: { pluginId?: string; madeIn?: string | null },
   ): Crop {
     const isPassage = spot.in === 'text' ? spot.picture === undefined : spot.boxes.length > 0;
     return this.db.insertCrop({
-      id: computeDeterministicCropId({
-        projectId: resource.projectId,
-        resourceId: resource.id,
-        sha256: resource.sha256,
-        pageNum,
-        spot,
-        dpi: CAPTURE_DPI,
-        kind,
-      }),
+      id: markId(resource, { pageNum, spot }, kind),
       projectId: resource.projectId,
       resourceId: resource.id,
       threadId: null,
@@ -1088,7 +1181,7 @@ export class LibraryService {
       imagePath: null,
       extractedText: text,
       source: 'tutor_mark',
-      pluginId,
+      ...by,
     });
   }
 

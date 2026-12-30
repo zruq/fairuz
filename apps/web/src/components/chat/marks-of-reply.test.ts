@@ -13,9 +13,14 @@ describe('marks of a reply', () => {
     expect(
       marksOf([read, step('book', 'a', 'b'), step('exam', 'c'), step('book', 'b', 'd')]),
     ).toEqual([
-      { resourceId: 'book', cropIds: ['a', 'b', 'd'] },
-      { resourceId: 'exam', cropIds: ['c'] },
+      { resourceId: 'book', cropIds: ['a', 'b', 'd'], areComments: false },
+      { resourceId: 'exam', cropIds: ['c'], areComments: false },
     ]);
     expect(marksOf([read])).toEqual([]);
+    const said = { ...step('book', 'e'), toolName: 'comment_on_passages' };
+    expect(marksOf([step('book', 'a'), said])).toEqual([
+      { resourceId: 'book', cropIds: ['a'], areComments: false },
+      { resourceId: 'book', cropIds: ['e'], areComments: true },
+    ]);
   });
 });

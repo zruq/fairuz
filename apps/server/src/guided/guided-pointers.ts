@@ -113,7 +113,7 @@ export function guidedReadingPointer(
         : []),
     ...(notes.length > 0
       ? [
-          `Your notes in the margins: ${notes.map(({ id, pageNum, marginNote }) => `${quote(marginNote?.text ?? '')} (noteId=${id}, page ${pageNum}${marginNote?.said ? ', with an answer of theirs' : ''})`).join('; ')}.`,
+          `Your comments on its pages: ${notes.map(({ id, pageNum, marginNote }) => `${quote(marginNote?.text ?? '')} (cropId=${id}, page ${pageNum}${marginNote?.said ? ', with an answer of theirs' : ''})`).join('; ')}.`,
         ]
       : []),
   ];

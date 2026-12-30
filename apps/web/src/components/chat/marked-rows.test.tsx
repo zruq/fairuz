@@ -37,7 +37,7 @@ const settle = (change: () => void) =>
   });
 
 /** The row under a reply that made two marks, of which another window has made `b` a highlight. */
-async function shown() {
+async function shown(toolName = 'mark_passages') {
   const file = new Map([
     ['a', crop('a', true)],
     ['b', crop('b', false)],
@@ -65,7 +65,7 @@ async function shown() {
   cache.setQueryData<Crop[]>(key, [crop('a', true), crop('b', true)]);
   const steps: MessageStep[] = [
     {
-      toolName: 'mark_passages',
+      toolName,
       isError: false,
       marked: { resourceId: 'book', cropIds: ['a', 'b'] },
     },
@@ -106,4 +106,11 @@ it('takes off and puts back only what is still a mark, and keeps the rest on the
   await press('Undo');
   expect(host.textContent).toContain('1 passage marked');
   expect(inFile().toSorted()).toEqual(['a:true', 'b:false']);
+});
+
+it('says that they are comments', async () => {
+  const { host, press } = await shown('comment_on_passages');
+  expect(host.textContent).toContain('2 comments');
+  await press('Remove');
+  expect(host.textContent).toContain('1 comment removed');
 });

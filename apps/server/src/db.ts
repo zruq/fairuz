@@ -258,7 +258,30 @@ interface CropRow {
   source: CropSource;
   margin_note_json: string | null;
   plugin_id: string | null;
+  /** The turns of the replies that marked it, as JSON. Null for one that no reply takes back. */
+  made_in: string | null;
   created_at: string;
+}
+
+/** What `margin_note_json` has. */
+interface SavedNote {
+  text: string;
+  said?: string;
+  /** The turn of the reply that says this. Without one, no reply takes it back. */
+  by?: string;
+  /** What was there before that. */
+  before?: SavedNote;
+}
+const savedNote = (json: string) => JSON.parse(json) as SavedNote;
+
+/** What is left of a note without what these turns said, however many replies have changed it since. */
+function noteWithout(
+  { before, ...note }: SavedNote,
+  turnIds: ReadonlySet<string>,
+): SavedNote | null {
+  const under = before ? noteWithout(before, turnIds) : null;
+  if (note.by && turnIds.has(note.by)) return under;
+  return { ...note, ...(under ? { before: under } : {}) };
 }
 
 interface NotePageRow {
@@ -1694,6 +1717,8 @@ export class FairuzDatabase {
     source?: CropSource;
     /** The plugin whose items have a note there. */
     pluginId?: string;
+    /** The turn of the reply that marks it, which others can have done as well. */
+    madeIn?: string | null;
     /** Whether its picture goes along in that chat; by default, if it has one. */
     picture?: boolean;
   }): Crop {
@@ -1703,9 +1728,13 @@ export class FairuzDatabase {
       .prepare(
         `INSERT INTO crops (
           id, project_id, resource_id, thread_id, page_num, spot_json, dpi,
-          capture_kind, image_path, extracted_text, written, source, plugin_id, created_at
-        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+          capture_kind, image_path, extracted_text, written, source, plugin_id, made_in, created_at
+        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
         ON CONFLICT(id) DO UPDATE SET
+          made_in = CASE
+            WHEN crops.source != 'tutor_mark' THEN excluded.made_in
+            WHEN excluded.made_in IS NULL THEN NULL
+            ELSE json_insert(crops.made_in, '$[#]', json_extract(excluded.made_in, '$[0]')) END,
           source = CASE
             WHEN excluded.source = 'learner' THEN 'learner'
             WHEN crops.source IN ('removed_mark', 'taken_out') THEN excluded.source
@@ -1733,6 +1762,7 @@ export class FairuzDatabase {
         input.written ?? null,
         source,
         input.pluginId ?? null,
+        input.madeIn ? JSON.stringify([input.madeIn]) : null,
         now,
       );
 
@@ -1832,10 +1862,23 @@ export class FairuzDatabase {
   }
 
   /** What the tutor says about a mark of its own. One that became the learner's keeps to itself. */
-  setMarginNote(cropId: string, { text, said }: Omit<MarginNote, 'pluginId'>): Crop | null {
+  setMarginNote(
+    cropId: string,
+    { text, said }: Omit<MarginNote, 'pluginId'>,
+    /** `by`: the turn of the reply that says it. `isNew`: nothing was there, or it was taken off. */
+    { by = null, isNew = false }: { by?: string | null; isNew?: boolean } = {},
+  ): Crop | null {
+    const row = this.db
+      .prepare("SELECT margin_note_json FROM crops WHERE id = ? AND source = 'tutor_mark'")
+      .get(cropId) as Pick<CropRow, 'margin_note_json'> | undefined;
+    const was = !isNew && row?.margin_note_json ? savedNote(row.margin_note_json) : null;
+    const note: SavedNote =
+      by && was?.by !== by
+        ? { text, said, by, ...(was ? { before: was } : {}) }
+        : { ...was, text, said };
     this.db
       .prepare("UPDATE crops SET margin_note_json = ? WHERE id = ? AND source = 'tutor_mark'")
-      .run(JSON.stringify({ text, said }), cropId);
+      .run(JSON.stringify(note), cropId);
     return this.getCrop(cropId);
   }
 
@@ -3288,8 +3331,8 @@ export class FairuzDatabase {
   /**
    * Rewinds a chat to one of its user messages so that turn can run again (retry, edit & resend,
    * regenerate), in one transaction:
-   * - deletes every later message (only message rows: crops, notes, drawings, items of plugins
-   *   and saved artifacts are never deleted here);
+   * - deletes every later message, and takes back what the replies among them drew and marked in files
+   *   (notes, items of plugins and saved artifacts stay);
    * - rewrites the message's content (when given) and turn, keeping its attachments;
    * - puts captures that only went out with deleted messages back in the composer, so they are
    *   not silently lost;
@@ -3307,8 +3350,13 @@ export class FairuzDatabase {
     answerRef?: AnswerRef | null;
     reports?: readonly PluginReport[];
     turnId: string;
-    /** `drawnOn`: files that had drawings of the replies that are gone. */
-  }): { message: ThreadMessage; removedMessageIds: string[]; drawnOn: string[] } {
+    /** `drawnOn` and `markedIn`: files that had drawings, or marks, of the replies that are gone. */
+  }): {
+    message: ThreadMessage;
+    removedMessageIds: string[];
+    drawnOn: string[];
+    markedIn: string[];
+  } {
     this.db.exec('BEGIN');
     try {
       const messages = this.listMessages(input.threadId);
@@ -3330,6 +3378,11 @@ export class FairuzDatabase {
       // Also of one that broke off before it wrote anything: only the question knows of that.
       const turnIds = [target, ...removed].flatMap(({ turnId }) => turnId ?? []);
       const drawnOn = this.tutorDrawings.forgetReplies(input.threadId, turnIds);
+      const markedIn = this.takeBackMarks(
+        turnIds,
+        this.getGuidedReading(input.threadId),
+        target.id,
+      );
       const { projectId } = this.getThread(input.threadId)!;
       this.db
         .prepare(
@@ -3399,11 +3452,54 @@ export class FairuzDatabase {
       const message = this.readMessages('m.id = ?', target.id)[0];
       if (!message) throw new Error('Failed to load the re-sent message');
       this.db.exec('COMMIT');
-      return { message, removedMessageIds: removed.map((m) => m.id), drawnOn };
+      return { message, removedMessageIds: removed.map((m) => m.id), drawnOn, markedIn };
     } catch (err) {
       this.db.exec('ROLLBACK');
       throw err;
     }
+  }
+
+  /**
+   * Nothing would be left to take the marks and comments of these replies off with. What others made or
+   * said there stays, whether before or since. Returns the files they are in.
+   */
+  private takeBackMarks(
+    turnIds: readonly string[],
+    reading: GuidedReading | null,
+    messageId: string,
+  ): string[] {
+    // The notes of a reading that begins anew, from when they came with it and were of no reply.
+    const isBegunAgain = reading?.madeFor === messageId;
+    const ofReading = new Set(isBegunAgain ? reading.parts.flatMap(({ noteIds }) => noteIds) : []);
+    const turns = new Set(turnIds);
+    const rows = this.db
+      .prepare(
+        `SELECT id, resource_id, made_in, margin_note_json FROM crops
+         WHERE source = 'tutor_mark' AND plugin_id IS NULL AND (
+           id IN (SELECT value FROM json_each(?1))
+           OR EXISTS (SELECT 1 FROM json_each(crops.made_in)
+             WHERE value IN (SELECT value FROM json_each(?2)))
+           OR EXISTS (SELECT 1 FROM json_tree(crops.margin_note_json)
+             WHERE key = 'by' AND value IN (SELECT value FROM json_each(?2))))`,
+      )
+      .all(JSON.stringify([...ofReading]), JSON.stringify(turnIds)) as Array<
+      Pick<CropRow, 'id' | 'resource_id' | 'made_in' | 'margin_note_json'>
+    >;
+    const put = this.db.prepare('UPDATE crops SET made_in = ?, margin_note_json = ? WHERE id = ?');
+    const gone: string[] = [];
+    for (const { id, made_in, margin_note_json } of rows) {
+      const by = made_in
+        ? (JSON.parse(made_in) as string[]).filter((turn) => !turns.has(turn))
+        : null;
+      const note = margin_note_json ? noteWithout(savedNote(margin_note_json), turns) : null;
+      const isOver = margin_note_json
+        ? !note || (ofReading.has(id) && !note.by && !note.before)
+        : by?.length === 0;
+      if (isOver) gone.push(id);
+      else put.run(by && JSON.stringify(by), note && JSON.stringify(note), id);
+    }
+    this.changeMarks(gone, 'removed');
+    return [...new Set(rows.map(({ resource_id }) => resource_id))];
   }
 
   // --- Full-text page search ---

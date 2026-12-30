@@ -6,6 +6,7 @@ import {
   type ToolJsonDefinition,
 } from '@fairuz/contracts';
 import type { PlaceCounting } from '../providers/places-in-pictures.ts';
+import { AROUND } from './mark-tools.ts';
 
 /** Drawing on the pages of the learner's files, to show what is meant. */
 
@@ -14,13 +15,14 @@ const WORDS = {
     type: 'string',
     maxLength: PASSAGE_QUOTE_MAX_CHARS,
     description:
-      'Words that are there, copied as they are on the page and enough of them to occur only once: all of them, or the first 5 to 10',
+      'Words that are there, copied as they are on the page: all of them, or the first 5 to 10',
   },
   lastWords: {
     type: 'string',
     maxLength: PASSAGE_QUOTE_MAX_CHARS,
     description: 'For a longer passage, its last 5 to 10 words',
   },
+  around: AROUND,
 } as const;
 const PICTURE = {
   picture: {

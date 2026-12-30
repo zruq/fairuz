@@ -102,6 +102,17 @@ describe('TurnStepRecorder', () => {
     ]);
   });
 
+  it('keeps what a very long reply said at passages, for the row under it', () => {
+    const rec = new TurnStepRecorder();
+    for (let i = 0; i < 60; i++) {
+      rec.push(event({ kind: 'tool.call', callId: `r${i}`, toolName: 'read_pdf_page', input: {} }));
+    }
+    rec.push(event({ kind: 'tool.call', callId: 'c', toolName: 'comment_on_passages', input: {} }));
+    const output = { resourceId: 'r1', commented: [{ cropId: 'c1', pageNum: 3 }] };
+    rec.push(event({ kind: 'tool.result', callId: 'c', output, isError: false }));
+    expect(rec.list().at(-1)?.marked).toEqual({ resourceId: 'r1', cropIds: ['c1'] });
+  });
+
   it('shortens long strings', () => {
     const rec = new TurnStepRecorder();
     rec.push(

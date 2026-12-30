@@ -93,6 +93,10 @@ describe('matchPassage', () => {
     expect(match(NATURALS, 'Toute partie non vide')).toEqual({
       status: 'repeated',
       part: 'firstWords',
+      places: [
+        { number: 1, around: ': (N1) Toute partie non vide de N possède' },
+        { number: 2, around: 'élément. (N2) Toute partie non vide et majorée de' },
+      ],
     });
     // Both (N2) and (N3) end this way: the nearest would cut the passage short.
     expect(match(NATURALS, 'Cela étant, nous admettrons', 'grand élément.')).toEqual({
@@ -101,6 +105,64 @@ describe('matchPassage', () => {
     });
     // The other end settles it.
     expect(highlighted(NATURALS, 'Toute partie non vide', 'un plus petit élément')).toHaveLength(1);
+  });
+
+  it('takes the place that the words around it name, and only the words', () => {
+    const at = (firstWords: string, around: string) =>
+      matchPassage(NATURALS, { firstWords, around }, { aspect: ASPECT });
+    const found = at('Toute partie', 'N2) Toute partie non vide et majorée');
+    expect(found).toMatchObject({ status: 'found', text: 'Toute partie', boxes: [{}] });
+    const [n1, n2] = ['un plus petit élément', 'majorée de N'].map((words) =>
+      match(NATURALS, words),
+    );
+    if (found.status !== 'found' || n1?.status !== 'found' || n2?.status !== 'found') throw found;
+    expect(found.boxes[0]!.y).toBe(n2.boxes[0]!.y);
+    expect(found.boxes[0]!.y).toBeGreaterThan(n1.boxes[0]!.y);
+    // Words around it that are nowhere, or that settle nothing, are no reason to guess.
+    for (const around of ['Soit G un groupe', 'Toute partie non vide']) {
+      expect(at('Toute partie', around)).toMatchObject({ status: 'repeated', places: [{}, {}] });
+    }
+    // Where there is only one, nothing has to be said about it, and nothing can be wrong.
+    expect(at('Cela étant', 'Soit G un groupe')).toMatchObject({ status: 'found' });
+  });
+
+  it('names each place so that its words lead there', () => {
+    const pages = {
+      latin: page('the end of war is the end', 'and then the end of it, had had no end'),
+      arabic: line('الخبر خبر عن الخبر وما الخبر إلا خبر', 40, { x: 550, rtl: true }),
+    };
+    for (const [chars, words] of [
+      [pages.latin, 'the end'],
+      [pages.latin, 'end'],
+      [pages.latin, 'had'],
+      [pages.arabic, 'الخبر'],
+      [pages.arabic, 'خبر'],
+    ] as const) {
+      const all = match(chars, words);
+      if (all.status !== 'repeated' || !all.places) throw new Error(words);
+      const places = all.places.map(({ around }) =>
+        matchPassage(chars, { firstWords: words, around }, { aspect: ASPECT }),
+      );
+      const at = places.map((place) => (place.status === 'found' ? place.at : null));
+      expect(at).not.toContain(null);
+      expect(new Set(at).size).toBe(all.places.length);
+      expect(at).toEqual(at.toSorted((a, b) => a! - b!));
+    }
+  });
+
+  it('takes the number of a place, where words around it can not tell it apart', () => {
+    const table = page('0 0 1', '0 1 0', '1 0 0');
+    const found = [1, 2, 3, 4, 5, 6].map((n) =>
+      matchPassage(table, { firstWords: '0', around: `${n}.` }, { aspect: ASPECT }),
+    );
+    const at = found.map((place) => (place.status === 'found' ? place.at : null));
+    expect(new Set(at).size).toBe(6);
+    expect(at).toEqual(at.toSorted((a, b) => a! - b!));
+    expect(matchPassage(table, { firstWords: '0', around: '7' }, { aspect: ASPECT })).toMatchObject(
+      {
+        status: 'repeated',
+      },
+    );
   });
 
   it('says which end is missing', () => {

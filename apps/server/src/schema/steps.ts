@@ -134,6 +134,11 @@ export const STEPS: readonly Step[] = [
       ALTER TABLE sketches_in_answers RENAME TO answer_sketches;
     `);
   },
+  // The replies that marked a passage, by their turns as a JSON list: made again, they take that back. Null
+  // for those from before, and for what no reply made. What each said there is in `margin_note_json`.
+  (db) => {
+    db.exec('ALTER TABLE crops ADD COLUMN made_in TEXT;');
+  },
 ];
 
 /** The version of a database that has had all of these. */

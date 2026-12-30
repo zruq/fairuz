@@ -419,7 +419,7 @@ A study aid is something they ask the tutor for with a click, such as “Make me
 
 ### Notes in the margin
 
-An item can have notes in the margins of the files of its project. On the screen they are called comments, as is all that stands on a passage. Fairuz puts them there, draws a line under the words and a stone beside them, and opens the note with a click.
+An item can have notes in the margins of the files of its project. On the screen they are called comments, as is all that stands on a passage. Fairuz puts them there, draws a line under the words, with a stone beside them where a page has one or two, and opens the note with a click.
 
 ```tsx
 items: {

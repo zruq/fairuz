@@ -67,16 +67,16 @@ export function besideStart({ x, rtl }: LineStart, out: number, size: number) {
 }
 
 /**
- * What the tutor marked: a line under the words, or beside an area, and its stone in the
- * margin, so that it is not told from the learner's own by color alone. While it is open it has the
- * tint of a passage the tutor is showing.
+ * What the tutor marked: a line under the words, or beside an area, so that it is not told from the
+ * learner's own by color alone, and its stone in the margin, where a page has few. While it is open it
+ * has the tint of a passage the tutor is showing.
  */
 export function TutorMark({
   createdAt,
   area,
   boxes,
   start,
-  before = 0,
+  before = null,
   open,
 }: {
   createdAt: string;
@@ -84,8 +84,8 @@ export function TutorMark({
   area: NormalizedBBox | null;
   boxes: readonly NormalizedBBox[];
   start: LineStart;
-  /** How many stones stand in the place of its own already (`stonesBefore`). */
-  before?: number;
+  /** How many stones stand in the place of its own already (`stonesBefore`). Null for no stone. */
+  before?: number | null;
   open: boolean;
 }) {
   const [isNew] = useState(() => Date.now() - Date.parse(createdAt) < NEW_FOR_MS);
@@ -118,7 +118,7 @@ export function TutorMark({
           />
         ))
       )}
-      <Stone at={first} start={start} before={before} isArea={isArea} />
+      {before === null ? null : <Stone at={first} start={start} before={before} isArea={isArea} />}
     </div>
   );
 }

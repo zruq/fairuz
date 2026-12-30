@@ -40,6 +40,7 @@ import { useDensity } from '../../lib/use-density.ts';
 import { pageName, usePageNames } from '../../lib/page-names.ts';
 import { headHeight, sheetAt } from '../../lib/tables.ts';
 import { isUnder, type Mark, tintText } from '../../lib/text-marks.ts';
+import { pressedOf } from '../../lib/page-text.ts';
 import { passageAt } from '../../plugins/items/place-on-page.ts';
 import type { Passage } from '../../plugins/plugin.ts';
 import { isNoteSign, noteAt } from '../../lib/text-notes.ts';
@@ -624,14 +625,14 @@ export function TextReader({
       });
   }
 
-  /** The tinted passage at a point of a part. */
+  /** The tinted passage at a point of a part, or the next one there when a press began on its card. */
   function cropAt({ part, document: page, index }: OpenPart, { x, y }: { x: number; y: number }) {
     const crops = cropsByPart.get(part);
     const caret = crops && page.caretPositionFromPoint(x, y);
     if (!caret) return undefined;
     const at = index.placeOf(caret.offsetNode, caret.offset);
-    // The shortest of several: the others can be reached beside it.
-    return crops
+    // The shortest of several first.
+    const there = crops
       .filter((crop) => {
         const { spot } = crop;
         if (at < spot.start - 1 || at > spot.end + 1 || !toneOf(crop)) return false;
@@ -639,7 +640,8 @@ export function TextReader({
         return range !== null && isUnder(range, x, y);
       })
       .toReversed()
-      .toSorted((a, b) => a.spot.end - a.spot.start - (b.spot.end - b.spot.start))[0];
+      .toSorted((a, b) => a.spot.end - a.spot.start - (b.spot.end - b.spot.start));
+    return pressedOf(there, cardAtPress.current);
   }
 
   function select(
@@ -672,6 +674,7 @@ export function TextReader({
 
   /** Whatever was open or shown has done its job. */
   function onPagePress() {
+    cardAtPress.current = open?.bar ? open.cropId : null;
     onEndPassage();
     setPending(null);
     setBeside(null);
@@ -684,6 +687,8 @@ export function TextReader({
     onPagePress();
   }
 
+  /** What had its card open when the last press began, which closes it. */
+  const cardAtPress = useRef<string | null>(null);
   const handlers = useRef<FrameHandlers>(null);
   useLayoutEffect(() => {
     handlers.current = {

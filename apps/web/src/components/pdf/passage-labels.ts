@@ -32,12 +32,20 @@ export function useTutorMarkLabel(): (text: string, mark: Marked) => string {
               'Screen-reader label of a passage with a note; {plugin} is a plugin, such as “Glossary”, and the text is from the file',
           })
         : noteLabel(mark)
-      : text
-        ? t({
-            message: `Marked by Fairuz: ${ph({ text })}`,
-            comment: 'Screen-reader label of a passage the tutor marked; the text is from the file',
-          })
-        : t({ message: 'Marked by Fairuz', comment: 'A passage the tutor marked in a file' });
+      : mark.marginNote
+        ? text
+          ? t({
+              message: `Comment from Fairuz: ${ph({ text })}`,
+              comment: 'Screen-reader label of a passage with a comment; the text is from the file',
+            })
+          : noteLabel(mark)
+        : text
+          ? t({
+              message: `Marked by Fairuz: ${ph({ text })}`,
+              comment:
+                'Screen-reader label of a passage the tutor marked; the text is from the file',
+            })
+          : t({ message: 'Marked by Fairuz', comment: 'A passage the tutor marked in a file' });
 }
 
 /** The same of one the learner asked about, without highlighting it. */

@@ -1055,7 +1055,7 @@ declare module 'fairuz/next' {
      */
     place?: PlaceOnPage | ExactPlace;
     /**
-     * What it says, in Markdown, up to 4,000 characters. A stone stands beside the passage and opens it.
+     * What it says, in Markdown, up to 4,000 characters. The passage opens it, and so does its stone, where a page has one or two.
      * Without a text there is the icon of the item instead, which opens the item: for what an item is
      * about as a whole. When it has one such place, a link on its cover leads there (`hasCover`).
      */
