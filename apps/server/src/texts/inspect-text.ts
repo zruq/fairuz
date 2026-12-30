@@ -18,8 +18,9 @@ export function inspectText(
   const pages = file.pageStarts.map((_, i) => ({ pageNum: i + 1, text: file.wordsOf(i + 1) }));
   const lengthOf = (text: string) => text.replace(/\s+/g, '').length;
   const withWords = pages.filter(({ text }) => lengthOf(text) >= FEW_CHARACTERS);
-  // Not by its first pages alone: those of a book can be a cover, a plate and a dedication.
-  const isScanned = withWords.length * 4 < pages.length;
+  // Not by its first pages alone: those of a book can be a cover, a plate and a dedication. A table
+  // can be small, and has no pictures.
+  const isScanned = file.sheets.length === 0 && withWords.length * 4 < pages.length;
   const sample = (withWords.length > 0 ? withWords : pages).slice(0, SAMPLE);
   const texts = sample.map(({ text }) => text);
   const toc: TocEntry[] = outline

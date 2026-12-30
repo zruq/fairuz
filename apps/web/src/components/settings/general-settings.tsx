@@ -247,7 +247,7 @@ function SpellingSetting() {
 }
 
 /**
- * LibreOffice, to take it away again. It is offered where slides or a Word file are added, and
+ * LibreOffice, to take it away again. It is offered where files that need it are added, and
  * there is nothing to do about one of the learner's own.
  */
 function OfficeSetting() {
@@ -261,7 +261,11 @@ function OfficeSetting() {
     <div ref={row}>
       <SettingRow
         label="LibreOffice"
-        hint={<Trans comment="What LibreOffice is there for">Opens slides and Word files.</Trans>}
+        hint={
+          <Trans comment="What LibreOffice is there for">
+            Opens slides, Word files, and XLS or ODS tables.
+          </Trans>
+        }
         error={change.error?.message}
       >
         <Button

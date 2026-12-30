@@ -13,6 +13,8 @@ import {
   PICTURE_LIMITS,
   type PicturesLeftOut,
 } from '../sandbox/picture-limits.ts';
+import { tablePath, tablesForTutor } from '../tables/for-tutor.ts';
+import { MOST_FOR_PYTHON } from '../tables/sheet.ts';
 import {
   imageTokens,
   limitNote,
@@ -23,8 +25,6 @@ import {
 
 export const RUN_PYTHON_TOOL = 'run_python_sandbox';
 
-/** Of all files that one run is given. */
-const MAX_MATERIAL_CHARS = 20_000_000;
 const PNG_SIGNATURE = '89504e470d0a1a0a';
 
 const UNTRUSTED_OUTPUT_HEADER =
@@ -83,13 +83,17 @@ export const PYTHON_TOOLS: ToolJsonDefinition[] = [
           type: 'array',
           maxItems: 5,
           description:
-            'Files of the project whose text the code needs. Each is then in /files/<resourceId>.json, a list of {"pageNum", "text"}, also for later calls in this reply. For pages that are far apart, name the file twice: they come in one list. Giving a file to the code does not count as reading it, but what the code prints does: print results, not pages',
+            'Files of the project whose text the code needs. Each is then in /files/<resourceId>.json, a list of {"pageNum", "text"}, also for later calls in this reply. For pages that are far apart, name the file twice: they come in one list. A table (CSV or Excel) comes as CSV instead, whole and not in pages: /files/<resourceId>-1.csv, and -2, -3… for more sheets. `tables` in the result has the names and types of its columns and the pd.read_csv call that reads its numbers and dates right; get_pdf_outline has the same beforehand. Take that call: without it, a comma before decimals or a day before the month is read wrong. Giving a file to the code does not count as reading it, but what the code prints does: print results, not pages or tables',
           items: {
             type: 'object',
             properties: {
               resourceId: { type: 'string' },
               fromPage: { type: 'number', description: 'First PDF page. Default: the first' },
-              toPage: { type: 'number', description: 'Last PDF page. Default: the last' },
+              toPage: {
+                type: 'number',
+                description:
+                  'Last PDF page. Default: the last. Of a table, any page stands for its whole sheet',
+              },
             },
             required: ['resourceId'],
           },
@@ -135,17 +139,34 @@ function describeLeftOut({ tooMany, tooLarge }: PicturesLeftOut): string | null 
 
 const CUT = '\n...[cut]';
 
+/** Something that a run finds in `/files`. */
+interface GivenFile {
+  path: string;
+  text: string;
+  /** For the pages of a file. A table says more (`tablesForTutor`). */
+  about?: { title: string; pages: number; pagesWithoutText: number };
+}
+
+function describe(given: readonly GivenFile[]) {
+  const files = given.flatMap(({ path, about }) => {
+    if (!about) return [];
+    const { title, pages, pagesWithoutText } = about;
+    return [{ path, title, pages, ...(pagesWithoutText > 0 ? { pagesWithoutText } : {}) }];
+  });
+  return files.length > 0 ? { files } : {};
+}
+
 /** Runs the tutor's Python with files of its project, and keeps the pictures it draws. */
 export class PythonTool {
   private readonly runner: PythonSandboxRunner;
-  private readonly library: Pick<LibraryService, 'pageTexts' | 'saveDrawing'>;
+  private readonly library: Pick<LibraryService, 'pageTexts' | 'saveDrawing' | 'sheetsOf'>;
   private readonly reading: ReadingBudget;
   /** The turns whose Python has text of files: anything it prints later can be that. */
   private readonly turnsWithMaterial = new Set<string>();
 
   constructor(options: {
     runner: PythonSandboxRunner;
-    library: Pick<LibraryService, 'pageTexts' | 'saveDrawing'>;
+    library: Pick<LibraryService, 'pageTexts' | 'saveDrawing' | 'sheetsOf'>;
     reading: ReadingBudget;
   }) {
     this.runner = options.runner;
@@ -174,7 +195,7 @@ export class PythonTool {
   ): Promise<PythonSandboxResult & Record<string, unknown>> {
     const { claim, code, timeoutMs, material, showPictures } = input;
     const turnId = scope.turnId ?? undefined;
-    const given = await this.read(material, fileOf);
+    const { given, tables } = await this.read(material, fileOf);
     // It can be stopped meanwhile. A process that began after `endTurn` would never be ended.
     if (scope.signal?.aborted) throw new Error('This reply is over, so nothing was done.');
     if (given.length > 0 && turnId) this.turnsWithMaterial.add(turnId);
@@ -190,7 +211,7 @@ export class PythonTool {
       code,
       timeoutMs,
       ...(turnId ? { sessionId: turnId } : {}),
-      files: given.map(({ name, text }) => ({ name, text })),
+      files: given.map(({ path, text }) => ({ name: path.replace('/files/', ''), text })),
     });
 
     const said = hasMaterial ? this.countOutput(scope, ran) : {};
@@ -225,16 +246,8 @@ export class PythonTool {
       ...(hasMaterial ? { warning: UNTRUSTED_OUTPUT_HEADER } : {}),
       ...ran,
       ...said,
-      ...(given.length > 0
-        ? {
-            files: given.map(({ name, title, pages, pagesWithoutText }) => ({
-              path: `/files/${name}`,
-              title,
-              pages,
-              ...(pagesWithoutText > 0 ? { pagesWithoutText } : {}),
-            })),
-          }
-        : {}),
+      ...describe(given),
+      ...tables,
       ...(pictures.length > 0 ? { pictures, showsPictures: showPictures } : {}),
       ...(notShown ? { picturesLeftOut: notShown } : {}),
       ...(overLimit ? { limit: overLimit, limitNote: limitNote(overLimit) } : {}),
@@ -250,7 +263,7 @@ export class PythonTool {
   private async read(
     material: RunPythonSandboxToolInput['material'],
     fileOf: (resourceId: string) => Resource,
-  ) {
+  ): Promise<{ given: GivenFile[]; tables: Partial<ReturnType<typeof tablesForTutor>> }> {
     // A file can be there twice, for pages that are far apart. Python gets one list of them.
     const wanted = new Map<string, { file: Resource; pageNums: Set<number> }>();
     for (const { resourceId, fromPage = 1, toPage } of material) {
@@ -263,28 +276,59 @@ export class PythonTool {
       for (let pageNum = fromPage; pageNum <= lastPage; pageNum++) pageNums.add(pageNum);
       wanted.set(file.id, { file, pageNums });
     }
-    const files = [];
+    const given: GivenFile[] = [];
+    const described: Array<ReturnType<typeof tablesForTutor>> = [];
     let chars = 0;
+    const count = (text: string, what: string) => {
+      chars += text.length;
+      if (chars > MOST_FOR_PYTHON) {
+        throw new Error(`That is too much text for one call. Give it fewer ${what}.`);
+      }
+    };
     for (const { file, pageNums } of wanted.values()) {
+      const sheets = await this.library.sheetsOf(file);
+      if (sheets) {
+        // Half a table would give wrong results without anybody noticing.
+        const touched = sheets
+          .map((sheet, index) => ({ sheet, index }))
+          .filter(({ sheet: { pages } }) =>
+            [...pageNums].some((pageNum) => pageNum >= pages.first && pageNum <= pages.last),
+          );
+        for (const { sheet, index } of touched) {
+          count(sheet.csv, 'files, or only the pages of the sheets it needs');
+          given.push({ path: tablePath(file.id, index), text: sheet.csv });
+        }
+        described.push(tablesForTutor(file.id, touched));
+        continue;
+      }
       const textOf = this.library.pageTexts(file.id);
       const pages: Array<{ pageNum: number; text: string }> = [];
       for (const pageNum of [...pageNums].sort((a, b) => a - b)) {
         const text = await textOf(pageNum);
-        chars += text.length;
-        if (chars > MAX_MATERIAL_CHARS) {
-          throw new Error('That is too much text for one call. Give it fewer pages.');
-        }
+        count(text, 'pages');
         pages.push({ pageNum, text });
       }
-      files.push({
-        name: `${file.id}.json`,
+      given.push({
+        path: `/files/${file.id}.json`,
         text: JSON.stringify(pages),
-        title: file.title,
-        pages: pages.length,
-        pagesWithoutText: pages.filter(({ text }) => !text.trim()).length,
+        about: {
+          title: file.title,
+          pages: pages.length,
+          pagesWithoutText: pages.filter(({ text }) => !text.trim()).length,
+        },
       });
     }
-    return files;
+    const more = described.reduce((sum, { moreTables = 0 }) => sum + moreTables, 0);
+    return {
+      given,
+      tables:
+        described.length === 0
+          ? {}
+          : {
+              tables: described.flatMap(({ tables }) => tables),
+              ...(more > 0 ? { moreTables: more } : {}),
+            },
+    };
   }
 
   /** What is printed counts like pages that are read, and stops where those would. */

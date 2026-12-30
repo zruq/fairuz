@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import { describe, expect, it } from 'vite-plus/test';
 import { bodyOf, cleanAgain, readingParts } from '../../../server/src/documents/reading-text.ts';
+import { readTable } from '../../../server/src/tables/read-table.ts';
 import { writePart } from '../../../server/src/texts/written.ts';
 import { TextIndex } from './text-index.ts';
 
@@ -68,6 +69,17 @@ describe('a place in a text', () => {
     compare('<table>loose<tr>text<td>cell</td></tr></table><p>after</p>');
     compare('<svg><text>H<sub>2</sub>O</text><p>out</p><svg></svg></svg><img src="a.png">');
     compare('<math><mtext><svg></svg>a</mtext><p>b</p></math><img src="a.png">');
+  });
+
+  it('is the same in a table, whatever is in its cells', async () => {
+    const odd = ['<b>x</b> & "y"', 'two\nlines', '1\u00a0234,5', '👩‍🔬 é', '$5 | 6', '=A1', ' '];
+    const rows = Array.from({ length: 300 }, (_, i) =>
+      [i, odd[i % odd.length], '', 'محمد'].map((cell) => `"${String(cell).replaceAll('"', '""')}"`),
+    );
+    const csv = ['id;odd;none;name', ...rows.map((row) => row.join(';'))].join('\n');
+    const { sources } = await readTable(Buffer.from(csv), '.csv');
+    expect(sources.length).toBeGreaterThan(2);
+    for (const { html } of sources) compare(/<body>(.*)<\/body>/s.exec(html)![1]!);
   });
 
   it.each([

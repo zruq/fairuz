@@ -56,6 +56,30 @@ interface Laid {
   partEnd: { x: number; y: number; height: number; side: 'left' | 'right' } | null;
 }
 
+function Margin({
+  room = { left: 0, width: 0 },
+  viewWidth,
+  children,
+}: Pick<Parameters<typeof PartOverlay>[0], 'room' | 'viewWidth'> & { children: ReactNode }) {
+  if (viewWidth !== undefined) {
+    return (
+      <div className="pointer-events-none absolute inset-0">
+        <div style={{ width: viewWidth }} className="sticky left-0 h-full *:pointer-events-auto">
+          {children}
+        </div>
+      </div>
+    );
+  }
+  return (
+    <div
+      style={{ left: room.left, width: room.width || '100%' }}
+      className="pointer-events-none absolute inset-y-0 *:pointer-events-auto"
+    >
+      {children}
+    </div>
+  );
+}
+
 /** What lies over one part of a text: marks in the margin, frames around pictures, and a bar. */
 export function PartOverlay({
   open,
@@ -73,6 +97,7 @@ export function PartOverlay({
   partEnd,
   isPage,
   room,
+  viewWidth,
   guided,
   onOpen,
   onOpenNote,
@@ -103,6 +128,8 @@ export function PartOverlay({
   isPage: boolean;
   /** Where the view is over this, for what stands in its margin. All of it, if left out. */
   room?: { left: number; width: number };
+  /** For one that is wider than the view: the margin stays in sight when it scrolls to the side. */
+  viewWidth?: number;
   guided: GuidedInReader | null;
   onOpen: (crop: Crop) => void;
   onOpenNote: (crop: Crop) => void;
@@ -283,10 +310,7 @@ export function PartOverlay({
       {guided && laid.partEnd ? (
         <PartEndMark guided={guided} {...laid.partEnd} onPaper={isPage} />
       ) : null}
-      <div
-        style={room ?? { left: 0, width: '100%' }}
-        className="pointer-events-none absolute inset-y-0 *:pointer-events-auto"
-      >
+      <Margin room={room} viewWidth={viewWidth}>
         {laid.printed.map(({ label, y }) => (
           <span
             key={`${label}-${y}`}
@@ -319,7 +343,7 @@ export function PartOverlay({
             />
           ),
         )}
-      </div>
+      </Margin>
       {children && laid.beside ? (
         <div dir={document.documentElement.dir} className="contents">
           {children(laid.beside)}

@@ -31,6 +31,7 @@ describe('the document of a part', () => {
       head: '<link rel="stylesheet" href="a.css">',
       body: '<body>text</body>',
       page: null,
+      isTable: false,
     };
     const html = frameDocument(part, { files: FILES, policy: "default-src 'none'", theme: THEME });
     expect(html.indexOf('Content-Security-Policy')).toBeLessThan(html.indexOf('<link'));
@@ -39,7 +40,7 @@ describe('the document of a part', () => {
   });
 
   it('leaves a page of a fixed size as it is laid out, and only that', () => {
-    const part = { path: 'a.xhtml', root: {}, head: '', body: '<body></body>' };
+    const part = { path: 'a.xhtml', root: {}, head: '', body: '<body></body>', isTable: false };
     const document = (page: { width: number; height: number } | null) =>
       frameDocument({ ...part, page }, { files: FILES, policy: '', theme: THEME });
     expect(document({ width: 800, height: 600 })).toContain('width: 800px !important; height: 600');
@@ -62,7 +63,14 @@ it('steps through the sizes, also from one that is not among them', () => {
 });
 
 describe('a part that is dressed', () => {
-  const part = { path: 'a.xhtml', root: { style: 'margin: 0' }, head: '', body: '', page: null };
+  const part = {
+    path: 'a.xhtml',
+    root: { style: 'margin: 0' },
+    head: '',
+    body: '',
+    page: null,
+    isTable: false,
+  };
   const look = {
     settings: { size: 24, font: 'sans', spacing: 'wide' },
     theme: { ...THEME, serif: 'Serif', sans: 'Sans' },

@@ -114,13 +114,14 @@ export function AddFilesDialog({ open, onOpenChange, files, onAdded }: AddFilesD
             <p className="text-stone-700">
               {downloadMb === null ? (
                 <Trans>
-                  Slides and Word files need LibreOffice, a free app. Install the latest version
-                  from libreoffice.org, then add them.
+                  Slides, Word files, and XLS or ODS tables need LibreOffice, a free app. Install
+                  the latest version from libreoffice.org, then add them.
                 </Trans>
               ) : (
                 <Trans comment="downloadMb is a number of megabytes">
-                  Slides and Word files need LibreOffice, a free app. Fairuz sets it up for you: a
-                  one-time download of {ph({ downloadMb: format.number(downloadMb) })} MB.
+                  Slides, Word files, and XLS or ODS tables need LibreOffice, a free app. Fairuz
+                  sets it up for you: a one-time download of{' '}
+                  {ph({ downloadMb: format.number(downloadMb) })} MB.
                 </Trans>
               )}
             </p>
@@ -220,7 +221,8 @@ function FilePicker({
       ) : large ? (
         <p className="text-center text-xs text-stone-600">
           <Trans>
-            PDFs, slides, Word files, e-books, photos and text files, also in a folder or a zip
+            PDFs, slides, Word and Excel files, CSV, e-books, photos and text files, also in a
+            folder or a zip
           </Trans>
         </p>
       ) : null}

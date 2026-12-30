@@ -66,7 +66,7 @@ const SYSTEM_CALLS =
 const NODE_CODE = /^ERR_[A-Z0-9_]{2,60}$/u;
 /** What kind of file it was can be the reason. A name can end in anything, so these are listed. */
 const FILE_KIND =
-  /\.(?:pdf|epub|md|txt|html?|docx?|pptx?|odt|odp|jpe?g|png|webp|heic|svg|zip|json|sqlite(?:-wal|-shm)?|m?js|css|exe|deb|dmg)(?=['"]?$)/iu;
+  /\.(?:pdf|epub|md|txt|html?|docx?|pptx?|xls[xm]?|csv|tsv|odt|odp|ods|jpe?g|png|webp|heic|svg|zip|json|sqlite(?:-wal|-shm)?|m?js|css|exe|deb|dmg)(?=['"]?$)/iu;
 
 const NAMED_ERROR =
   /(?:^|(?<=[\s:([]))((?:[A-Z]\w{0,60})?(?:Error|Exception|Warning))( \[[^\]]*\])?(?:: |$)/u;

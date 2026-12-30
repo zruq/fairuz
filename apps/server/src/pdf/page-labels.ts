@@ -63,6 +63,9 @@ export function describePageNumbering(labels: readonly string[]): {
 const OWN_PAGES_NOTE =
   'This file has no page numbers of its own: Fairuz cut it into pages, and they mean nothing outside it. Link citations with that page as usual, but in prose name the chapter or section instead of a page number, and never present one as the number of a printed page.';
 
+const TABLE_NOTE =
+  'This file is a table, and Fairuz cut it into pages of rows, which mean nothing outside it. Link citations with that page as usual, but in prose name the sheet and the row or cell, such as B12. The letters and numbers around the table are those of a spreadsheet, and below the letters the header is repeated on each page. To calculate, use run_python_sandbox, which gets all of the table: never add up or count rows by reading them.';
+
 /** How a PDF is numbered, for tool results; nothing when printed numbers match the PDF pages. */
 export function numberingFields(
   labels: readonly string[],
@@ -71,6 +74,7 @@ export function numberingFields(
   pageNumbering?: Array<{ printed: string; pdfPages: string }>;
   pageNumberingNote?: string;
 } {
+  if (kind === 'table') return { pageNumberingNote: TABLE_NOTE };
   if (hasOwnText(kind) && !labels.some(Boolean)) return { pageNumberingNote: OWN_PAGES_NOTE };
   if (!hasOwnNumbering(labels)) return {};
   const { ranges, complete } = describePageNumbering(labels);

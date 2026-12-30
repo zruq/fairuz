@@ -24,9 +24,9 @@ Fairuz is free and open source, for Windows, Mac and Linux. The AI is the one yo
 - **It makes plans.** Say when the exam is and how much time you have, and each day gets its part.
 - **It keeps things together.** Notes, highlights, drawings on the page, whiteboards, maps and glossaries stay with the text they are about.
 
-You can open PDFs, e-books, scans, photos, slides, Word files, web pages and plain text, in any language, from left to right or from right to left. The menus are in English, French and Arabic.
+You can open PDFs, e-books, scans, photos, slides, Word files, web pages, plain text, and tables from Excel or in CSV, in any language, from left to right or from right to left. The menus are in English, French and Arabic.
 
-Slides and Word files need LibreOffice, which Fairuz offers to get for you. In a scan you can select and search words in Latin and Arabic letters, and in any other script you draw a box around them.
+Slides, Word files and older tables (`.xls`, `.ods`) need LibreOffice, which Fairuz offers to get for you. In a scan you can select and search words in Latin and Arabic letters, and in any other script you draw a box around them.
 
 There is no version for phones, and copy-protected books don’t open. And like any AI, the tutor is sometimes wrong, and then it sounds as sure as when it is right. So follow the links.
 

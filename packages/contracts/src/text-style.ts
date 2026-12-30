@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import type { PageSize, ReadingPart } from './reading-text.ts';
+import type { PageSize, ReadingPart, ReadingSheet } from './reading-text.ts';
 
 /**
  * How the text of a file is set. The window shows a part of it in a frame, and the shell lays the
@@ -109,6 +109,59 @@ a[href] { cursor: pointer; }
 ${DRAWN_WORDS}
 `;
 
+/** The letters of a table, as a share of those of a text: more of it has to fit on a screen. */
+const TABLE_LETTERS = 0.85;
+/** Room on both sides of a table, for the marks in the margin. */
+export const BESIDE_TABLE = 36;
+
+/** What is multiplied by the sizes in a document, as the browser gets it. */
+const zoomAt = (size: number, ratio = 1): string => ((size / BROWSER_SIZE) * ratio).toFixed(3);
+
+/** How many CSS pixels a width in letters of a table is, for text of a size. */
+export const tableUnit = (size: number): number =>
+  BROWSER_SIZE * TABLE_LETTERS * Number(zoomAt(size));
+
+/** How wide a table is, with the room beside it. It is never made narrower to fit. */
+export function tableWidth(
+  { numbersWidth, columns }: Pick<ReadingSheet, 'numbersWidth' | 'columns'>,
+  size: number,
+): number {
+  const letters = columns.reduce((sum, { width }) => sum + width, numbersWidth);
+  // A pixel more: with one too few, the frame would take the table for one that has to be fitted.
+  return Math.ceil(letters * tableUnit(size)) + 1 + 2 * BESIDE_TABLE;
+}
+
+/**
+ * What a page of a table looks like (`tables/pages.ts` in the server). What stands around the cells,
+ * such as the numbers of the rows, is only drawn: it is no text of the file, and can't be selected.
+ */
+export const TABLE_STYLE = `
+body { font-family: var(--fairuz-sans, sans-serif); }
+table { table-layout: fixed; border-collapse: collapse; margin: 0 auto; font-size: ${TABLE_LETTERS}em; line-height: 1.45; font-variant-numeric: tabular-nums; }
+caption { padding: 0 0 0.75em; text-align: start; }
+caption h2 { margin: 0; font-size: 1.35em; line-height: 1.3; unicode-bidi: plaintext; }
+td, th { border: 1px solid var(--fairuz-line, #d6d3d1); padding: 0.25em 0.5em; vertical-align: top; font-weight: 400; white-space: pre-wrap; overflow-wrap: anywhere; }
+td { text-align: left; unicode-bidi: plaintext; }
+table[dir='rtl'] td { text-align: right; }
+td.n { direction: ltr; text-align: right; }
+table[dir='rtl'] td.n { text-align: left; }
+th { text-align: center; }
+[data-sign]::before { content: attr(data-sign); opacity: 0.62; }
+.head td, thead .head th { font-weight: 600; }
+thead .head th:not(:first-child)::before { opacity: 1; }
+`;
+
+/** The same in a frame, where the pages of a table lie one right below the other. */
+const TABLE_RULES = `
+${TABLE_STYLE}
+body { display: flow-root !important; max-width: none !important; padding: 0 calc(${BESIDE_TABLE}px / var(--fairuz-zoom, 1)) !important; }
+.first { margin-top: 1.75em; }
+.last { margin-bottom: 4em; }
+/* The reader keeps the names of the columns above the rows. For who has it read out, they are here. */
+.more thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.more tbody tr:first-child > * { border-top: 0; }
+`;
+
 /** For the value of an attribute. */
 export const inAttribute = (text: string): string =>
   text.replaceAll('&', '&amp;').replaceAll('"', '&quot;').replaceAll('<', '&lt;');
@@ -137,11 +190,12 @@ export function dressingOf({
   const zoom = (settings.size / BROWSER_SIZE) * ratio;
   return {
     style: {
-      '--fairuz-zoom': zoom.toFixed(3),
+      '--fairuz-zoom': zoomAt(settings.size, ratio),
       // In the units of the zoomed text.
       '--fairuz-window-height': `${Math.round(windowHeight / zoom)}px`,
       '--fairuz-width': width === null ? 'auto' : `${width}px`,
       '--fairuz-serif': theme.serif,
+      '--fairuz-sans': theme.sans,
       '--fairuz-font': settings.font === 'sans' ? theme.sans : theme.serif,
       '--fairuz-text': theme.text,
       '--fairuz-link': theme.link,
@@ -191,5 +245,5 @@ export function frameDocument(
     .join('');
   return `<!doctype html><html${root}><head><meta charset="utf-8">${head}<style>${fontFaces}
 @font-face { font-family: 'STIX Two Math'; src: url('${mathFont}') format('woff2'); }
-${part.page ? 'html { background-color: #fff; }' : BASE}</style>${part.head}<style>${part.page ? pageRules(part.page) : RULES}${more}</style></head>${part.body}</html>`;
+${part.page ? 'html { background-color: #fff; }' : BASE}</style>${part.head}<style>${part.page ? pageRules(part.page) : RULES}${part.isTable ? TABLE_RULES : ''}${more}</style></head>${part.body}</html>`;
 }

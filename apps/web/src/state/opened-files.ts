@@ -229,7 +229,7 @@ export async function incomingOf(items: readonly IntakeItem[]): Promise<Incoming
   return incoming;
 }
 
-/** Whether slides and Word files can be added right away. Otherwise the project asks about that. */
+/** Whether files that need LibreOffice can be added right away. Otherwise the project asks. */
 async function hasOffice(): Promise<boolean> {
   const state = await getReadyRpcClient()
     .officeState()

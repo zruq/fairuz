@@ -25,6 +25,7 @@ import { resolveStoragePaths } from './paths.ts';
 import { PdfiumService } from './pdf/pdfium-service.ts';
 import { LibraryService } from './resources/library-service.ts';
 import { linkedPdf, textPdf, uploadOf } from './test-pdf.ts';
+import { row, workbook } from './test-workbook.ts';
 
 let dir: string;
 beforeEach(() => {
@@ -347,7 +348,7 @@ describe('what the speaker wrote', () => {
   });
 });
 
-describe('adding slides and Word files', () => {
+describe('adding files that LibreOffice opens', () => {
   let db: FairuzDatabase;
   let projectId: string;
   const made = () => join(dir, 'made');
@@ -378,6 +379,23 @@ describe('adding slides and Word files', () => {
 
   beforeEach(() => mkdirSync(made()));
   afterEach(() => db.close());
+
+  it('makes a workbook of an older table, and reads that', async () => {
+    const sheet = { name: 'Marks', rows: row(1, ['Name', 'Mark']) + row(2, ['Zoé', 14.5]) };
+    writeFileSync(join(made(), 'out.xlsx'), workbook([sheet]));
+    const { add, library } = setUp();
+    const old = Buffer.from('an old workbook');
+    const resource = await add('Marks.XLS', old);
+    expect(resource).toMatchObject({ kind: 'table', title: 'Marks', pageCount: 1 });
+    expect(readFileSync(resource.filePath)).toEqual(old);
+    expect(conversions().map(({ to }) => to)).toEqual(['xlsx']);
+    expect(await library.sheetsOf(resource)).toMatchObject([
+      { title: 'Marks', csv: 'Name,Mark\nZoé,14.5\n' },
+    ]);
+    // Those that Fairuz reads itself never get there.
+    await add('Marks.xlsx', workbook([sheet]));
+    expect(conversions()).toHaveLength(1);
+  });
 
   it('puts what the speaker wrote under its slide', async () => {
     writeFileSync(join(made(), 'out.pdf'), textPdf([['First'], ['Second'], ['Third']]));

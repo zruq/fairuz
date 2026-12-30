@@ -1,6 +1,7 @@
 import { type AnyNode, type ChildNode, Element, isTag, isText, Text } from 'domhandler';
 import { posix } from 'node:path';
 import {
+  BESIDE_TABLE,
   boxAround,
   BROWSER_SIZE,
   type ChapterLayout,
@@ -25,6 +26,8 @@ import {
   pathOfLine,
   placeAt,
   type Stretch,
+  TABLE_STYLE,
+  tableWidth,
   TEXT_ASPECT,
   TEXT_COLUMN,
   TEXT_FONTS,
@@ -352,14 +355,19 @@ export function lookOfPage(
   if (ink.layout) {
     return lookOfChapter(part, ink.layout, extent, ink, { dpi, least: LEAST.page, room: 10 });
   }
-  const rules = `${FLOWING}body { min-height: ${PAGE.height}px !important; padding: 44px !important; }`;
-  const body = slice(file.bodyOf(extent.part), extent);
+  const sheet = file.sheetOf(extent.part);
+  const rules = `${FLOWING}${sheet ? TABLE_STYLE : ''}body { min-height: ${PAGE.height}px !important; padding: ${sheet ? BESIDE_TABLE : 44}px !important; }`;
+  // All of a page of a table is one part, and its empty cells have to stay where they are.
+  const body = sheet ? file.bodyOf(extent.part) : slice(file.bodyOf(extent.part), extent);
   markLetters(body, extent.start, marks);
   return {
     path,
     html: documentOf(part, outerHtml(body), rules),
     work: {
-      width: PAGE.width,
+      // Of a very wide table, the first columns.
+      width: sheet
+        ? Math.max(PAGE.width, Math.min(LONGEST_LOOK, tableWidth(sheet, BROWSER_SIZE)))
+        : PAGE.width,
       scale: dpi / 96,
       longest: LONGEST.page,
       least: LEAST.page,
@@ -427,8 +435,8 @@ export function lookOfPlace(
       },
     };
   }
-  if (part.page) {
-    // Its words are where the page puts them.
+  if (part.page || part.isTable) {
+    // Its words are where the page puts them, and a cell says little without its row and column.
     return lookOfPage(file, file.pageOf(place), dpi)!;
   }
   return {

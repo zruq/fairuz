@@ -3,7 +3,7 @@ import { existsSync } from 'node:fs';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { unzipSync } from 'fflate';
+import { ZipFiles } from '../documents/zip-files.ts';
 import { removeLeftover } from '../managed-files.ts';
 import { buildLoginPathEnv } from '../providers/cli-env.ts';
 import { userError } from '../user-error.ts';
@@ -59,24 +59,26 @@ ${items.join('\n')}
 </oor:items>`;
 }
 
+/** The list of what is in a file of LibreOffice, a line for each. */
+const MOST_MANIFEST_BYTES = 10 * 1024 * 1024;
 const COMPOUND_FILE = Buffer.from([0xd0, 0xcf, 0x11, 0xe0]);
 
 /** Office locks a file by putting it, scrambled, inside one of its old format; others list what is. */
-function isLocked(bytes: Buffer, ending: string): boolean {
+export async function isLocked(bytes: Buffer, ending: string): Promise<boolean> {
   if (bytes.subarray(0, 4).equals(COMPOUND_FILE)) {
     return bytes.includes(Buffer.from('EncryptedPackage', 'utf16le'));
   }
-  if (!/^\.od[tp]$/.test(ending)) return false;
+  if (!/^\.od[tps]$/.test(ending)) return false;
   try {
-    const list = 'META-INF/manifest.xml';
-    const file = unzipSync(bytes, { filter: ({ name }) => name === list })[list];
-    return Buffer.from(file ?? []).includes('encryption-data');
+    const zip = new ZipFiles(bytes, { mostBytes: MOST_MANIFEST_BYTES, mostFiles: 20_000 });
+    const list = await zip.read('META-INF/manifest.xml');
+    return list?.includes('encryption-data') ?? false;
   } catch {
     return false;
   }
 }
 
-/** Turns slides and Word files into other formats, one at a time. */
+/** Turns files of office programs into other formats, one at a time. */
 export class OfficeConverter {
   private readonly app: OfficeApp;
   private readonly dir: string;
@@ -98,9 +100,10 @@ export class OfficeConverter {
     return this.closing.signal.aborted;
   }
 
-  async convert(bytes: Buffer, ending: string, to: 'pdf' | 'pptx'): Promise<Buffer> {
+  async convert(bytes: Buffer, ending: string, to: 'pdf' | 'pptx' | 'xlsx'): Promise<Buffer> {
     const program = await this.app.program();
-    if (isLocked(bytes, ending)) throw userError('file_locked', {}, 'The file has a password');
+    if (await isLocked(bytes, ending))
+      throw userError('file_locked', {}, 'The file has a password');
     const work = this.last.then(() => this.run(program, bytes, ending, to));
     this.last = work.catch(() => {});
     return work;
@@ -110,7 +113,7 @@ export class OfficeConverter {
     program: string,
     bytes: Buffer,
     ending: string,
-    to: 'pdf' | 'pptx',
+    to: 'pdf' | 'pptx' | 'xlsx',
   ): Promise<Buffer> {
     const folder = join(this.dir, randomUUID());
     const [profile, made] = [join(folder, 'profile'), join(folder, 'made')];

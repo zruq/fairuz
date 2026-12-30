@@ -17,7 +17,7 @@ import { TextFinder } from '../documents/find-in-text.ts';
 import { bodyOf } from '../documents/reading-text.ts';
 import { type NoPassage, onOneLine } from '../pdf/passage-match.ts';
 import { findPassage, type SearchedText } from './find-passage.ts';
-import type { SavedPart, SavedText } from './saved-text.ts';
+import type { SavedPart, SavedSheet, SavedText } from './saved-text.ts';
 import {
   firstBeginning,
   offsetOf,
@@ -43,20 +43,32 @@ const ROW = /\n[> ]*\|/g;
 const IS_ROW = /^([> ]*)\|(.*)\|\s*$/;
 const IS_RULE = /^[> ]*\|(?: --- \|)+$/;
 
-/** Markdown has no table without a header: rows from the middle of one get an empty one. */
-function withHeaders(markdown: string): string {
+const cellsIn = (row: string): number => row.split(/(?<!\\)\|/).length - 2;
+
+/**
+ * Markdown has no table without a header: rows from the middle of one get an empty one, or that of
+ * the table where it is known.
+ */
+function withHeaders(markdown: string, known?: string): string {
   const lines = markdown.split('\n');
   return lines
     .flatMap((line, i) => {
       const [, prefix = '', cells] = IS_ROW.exec(line) ?? [];
       const isFirst = cells !== undefined && !IS_ROW.test(lines[i - 1] ?? '');
       if (!isFirst || IS_RULE.test(lines[i + 1] ?? '')) return [line];
-      const count = IS_RULE.test(line) ? 0 : cells.split(/(?<!\\)\|/).length;
+      const count = IS_RULE.test(line) ? 0 : cellsIn(line);
       if (count === 0) return [];
-      return [`${prefix}|${'  |'.repeat(count)}`, `${prefix}|${' --- |'.repeat(count)}`, line];
+      const head = known ?? `|${'  |'.repeat(count)}`;
+      return [prefix + head, `${prefix}|${' --- |'.repeat(cellsIn(head))}`, line];
     })
     .join('\n');
 }
+
+/** What stands above the columns of a table, in one line. */
+const headOf = ({ columns }: SavedSheet): string =>
+  `|  | ${columns
+    .map(({ letter, name }) => (name ? `${letter}: ${name.replaceAll('|', '\\|')}` : letter))
+    .join(' | ')} |`;
 
 /** A line of code begins with the spaces before its first letter. */
 function startOfLine({ markdown, codes }: WrittenPart, from: number): number {
@@ -152,7 +164,21 @@ export class TextFile {
       outline: this.saved.outline,
       pageStarts: [...this.pageStarts],
       printedPages: this.saved.printedPages,
+      sheets: this.saved.sheets.map(
+        // The window has their pages, and needs no more.
+        ({ title: _title, csv: _csv, about: _about, ...sheet }) => sheet,
+      ),
     };
+  }
+
+  /** The tables of the file, with all of their rows. */
+  get sheets(): readonly SavedSheet[] {
+    return this.saved.sheets;
+  }
+
+  /** The table that a part is a page of. */
+  sheetOf(part: number): SavedSheet | undefined {
+    return this.sheets.find((sheet) => part >= sheet.part && part < sheet.part + sheet.parts);
   }
 
   bodyOf(part: number): Element {
@@ -313,7 +339,14 @@ export class TextFile {
     const isIn = (atom: { from: number; to: number }) =>
       atom.to > atom.from && atom.from < to && atom.to > from;
     const passage = markdown.slice(from, to);
-    const hasRows = [...passage.matchAll(ROW)].some(({ index }) => isSign(from + index));
+    const sheet = this.sheetOf(part);
+    const isInTable = /^[> ]*\|/.test(
+      markdown.slice(markdown.lastIndexOf('\n', from - 1) + 1, from),
+    );
+    // A cell of a table says little without its row, and what is above it.
+    const hasRows =
+      (sheet !== undefined && isInTable) ||
+      [...passage.matchAll(ROW)].some(({ index }) => isSign(from + index));
     const hasIndex = [...passage.matchAll(INDEX)].some(({ index }) => isSign(from + index));
     if (!hasRows && !hasIndex && !formulas.some(isIn) && !pictures.some(isIn)) return null;
     if (hasRows) {
@@ -330,7 +363,7 @@ export class TextFile {
     // …or of code, which has its fences outside of it then.
     if (stretchAt(codes, from)) text = `\`\`\`\n${text}`;
     if (stretchAt(codes, to - 1)) text = `${text.trimEnd()}\n\`\`\``;
-    return (hasRows ? withHeaders(text) : text)
+    return (hasRows ? withHeaders(text, sheet && headOf(sheet)) : text)
       .replace(/!\[(.*?)\]\(picture:\d+\)/g, (_all, alt: string) => alt || '[picture]')
       .trim();
   }
@@ -428,7 +461,8 @@ export class TextFile {
   }
 
   private writtenPart(part: number): WrittenPart {
-    return (this.written[part] ??= writePart(this.bodyOf(part), this.parts[part]!.unseen));
+    const { unseen, isTable } = this.parts[part]!;
+    return (this.written[part] ??= writePart(this.bodyOf(part), unseen, isTable));
   }
 
   /** Where a page is in the Markdown of its part. */

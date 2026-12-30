@@ -8,7 +8,7 @@ import type { ResourceKind } from './primitives.ts';
  * Everything saved or sent counts PDF pages; printed numbers are only shown and looked up.
  */
 
-const TEXTS: ReadonlySet<ResourceKind> = new Set(['epub', 'markdown', 'text', 'web']);
+const TEXTS: ReadonlySet<ResourceKind> = new Set(['epub', 'markdown', 'text', 'web', 'table']);
 
 /**
  * Files with a text of their own; the others are PDFs, or were turned into one. Their pages

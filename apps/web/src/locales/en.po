@@ -2734,6 +2734,11 @@ msgstr "Fairuz asks about what is missing or unclear, and helps you put it into 
 msgid "Fairuz asks you a few questions, and helps you put it into words."
 msgstr "Fairuz asks you a few questions, and helps you put it into words."
 
+#. Below a table of which only a part is shown. Fairuz is the tutor
+#: src/components/reading/table-head.tsx
+msgid "Fairuz can calculate with all of them."
+msgstr "Fairuz can calculate with all of them."
+
 #: src/components/settings/plugin-places.tsx
 msgid "Fairuz can use it"
 msgstr "Fairuz can use it"
@@ -3774,7 +3779,7 @@ msgstr "LaTeX inside a sentence"
 msgid "Leave it as it is"
 msgstr "Leave it as it is"
 
-#. Button: goes on without the slides and Word files
+#. Button: goes on without the files that need LibreOffice
 #: src/components/onboarding/office-step.tsx
 msgid "Leave them out"
 msgstr "Leave them out"
@@ -4816,8 +4821,8 @@ msgstr "Opening…"
 
 #. What LibreOffice is there for
 #: src/components/settings/general-settings.tsx
-msgid "Opens slides and Word files."
-msgstr "Opens slides and Word files."
+msgid "Opens slides, Word files, and XLS or ODS tables."
+msgstr "Opens slides, Word files, and XLS or ODS tables."
 
 #: src/components/artifacts/mistake/to-know-by-heart.tsx
 msgid "Opens the page with the answer covered"
@@ -5020,8 +5025,8 @@ msgid "PDF page {pageNum}"
 msgstr "PDF page {pageNum}"
 
 #: src/components/add-files/add-files-dialog.tsx
-msgid "PDFs, slides, Word files, e-books, photos and text files, also in a folder or a zip"
-msgstr "PDFs, slides, Word files, e-books, photos and text files, also in a folder or a zip"
+msgid "PDFs, slides, Word and Excel files, CSV, e-books, photos and text files, also in a folder or a zip"
+msgstr "PDFs, slides, Word and Excel files, CSV, e-books, photos and text files, also in a folder or a zip"
 
 #. The tools to draw on the pages of a file
 #: src/components/ink/pen-tools.tsx
@@ -6302,18 +6307,14 @@ msgstr "Sketch for question {number}"
 msgid "Skip"
 msgstr "Skip"
 
-#: src/components/onboarding/office-step.tsx
-msgid "Slides and Word files need LibreOffice"
-msgstr "Slides and Word files need LibreOffice"
-
 #. downloadMb is a number of megabytes
 #: src/components/add-files/add-files-dialog.tsx
-msgid "Slides and Word files need LibreOffice, a free app. Fairuz sets it up for you: a one-time download of {downloadMb} MB."
-msgstr "Slides and Word files need LibreOffice, a free app. Fairuz sets it up for you: a one-time download of {downloadMb} MB."
+msgid "Slides, Word files, and XLS or ODS tables need LibreOffice, a free app. Fairuz sets it up for you: a one-time download of {downloadMb} MB."
+msgstr "Slides, Word files, and XLS or ODS tables need LibreOffice, a free app. Fairuz sets it up for you: a one-time download of {downloadMb} MB."
 
 #: src/components/add-files/add-files-dialog.tsx
-msgid "Slides and Word files need LibreOffice, a free app. Install the latest version from libreoffice.org, then add them."
-msgstr "Slides and Word files need LibreOffice, a free app. Install the latest version from libreoffice.org, then add them."
+msgid "Slides, Word files, and XLS or ODS tables need LibreOffice, a free app. Install the latest version from libreoffice.org, then add them."
+msgstr "Slides, Word files, and XLS or ODS tables need LibreOffice, a free app. Install the latest version from libreoffice.org, then add them."
 
 #: src/components/notes/note-blocks.ts
 msgid "Smaller heading"
@@ -6335,6 +6336,10 @@ msgstr "Some answers were partially correct. Look at what was missing."
 #: src/components/artifacts/quiz/quiz-logic.ts
 msgid "Some correct answers were guesses. Treat them as not yet learned."
 msgstr "Some correct answers were guesses. Treat them as not yet learned."
+
+#: src/components/onboarding/office-step.tsx
+msgid "Some of your files need LibreOffice"
+msgstr "Some of your files need LibreOffice"
 
 #: src/lib/tool-labels.ts
 msgid "Something didn’t work"
@@ -6863,6 +6868,16 @@ msgstr "There isn’t enough room on your disk for LibreOffice. It needs {needed
 msgid "There was nothing in it."
 msgstr "There was nothing in it."
 
+#. Below a very wide table. shown and all are numbers of columns
+#: src/components/reading/table-head.tsx
+msgid "These are the first {shown} of {all} columns."
+msgstr "These are the first {shown} of {all} columns."
+
+#. Below a very large table. shown and all are numbers of rows
+#: src/components/reading/table-head.tsx
+msgid "These are the first {shown} of {all} rows."
+msgstr "These are the first {shown} of {all} rows."
+
 #. names is a list of file names
 #. names is a list of file names
 #: src/components/add-files/add-files-dialog.tsx
@@ -7198,6 +7213,10 @@ msgstr "This shows what you know without help. Marks and help from Fairuz come o
 #: src/lib/server-messages.ts
 msgid "This site doesn’t let Fairuz open the page. Open it in your browser, save it as a PDF, and add that."
 msgstr "This site doesn’t let Fairuz open the page. Open it in your browser, save it as a PDF, and add that."
+
+#: src/lib/server-messages.ts
+msgid "This table is too large. Save a copy with only the rows and columns you need, and add that instead."
+msgstr "This table is too large. Save a copy with only the rows and columns you need, and add that instead."
 
 #: src/lib/server-messages.ts
 msgid "This version is no longer kept."

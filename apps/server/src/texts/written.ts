@@ -138,9 +138,11 @@ class Writer {
   private openedAt = -1;
   /** How many items of each numbered list there have been. */
   private readonly items = new Map<Element, number>();
+  private readonly hasSigns: boolean;
 
-  constructor(unseen: readonly Stretch[]) {
+  constructor(unseen: readonly Stretch[], hasSigns: boolean) {
     this.unseen = unseen;
+    this.hasSigns = hasSigns;
   }
 
   /** Signs that something begins with. */
@@ -214,8 +216,9 @@ class Writer {
         continue;
       }
       if (this.gap || this.codeGap || !written.markdown) this.flush();
-      // An amount of money is not the beginning of a formula.
-      const letter = text[i] === '$' && !this.isCode ? '\\$' : text[i]!;
+      // An amount of money is not the beginning of a formula, and a stroke not that of a cell.
+      const isSign = text[i] === '$' || (text[i] === '|' && this.isCell);
+      const letter = isSign && !this.isCode ? `\\${text[i]}` : text[i]!;
       written.markdown += letter;
       written.length += 1;
       for (let k = 0; k < letter.length; k++) {
@@ -430,6 +433,8 @@ class Writer {
     for (const cell of cells) {
       this.open(' ');
       this.isCell = true;
+      // Beside a table of ours: the name of a column, or the number of a row.
+      if (this.hasSigns) this.sign((cell.attribs['data-sign'] ?? '').replaceAll('|', '\\|'));
       this.children(cell);
       this.isCell = wasCell;
       this.gap = '';
@@ -442,9 +447,16 @@ class Writer {
   }
 }
 
-/** Writes the `<body>` of a part. `unseen` is what nobody can see of it, and is left out. */
-export function writePart(body: Element, unseen: readonly Stretch[] = []): WrittenPart {
-  const writer = new Writer(unseen);
+/**
+ * Writes the `<body>` of a part. `unseen` is what nobody can see of it, and is left out. `hasSigns` is
+ * only for tables that we made: in a file of somebody else, `data-sign` would be hidden words.
+ */
+export function writePart(
+  body: Element,
+  unseen: readonly Stretch[] = [],
+  hasSigns = false,
+): WrittenPart {
+  const writer = new Writer(unseen, hasSigns);
   writer.node(body);
   return writer.written;
 }

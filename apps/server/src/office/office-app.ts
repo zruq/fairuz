@@ -57,8 +57,8 @@ export interface OfficeAppOptions {
 }
 
 /**
- * LibreOffice, for slides and Word files: the learner's own when it is recent enough, or a
- * copy that Fairuz sets up for itself when asked. Nothing is downloaded or started before that.
+ * LibreOffice, for slides, Word files and older tables: the learner's own when it is recent enough,
+ * or a copy that Fairuz sets up for itself when asked. Nothing is downloaded or started before that.
  */
 export class OfficeApp {
   private readonly options: OfficeAppOptions;

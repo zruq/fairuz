@@ -28,6 +28,7 @@ export const ResourceKindSchema = z.enum([
   'slides',
   'word',
   'web',
+  'table',
 ]);
 export type ResourceKind = z.infer<typeof ResourceKindSchema>;
 

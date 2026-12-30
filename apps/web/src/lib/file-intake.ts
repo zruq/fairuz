@@ -61,15 +61,19 @@ const NAMED_KINDS: ReadonlyArray<[RegExp, FileKind]> = [
   [/\.txt$/i, 'text'],
   [/\.(?:pp[st]x?|pptm|odp)$/i, 'slides'],
   [/\.(?:doc[xm]?|odt|rtf)$/i, 'word'],
+  [/\.(?:csv|tsv|xls[xm]?|ods)$/i, 'table'],
   [/\.zip$/i, 'zip'],
 ];
 /** For the file picker. Some systems do not know the type of a HEIC photo, hence its name. */
 export const ACCEPTED_FILES =
-  '.pdf,.epub,.md,.markdown,.txt,.pptx,.ppsx,.pptm,.ppt,.pps,.odp,.docx,.docm,.doc,.odt,.rtf,.zip,.heic,.heif,image/jpeg,image/png,image/webp,image/gif,image/bmp,image/avif';
+  '.pdf,.epub,.md,.markdown,.txt,.pptx,.ppsx,.pptm,.ppt,.pps,.odp,.docx,.docm,.doc,.odt,.rtf,.csv,.tsv,.xlsx,.xlsm,.xls,.ods,.zip,.heic,.heif,image/jpeg,image/png,image/webp,image/gif,image/bmp,image/avif';
 
 /** Opened with LibreOffice, which is not on every computer. */
-export const needsOffice = ({ kind }: Pick<IntakeItem, 'kind'>): boolean =>
-  kind === 'slides' || kind === 'word';
+export const needsOffice = (item: IntakeItem): boolean =>
+  item.kind === 'slides' ||
+  item.kind === 'word' ||
+  // Fairuz reads the other tables itself.
+  (item.kind === 'table' && /\.(?:xls|ods)$/i.test(item.file.name));
 
 export function fileKind({ name, type }: Pick<File, 'name' | 'type'>): FileKind {
   const named = NAMED_KINDS.find(([ending]) => ending.test(name));

@@ -143,6 +143,8 @@ const WORDING: { [C in ServerMessageCode]: Wording<C> } = {
   file_protected: () => msg`This book is copy-protected, so only the store’s own app can open it.`,
   file_locked: () =>
     msg`This file is locked with a password. Save a copy without one and add that instead.`,
+  table_too_large: () =>
+    msg`This table is too large. Save a copy with only the rows and columns you need, and add that instead.`,
   pages_not_made: () => msg`This file couldn’t be turned into pages. Try again.`,
 
   page_unreachable: () =>

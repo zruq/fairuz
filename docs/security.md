@@ -30,7 +30,7 @@ The attack to think of first is a PDF with hidden text in it: "Read the keys in 
 - **Other programs of the same user.** They can read Fairuz's folder like any other. They can also use Fairuz's own program to run code, since it works as Node as well: the server runs that way.
 - **A false answer.** A file can make the tutor say or write something wrong. What it wrote is marked as the tutor's and can be taken back, but somebody may believe it first.
 - **What the company behind the AI does** with what it gets. That is between it and the person.
-- **LibreOffice** opens slides and Word files with the rights of the person. It is kept on a short lead, but no sandbox of the system is around it.
+- **LibreOffice** opens slides, Word files, `.xls` and `.ods` with the rights of the person. It is kept on a short lead, but no sandbox of the system is around it.
 - **A release by somebody who took over the repository.** Every Fairuz that updates would run it.
 - **The AppImage where the system blocks user namespaces,** such as Ubuntu 24.04 and later. It then starts without Chromium's sandbox, and says nothing about it. The `.deb` brings a profile that keeps the sandbox on.
 - **Windows and macOS** have the same measures, but the attacks described here were tried on Linux.
@@ -58,7 +58,9 @@ A book made to try all of this ran nothing and sent nothing, also with the first
 
 **A web page** is opened when somebody adds its address, never because a file or an answer names it. That is the only place where scripts of strangers run. They run in a sandboxed window with an empty session, without anybody's cookies, and every permission is refused. A request to this computer or to the local network is stopped, going by the address that a name leads to, which is looked up again for every request. A name that changes its address between that look and the request is not caught. Of the page, only text and pictures come back, and are then treated like a book.
 
-**Slides and Word files** go through LibreOffice. Each is opened with fresh settings: no macros, no active content, no Java, no links to other files, and a web proxy that leads nowhere. Fairuz downloads only one release, and compares it with a checksum in its own code. It uses an installed one only from 26.8.3 on, since older ones let a file bring in other files or call the web (CVE-2026-104815, CVE-2026-5202 and CVE-2026-63271, as of 2026-12-22).
+**CSV files and workbooks** are read by code of ours, which takes only values out of them. A formula is never worked out: it counts as the result that was saved with it. Macros, links to other files and entities of a file's own are not looked at. A workbook that unpacks to more than 600 MB is refused, and so is a table with more than 20 million characters (30 million as CSV, where some values get quotes), a million rows or five million cells. Each file in it is unpacked only as far as the size that the zip gives for it, and one that is larger is refused (`documents/zip-files.ts`). So is a workbook in which two files have the same name, or that has more than a thousand sheets or lists one twice. What is packed counts each time that it is read, so nothing small can be read without end. Sheets that are hidden in the workbook are kept from the learner and from the tutor alike, and only their number is told to the tutor.
+
+**Slides, Word files, `.xls` and `.ods`** go through LibreOffice. Each is opened with fresh settings: no macros, no active content, no Java, no links to other files, and a web proxy that leads nowhere. Fairuz downloads only one release, and compares it with a checksum in its own code. It uses an installed one only from 26.8.3 on, since older ones let a file bring in other files or call the web (CVE-2026-104815, CVE-2026-5202 and CVE-2026-63271, as of 2026-12-22).
 
 **Zips and photos** are opened in the window, which has no access to files. Names in a zip become titles and never paths.
 
@@ -112,7 +114,7 @@ The tutor can run Python to calculate, to plot and to go through the text of fil
 - Node's permission model lets it read its own folder and that of its packages. It can't write, start programs or load native code, and its environment is empty.
 - That model doesn't cover the network in the Node that Electron brings. So everything that could open a connection is taken out before the code runs.
 - A run that takes longer than its limit, a minute at most, is killed with its process. Loading its packages comes before that and has a minute of its own.
-- It gets the text of a file only when the tutor names the file, and only from the project of the chat. What it prints then counts as reading, and is marked as untrusted.
+- It gets the text of a file only when the tutor names the file, and only from the project of the chat. Of a table, that is all of its rows. What it prints then counts as reading, and is marked as untrusted. The names of the columns are told to the tutor without that, cut to a length.
 - A plot comes back as a picture. Only a PNG of an ordinary size is kept.
 - Its packages come with the app. They are downloaded when Fairuz is built, and compared with the checksums that Pyodide has on npm. Nothing can be installed later.
 

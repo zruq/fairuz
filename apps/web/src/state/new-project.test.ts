@@ -113,7 +113,7 @@ describe('a new project', () => {
     await state().add(
       came(
         [
-          file('grades.xlsx'),
+          file('lecture.mp3'),
           file('Broken.pdf', 'damaged'),
           file('Novel.epub', 'protected'),
           file('History.pdf'),
@@ -124,7 +124,7 @@ describe('a new project', () => {
     );
     expect(titles()).toEqual(['History']);
     expect(state().problem).toEqual({
-      wrongType: ['grades.xlsx'],
+      wrongType: ['lecture.mp3'],
       unreadable: ['course.zip', 'Broken.pdf'],
       isProtected: ['Novel.epub'],
       notMade: null,

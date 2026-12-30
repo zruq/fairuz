@@ -7,7 +7,7 @@ const IS_PPTX = /^\.(?:pptx|ppsx|pptm)$/;
 /** They are zips. An older file that was only given the new ending is not. */
 const ZIP = Buffer.from('PK');
 
-/** Turns slides and Word files into pages. */
+/** Turns slides and Word files into pages, and older tables into what Fairuz reads itself. */
 export class OfficePages {
   private readonly converter: OfficeConverter;
   private readonly laidOut: LaidOut;
@@ -19,6 +19,11 @@ export class OfficePages {
 
   async word(bytes: Buffer, ending: string): Promise<Buffer> {
     return this.converter.convert(bytes, ending, 'pdf');
+  }
+
+  /** The values stay what they are: LibreOffice works out nothing again when it opens a file. */
+  async table(bytes: Buffer, ending: string): Promise<Buffer> {
+    return this.converter.convert(bytes, ending, 'xlsx');
   }
 
   /** A slide a page, with what the speaker wrote about it below. */

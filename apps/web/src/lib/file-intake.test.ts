@@ -39,7 +39,9 @@ describe('file intake', () => {
     expect(fileKind({ name: 'image', type: 'image/png' })).toBe('picture');
     expect(fileKind({ name: 'course.zip', type: 'application/x-zip-compressed' })).toBe('zip');
     expect(fileKind({ name: 'figure.svg', type: 'image/svg+xml' })).toBe('other');
-    expect(fileKind({ name: 'grades.xlsx', type: '' })).toBe('other');
+    expect(fileKind({ name: 'grades.XLSX', type: '' })).toBe('table');
+    expect(fileKind({ name: 'grades.csv', type: 'application/vnd.ms-excel' })).toBe('table');
+    expect(fileKind({ name: 'grades.numbers', type: '' })).toBe('other');
   });
 
   it('finds web addresses in a text that is nothing else', () => {
@@ -87,6 +89,10 @@ describe('file intake', () => {
       'slides',
     ]);
     expect(items.filter(needsOffice)).toHaveLength(6);
+    // Fairuz reads the tables that most people have by itself.
+    const tables = sort('a.csv', 'b.tsv', 'c.xlsx', 'd.xlsm', 'e.xls', 'f.ODS').items;
+    expect(tables.every(({ kind }) => kind === 'table')).toBe(true);
+    expect(tables.filter(needsOffice).map(({ title }) => title)).toEqual(['e', 'f']);
   });
 
   it('makes one document of the pictures dropped together, in the order of their names', () => {

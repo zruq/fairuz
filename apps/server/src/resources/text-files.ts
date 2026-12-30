@@ -99,6 +99,7 @@ export class TextFiles {
         root: part.root,
         ...cleanAgain(part),
         page: part.page,
+        isTable: part.isTable,
       };
       return {
         type: 'application/json; charset=utf-8',

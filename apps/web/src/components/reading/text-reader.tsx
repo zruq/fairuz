@@ -20,10 +20,12 @@ import {
   type TextStart,
   compareStarts,
   lastStartBefore,
+  tableWidth,
 } from '@fairuz/contracts';
 import { useQueries, useQueryClient } from '@tanstack/react-query';
 import {
   type KeyboardEvent,
+  type ReactNode,
   useCallback,
   useEffect,
   useEffectEvent,
@@ -36,6 +38,7 @@ import { LONGEST_SELECTED } from '../../lib/find-on-screen.ts';
 import { needsCheck } from '../../lib/link-check.ts';
 import { useDensity } from '../../lib/use-density.ts';
 import { pageName, usePageNames } from '../../lib/page-names.ts';
+import { headHeight, sheetAt } from '../../lib/tables.ts';
 import { isUnder, type Mark, tintText } from '../../lib/text-marks.ts';
 import { passageAt } from '../../plugins/items/place-on-page.ts';
 import type { Passage } from '../../plugins/plugin.ts';
@@ -72,6 +75,7 @@ import { useWayBack } from '../pdf/use-way-back.ts';
 import { type FrameHandlers, listenToFrame, zoomWithWheel } from './frame-events.ts';
 import { NoteCard } from './note-card.tsx';
 import { type EndInPart, type ItemInPart, PartOverlay } from './part-overlay.tsx';
+import { MoreRows, TableHead } from './table-head.tsx';
 import { TextControls } from './text-controls.tsx';
 import { PAGE_GAP, TextFrame } from './text-frame.tsx';
 import { type HeldPlace, type OpenPart, useTextColumn } from './use-text-column.ts';
@@ -83,6 +87,10 @@ import { Opening } from '../ui/opening.tsx';
 const KEEP_DELAY_MS = 500;
 /** Height of a character, on average, for a column 750 pixels wide and text of 18 pixels. */
 const usualHeight = (size: number) => (size * size) / 900;
+
+/** How far an arrow key moves a table that is wider than the view. */
+const ARROW_STEP = 120;
+const isWider = (view: HTMLElement | null) => view !== null && view.scrollWidth > view.clientWidth;
 
 const NO_CROPS: readonly TextCrop[] = [];
 const NO_PRINTED: readonly (TextPoint & { label: string })[] = [];
@@ -102,6 +110,49 @@ type Beside = { place: TextPlace } & (
   | { kind: 'address'; url: string }
   | { kind: 'note'; content: ReadingPart; target: TextStart }
 );
+
+/** Where a part lies in what scrolls. */
+function PartPlace({
+  className,
+  top,
+  height,
+  width,
+  table,
+  children,
+}: {
+  className: string;
+  top: number;
+  height: number;
+  /** As wide as the view, if left out. */
+  width: number | undefined;
+  /**
+   * For a page of a table: how wide it is, how far one can scroll to the side now, and the view. One
+   * that fits into the view stays there, however far a wider table beside it was scrolled.
+   */
+  table: { wide: number; extent: number; view: number } | undefined;
+  children: ReactNode;
+}) {
+  const place = `absolute inset-x-0 ${className}`;
+  if (!table) {
+    return (
+      <div className={place} style={{ top, height, width }}>
+        {children}
+      </div>
+    );
+  }
+  const { wide, extent, view } = table;
+  return (
+    // Without its end, one that is not in sight would let the others be scrolled into nothing.
+    <div className={`${place} overflow-x-clip`} style={{ top, height, width: extent }}>
+      <div
+        className={`h-full ${wide > view ? 'relative' : 'sticky left-0'}`}
+        style={{ width: wide }}
+      >
+        {children}
+      </div>
+    </div>
+  );
+}
 
 export interface TextReaderProps extends ReaderProps {
   text: ReadingText;
@@ -192,6 +243,10 @@ export function TextReader({
     look: settings,
     usual: usualHeight(settings.size),
     pageWidthIn: (view) => pageWidth(settings, view),
+    coveredAbove: ({ part, at }) => {
+      const sheet = sheetAt(text, part);
+      return sheet && (part > sheet.part || at > 0) ? headHeight(sheet, settings.size) : 0;
+    },
     onMove,
   });
   const { viewport, openParts, visible, page, reveal, pageOf } = column;
@@ -397,6 +452,24 @@ export function TextReader({
     size: settings.size,
     width: column.view.width,
   });
+  /** How wide a part is shown: as the view, but for a table, which scrolls to the side. */
+  function wideOf(part: number): number {
+    const sheet = sheetAt(text, part);
+    if (!sheet) return column.view.width;
+    // One that was drawn in keeps the width it had, at the size of its letters now.
+    const { layout } = drawings.shownOf(part).kept ?? {};
+    const kept = layout ? Math.round((layout.width * settings.size) / layout.size) : 0;
+    return Math.max(column.view.width, tableWidth(sheet, settings.size), kept);
+  }
+  const isTable = text.sheets.length > 0;
+  /** How far one can scroll to the side: as far as the tables in sight go. */
+  const extent = isTable
+    ? Math.max(...Array.from({ length: last - first + 1 }, (_, i) => first + i).map(wideIfSeen))
+    : 0;
+  function wideIfSeen(part: number): number {
+    const isSeen = part >= column.seen.first && part <= column.seen.last;
+    return isSeen ? wideOf(part) : column.view.width;
+  }
   function readWithoutDrawings() {
     pen.putAway();
     drawings.putAside();
@@ -735,6 +808,8 @@ export function TextReader({
       trip.current = null;
       if (e.key === 'Home' || e.key === 'End') column.goToEdge(e.key === 'Home' ? 'start' : 'end');
       else column.turn(e.key === 'PageUp' || (e.key === ' ' && e.shiftKey) ? -1 : 1);
+    } else if (isInText && /^Arrow(?:Left|Right)$/.test(e.key) && isWider(viewport.current)) {
+      viewport.current?.scrollBy({ left: e.key === 'ArrowRight' ? ARROW_STEP : -ARROW_STEP });
     } else if (e.key === (rtl ? 'ArrowLeft' : 'ArrowRight')) turnTo(page + 1);
     else if (e.key === (rtl ? 'ArrowRight' : 'ArrowLeft')) turnTo(page - 1);
     else return;
@@ -938,9 +1013,23 @@ export function TextReader({
         onKeyDown={(e) => {
           if (/^Arrow(Up|Down)$/.test(e.key)) onUserScroll();
         }}
-        className="min-w-0 flex-1 overflow-x-hidden overflow-y-auto bg-white outline-none [overflow-anchor:none] [scrollbar-gutter:stable]"
+        className={`min-w-0 flex-1 overflow-y-auto bg-white outline-none [overflow-anchor:none] [scrollbar-gutter:stable] ${isTable ? 'overflow-x-auto' : 'overflow-x-hidden'}`}
       >
-        <div className="relative" style={{ height: column.column.height }}>
+        <div
+          className="relative"
+          style={{ height: column.column.height, ...(isTable && { width: extent }) }}
+        >
+          {isTable ? (
+            <TableHead
+              sheetAtTop={sheetAt(text, column.seen.first)}
+              topOf={(part) => column.column.tops[part] ?? 0}
+              openParts={openParts}
+              widthOf={(sheet) => Math.max(column.view.width, tableWidth(sheet, settings.size))}
+              viewWidth={column.view.width}
+              settings={settings}
+              viewport={viewport}
+            />
+          ) : null}
           {near.map((part, i) => {
             const content = parts[i]?.data;
             const top = column.column.tops[part] ?? 0;
@@ -949,16 +1038,17 @@ export function TextReader({
             const has = besidePlace?.part === part ? besidePlace : null;
             const isPage = Boolean(text.parts[part]?.page);
             const { strokes, kept } = drawings.shownOf(part);
+            const sheet = sheetAt(text, part);
+            const wide = wideOf(part);
             const lies = kept && openPart?.width != null ? openPart : null;
             return (
-              <div
+              <PartPlace
                 key={part}
-                className={`absolute inset-x-0 ${isPage ? 'mx-auto bg-white shadow-sm ring-1 ring-stone-950/10' : ''} ${has ? 'z-10' : ''}`}
-                style={{
-                  top,
-                  height: isPage ? height - PAGE_GAP : height,
-                  width: isPage ? pageWidth(settings, column.view.width) : undefined,
-                }}
+                className={`${isPage ? 'mx-auto bg-white shadow-sm ring-1 ring-stone-950/10' : ''} ${has ? 'z-10' : ''}`}
+                top={top}
+                height={isPage ? height - PAGE_GAP : height}
+                width={isPage ? pageWidth(settings, column.view.width) : undefined}
+                table={sheet && { wide, extent, view: column.view.width }}
               >
                 <div
                   style={lies ? { left: lies.left, width: lies.width! } : undefined}
@@ -976,7 +1066,7 @@ export function TextReader({
                       ratio={ratio}
                       onRatio={setRatio}
                       windowHeight={column.view.height}
-                      windowWidth={column.view.width}
+                      windowWidth={wide}
                       density={density}
                       kept={kept}
                       onOpen={column.attach}
@@ -1005,6 +1095,7 @@ export function TextReader({
                       partEnd={partEnd?.part === part ? partEnd : null}
                       isPage={isPage}
                       {...(lies && { room: { left: -lies.left, width: column.view.width } })}
+                      {...(wide > column.view.width && { viewWidth: column.view.width })}
                       guided={guided}
                       onOpen={openBar}
                       onOpenNote={(crop) => inUse.openNote(crop, null)}
@@ -1064,7 +1155,7 @@ export function TextReader({
                     drawings={drawnParts.get(part) ?? NO_DRAWINGS}
                     playing={playing}
                     laid={laid}
-                    width={isPage ? pageWidth(settings, column.view.width) : column.view.width}
+                    width={isPage ? pageWidth(settings, column.view.width) : wide}
                     height={isPage ? height - PAGE_GAP : height}
                     isPage={isPage}
                     isDark={theme.dark}
@@ -1089,7 +1180,7 @@ export function TextReader({
                           flowing={flowing}
                           laid={laid}
                           top={top}
-                          width={column.view.width}
+                          width={wide}
                           height={height}
                           viewport={viewport}
                           pen={pen}
@@ -1103,7 +1194,10 @@ export function TextReader({
                     }
                   </DrawnInPart>
                 ) : null}
-              </div>
+                {openPart && sheet && part === sheet.part + sheet.parts - 1 ? (
+                  <MoreRows sheet={sheet} viewWidth={column.view.width} />
+                ) : null}
+              </PartPlace>
             );
           })}
         </div>

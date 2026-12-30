@@ -3,6 +3,7 @@ import {
   compareStarts,
   pointOf,
   ReadingPartSchema,
+  ReadingSheetSchema,
   type ReadingText,
   ReadingTextSchema,
   type Stretch,
@@ -33,6 +34,36 @@ export interface SavedPart extends MeasuredPart {
   unseen: Stretch[];
 }
 
+/** What `tables/about.ts` writes. It goes into code that the tutor is told to run. */
+const READ_OPTION =
+  /^(?:skiprows=\d+|header=(?:None|\d+)|decimal=','|thousands='[.,]'|dtype=\{\d+: str(?:, \d+: str)*\}|parse_dates=\[\d+(?:, \d+)*\]|date_format='mixed'|dayfirst=True)$/;
+
+const AboutSheetSchema = z.object({
+  rows: count,
+  firstRow: count.nullable(),
+  options: z.array(z.string().regex(READ_OPTION)),
+  columns: z.array(
+    z.object({
+      column: z.string(),
+      name: z.string().optional(),
+      type: z.string(),
+      empty: count.optional(),
+      note: z.string().optional(),
+    }),
+  ),
+  notes: z.array(z.string()),
+});
+
+/** A table with all that is in it. Its pages are for reading, and this is for Python. */
+const SavedSheetSchema = ReadingSheetSchema.extend({
+  /** What the workbook calls it. A CSV file has no name in it. */
+  title: z.string().nullable(),
+  csv: z.string(),
+  /** What the tutor is told of it (`tables/about.ts`). */
+  about: AboutSheetSchema,
+});
+export type SavedSheet = z.infer<typeof SavedSheetSchema>;
+
 /**
  * The text of a file as it was read when it was added. It is kept, beside the file itself, because
  * everything that refers to the text counts its letters: a later Fairuz may read files better, and
@@ -43,12 +74,14 @@ const SavedTextSchema = z.object({
   parts: z.array(SavedPartSchema).min(1),
   outline: ReadingTextSchema.shape.outline,
   printedPages: ReadingTextSchema.shape.printedPages,
+  sheets: z.array(SavedSheetSchema).default([]),
 });
 export interface SavedText {
   version: 1;
   parts: SavedPart[];
   outline: ReadingText['outline'];
   printedPages: ReadingText['printedPages'];
+  sheets: SavedSheet[];
 }
 
 /** `unseen` is what cannot be seen of each part, when that is known. */
@@ -75,6 +108,7 @@ export function textOf(
     printedPages: document.printedPages
       .map(({ label, place }) => ({ label, ...startOf(place) }))
       .sort(compareStarts),
+    sheets: document.sheets ?? [],
   };
 }
 
@@ -97,11 +131,11 @@ export function cutText({ parts, printedPages }: SavedText): {
   const labels: string[] = [];
   let label = '';
   parts.forEach((part, index) => {
-    const { page, body, unseen, pictures } = part;
+    const { page, isTable, body, unseen, pictures } = part;
     const printed = printedPages.filter((one) => one.part === index);
     // A chapter without any, in a book that has them, is not in the printed one.
     const before = printed.length > 0 ? label : '';
-    if (page) {
+    if (page || isTable) {
       starts.push({ part: index, at: 0, picture: 0 });
       labels.push(printed[0]?.label ?? '');
       return;

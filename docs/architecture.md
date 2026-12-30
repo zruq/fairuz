@@ -78,6 +78,10 @@ In a text, a place is counted in characters **without the spaces**, from the sta
 
 What was read from a text is saved beside the file, and read from there afterwards. Highlights and links count its letters. So a better way of reading files must only be used for files that are added later, or everything that points into the old ones would move.
 
+**A table is a text as well** (`tables/`): a CSV file, or the sheets of a workbook. Each page of it is a part of its own with some of the rows, so that highlights, search, links and the tutor's tools work as in any other text. The letters of the columns, the numbers of the rows and the header that is there again on each page are only drawn around the cells, and are no text of the file. The tutor reads them too. Fairuz reads CSV and `.xlsx` itself. LibreOffice makes an `.xlsx` of `.xls` and `.ods` first.
+
+With its pages, the text of a table keeps all of its rows as plain CSV, one for each sheet, and what is in each column (`tables/about.ts`). That is what Python gets. It never gets a part of a sheet: a sum of half a table is wrong, and nothing shows it. Of a very large table, only the first rows are on pages.
+
 `resources/library-service.ts` is where a file comes in:
 
 1. The shell tells the server where the file is and gives the window an id for it, so the window never names a path. Photos, and files out of a zip, are sent instead.
@@ -197,6 +201,7 @@ After `pnpm package`, `pnpm package:smoke` starts the packaged server and tries 
 | Adding files | `resources/library-service.ts`, `apps/web/src/components/add-files` |
 | Reading a PDF on the screen | `apps/web/src/components/pdf` |
 | Reading a text on the screen | `apps/web/src/components/reading` |
+| Reading a table | `tables/`, `apps/web/src/components/reading/table-head.tsx` |
 | Highlights in a PDF | `apps/web/src/components/pdf/pdf-page.tsx`, `resources/library-service.ts` (`createCapture`) |
 | Highlights in a text | `apps/web/src/components/reading/text-reader.tsx`, `apps/web/src/lib/text-index.ts` |
 | The sidebar | `apps/web/src/components/sidebar/rows.tsx` |

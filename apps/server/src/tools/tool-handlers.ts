@@ -2153,7 +2153,7 @@ export class FairuzToolExecutor {
           throw new Error(`Resource not found in project: ${input.resourceId}`);
         }
         return {
-          ...buildPdfOutline(this.db, pdf, input.fromPage),
+          ...buildPdfOutline(this.db, pdf, input.fromPage, await this.library.sheetsOf(pdf)),
           readingLeft: this.reading.left(scope, pdf),
         };
       }

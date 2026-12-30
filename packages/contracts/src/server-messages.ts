@@ -80,6 +80,8 @@ export const SERVER_MESSAGE_PARAMS = {
   file_protected: none,
   /** Its owner locked it with a password. */
   file_locked: none,
+  /** A table with more rows or signs than Python can be given. */
+  table_too_large: none,
   /** Only the desktop app can lay out text on pages. */
   pages_not_made: none,
 
@@ -93,7 +95,7 @@ export const SERVER_MESSAGE_PARAMS = {
   /** The link leads to a file of a kind that can't be added. */
   link_unsupported: none,
 
-  // LibreOffice, for slides and Word files
+  // LibreOffice, for slides, Word files and older tables
   office_missing: none,
   office_download_failed: none,
   office_no_space: z.object({ neededGb: z.number().positive() }),

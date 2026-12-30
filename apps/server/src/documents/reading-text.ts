@@ -377,7 +377,7 @@ const topOf = (path: string): string => '../'.repeat(path.split('/').length - 1)
 
 /** The parts of a file, ready to be shown. */
 export function readingParts({ sources }: Pick<SourceDocument, 'sources'>): MeasuredPart[] {
-  const parts = sources.map(({ path, html, page }): MeasuredPart => {
+  const parts = sources.map(({ path, html, page, isTable = false }): MeasuredPart => {
     const parsed = parseDocument(html);
     const toTop = topOf(path);
     const all = elementsIn(parsed);
@@ -407,11 +407,13 @@ export function readingParts({ sources }: Pick<SourceDocument, 'sources'>): Meas
       head: styles.map(styleSheet).join(''),
       body: outerHtml(body),
       page,
+      isTable,
       ...measure(body),
     };
   });
   const [only] = parts;
-  return parts.length === 1 && only && only.text.length > LONGEST_PART ? splitPart(only) : parts;
+  const isLong = only && !only.isTable && only.text.length > LONGEST_PART;
+  return parts.length === 1 && isLong ? splitPart(only) : parts;
 }
 
 /** A browser lays out a page only so tall, and a novel in one file is taller at large sizes. */

@@ -55,6 +55,32 @@ export const PageSizeSchema = z.object({
 });
 export type PageSize = z.infer<typeof PageSizeSchema>;
 
+/**
+ * A table: a CSV file, or a sheet of a workbook. Each of its parts is a page with some of its rows.
+ * Widths are in sizes of its letters (`TABLE_LETTERS`), and the same in all of its parts.
+ */
+export const ReadingSheetSchema = z.object({
+  /** The first of its parts, and how many there are. */
+  part: z.number().int().nonnegative(),
+  parts: z.number().int().positive(),
+  isRtl: z.boolean(),
+  /** How wide the column with the numbers of the rows is. */
+  numbersWidth: z.number().positive(),
+  columns: z.array(
+    z.object({
+      /** What a spreadsheet calls it, such as `B`. */
+      letter: z.string(),
+      /** What the header calls it. Empty when it says nothing. */
+      name: z.string(),
+      width: z.number().positive(),
+    }),
+  ),
+  /** Of a very large one, only the first rows and columns are on pages. */
+  shown: z.object({ rows: z.number().int(), columns: z.number().int() }),
+  all: z.object({ rows: z.number().int(), columns: z.number().int() }),
+});
+export type ReadingSheet = z.infer<typeof ReadingSheetSchema>;
+
 export const ReadingTextSchema = z.object({
   /** Where the server has the parts, and what they show. It opens nothing else. */
   root: z.string().min(1),
@@ -75,6 +101,8 @@ export const ReadingTextSchema = z.object({
   pageStarts: z.array(TextStartSchema.required()),
   /** Where the pages of the printed book begin, for one that says so. */
   printedPages: z.array(TextStartSchema.required().extend({ label: z.string() })),
+  /** For one that is a table, in order. */
+  sheets: z.array(ReadingSheetSchema).default([]),
 });
 export type ReadingText = z.infer<typeof ReadingTextSchema>;
 
@@ -90,6 +118,8 @@ export const ReadingPartSchema = z.object({
   body: z.string(),
   /** See `ReadingText`. */
   page: PageSizeSchema.nullable(),
+  /** Whether it is a page of a table, which is as wide as its columns are. */
+  isTable: z.boolean().default(false),
 });
 export type ReadingPart = z.infer<typeof ReadingPartSchema>;
 

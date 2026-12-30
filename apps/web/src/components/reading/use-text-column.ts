@@ -17,6 +17,7 @@ import {
 import type { PageRange } from '../../lib/page-layout.ts';
 import { keepPlace, takePlace } from '../../lib/reader-spots.ts';
 import type { Picture, TextIndex } from '../../lib/text-index.ts';
+import { sheetAt } from '../../lib/tables.ts';
 import { layOutParts, partAt, partsNear, type TextColumn } from '../../lib/text-layout.ts';
 import { PAGE_GAP } from './text-frame.tsx';
 
@@ -60,9 +61,10 @@ const SCREENS_AHEAD = 1.5;
 const READING_LINE = 72;
 /** Room above a place that a link or a page number leads to. */
 const ABOVE_TARGET = 24;
-const roomAbove = ({ at }: { at: number }): number => (at === 0 ? 0 : ABOVE_TARGET);
 /** Room below what is shown, for the bar beside it. */
 const BELOW_TARGET = 80;
+/** Room at each side of a passage in a wide table. */
+const BESIDE_TARGET = 56;
 /** How much of the view a press of PageDown or Space moves on, and for how long it moves. */
 const SCREENFUL = 0.875;
 const GLIDE_MS = 160;
@@ -83,6 +85,8 @@ interface TextColumnOptions {
   usual: number;
   /** How wide a page of a fixed size is shown, in a view of this width. */
   pageWidthIn: (view: number) => number;
+  /** How much of the top of the view is covered when a place is there. */
+  coveredAbove: (place: TextStart) => number;
   onMove: (place: LeftPlace) => void;
 }
 
@@ -142,6 +146,7 @@ export function useTextColumn({
   look,
   usual,
   pageWidthIn,
+  coveredAbove,
   onMove,
 }: TextColumnOptions): TextColumnView {
   const viewport = useRef<HTMLDivElement | null>(null);
@@ -154,13 +159,19 @@ export function useTextColumn({
   const [shownParts, setShownParts] = useState(openParts.current);
   const lengths = useMemo(() => text.parts.map((part) => part.length), [text]);
 
+  const covered = useRef(coveredAbove);
+  covered.current = coveredAbove;
+  const roomAbove = useCallback(
+    (place: TextStart): number => (place.at === 0 ? 0 : ABOVE_TARGET) + covered.current(place),
+    [],
+  );
   const pageOf = useCallback((place: TextStart) => pageOfPlace(text.pageStarts, place), [text]);
   const startOfPage = useCallback(
     (page: number): HeldPlace => {
       const place = text.pageStarts[page - 1] ?? { part: 0, at: 0, picture: 0 };
       return { ...place, offset: roomAbove(place) };
     },
-    [text],
+    [roomAbove, text],
   );
   /** Where the learner was on a page they come back to. */
   const spotOnPage = useCallback(
@@ -203,6 +214,13 @@ export function useTextColumn({
   const latest = useRef(column);
 
   const held = useRef(start);
+  /**
+   * Of tables wider than the view: the passage whose columns have to be in sight, or the part whose
+   * first ones. Until the learner moves the view themselves.
+   */
+  const aside = useRef<{ place: TextPlace } | { part: number } | null>({ part: start.part });
+  /** How far to the side the reader put the view. Anywhere else, the learner did. */
+  const expectedLeft = useRef(0);
   /** Where the reader put the view. Anywhere else, the learner did. */
   const expected = useRef<number | null>(null);
   /** The page that was asked for, while the view is where it was put. */
@@ -316,6 +334,28 @@ export function useTextColumn({
     }
   }, [pageOf, placeAt, resourceId, send]);
 
+  /** Of a table wider than the view, scrolls to the columns that are asked for. */
+  const lookAside = useCallback(() => {
+    const el = viewport.current;
+    if (!el || !aside.current) return;
+    let left = el.scrollLeft;
+    if ('part' in aside.current) {
+      left = sheetAt(text, aside.current.part)?.isRtl ? el.scrollWidth : 0;
+    } else {
+      const { place } = aside.current;
+      const open = openParts.current.get(place.part);
+      const box = open?.index.rangeOf(place)?.getClientRects()[0];
+      if (!open || !box) return;
+      const [from, to] = [box.left * open.scale, box.right * open.scale];
+      if (from < left + BESIDE_TARGET) left = from - BESIDE_TARGET;
+      else if (to > left + el.clientWidth - BESIDE_TARGET) {
+        left = Math.min(from - BESIDE_TARGET, to - el.clientWidth + BESIDE_TARGET);
+      }
+    }
+    if (Math.abs(left - el.scrollLeft) >= 1) el.scrollLeft = left;
+    expectedLeft.current = el.scrollLeft;
+  }, [text]);
+
   /** Puts the view where the held place is again. */
   const settle = useCallback(() => {
     const el = viewport.current;
@@ -323,8 +363,9 @@ export function useTextColumn({
     const top = heightOf(held.current) - held.current.offset;
     if (Math.abs(el.scrollTop - top) >= 1) el.scrollTop = top;
     expected.current = el.scrollTop;
+    lookAside();
     lookAround();
-  }, [heightOf, lookAround]);
+  }, [heightOf, lookAround, lookAside]);
 
   /** A move that is under way, and how far it has to go. */
   const glide = useRef<{ frame: number; left: number } | null>(null);
@@ -345,9 +386,11 @@ export function useTextColumn({
   const onScroll = useCallback(() => {
     const el = viewport.current;
     if (!el) return;
+    if (Math.abs(el.scrollLeft - expectedLeft.current) >= 2) aside.current = null;
     if (expected.current !== null && Math.abs(el.scrollTop - expected.current) < 2) return;
     // Nothing else is heard of the wheel over the text: it is in a frame.
     byHand.current = true;
+    aside.current = null;
     meant.current = null;
     expected.current = null;
     const place = placeAt(el.scrollTop);
@@ -401,6 +444,8 @@ export function useTextColumn({
     if (version === newest.current && latest.current === column) settle();
     // eslint-disable-next-line react-hooks/exhaustive-deps -- only when the parts change
   }, [shownParts]);
+  // How far one can scroll to the side goes by the tables in sight, and those have just changed.
+  useLayoutEffect(() => lookAside(), [seen.first, seen.last, view.width, lookAside]);
   const attach = useCallback((part: number, open: OpenPart | null) => {
     const next = new Map(openParts.current);
     if (open) next.set(part, open);
@@ -420,22 +465,26 @@ export function useTextColumn({
   }, []);
 
   const put = useCallback(
-    (place: HeldPlace, history?: { replace?: boolean }, asPage?: number) => {
+    (place: HeldPlace, history?: { replace?: boolean }, asPage?: number, passage?: TextPlace) => {
       byHand.current = false;
       stopGlide();
+      // On to another table, it is seen from its first column.
+      const isOther = sheetAt(text, place.part) !== sheetAt(text, held.current.part);
+      if (passage) aside.current = { place: passage };
+      else if (isOther) aside.current = { part: place.part };
       held.current = place;
       const target = asPage ?? pageOf(place);
       meant.current = target;
       if (history) send(target, history);
       settle();
     },
-    [pageOf, send, settle, stopGlide],
+    [pageOf, send, settle, stopGlide, text],
   );
 
   const goTo = useCallback<TextColumnView['goTo']>(
     ({ part, at, picture }, { offset, ...history } = {}) =>
-      put({ part, at, picture, offset: offset ?? roomAbove({ at }) }, history),
-    [put],
+      put({ part, at, picture, offset: offset ?? roomAbove({ part, at }) }, history),
+    [put, roomAbove],
   );
   const goToPage = useCallback<TextColumnView['goToPage']>(
     (next, history = {}) => {
@@ -471,9 +520,10 @@ export function useTextColumn({
   );
   const goToSpot = useCallback((spot: HeldPlace) => put(spot, {}), [put]);
   const reveal = useCallback<TextColumnView['reveal']>(
-    ({ part, start: from, end, picture }, history) => {
+    (passage, history) => {
       const el = viewport.current;
       if (!el) return;
+      const { part, start: from, end, picture } = passage;
       const place = { part, at: from, picture };
       const top = heightOf(place);
       const open = openParts.current.get(part);
@@ -482,19 +532,22 @@ export function useTextColumn({
       const bottom =
         height === undefined ? heightOf({ part, at: Math.max(from, end - 1) }) : top + height;
       const { scrollTop, clientHeight } = el;
-      const [first, last] = [scrollTop + ABOVE_TARGET, scrollTop + clientHeight - BELOW_TARGET];
+      const above = ABOVE_TARGET + covered.current(place);
+      const [first, last] = [scrollTop + above, scrollTop + clientHeight - BELOW_TARGET];
       // A picture taller than the view is there when it fills it.
       const fits = top >= first && bottom <= last;
       const fills = height !== undefined && top <= first && bottom >= last;
       if (open && (fits || fills)) {
+        aside.current = { place: passage };
+        lookAside();
         if (history) send(pageOf(place), history);
         return;
       }
       const middle = (clientHeight - (height ?? 0)) / 2;
-      const offset = Math.max(ABOVE_TARGET, Math.min(middle, clientHeight * 0.3));
-      put({ ...place, offset: Math.round(offset) }, history);
+      const offset = Math.max(above, Math.min(middle, clientHeight * 0.3));
+      put({ ...place, offset: Math.round(offset) }, history, undefined, passage);
     },
-    [heightOf, pageOf, put, send],
+    [heightOf, lookAside, pageOf, put, send],
   );
   const isPast = useCallback<TextColumnView['isPast']>(
     (place) => {

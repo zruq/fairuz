@@ -86,8 +86,15 @@ import {
   looksOfParts,
   NO_INK,
 } from '../texts/looks.ts';
-import { cutText, packText, SAVED_TEXT_ENDING, textOf } from '../texts/saved-text.ts';
+import {
+  cutText,
+  packText,
+  SAVED_TEXT_ENDING,
+  type SavedSheet,
+  textOf,
+} from '../texts/saved-text.ts';
 import { TextFile } from '../texts/text-file.ts';
+import { readTable } from '../tables/read-table.ts';
 import { type OpenText, TextFiles } from './text-files.ts';
 import { UploadStore } from './upload-store.ts';
 
@@ -121,6 +128,11 @@ const HEAD_OF_PAGE = { x: 0.12, y: 0.04, width: 0.76, height: 0.06 };
 
 /** For the pictures of what the tutor marked, once they are needed: as in `CreateCropInputSchema`. */
 const CAPTURE_DPI = 216;
+
+/** A table of a file, and the pages with its rows. */
+export interface SheetOnPages extends SavedSheet {
+  pages: { first: number; last: number };
+}
 
 export type PlaceToMark =
   | {
@@ -168,8 +180,18 @@ const OFFICE_KINDS: Record<string, 'slides' | 'word'> = {
   '.rtf': 'word',
 };
 
+/** Files with tables. Those Fairuz can't read itself are made into a workbook by LibreOffice first. */
+const TABLES = new Set(['.csv', '.tsv', '.xlsx', '.xlsm']);
+const OFFICE_TABLES = new Set(['.xls', '.ods']);
+
 /** What the name of a file ends with when Fairuz can add it. */
-const ENDINGS = new Set(['.pdf', ...Object.keys(TEXT_KINDS), ...Object.keys(OFFICE_KINDS)]);
+const ENDINGS = new Set([
+  '.pdf',
+  ...Object.keys(TEXT_KINDS),
+  ...Object.keys(OFFICE_KINDS),
+  ...TABLES,
+  ...OFFICE_TABLES,
+]);
 
 /** For a file from the web whose name says nothing. */
 const ENDINGS_BY_TYPE: Record<string, string> = {
@@ -184,6 +206,11 @@ const ENDINGS_BY_TYPE: Record<string, string> = {
   'application/msword': '.doc',
   'application/vnd.oasis.opendocument.text': '.odt',
   'application/rtf': '.rtf',
+  'text/csv': '.csv',
+  'text/tab-separated-values': '.tsv',
+  'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet': '.xlsx',
+  'application/vnd.ms-excel': '.xls',
+  'application/vnd.oasis.opendocument.spreadsheet': '.ods',
 };
 
 /** What LibreOffice calls a slide without a title. */
@@ -495,6 +522,12 @@ export class LibraryService {
       const document = text.read(bytes);
       return this.addText({ ...about, kind: text.kind, bytes, ending, document });
     }
+    if (TABLES.has(ending) || OFFICE_TABLES.has(ending)) {
+      const isRead = TABLES.has(ending);
+      const table = isRead ? bytes : await this.officePages.table(bytes, ending);
+      const document = await readTable(table, isRead ? ending : '.xlsx');
+      return this.addText({ ...about, kind: 'table', bytes, ending, document });
+    }
     const kind = OFFICE_KINDS[ending];
     if (!kind) return this.addPdf({ ...about, kind: 'pdf', bytes });
     const pages = await this.officePages[kind](bytes, ending);
@@ -593,7 +626,10 @@ export class LibraryService {
   private async addText(input: NewText): Promise<Resource> {
     const { bytes, title, document, ending } = input;
     const parts = readingParts(document);
-    const unseen = await this.laidOut.unseenIn(looksOfParts(parts), document.assets);
+    // All of a table is shown.
+    const unseen = document.sheets
+      ? []
+      : await this.laidOut.unseenIn(looksOfParts(parts), document.assets);
     const text = textOf(document, parts, unseen);
     const { starts, labels } = cutText(text);
     const { pages, ...inspection } = inspectText(new TextFile(text, starts), text);
@@ -1262,6 +1298,16 @@ export class LibraryService {
   /** The text of a file that has one of its own, and is not a PDF. */
   async fileText(resource: Resource): Promise<TextFile | null> {
     return (await this.openText(resource))?.file ?? null;
+  }
+
+  /** The tables of a file with all of their rows, or null for a file that is none. */
+  async sheetsOf(resource: Resource): Promise<SheetOnPages[] | null> {
+    if (resource.kind !== 'table') return null;
+    const { sheets, pageStarts } = (await this.openText(resource))!.file;
+    return sheets.map((sheet) => {
+      const first = pageStarts.findIndex(({ part }) => part === sheet.part) + 1;
+      return { ...sheet, pages: { first, last: first + sheet.parts - 1 } };
+    });
   }
 
   /** The words in a part of a page of a PDF. */

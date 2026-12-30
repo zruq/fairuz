@@ -2,19 +2,23 @@ import { DomUtils, parseDocument } from 'htmlparser2';
 import type { AnyNode, ChildNode, Document, Element, ParentNode } from 'domhandler';
 import { isTag } from 'domhandler';
 import type { PageSize, Place } from '@fairuz/contracts';
+import type { SavedSheet } from '../texts/saved-text.ts';
 
 /** What is read out of a file with a text of its own, before anything is done with it. */
 export interface SourceDocument {
   /**
    * Whole HTML documents, in reading order. `path` is what relative addresses in it start from.
-   * `page` is the size of one that is a page, with everything in its place on it.
+   * `page` is the size of one that is a page, with everything in its place on it. One of a table is
+   * a page of its own, too.
    */
-  sources: Array<{ path: string; html: string; page: PageSize | null }>;
+  sources: Array<{ path: string; html: string; page: PageSize | null; isTable?: boolean }>;
   /** What the sources show, by path. */
   assets: Map<string, Asset>;
   outline: Array<{ title: string; level: number; place: Place | null }>;
   /** Where the pages of the printed book start, for one that says so. */
   printedPages: Array<{ label: string; place: Place }>;
+  /** For a file that is a table or several. */
+  sheets?: SavedSheet[];
 }
 
 export interface Asset {

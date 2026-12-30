@@ -5,7 +5,7 @@ import { RpcError } from '../../lib/server-messages.ts';
 import type { useOfficeMutation } from '../../state/use-workbench-data.ts';
 import { Button } from '../ui/button.tsx';
 
-/** Slides and Word files need LibreOffice. It comes while the learner goes on. */
+/** Slides, Word files and older tables need LibreOffice. It comes while the learner goes on. */
 export function OfficeStep({
   downloadMb,
   change,
@@ -23,7 +23,7 @@ export function OfficeStep({
   return (
     <>
       <h1>
-        <Trans>Slides and Word files need LibreOffice</Trans>
+        <Trans>Some of your files need LibreOffice</Trans>
       </h1>
       <p className="mt-4 text-base text-pretty text-stone-700">
         {downloadMb === null ? (
@@ -51,7 +51,9 @@ export function OfficeStep({
           </Button>
         )}
         <Button variant="ghost" onClick={onLeaveOut}>
-          <Trans comment="Button: goes on without the slides and Word files">Leave them out</Trans>
+          <Trans comment="Button: goes on without the files that need LibreOffice">
+            Leave them out
+          </Trans>
         </Button>
       </div>
     </>

@@ -98,10 +98,10 @@ describe('the files of a new project', () => {
     server.finish.get('Slides')?.(new Error('gone'));
     server.finish.get('Book')?.(new Error('damaged'));
     await vi.waitFor(() => expect(waiting()).toEqual([]));
-    reportNotAdded('p', { skipped: ['grades.xlsx'] });
+    reportNotAdded('p', { skipped: ['lecture.mp3'] });
     expect(notAdded()).toMatchObject({
       items: [{ title: 'Book', error: 'damaged' }],
-      skipped: ['grades.xlsx'],
+      skipped: ['lecture.mp3'],
       unopened: [],
     });
     takeNotAdded('p');
