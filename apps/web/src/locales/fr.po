@@ -1268,11 +1268,6 @@ msgstr "Joindre une image"
 msgid "Attach image (or paste / drop)"
 msgstr "Joindre une image (ou coller / déposer)"
 
-#: src/components/artifacts/quiz/draw-dialog.tsx
-msgid "Attach sketch"
-msgstr "Joindre le croquis"
-
-#: src/components/artifacts/quiz/draw-dialog.tsx
 #: src/components/composer/smart-composer.tsx
 msgid "Attaching…"
 msgstr "Ajout…"
@@ -1661,7 +1656,6 @@ msgctxt "close a card"
 msgid "Close"
 msgstr "Fermer"
 
-#: src/components/artifacts/quiz/draw-dialog.tsx
 #: src/components/ui/larger-picture.tsx
 msgctxt "close a dialog"
 msgid "Close"
@@ -2335,6 +2329,7 @@ msgstr "Ne cherche pas sur le web sauf si je le demande."
 msgid "Done"
 msgstr "Terminé"
 
+#: src/components/artifacts/quiz/sketch-desk.tsx
 #: src/components/formula/formula-source.tsx
 #: src/components/notes/extensions/plugin-item.tsx
 msgctxt "finish editing"
@@ -2425,10 +2420,6 @@ msgstr "Dessiner"
 #: src/components/rich-field/use-field-slash-menu.ts
 msgid "Draw a sketch or diagram"
 msgstr "Dessiner un croquis ou un diagramme"
-
-#: src/components/artifacts/quiz/draw-dialog.tsx
-msgid "Draw something first."
-msgstr "Dessinez d’abord quelque chose."
 
 #. In the list of highlights: a page that the learner drew on
 #. In the list of highlights: something that the tutor drew on a page
@@ -3040,6 +3031,11 @@ msgstr "Revenir à ce que vous aviez le {date} ?"
 msgid "Go on"
 msgstr "Continuer"
 
+#. Opens the sketch in an answer again
+#: src/components/artifacts/quiz/sketch-picture.tsx
+msgid "Go on drawing"
+msgstr "Continuer à dessiner"
+
 #. Button that opens a file on the page where they stopped
 #. Button that opens a file on the page where they stopped
 #. Button that opens a file on the page where they stopped
@@ -3220,6 +3216,10 @@ msgstr "Masquer la barre latérale"
 #: src/components/workbench-header.tsx
 msgid "Hide sidebar ({sidebarShortcut})"
 msgstr "Masquer la barre latérale ({sidebarShortcut})"
+
+#: src/components/artifacts/quiz/sketch-desk.tsx
+msgid "Hide the chat"
+msgstr "Masquer la discussion"
 
 #: src/components/guide/part-guide.tsx
 msgid "Hide the steps"
@@ -5443,6 +5443,7 @@ msgstr "Retenu dans tous les projets : {subjects}"
 msgid "Remembered in this project"
 msgstr "Retenu dans ce projet"
 
+#: src/components/artifacts/quiz/sketch-picture.tsx
 #: src/components/chat/drawn-rows.tsx
 #: src/components/chat/marked-rows.tsx
 #: src/components/chat/queued-messages.tsx
@@ -6177,6 +6178,10 @@ msgstr "Afficher les {count} meilleurs résultats"
 msgid "Show the best {count} pages"
 msgstr "Afficher les {count} meilleures pages"
 
+#: src/components/artifacts/quiz/sketch-desk.tsx
+msgid "Show the chat"
+msgstr "Afficher la discussion"
+
 #. In the menu with the font and spacing of an e-book, and a button: shows the drawings of this chapter again
 #. In the menu with the font and spacing of an e-book, and a button: shows the drawings of this chapter again
 #: src/components/ink/drawings-aside.tsx
@@ -6283,7 +6288,7 @@ msgctxt "note block"
 msgid "Sketch"
 msgstr "Croquis"
 
-#: src/components/artifacts/quiz/quiz-question.tsx
+#: src/components/artifacts/quiz/sketch-desk.tsx
 msgid "Sketch for question {number}"
 msgstr "Croquis pour la question {number}"
 
@@ -6745,11 +6750,11 @@ msgstr "Le service de ce modèle est très sollicité en ce moment. Réessayez d
 msgid "The service of this model is busy right now. Try again on {day}."
 msgstr "Le service de ce modèle est très sollicité en ce moment. Réessayez le {day}."
 
-#: src/components/artifacts/quiz/draw-dialog.tsx
-msgid "The sketch could not be attached."
-msgstr "Le croquis n’a pas pu être joint."
+#: src/components/artifacts/quiz/sketch-desk.tsx
+msgid "The sketch could not be opened."
+msgstr "Le croquis n’a pas pu être ouvert."
 
-#: src/components/artifacts/quiz/quiz-question.tsx
+#: src/components/artifacts/quiz/sketch-desk.tsx
 msgid "The sketch could not be saved."
 msgstr "Le croquis n’a pas pu être enregistré."
 
@@ -7289,6 +7294,7 @@ msgstr "Outils"
 
 #: src/components/artifacts/assessment-view.tsx
 #: src/components/artifacts/mistake/to-know-by-heart.tsx
+#: src/components/artifacts/quiz/sketch-desk.tsx
 #: src/components/boot-screen.tsx
 #: src/components/broken-screen.tsx
 #: src/components/note-field.tsx
@@ -8044,6 +8050,7 @@ msgid "Your previous or next message, while you read"
 msgstr "Votre message précédent ou suivant, pendant la lecture"
 
 #: src/components/artifacts/quiz/quiz-question.tsx
+#: src/components/artifacts/quiz/sketch-picture.tsx
 #: src/components/artifacts/quiz/worksheet.tsx
 #: src/components/chat/tokens/preview.tsx
 msgid "Your sketch"

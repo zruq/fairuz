@@ -1,5 +1,6 @@
 import {
   type Answering,
+  type AnswerSketch,
   answerTo,
   type Artifact,
   type AssessmentItem,
@@ -321,7 +322,30 @@ export class QuizService {
       attempts: run ? this.runAttempts(run) : [],
       history,
       threadId: this.db.findThreadOfArtifact(artifactId) ?? this.db.findThreadFromQuiz(artifactId),
+      sketches: run?.status === 'in_progress' ? this.db.sketches.of(run.id) : {},
     };
+  }
+
+  getSketch(runId: string, itemId: string): AnswerSketch | null {
+    return this.db.sketches.get(runId, itemId);
+  }
+
+  /** A last save can come after they handed it in, or had it graded. Then the answer stays as it was. */
+  saveSketch(runId: string, itemId: string, sketch: AnswerSketch | null): void {
+    if (this.canDraw(runId, itemId)) this.db.sketches.save(runId, itemId, sketch);
+  }
+
+  sketchPictured(runId: string, itemId: string, drawingId: string): void {
+    if (this.canDraw(runId, itemId)) this.db.sketches.pictured(runId, itemId, drawingId);
+  }
+
+  private canDraw(runId: string, itemId: string): boolean {
+    const run = this.requireRun(runId);
+    if (!run.items.some(({ id }) => id === itemId)) {
+      throw userError('question_not_found', {}, 'This question is not in the quiz.');
+    }
+    const check = run.answers[itemId]?.writtenCheck;
+    return run.status === 'in_progress' && (!check || check.status === 'failed');
   }
 
   start(projectId: string, artifactId: string, itemIds?: string[]): AssessmentRun {
@@ -400,6 +424,7 @@ export class QuizService {
         true,
       );
       if (!saved) throw userError('quiz_run_not_found', {}, `Quiz run not found: ${run.id}`);
+      this.db.sketches.forgetPictured(run.id);
       return { submitted: saved, answered: this.record(saved, saved.items) };
     });
     // Also those recorded before: a plan counts a quiz once the whole of it is handed in.

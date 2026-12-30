@@ -2599,6 +2599,7 @@ Body v2
     const onChatMsg = await savePng('chat-msg');
     const onAttempt = await savePng('attempt');
     const onActiveRun = await savePng('active-run');
+    const ofSketch = await savePng('sketch');
     const onBoard = await savePng('board-preview');
     const onDeletedBoard = await savePng('deleted-board-preview');
     const sharedVictim = await savePng('shared-file');
@@ -2688,6 +2689,10 @@ Body v2
       },
     });
 
+    const sketch = { pluginId: 'whiteboards', kind: 'board', data: '{}', dataVersion: 1 };
+    server.db.sketches.save(run.id, 'q1', sketch);
+    server.db.sketches.pictured(run.id, 'q1', ofSketch.id);
+
     const liveBoard = server.db.items.create({
       ...WHITEBOARD_ITEM,
       projectId: project.id,
@@ -2710,6 +2715,7 @@ Body v2
       onChatMsg,
       onAttempt,
       onActiveRun,
+      ofSketch,
       onBoard,
       onDeletedBoard,
       sharedVictim,
@@ -2751,6 +2757,7 @@ Body v2
       onChatMsg,
       onAttempt,
       onActiveRun,
+      ofSketch,
       onBoard,
     ]) {
       expect(server.db.getDrawing(kept.id)).not.toBeNull();

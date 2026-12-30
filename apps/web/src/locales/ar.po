@@ -1268,11 +1268,6 @@ msgstr "إرفاق صورة"
 msgid "Attach image (or paste / drop)"
 msgstr "إرفاق صورة (أو الصقها أو اسحبها إلى هنا)"
 
-#: src/components/artifacts/quiz/draw-dialog.tsx
-msgid "Attach sketch"
-msgstr "إرفاق الرسم"
-
-#: src/components/artifacts/quiz/draw-dialog.tsx
 #: src/components/composer/smart-composer.tsx
 msgid "Attaching…"
 msgstr "جارٍ الإرفاق…"
@@ -1661,7 +1656,6 @@ msgctxt "close a card"
 msgid "Close"
 msgstr "إغلاق"
 
-#: src/components/artifacts/quiz/draw-dialog.tsx
 #: src/components/ui/larger-picture.tsx
 msgctxt "close a dialog"
 msgid "Close"
@@ -2335,6 +2329,7 @@ msgstr "لا تبحث في الويب ما لم أطلب ذلك."
 msgid "Done"
 msgstr "تم"
 
+#: src/components/artifacts/quiz/sketch-desk.tsx
 #: src/components/formula/formula-source.tsx
 #: src/components/notes/extensions/plugin-item.tsx
 msgctxt "finish editing"
@@ -2425,10 +2420,6 @@ msgstr "الرسم"
 #: src/components/rich-field/use-field-slash-menu.ts
 msgid "Draw a sketch or diagram"
 msgstr "رسم حرّ أو مخطط"
-
-#: src/components/artifacts/quiz/draw-dialog.tsx
-msgid "Draw something first."
-msgstr "ارسم شيئًا أولًا."
 
 #. In the list of highlights: a page that the learner drew on
 #. In the list of highlights: something that the tutor drew on a page
@@ -3040,6 +3031,11 @@ msgstr "هل تريد العودة إلى ما كان لديك في {date}؟"
 msgid "Go on"
 msgstr "متابعة"
 
+#. Opens the sketch in an answer again
+#: src/components/artifacts/quiz/sketch-picture.tsx
+msgid "Go on drawing"
+msgstr "متابعة الرسم"
+
 #. Button that opens a file on the page where they stopped
 #. Button that opens a file on the page where they stopped
 #. Button that opens a file on the page where they stopped
@@ -3220,6 +3216,10 @@ msgstr "إخفاء الشريط الجانبي"
 #: src/components/workbench-header.tsx
 msgid "Hide sidebar ({sidebarShortcut})"
 msgstr "إخفاء الشريط الجانبي ({sidebarShortcut})"
+
+#: src/components/artifacts/quiz/sketch-desk.tsx
+msgid "Hide the chat"
+msgstr "إخفاء المحادثة"
 
 #: src/components/guide/part-guide.tsx
 msgid "Hide the steps"
@@ -5443,6 +5443,7 @@ msgstr "سيتذكّره في كل المواد: {subjects}"
 msgid "Remembered in this project"
 msgstr "سيتذكّره في هذه المادة"
 
+#: src/components/artifacts/quiz/sketch-picture.tsx
 #: src/components/chat/drawn-rows.tsx
 #: src/components/chat/marked-rows.tsx
 #: src/components/chat/queued-messages.tsx
@@ -6177,6 +6178,10 @@ msgstr "إظهار أفضل {count} نتيجة"
 msgid "Show the best {count} pages"
 msgstr "إظهار أفضل {count} صفحة"
 
+#: src/components/artifacts/quiz/sketch-desk.tsx
+msgid "Show the chat"
+msgstr "إظهار المحادثة"
+
 #. In the menu with the font and spacing of an e-book, and a button: shows the drawings of this chapter again
 #. In the menu with the font and spacing of an e-book, and a button: shows the drawings of this chapter again
 #: src/components/ink/drawings-aside.tsx
@@ -6283,7 +6288,7 @@ msgctxt "note block"
 msgid "Sketch"
 msgstr "رسم"
 
-#: src/components/artifacts/quiz/quiz-question.tsx
+#: src/components/artifacts/quiz/sketch-desk.tsx
 msgid "Sketch for question {number}"
 msgstr "رسم للسؤال {number}"
 
@@ -6745,11 +6750,11 @@ msgstr "خدمة هذا النموذج مشغولة حاليًا. حاول مر�
 msgid "The service of this model is busy right now. Try again on {day}."
 msgstr "خدمة هذا النموذج مشغولة حاليًا. حاول مرة أخرى يوم {day}."
 
-#: src/components/artifacts/quiz/draw-dialog.tsx
-msgid "The sketch could not be attached."
-msgstr "تعذّر إرفاق الرسم."
+#: src/components/artifacts/quiz/sketch-desk.tsx
+msgid "The sketch could not be opened."
+msgstr "تعذّر فتح الرسم."
 
-#: src/components/artifacts/quiz/quiz-question.tsx
+#: src/components/artifacts/quiz/sketch-desk.tsx
 msgid "The sketch could not be saved."
 msgstr "تعذّر حفظ الرسم."
 
@@ -7289,6 +7294,7 @@ msgstr "الأدوات"
 
 #: src/components/artifacts/assessment-view.tsx
 #: src/components/artifacts/mistake/to-know-by-heart.tsx
+#: src/components/artifacts/quiz/sketch-desk.tsx
 #: src/components/boot-screen.tsx
 #: src/components/broken-screen.tsx
 #: src/components/note-field.tsx
@@ -8044,6 +8050,7 @@ msgid "Your previous or next message, while you read"
 msgstr "رسالتك السابقة أو التالية أثناء القراءة"
 
 #: src/components/artifacts/quiz/quiz-question.tsx
+#: src/components/artifacts/quiz/sketch-picture.tsx
 #: src/components/artifacts/quiz/worksheet.tsx
 #: src/components/chat/tokens/preview.tsx
 msgid "Your sketch"

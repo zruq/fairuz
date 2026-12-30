@@ -51,7 +51,10 @@ export function AssessmentView({
   const errorMessage = (err: unknown): string =>
     err instanceof Error ? err.message : t`Something went wrong. Try again.`;
   const { result, query } = useQuizRunData(projectId, artifactId);
-  const { start, save, submit, regrade, check } = useQuizRunMutations(projectId, artifactId);
+  const { start, save, submit, regrade, check, sketches } = useQuizRunMutations(
+    projectId,
+    artifactId,
+  );
   const saveDrawing = useSaveDrawingMutation();
   const drawingUrl = useDrawingImageUrlBuilder();
   const aiFor = useAiFor();
@@ -174,6 +177,8 @@ export function AssessmentView({
         return saved.id;
       }}
       drawingUrl={drawingUrl}
+      sketches={result.sketches}
+      sketchServer={sketches}
     />
   );
 }

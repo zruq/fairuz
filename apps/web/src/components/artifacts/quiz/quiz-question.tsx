@@ -10,14 +10,15 @@ import {
   picksIn,
   rightChoices,
   type RunAnswer,
+  type RunSketches,
   takesSeveral,
 } from '@fairuz/contracts';
 import { serverMessageText } from '../../../lib/server-messages.ts';
-import { type KeyboardEvent, useRef, useState } from 'react';
-import { type PictureFile, pictureFile } from '../../../lib/pictures.ts';
-import type { ItemData } from '../../../plugins/plugin.ts';
-import { useDrawing } from '../../../plugins/use-plugins.ts';
-import { DrawDialog } from './draw-dialog.tsx';
+import { type KeyboardEvent, type ReactNode, useRef, useState } from 'react';
+import type { PictureFile } from '../../../lib/pictures.ts';
+import { SketchDesk } from './sketch-desk.tsx';
+import { SketchPicture } from './sketch-picture.tsx';
+import { isSketch, type Sketches } from './use-sketches.ts';
 import type { ImageAttachResult } from '../../composer/image-utils.ts';
 import { isTextInputTarget } from '../../composer/composer-keys.ts';
 import { useCitationText } from '../../use-citation-text.ts';
@@ -78,6 +79,12 @@ export interface QuizQuestionProps {
     kind: 'ink' | 'attachment',
   ) => Promise<string | null>;
   drawingUrl?: (drawingId: string) => string | null;
+  /** For drawing the answer. */
+  drawn?: Sketches;
+  sketches?: RunSketches;
+  runId?: string | null;
+  /** The time that is left, for while they draw. */
+  clock?: ReactNode;
 }
 
 const CONFIDENCE_ORDER: AnswerConfidence[] = ['sure', 'unsure', 'guess'];
@@ -103,17 +110,20 @@ export function QuizQuestion({
   onJumpToPage,
   onSaveDrawing,
   drawingUrl,
+  drawn,
+  sketches = {},
+  runId = null,
+  clock,
 }: QuizQuestionProps) {
   const { t } = useLingui();
   const citationText = useCitationText();
   const choiceRefs = useRef<Array<HTMLDivElement | null>>([]);
   // The pencil loop is drawn in only when made here and now; on a reload it is simply there.
   const [justLooped, setJustLooped] = useState<AnswerConfidence | null>(null);
-  const drawing = useDrawing();
-  /** Null until it is opened for the first time. */
-  const [sketchOpen, setSketchOpen] = useState<boolean | null>(null);
-  // The drawing stays editable while the quiz is open; the answer keeps it as an image.
-  const [sketch, setSketch] = useState<ItemData | null>(null);
+  const cardRef = useRef<HTMLLIElement>(null);
+  const [heldHeight, setHeldHeight] = useState<number>();
+  /** The canvas is up for this one, and all that is on the card is beside that. */
+  const isDrawing = drawn?.openId === item.id;
   const checked = checkedOutcome(item, answer);
   const locked = disabled || checked !== null;
   const isChoice = isChoiceItem(item);
@@ -154,7 +164,13 @@ export function QuizQuestion({
   // The page has the answer: it is help in practice, and elsewhere it waits until the answer is in. A
   // picture can be cut out of it, without the words that say what it shows, so there it always waits.
   const showsPage = isChecked || (helps && !hasPictures(item));
-  const sketchSrc = answer.drawingId ? (drawingUrl?.(answer.drawingId) ?? null) : null;
+  const pictureSrc = answer.drawingId ? (drawingUrl?.(answer.drawingId) ?? null) : null;
+  /** One that they can go on with. Any other picture is an attachment, and is taken out first. */
+  const hasSketch = isSketch(sketches, item.id, answer);
+  function draw() {
+    setHeldHeight(cardRef.current?.offsetHeight);
+    drawn?.open(item.id);
+  }
 
   /**
    * Picking one again takes it back. Where only one is right, another one takes its place, and “I don’t
@@ -255,22 +271,8 @@ export function QuizQuestion({
     </Button>
   ) : null;
 
-  return (
-    <QuestionShell
-      item={item}
-      number={number}
-      missing={missing}
-      onKeyDown={onQuestionKeyDown}
-      ariaLabel={
-        rowOutcome
-          ? t({
-              message: `Question ${ph({ number })}: ${ph({ outcome: t(OUTCOME_LABELS[rowOutcome]) })}`,
-              comment: 'Screen-reader label of a quiz question; the outcome is e.g. "Correct"',
-            })
-          : undefined
-      }
-      onJumpToPage={onJumpToPage}
-    >
+  const rest = (
+    <>
       {isChoice ? (
         <ChoiceList
           item={item}
@@ -316,7 +318,7 @@ export function QuizQuestion({
         <div className={`mt-3 ${QUESTION_COLUMN}`}>
           {writtenChecked ? (
             // Sent to the tutor: shown as written (maths typeset), no longer editable.
-            <WrittenAnswer text={answer.response} sketchUrl={sketchSrc} showEmpty={false} />
+            <WrittenAnswer text={answer.response} sketchUrl={pictureSrc} showEmpty={false} />
           ) : (
             <SmartComposer
               richText
@@ -338,12 +340,12 @@ export function QuizQuestion({
               menuButton={t`Add something (or type /)`}
               footerRight={checkButton}
               attachments={
-                answer.drawingId
+                answer.drawingId && !hasSketch
                   ? [
                       {
                         id: answer.drawingId,
                         kind: 'attachment',
-                        previewUrl: sketchSrc,
+                        previewUrl: pictureSrc,
                         label: t`Your sketch`,
                       },
                     ]
@@ -351,29 +353,22 @@ export function QuizQuestion({
               }
               onRemoveAttachment={writtenLocked ? undefined : () => onChange({ drawingId: null })}
               onAttachImage={
-                onSaveDrawing
+                onSaveDrawing && !isDrawing
                   ? async (res) => {
                       const id = await onSaveDrawing(res, 'attachment');
                       if (id) onChange({ drawingId: id, unknown: false });
                     }
                   : undefined
               }
-              onSketch={onSaveDrawing && drawing ? () => setSketchOpen(true) : undefined}
+              onSketch={drawn?.canDraw && !answer.drawingId && !isDrawing ? draw : undefined}
             />
           )}
-          {onSaveDrawing && drawing && sketchOpen !== null ? (
-            <DrawDialog
-              drawing={drawing}
-              open={sketchOpen}
-              onOpenChange={setSketchOpen}
-              title={t`Sketch for question ${number}`}
-              data={sketch}
-              onDataChange={setSketch}
-              onAttach={async (picture) => {
-                const id = await onSaveDrawing(await pictureFile(picture), 'ink');
-                if (!id) throw new Error(t`The sketch could not be saved.`);
-                onChange({ drawingId: id, unknown: false });
-              }}
+          {hasSketch && pictureSrc && !writtenChecked && !isDrawing ? (
+            <SketchPicture
+              src={pictureSrc}
+              disabled={disabled}
+              onOpen={draw}
+              onRemove={() => onChange({ drawingId: null })}
             />
           ) : null}
         </div>
@@ -511,6 +506,44 @@ export function QuizQuestion({
       {item.hints.length > 0 ? (
         <HintList item={item} hints={item.hints.slice(0, hintsShown)} onJumpToPage={onJumpToPage} />
       ) : null}
+    </>
+  );
+
+  return (
+    <QuestionShell
+      ref={cardRef}
+      heldHeight={isDrawing ? heldHeight : undefined}
+      item={item}
+      number={number}
+      missing={missing}
+      onKeyDown={onQuestionKeyDown}
+      ariaLabel={
+        rowOutcome
+          ? t({
+              message: `Question ${ph({ number })}: ${ph({ outcome: t(OUTCOME_LABELS[rowOutcome]) })}`,
+              comment: 'Screen-reader label of a quiz question; the outcome is e.g. "Correct"',
+            })
+          : undefined
+      }
+      onJumpToPage={onJumpToPage}
+    >
+      {isDrawing ? (
+        <SketchDesk
+          item={item}
+          number={number}
+          answer={answer}
+          runId={runId}
+          sketches={sketches}
+          desk={drawn.desk}
+          onClose={drawn.close}
+          onJumpToPage={onJumpToPage}
+          clock={clock}
+        >
+          {rest}
+        </SketchDesk>
+      ) : (
+        rest
+      )}
     </QuestionShell>
   );
 }

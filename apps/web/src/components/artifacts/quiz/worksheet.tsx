@@ -71,7 +71,41 @@ export interface QuestionShellProps {
   ariaLabel?: string;
   onKeyDown?: (e: KeyboardEvent<HTMLLIElement>) => void;
   onJumpToPage?: (pageNum: number, resourceId?: string) => void;
+  /** How high the card stays while what is on it is somewhere else, so that the others don't move. */
+  heldHeight?: number;
+  ref?: Ref<HTMLLIElement>;
   children: ReactNode;
+}
+
+/** The number of a question and its words, on its card and beside what is drawn for it. */
+export function QuestionWords({
+  item,
+  number,
+  missing = false,
+  onJumpToPage,
+  className = '',
+}: Pick<QuestionShellProps, 'item' | 'number' | 'missing' | 'onJumpToPage'> & {
+  className?: string;
+}) {
+  return (
+    <div
+      dir={directionOfQuestion(item)}
+      className={`fairuz-beside flex gap-2 ps-4 pe-5 ${className}`}
+    >
+      <span
+        className={`grid size-7 shrink-0 place-items-center rounded-full text-sm font-semibold tabular-nums ${
+          missing ? 'text-amber-800 outline-2 outline-amber-500 outline-dashed' : 'text-stone-500'
+        }`}
+      >
+        {number}
+      </span>
+      <QuizText
+        content={item.prompt}
+        onJumpToPage={onJumpToPage}
+        className="fairuz-prose-question min-w-0 flex-1"
+      />
+    </div>
+  );
 }
 
 /** One question on a card of its own: its number and words, then all that belongs to it. */
@@ -82,30 +116,21 @@ export function QuestionShell({
   ariaLabel,
   onKeyDown,
   onJumpToPage,
+  heldHeight,
+  ref,
   children,
 }: QuestionShellProps) {
   const { t } = useLingui();
   return (
     <li
+      ref={ref}
+      style={{ minHeight: heldHeight }}
       data-question={item.id}
       onKeyDown={onKeyDown}
       aria-label={ariaLabel ?? t`Question ${number}`}
       className="item-card pt-5 pb-3"
     >
-      <div dir={directionOfQuestion(item)} className="fairuz-beside flex gap-2 ps-4 pe-5">
-        <span
-          className={`grid size-7 shrink-0 place-items-center rounded-full text-sm font-semibold tabular-nums ${
-            missing ? 'text-amber-800 outline-2 outline-amber-500 outline-dashed' : 'text-stone-500'
-          }`}
-        >
-          {number}
-        </span>
-        <QuizText
-          content={item.prompt}
-          onJumpToPage={onJumpToPage}
-          className="fairuz-prose-question min-w-0 flex-1"
-        />
-      </div>
+      <QuestionWords item={item} number={number} missing={missing} onJumpToPage={onJumpToPage} />
       {children}
     </li>
   );

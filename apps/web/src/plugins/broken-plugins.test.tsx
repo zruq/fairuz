@@ -1,5 +1,4 @@
 // @vitest-environment jsdom
-import { type AssessmentItem, EMPTY_ANSWER } from '@fairuz/contracts';
 import {
   type ComponentType,
   type ReactNode,
@@ -9,7 +8,6 @@ import {
   useState,
 } from 'react';
 import { type Mock, afterEach, beforeEach, describe, expect, it, vi } from 'vite-plus/test';
-import { QuizQuestion } from '../components/artifacts/quiz/quiz-question.tsx';
 import { Contained, StartsAgain } from '../components/contained.tsx';
 import { NoteEditor } from '../components/notes/note-editor.tsx';
 import { PluginSwitches } from './testing/switches.tsx';
@@ -27,16 +25,6 @@ vi.mock('@tanstack/react-router', () => ({
   useNavigate: () => () => Promise.resolve(),
   useRouter: () => ({}),
   useSearch: ({ select }: { select: (search: object) => unknown }) => select({ projectId: 'p' }),
-}));
-
-/** Its own way to draw is an entry in a menu that opens while typing. */
-vi.mock('../components/composer/smart-composer.tsx', async (original) => ({
-  ...(await original<object>()),
-  SmartComposer: ({ onSketch }: { onSketch?: () => void }) => (
-    <button type="button" onClick={onSketch}>
-      Sketch
-    </button>
-  ),
 }));
 
 /** What a plugin breaks stays in its own place, and nothing that was saved is lost with it. */
@@ -822,39 +810,4 @@ it('keeps the window when a page over all of it throws', async () => {
   await t.press('Try again');
   expect(t.host.textContent).toContain('All decks');
   expect(t.host.textContent).not.toContain(STOPPED);
-});
-
-it('keeps the quiz when what draws an answer throws', async () => {
-  const View = () => {
-    if (isBroken) throw new Error('It broke.');
-    return <p>A canvas</p>;
-  };
-  replacePlugins([{ ...decksWith({ View }), drawing: 'deck' }]);
-  layNothingOut();
-  const question = {
-    id: 'q_1',
-    kind: 'open_response',
-    prompt: 'Draw a cell.',
-    choices: [],
-    hints: [],
-    citations: [],
-  } as unknown as AssessmentItem;
-  const t = await show(
-    [],
-    <QuizQuestion
-      item={question}
-      number={1}
-      answer={EMPTY_ANSWER}
-      onChange={() => undefined}
-      helps={false}
-      onSaveDrawing={async () => 'd_1'}
-    />,
-  );
-  await t.press('Sketch');
-  const dialog = () => document.querySelector('[role="dialog"]')!.textContent;
-  expect(dialog()).toContain(STOPPED);
-  expect(t.host.textContent).toContain('Draw a cell.');
-  isBroken = false;
-  await t.press('Try again');
-  expect(dialog()).toContain('A canvas');
 });

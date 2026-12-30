@@ -1,4 +1,6 @@
 import {
+  type AnswerSketch,
+  AnswerSketchResultSchema,
   AppSettingsResultSchema,
   ArtifactDeleteResultSchema,
   ArtifactGetResultSchema,
@@ -1525,6 +1527,24 @@ export class FairuzRpcClient {
   }): Promise<AssessmentRun | null> {
     return AssessmentRunResultSchema.parse(await this.call('assessmentRuns.saveAnswers', input))
       .run;
+  }
+
+  async getAnswerSketch(input: { runId: string; itemId: string }): Promise<AnswerSketch | null> {
+    return AnswerSketchResultSchema.parse(await this.call('assessmentRuns.getSketch', input))
+      .sketch;
+  }
+
+  async saveAnswerSketch(input: {
+    runId: string;
+    itemId: string;
+    sketch: AnswerSketch | null;
+  }): Promise<void> {
+    await this.call('assessmentRuns.saveSketch', input);
+  }
+
+  /** The answer has this picture of the sketch as it was saved last. */
+  async sketchPictured(input: { runId: string; itemId: string; drawingId: string }): Promise<void> {
+    await this.call('assessmentRuns.sketchPictured', input);
   }
 
   async submitQuizRun(

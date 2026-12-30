@@ -18,6 +18,7 @@ declare module 'fairuz' {
     ExactPlace,
     NextOfItemKind,
     NextOfItemViewHandle,
+    NextOfItemViewProps,
     NextOfToolCore,
     NextOfTutor,
   } from 'fairuz/next';
@@ -182,6 +183,8 @@ declare module 'fairuz' {
     /** In a note: shown over the whole window. */
     expanded?: boolean;
     tutor: Tutor;
+    /** What a view can be told that may still change: that it is an answer to a question. */
+    next?: NextOfItemViewProps;
   }
 
   export interface ItemViewHandle<Data extends object = ItemData> {
@@ -938,6 +941,15 @@ declare module 'fairuz/next' {
     item: Item;
     /** What is saved. There is no picture of an item with nothing in it. */
     data: Data;
+  }
+  /** Of what a view gets. */
+  export interface NextOfItemViewProps {
+    /**
+     * They draw the answer to a question of a quiz. It opens as in a note that is shown over the whole
+     * window, with the question beside it, and belongs to no item of the project. Have the pen ready,
+     * also when there is a drawing already, and show only what somebody with a pen needs.
+     */
+    isAnswer?: boolean;
   }
   /** Of what a view gives to `onReady`. */
   export interface NextOfItemViewHandle {

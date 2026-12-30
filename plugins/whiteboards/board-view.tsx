@@ -24,6 +24,7 @@ export function BoardView({
   controls,
   expanded = false,
   tutor,
+  next,
 }: ItemViewProps) {
   const container = useRef<HTMLDivElement | null>(null);
   const apiRef = useRef<ExcalidrawImperativeAPI | null>(null);
@@ -31,7 +32,8 @@ export function BoardView({
   const [api, setApi] = useState<ExcalidrawImperativeAPI | null>(null);
   const [selectedCount, setSelectedCount] = useState(0);
   const isInNote = place === 'note';
-  useKeepPlace(container, api, isInNote, expanded);
+  const isAnswer = next?.isAnswer ?? false;
+  useKeepPlace(container, api, isInNote, expanded, isAnswer);
   /** When the learner last did something here. */
   const lastUse = useRef(0);
   const use = () => {
@@ -54,6 +56,7 @@ export function BoardView({
         readOnly={readOnly}
         controls={isInNote ? controls : undefined}
         isExpanded={expanded}
+        isAnswer={isAnswer}
         // A sketch was left where it fits in the note, which is another place in a tab.
         scrollToContent={item.inNote}
         onApi={(ready) => {
@@ -91,6 +94,7 @@ function useKeepPlace(
   api: ExcalidrawImperativeAPI | null,
   isInNote: boolean,
   expanded: boolean,
+  isAnswer: boolean,
 ) {
   useEffect(() => {
     const el = container.current;
@@ -130,11 +134,33 @@ function useKeepPlace(
         frame = requestAnimationFrame(center);
         return;
       }
-      if (api.getSceneElements().length > 0) api.scrollToContent();
+      if (api.getSceneElements().length === 0) return;
+      // One that is larger than the canvas would show a corner of itself. In a note there is little
+      // room, and it would be too small to go on with.
+      if (isAnswer && el) {
+        api.scrollToContent(undefined, {
+          fitToContent: true,
+          animate: false,
+          canvasOffsets: besidePanels(el),
+        });
+      } else api.scrollToContent();
     };
     frame = requestAnimationFrame(center);
     return () => cancelAnimationFrame(frame);
-  }, [container, api, isInNote, expanded]);
+  }, [container, api, isInNote, expanded, isAnswer]);
+}
+
+/** The tools lie over the edges of the canvas, and the colours over the corner where writing begins. */
+function besidePanels(canvas: HTMLElement) {
+  const edge = { top: 60, bottom: 60, left: 24, right: 24 };
+  const panel = canvas.querySelector('.App-menu__left')?.getBoundingClientRect();
+  if (!panel || panel.width === 0) return edge;
+  const { left, right } = canvas.getBoundingClientRect();
+  // At the right in Arabic.
+  const isAtLeft = panel.left - left < right - panel.right;
+  return isAtLeft
+    ? { ...edge, left: panel.right - left + 12 }
+    : { ...edge, right: right - panel.left + 12 };
 }
 
 /** Puts a picture of the board in a chat, or of what is selected on it. */

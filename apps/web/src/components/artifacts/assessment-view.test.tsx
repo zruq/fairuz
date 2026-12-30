@@ -74,7 +74,7 @@ async function handIn(
     submittedAt: null,
   } as AssessmentRun;
   const thread = { id: 'chat', projectId: 'p', title: 'Forces', scope: 'project', ai: opus };
-  const result = { run, attempts: [], history: [], threadId };
+  const result = { run, attempts: [], history: [], sketches: {}, threadId };
   let sent: Partial<AiChoice> = {};
   const { host } = await show(
     [

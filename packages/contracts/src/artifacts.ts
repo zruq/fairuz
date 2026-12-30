@@ -343,6 +343,16 @@ export const AssessmentRunSchema = z.object({
 });
 export type AssessmentRun = z.infer<typeof AssessmentRunSchema>;
 
+/** The sketches of a sitting by their questions. What is in one is loaded once it is opened. */
+export const RunSketchesSchema = z.record(
+  z.string(),
+  z.object({
+    /** Its picture, as the answer has it. Null when they drew more since, and there is none of that. */
+    drawingId: z.string().min(1).nullable(),
+  }),
+);
+export type RunSketches = z.infer<typeof RunSketchesSchema>;
+
 export const AssessmentRunSummarySchema = z.object({
   id: z.string().min(1),
   submittedAt: z.string().min(1),

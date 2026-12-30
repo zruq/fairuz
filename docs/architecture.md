@@ -166,6 +166,7 @@ The calendar, whiteboards, activities, glossaries, maps, study plans and "what t
 - **Tabs** are in `state/workbench-tabs.ts`, with the chat of the panel beside them. The address of the window says which tab is in front and which chat is in the panel.
 - **Two chats** can be on screen, one in a tab and one in the panel. No tab changes the chat of the panel, and the panel is away only while its own chat is in front in a tab. What is added to a chat goes to the one they clicked in last (`chatInUse`). To bring up a chat, use `useTabActions` or `showTabs` (`state/show-tabs.ts`), which change the tabs and the address together.
 - **The screen** has three parts: the sidebar (`components/project-sidebar.tsx`), the tabs in the middle (`components/center-stage.tsx`) and the panel with a chat (`components/tutor-pane.tsx`, which is also a chat in a tab).
+- **An answer that is drawn** takes the place of the sidebar and the tabs (`components/frame/desk-place.tsx`), and the chat can stay beside it. What is on the canvas is saved while they draw, in a table of its own, and the answer gets a picture of it once they are done. When Fairuz ended before that, the picture is made when the quiz is opened again.
 - **Notes** are written in Tiptap (`components/notes`). A note is saved as the editor's own JSON, and also as Markdown, which search and the tutor read.
 - **What somebody types** is saved a moment later. Everything that holds words which are not saved yet has to be registered with `registerEditor` (`state/autosave.ts`), and `useAutosave` does that for you. The window waits for it before it closes, up to ten seconds. With a timer of its own, the last words would be lost.
 
@@ -222,6 +223,7 @@ After `pnpm package`, `pnpm package:smoke` starts the packaged server and tries 
 | The chat | `apps/web/src/components/tutor-pane.tsx`, `apps/web/src/components/chat` |
 | **Add to chat**, on everything that has it | `apps/web/src/components/chat/to-chat.tsx`, `apps/web/src/state/to-chat.ts` |
 | Quizzes and grading | `workflows/quiz-service.ts`, `workflows/question-pictures.ts`, `workflows/grading-calculations.ts`, `apps/web/src/components/artifacts/quiz` |
+| Drawing an answer | `apps/web/src/components/artifacts/quiz/use-sketches.ts`, `workflows/answer-sketches.ts` |
 | Mistakes and what somebody still mixes up | `mistakes/`, `learning/`, `apps/web/src/components/artifacts/mistake` |
 | Reading a chapter together | `skills/reading/read-together.md`, `guided/`, `apps/web/src/components/guided` |
 | Search | `search/`, `apps/web/src/components/search-palette.tsx` |

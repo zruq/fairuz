@@ -154,6 +154,16 @@ export const PluginItemContentSchema = z.object({
 });
 export type PluginItemContent = z.infer<typeof PluginItemContentSchema>;
 
+/**
+ * What was drawn as the answer to a question of a quiz, in the format of the plugin that has the
+ * canvas. The answer itself has a picture of it, and this is to go on with it.
+ */
+export const AnswerSketchSchema = PluginItemTypeSchema.extend({
+  data: PluginItemDataSchema,
+  dataVersion: z.number().int().positive(),
+});
+export type AnswerSketch = z.infer<typeof AnswerSketchSchema>;
+
 /** The server has no names of its own for the items of plugins. */
 const NameShape = {
   title: PluginItemTitleSchema,

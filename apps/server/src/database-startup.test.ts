@@ -22,7 +22,12 @@ import { dirname, join, resolve } from 'node:path';
 import { DatabaseSync, type SQLInputValue, StatementSync } from 'node:sqlite';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { afterEach, describe, expect, it, vi } from 'vite-plus/test';
-import { parseSearchQuery, SaveArtifactInputSchema } from '@fairuz/contracts';
+import {
+  AssessmentPayloadSchema,
+  parseSearchQuery,
+  RunAnswerSchema,
+  SaveArtifactInputSchema,
+} from '@fairuz/contracts';
 import {
   DatabaseStartupError,
   type DatabaseStartupPhase,
@@ -31,11 +36,11 @@ import {
 import { describeSchema } from './backup/own-database.ts';
 import { FairuzDatabase } from './db.ts';
 import { APPLICATION_ID, FIRST_VERSION } from './schema/first-version.ts';
-import { type Step, versionWith } from './schema/steps.ts';
+import { type Step, STEPS, versionWith } from './schema/steps.ts';
 import { SEARCH_INDEXES } from './search/search-index.ts';
 import { createFairuzServer } from './server.ts';
 import { startupFailureMessage } from './startup-failure.ts';
-import { LATER_STEPS } from './testing/later-steps.ts';
+import { LATER_STEPS, NEXT_STEPS } from './testing/later-steps.ts';
 
 const disk = vi.hoisted(() => ({
   /** Free bytes to report instead of the real number. */
@@ -210,7 +215,7 @@ function fill(db: DatabaseSync): void {
   insert(db, 'note_pages', { ...inProject, ...note });
 }
 
-/** A database of today. It is an old one for `upgrade`. */
+/** A database of the version there is now. It is an old one for `upgrade`, and else a current one. */
 function createDatabase(dbPath: string, { isFilled = true } = {}): void {
   const db = new FairuzDatabase(dbPath);
   // Waiting for the disk after every row would only make the tests slow.
@@ -261,7 +266,8 @@ function damageTable(dbPath: string, table: string, byte: number): void {
 
 /** An upgrade that goes wrong: it loses the file that passages and pages belong to. */
 const BROKEN_STEPS: readonly Step[] = [
-  ...LATER_STEPS.slice(0, -1),
+  ...STEPS,
+  NEXT_STEPS[0],
   (db) => db.exec("DELETE FROM resources WHERE id = 'r1';"),
 ];
 
@@ -439,8 +445,8 @@ describe('new and current databases', () => {
     // Changed the schema? Databases that already have this version will not get the change. Leave the
     // first version as it is, add a step (`schema/steps.ts`), then update both values here.
     expect({ version: FairuzDatabase.SCHEMA_VERSION, fingerprint }).toEqual({
-      version: 2,
-      fingerprint: '8cedcc49711aea3e',
+      version: 3,
+      fingerprint: '34ddac492de54d9b',
     });
   });
 
@@ -714,7 +720,7 @@ describe('databases that are refused', () => {
       old.close();
       const before = readFileSync(dbPath);
       // Also by a version that is past it.
-      const steps = Array.from({ length: 60 }, () => LATER_STEPS.at(-1)!);
+      const steps = Array.from({ length: 60 }, () => NEXT_STEPS[0]);
       for (const options of [{}, { steps }]) {
         const err = await startupErrorFrom(openDatabase(dbPath, options));
         expect(err).toMatchObject({ reason: 'unreadable', detail: 'not a Fairuz database' });
@@ -984,10 +990,44 @@ describe('upgrading an older database', () => {
     expect(reason).toBe('too_new');
   });
 
+  it('has a place for sketches in a quiz that was begun with the first version', async () => {
+    const dbPath = join(makeDir(), 'fairuz.sqlite');
+    const first = new FairuzDatabase(dbPath, { steps: [] });
+    fill(first.db);
+    const payload = AssessmentPayloadSchema.parse({
+      items: [{ id: 'q1', kind: 'short_answer', prompt: 'Draw a group.' }],
+    });
+    const quiz = { projectId: 'p1', title: 'Groups', pinned: false, payload };
+    const { id } = first.saveArtifact({ ...quiz, primitive: 'assessment' });
+    const { id: runId } = first.createAssessmentRun({
+      projectId: 'p1',
+      artifactId: id,
+      itemIds: null,
+    });
+    const answer = RunAnswerSchema.parse({ response: 'The symmetries of a square.' });
+    first.saveAssessmentRunAnswers(runId, { q1: answer });
+    const before = first.getAssessmentRun(runId);
+    first.close();
+
+    const db = await openDatabase(dbPath);
+    expect(db.getAssessmentRun(runId)).toEqual(before);
+    const sketch = {
+      pluginId: 'whiteboards',
+      kind: 'board',
+      data: '{"elements":[]}',
+      dataVersion: 1,
+    };
+    db.sketches.save(runId, 'q1', sketch);
+    expect(db.sketches.get(runId, 'q1')).toEqual(sketch);
+    db.deleteArtifact(id, {});
+    expect(db.sketches.of(runId)).toEqual({});
+    db.close();
+  });
+
   it('runs each step once, from whichever version on', async () => {
     const dbPath = join(makeDir(), 'fairuz.sqlite');
     createDatabase(dbPath);
-    const steps = LATER_STEPS.slice(0, -1);
+    const steps = [...STEPS, NEXT_STEPS[0]];
     (await openDatabase(dbPath, { steps })).close();
     const db = await upgrade(dbPath);
     expect(db.db.prepare('SELECT purpose FROM projects').get()).toEqual({ purpose: '!' });

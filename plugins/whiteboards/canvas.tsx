@@ -33,6 +33,7 @@ export function Canvas({
   readOnly = false,
   controls,
   isExpanded = false,
+  isAnswer = false,
   scrollToContent = false,
   onApi,
   onReady,
@@ -45,6 +46,8 @@ export function Canvas({
   /** Set in a note, where there is less room: buttons for the top corner. */
   controls?: ReactNode;
   isExpanded?: boolean;
+  /** They came to draw one thing: the pen is ready, and there is only what goes with it. */
+  isAnswer?: boolean;
   /** Brings the drawing into view, wherever it was left. */
   scrollToContent?: boolean;
   onApi: (api: ExcalidrawImperativeAPI) => void;
@@ -73,7 +76,7 @@ export function Canvas({
 
   return (
     <div
-      className={`fairuz-board h-full w-full ${isInNote ? 'fairuz-board-in-note' : ''} ${isExpanded ? 'is-expanded' : ''}`}
+      className={`fairuz-board h-full w-full ${isInNote ? 'fairuz-board-in-note' : ''} ${isExpanded ? 'is-expanded' : ''} ${isAnswer ? 'is-answer' : ''}`}
     >
       <Excalidraw
         initialData={initialData}
@@ -96,7 +99,7 @@ export function Canvas({
         excalidrawAPI={(api) => {
           onApi(api);
           // A board never drawn on opens with the pen ready (once the canvas has mounted).
-          if (!data && !readOnly) {
+          if ((!data || isAnswer) && !readOnly) {
             window.setTimeout(() => api.setActiveTool({ type: 'freedraw' }), 0);
           }
         }}

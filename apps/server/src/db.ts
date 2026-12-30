@@ -139,6 +139,7 @@ import { FreeDays } from './days/free-days.ts';
 import { InkStore } from './ink-store.ts';
 import { TutorDrawingStore } from './tutor-drawings/store.ts';
 import { WorkPlaces } from './work/work-places.ts';
+import { AnswerSketches } from './workflows/answer-sketches.ts';
 import { APPLICATION_ID, FIRST_VERSION } from './schema/first-version.ts';
 import { type Step, STEPS, versionWith } from './schema/steps.ts';
 import { compareFit, type SearchFit, SearchIndex } from './search/search-index.ts';
@@ -879,6 +880,7 @@ export class FairuzDatabase {
   readonly ink: InkStore;
   readonly tutorDrawings: TutorDrawingStore;
   readonly freeDays: FreeDays;
+  readonly sketches: AnswerSketches;
   readonly work: WorkPlaces;
   /** Where the pages of texts begin, for those asked about: they never change. */
   private readonly pageStarts = new Map<string, TextStart[]>();
@@ -912,6 +914,7 @@ export class FairuzDatabase {
     this.topics = new Topics(this.db);
     this.questions = new AskedQuestions(this.db, this.topics);
     this.freeDays = new FreeDays(this.db);
+    this.sketches = new AnswerSketches(this.db);
     this.work = new WorkPlaces(this.db);
     try {
       this.applyPragmas(dbPath);
@@ -2094,7 +2097,7 @@ export class FairuzDatabase {
 
   /**
    * Returns true if any row across the database still references `drawingId` (the picture of an
-   * item, an assessment attempt or run answer, a chat message attachment, a note page's
+   * item or a sketch, an assessment attempt or run answer, a chat message attachment, a note page's
    * JSON/Markdown, a queued note addition, or a question, in its quiz or as it was asked).
    */
   private isDrawingReferenced(drawingId: string): boolean {
@@ -2107,6 +2110,11 @@ export class FairuzDatabase {
       .prepare('SELECT 1 FROM attempts WHERE drawing_id = ? LIMIT 1')
       .get(drawingId);
     if (onAttempt) return true;
+
+    const onSketch = this.db
+      .prepare('SELECT 1 FROM answer_sketches WHERE drawing_id = ? LIMIT 1')
+      .get(drawingId);
+    if (onSketch) return true;
 
     const likePattern = `%${escapeLikePattern(drawingId)}%`;
     const runRows = this.db
@@ -2221,7 +2229,7 @@ export class FairuzDatabase {
   /**
    * Deletes up to `limit` (default 200) `drawings` rows older than `graceHours` (default 24 h)
    * that are not referenced by any table or JSON payload. Narrows candidates in SQL first
-   * (excluding pictures of items and `attempts` rows), then scans each JSON/Markdown
+   * (excluding pictures of items, sketches and `attempts` rows), then scans each JSON/Markdown
    * reference table once so older referenced drawings never starve later unreferenced rows.
    * Returns content-addressed `imagePath` values that are no longer shared by any remaining row.
    * `waiting` are those in messages that are not sent yet, which only the window knows of.
@@ -2243,6 +2251,7 @@ export class FairuzDatabase {
          WHERE d.created_at < ?
            AND NOT EXISTS (SELECT 1 FROM plugin_items i WHERE i.image_drawing_id = d.id)
            AND NOT EXISTS (SELECT 1 FROM attempts a WHERE a.drawing_id = d.id)
+           AND d.id NOT IN (SELECT drawing_id FROM answer_sketches WHERE drawing_id IS NOT NULL)
          ORDER BY d.created_at ASC, d.id ASC`,
       )
       .all(cutoff) as Array<{ id: string }>;

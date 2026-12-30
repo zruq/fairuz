@@ -11,6 +11,7 @@ import {
   isChoiceItem,
   isWithHelp,
   type RunAnswer,
+  type RunSketches,
 } from '@fairuz/contracts';
 import {
   type ReactNode,
@@ -21,13 +22,16 @@ import {
   useRef,
   useState,
 } from 'react';
+import { flushSync } from 'react-dom';
 import { useAutosave } from '../../../state/autosave.ts';
 import type { PictureFile } from '../../../lib/pictures.ts';
 import type { ImageAttachResult } from '../../composer/image-utils.ts';
+import { useDesk } from '../../frame/desk-place.tsx';
 import { Button } from '../../ui/button.tsx';
 import { formatClock } from './quiz-logic.ts';
 import { QuizQuestion } from './quiz-question.tsx';
 import { focusOnce } from './use-focus-result.ts';
+import { type SketchServer, useSketches } from './use-sketches.ts';
 import { ItemCover } from '../item/item-cover.tsx';
 import { ItemMap, type MapEntry } from '../item/item-map.tsx';
 import { QuizWords, SummaryCard, scrollBehavior, useQuestionCards } from './worksheet-frame.tsx';
@@ -38,6 +42,8 @@ const ELAPSED_SAVE_EVERY_S = 30;
 const LONGEST_THOUGHT_S = 300;
 /** What makes a change an answer to the question on screen. */
 const ANSWERS = ['response', 'drawingId', 'unknown', 'checked'] as const;
+
+const NO_SKETCHES: RunSketches = {};
 
 /** What the mode lets the learner do, said once above the questions instead of as a label. */
 const MODE_RULES = {
@@ -91,6 +97,9 @@ export interface QuizTakingProps {
     kind: 'ink' | 'attachment',
   ) => Promise<string | null>;
   drawingUrl?: (drawingId: string) => string | null;
+  /** What was drawn so far, and where it is saved. Without that, answers are only written. */
+  sketches?: RunSketches;
+  sketchServer?: SketchServer;
 }
 
 /** Polls the elapsed-time ref so only the clock re-renders every second. */
@@ -140,6 +149,8 @@ export function QuizTaking({
   onJumpToPage,
   onSaveDrawing,
   drawingUrl,
+  sketches = NO_SKETCHES,
+  sketchServer,
   menu,
 }: QuizTakingProps) {
   const { t } = useLingui();
@@ -245,12 +256,35 @@ export function QuizTaking({
     AUTOSAVE_MS,
   );
 
+  const { cardsRef, cardOf, scrollToQuestion } = useQuestionCards();
+  const drawn = useSketches({
+    run,
+    answers,
+    sketches,
+    server: sketchServer,
+    savePicture: onSaveDrawing,
+    ensureRun,
+    putPicture: async (itemId, drawingId) => {
+      if ((answersRef.current[itemId]?.drawingId ?? null) !== drawingId) {
+        update(itemId, drawingId ? { drawingId, unknown: false } : { drawingId });
+      }
+      await autosave.flush();
+    },
+    cardOf,
+  });
+  const settleRef = useRef(drawn.settle);
+  settleRef.current = drawn.settle;
+
   const submit = useCallback(async () => {
     if (submittedRef.current) return;
     const runId = await ensureRun();
     submittedRef.current = true;
     autosave.cancel();
     try {
+      // The time can be up while they draw.
+      await settleRef.current().catch((err: unknown) => {
+        console.error('[fairuz] a quiz was handed in without a sketch:', err);
+      });
       await submitRun({ runId, answers: answersRef.current, elapsedSeconds: elapsedRef.current });
     } catch {
       submittedRef.current = false;
@@ -276,7 +310,6 @@ export function QuizTaking({
     return () => clearInterval(id);
   }, [running, limit, timed, autosave]);
 
-  const { cardsRef, cardOf, scrollToQuestion } = useQuestionCards();
   // Start, Resume and Retake go away with the press: the keyboard goes to the first question to do.
   const isGoingOn = useRef(isJustStarted);
   useLayoutEffect(() => {
@@ -311,6 +344,7 @@ export function QuizTaking({
     setCheckError(null);
     try {
       const runId = await ensureRun();
+      await drawn.close();
       // The check locks the answer with what the server has of it: how sure they are, and hints.
       await autosave.flush();
       const answer = answersRef.current[itemId] ?? EMPTY_ANSWER;
@@ -333,6 +367,7 @@ export function QuizTaking({
     if (!onToChat) return;
     // The message is attached to this run, which starts now if nothing was answered yet.
     const runId = await ensureRun();
+    if (drawn.openId) flushSync(() => useDesk.setState({ showsChat: true }));
     onToChat({ runId, itemId });
   }
 
@@ -494,6 +529,10 @@ export function QuizTaking({
                 onJumpToPage={onJumpToPage}
                 onSaveDrawing={onSaveDrawing}
                 drawingUrl={drawingUrl}
+                drawn={drawn}
+                sketches={sketches}
+                runId={run?.id ?? null}
+                clock={showClock ? <Clock elapsedRef={elapsedRef} limit={limit} /> : null}
               />
             ))}
           </ol>

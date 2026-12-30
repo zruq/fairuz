@@ -7,6 +7,7 @@ import type {
   AppSettings,
   Artifact,
   AssessmentRun,
+  AnswerSketch,
   AssessmentRunResult,
   CreateProjectInput,
   Crop,
@@ -35,6 +36,7 @@ import type {
   RecentItem,
   RememberedIn,
   Resource,
+  RunSketches,
   SaveArtifactInput,
   SaveDrawingInput,
   SkillDefinition,
@@ -2411,7 +2413,27 @@ export function useQuizRunMutations(projectId: string, artifactId: string) {
       attempts: run.status === 'submitted' ? (prev?.attempts ?? []) : [],
       history: prev?.history ?? [],
       threadId: prev?.threadId ?? null,
+      sketches: prev?.run?.id === run.id ? prev.sketches : {},
     }));
+  const putSketch = (runId: string, itemId: string, sketch: RunSketches[string] | null) =>
+    queryClient.setQueryData<AssessmentRunResult>(key, (prev) => {
+      if (prev?.run?.id !== runId) return prev;
+      const { [itemId]: _, ...others } = prev.sketches;
+      return { ...prev, sketches: sketch ? { ...others, [itemId]: sketch } : others };
+    });
+
+  /** What they draw as an answer: see `useSketches`. */
+  const sketches = {
+    load: (at: { runId: string; itemId: string }) => getReadyRpcClient().getAnswerSketch(at),
+    save: async (at: { runId: string; itemId: string }, sketch: AnswerSketch | null) => {
+      await getReadyRpcClient().saveAnswerSketch({ ...at, sketch });
+      putSketch(at.runId, at.itemId, sketch && { drawingId: null });
+    },
+    pictured: async (at: { runId: string; itemId: string }, drawingId: string) => {
+      await getReadyRpcClient().sketchPictured({ ...at, drawingId });
+      putSketch(at.runId, at.itemId, { drawingId });
+    },
+  };
 
   const start = useMutation({
     mutationFn: async (itemIds?: string[]) => {
@@ -2473,7 +2495,7 @@ export function useQuizRunMutations(projectId: string, artifactId: string) {
       return run;
     },
   });
-  return { start, save, submit, regrade, check };
+  return { start, save, submit, regrade, check, sketches };
 }
 
 export function useUpdateMistakeMutation() {

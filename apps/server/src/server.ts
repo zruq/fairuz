@@ -16,6 +16,7 @@ import {
   ArtifactsListResultSchema,
   BackupLookResultSchema,
   BackupResultSchema,
+  AnswerSketchResultSchema,
   AssessmentRunResultSchema,
   AttemptMutationResultSchema,
   CropsCreateResultSchema,
@@ -1454,6 +1455,23 @@ async function dispatchRpcRequest(
       );
       const result = AssessmentRunResultSchema.parse({ run, attempts: [], history: [] });
       return RpcResponseSchema.parse({ type: 'response', id: request.id, ok: true, result });
+    }
+    case 'assessmentRuns.getSketch': {
+      const { runId, itemId } = request.params;
+      const result = AnswerSketchResultSchema.parse({
+        sketch: ctx.quizzes.getSketch(runId, itemId),
+      });
+      return RpcResponseSchema.parse({ type: 'response', id: request.id, ok: true, result });
+    }
+    case 'assessmentRuns.saveSketch': {
+      const { runId, itemId, sketch } = request.params;
+      ctx.quizzes.saveSketch(runId, itemId, sketch);
+      return RpcResponseSchema.parse({ type: 'response', id: request.id, ok: true, result: {} });
+    }
+    case 'assessmentRuns.sketchPictured': {
+      const { runId, itemId, drawingId } = request.params;
+      ctx.quizzes.sketchPictured(runId, itemId, drawingId);
+      return RpcResponseSchema.parse({ type: 'response', id: request.id, ok: true, result: {} });
     }
     case 'assessmentRuns.submit': {
       const outcome = ctx.quizzes.submit(request.params);

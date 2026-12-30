@@ -8,6 +8,7 @@ import {
   AttemptSchema,
   RUN_ANSWER_MAX_CHARS,
   RunAnswerSchema,
+  RunSketchesSchema,
   DrawingSchema,
   GlobalProfileSchema,
   NonThreadPrimitiveSchema,
@@ -108,6 +109,7 @@ import {
   UpdateNotePageInputSchema,
 } from './note-pages.ts';
 import {
+  AnswerSketchSchema,
   ClaimPluginItemInputSchema,
   CopyPluginItemInputSchema,
   CreatePluginItemInNoteInputSchema,
@@ -267,6 +269,9 @@ export const ActiveViewContextSchema = z.discriminatedUnion('kind', [
   }),
 ]);
 export type ActiveViewContext = z.infer<typeof ActiveViewContextSchema>;
+
+/** One question of one sitting. */
+const SketchPlaceSchema = z.object({ runId: z.string().min(1), itemId: z.string().min(1) });
 
 export const RpcRequestSchema = z.discriminatedUnion('method', [
   z.object({
@@ -1268,6 +1273,23 @@ export const RpcRequestSchema = z.discriminatedUnion('method', [
   }),
   z.object({
     id: z.string().min(1),
+    method: z.literal('assessmentRuns.getSketch'),
+    params: SketchPlaceSchema,
+  }),
+  z.object({
+    id: z.string().min(1),
+    /** Null when there is nothing on the canvas any more. */
+    method: z.literal('assessmentRuns.saveSketch'),
+    params: SketchPlaceSchema.extend({ sketch: AnswerSketchSchema.nullable() }),
+  }),
+  z.object({
+    id: z.string().min(1),
+    /** The answer has this picture of the sketch as it was saved last. */
+    method: z.literal('assessmentRuns.sketchPictured'),
+    params: SketchPlaceSchema.extend({ drawingId: z.string().min(1) }),
+  }),
+  z.object({
+    id: z.string().min(1),
     /** Marks choices at once; written answers are graded by the tutor in the background. */
     method: z.literal('assessmentRuns.submit'),
     params: z.object({
@@ -1826,6 +1848,8 @@ export const AssessmentRunResultSchema = z.object({
   attempts: z.array(AttemptSchema),
   /** Earlier submitted runs of this quiz, newest first. */
   history: z.array(AssessmentRunSummarySchema).default([]),
+  /** What they drew in the run in progress. Only `current` says it. */
+  sketches: RunSketchesSchema.default({}),
   /**
    * The chat its result belongs to: the one it was made in, or the one that went on from its result
    * once that was gone.
@@ -1833,6 +1857,8 @@ export const AssessmentRunResultSchema = z.object({
   threadId: z.string().min(1).nullable().default(null),
 });
 export type AssessmentRunResult = z.infer<typeof AssessmentRunResultSchema>;
+
+export const AnswerSketchResultSchema = z.object({ sketch: AnswerSketchSchema.nullable() });
 
 export const TopicsListResultSchema = z.object({
   topics: z.array(TopicSchema),

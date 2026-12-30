@@ -334,6 +334,55 @@ describe('QuizService', () => {
     }
   });
 
+  it('keeps what is drawn as an answer until the quiz is handed in', async () => {
+    const ctx = setup(() => '## Item q2\nscore: 1\n### Feedback\nRight.');
+    try {
+      const { db, paths, quizzes, project, artifact } = ctx;
+      const run = quizzes.start(project.id, artifact.id);
+      const sketch = (n: number) => ({
+        pluginId: 'whiteboards',
+        kind: 'board',
+        data: JSON.stringify({ elements: [{ id: `line-${n}` }] }),
+        dataVersion: 1,
+      });
+      const sketches = () => quizzes.current(project.id, artifact.id).sketches;
+      quizzes.saveSketch(run.id, 'q2', sketch(1));
+      quizzes.saveSketch(run.id, 'q3', sketch(1));
+      expect(sketches()).toEqual({ q2: { drawingId: null }, q3: { drawingId: null } });
+      quizzes.sketchPictured(run.id, 'q2', 'drw_1');
+      expect(sketches().q2).toEqual({ drawingId: 'drw_1' });
+      // They went on with it, so that picture is not of it any more.
+      quizzes.saveSketch(run.id, 'q2', sketch(2));
+      expect(sketches().q2).toEqual({ drawingId: null });
+      expect(quizzes.getSketch(run.id, 'q2')).toEqual(sketch(2));
+      expect(() => quizzes.saveSketch(run.id, 'q9', sketch(1))).toThrow('not in the quiz');
+
+      const drawing = new LibraryService(db, paths, new PdfiumService()).saveDrawing({
+        projectId: project.id,
+        kind: 'ink',
+        mimeType: 'image/png',
+        fileBase64: Buffer.from('a line').toString('base64'),
+      });
+      quizzes.sketchPictured(run.id, 'q2', drawing.id);
+      const answer = RunAnswerSchema.parse({ drawingId: drawing.id });
+      quizzes.submit({ runId: run.id, answers: { q2: answer } });
+      expect(sketches()).toEqual({});
+      // The answer has the picture of the one, and there is none of the other.
+      expect(db.sketches.of(run.id)).toEqual({ q3: { drawingId: null } });
+      // The last save of a window that was still open.
+      quizzes.saveSketch(run.id, 'q2', sketch(3));
+      expect(quizzes.getSketch(run.id, 'q2')).toBeNull();
+
+      const retake = quizzes.start(project.id, artifact.id);
+      quizzes.saveSketch(retake.id, 'q2', sketch(1));
+      quizzes.saveSketch(retake.id, 'q2', null);
+      expect(sketches()).toEqual({});
+    } finally {
+      await ctx.providers.shutdown();
+      ctx.db.close();
+    }
+  });
+
   it('checks a written answer while practising, keeps it through autosaves, and reuses it on submit', async () => {
     const ctx = setup(
       () =>

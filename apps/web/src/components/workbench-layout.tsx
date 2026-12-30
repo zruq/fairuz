@@ -27,6 +27,7 @@ import { AddFilesDialog } from './add-files/add-files-dialog.tsx';
 import { ApprovalDialog } from './approval-dialog.tsx';
 import { CenterStage } from './center-stage.tsx';
 import { StartsAgain } from './contained.tsx';
+import { DeskPlace } from './frame/desk-place.tsx';
 import { ProjectSidebar } from './project-sidebar.tsx';
 import { ProjectsHome } from './projects/projects-home.tsx';
 import { ChatQueues } from './chat/chat-queues.tsx';
@@ -285,7 +286,7 @@ export function WorkbenchLayout() {
           ) : (
             /* Adaptive 3-Pane Workbench */
             <div
-              className={`grid min-h-0 flex-1 ${sidebarOpen ? '' : 'ps-2'}`}
+              className={`relative grid min-h-0 flex-1 ${sidebarOpen ? '' : 'ps-2'}`}
               style={{
                 gridTemplateColumns: sidebarOpen
                   ? `clamp(13.5rem,18.5vw,16.5rem) ${mainColumns}`
@@ -313,6 +314,7 @@ export function WorkbenchLayout() {
                   <TutorPane threadId={threadIdOf(chatPlacement.inPanel)} />
                 </div>
               ) : null}
+              <DeskPlace hasPanel={hasSideChat} />
             </div>
           )}
         </StartsAgain>

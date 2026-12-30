@@ -1,9 +1,8 @@
 import type { DatabaseSync } from 'node:sqlite';
 import { type Step, STEPS } from '../schema/steps.ts';
 
-/** Steps that a later version could have after those of today: more than any of these does so far. */
-export const LATER_STEPS: readonly Step[] = [
-  ...STEPS,
+/** Steps that a later version could have: more kinds of them than there are by now. */
+export const NEXT_STEPS: readonly [Step, Step] = [
   // New columns, one of them made of what was there.
   (db) => {
     db.exec("ALTER TABLE projects ADD COLUMN color TEXT NOT NULL DEFAULT 'green';");
@@ -16,6 +15,9 @@ export const LATER_STEPS: readonly Step[] = [
   // A table made anew, as for a constraint that goes. Others point to its rows.
   (db) => rebuild(db, 'crops', (sql) => sql.replace('dpi INTEGER NOT NULL', 'dpi INTEGER')),
 ];
+
+/** All that a database had by then. */
+export const LATER_STEPS: readonly Step[] = [...STEPS, ...NEXT_STEPS];
 
 function rebuild(db: DatabaseSync, table: string, change: (sql: string) => string): void {
   const parts = db

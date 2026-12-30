@@ -88,3 +88,21 @@
   width: var(--lg-button-size);
   height: var(--lg-button-size);
 }
+
+/*
+ * For an answer to a question a pen is enough, with its color and its width, and the size of a text.
+ * Excalidraw has no setting for what it shows beside the canvas.
+ */
+.fairuz-board.is-answer
+  .excalidraw
+  .panelColumn
+  > :not(
+    :has(
+      [data-testid='color-top-pick-#1e1e1e'],
+      [data-testid^='strokeWidth'],
+      [data-testid^='fontSize']
+    )
+  ),
+.fairuz-board.is-answer .excalidraw .HintViewer {
+  display: none;
+}

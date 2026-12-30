@@ -39,6 +39,22 @@ export const STEPS: readonly Step[] = [
   // different. But a version from before would erase the pictures after a day, as nothing it knows of
   // needs them.
   () => {},
+  // What is drawn as an answer in a sitting of a quiz, as its plugin saves it.
+  (db) => {
+    db.exec(`
+      CREATE TABLE answer_sketches (
+        run_id TEXT NOT NULL REFERENCES assessment_runs(id) ON DELETE CASCADE,
+        item_id TEXT NOT NULL,
+        plugin_id TEXT NOT NULL,
+        kind TEXT NOT NULL,
+        data TEXT NOT NULL,
+        data_version INTEGER NOT NULL,
+        -- The picture of just this, which the answer had then. Null until there is one.
+        drawing_id TEXT,
+        PRIMARY KEY (run_id, item_id)
+      ) STRICT;
+    `);
+  },
 ];
 
 /** The version of a database that has had all of these. */
