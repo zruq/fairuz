@@ -3,6 +3,7 @@ import type { PythonPicture, PythonSandboxResult, StepTarget, WebPage } from '@f
 import { type ComponentProps, useState } from 'react';
 import { siteOf } from '../../lib/tool-labels.ts';
 import { ChevronDownIcon } from '../ui/icons.tsx';
+import { LargerPicture, type ShownPicture } from '../ui/larger-picture.tsx';
 import { type ItemTitle, type LiveStep, type StepRow, toRows } from './step-rows.ts';
 import { isCalculation } from './tries.ts';
 import { useDrawingImageUrlBuilder } from '../../state/use-workbench-data.ts';
@@ -202,24 +203,37 @@ function Calculation({ calculation }: { calculation: PythonSandboxResult }) {
   );
 }
 
-/** What Python drew. Plots are black on white, so they stay on paper in the dark too. */
+/**
+ * What Python drew. Plots are black on white, so they stay on paper in the dark too. A chat is narrow
+ * for several of them in one picture, so a press shows it larger.
+ */
 function Pictures({ pictures, label }: { pictures: readonly PythonPicture[]; label: string }) {
+  const { t } = useLingui();
   const urlOf = useDrawingImageUrlBuilder();
+  const [larger, setLarger] = useState<ShownPicture | null>(null);
   return (
     <div className="mt-1.5 mb-2 space-y-2">
       {pictures.map(({ drawingId, width, height }) => {
         const url = urlOf(drawingId);
         return url ? (
-          <img
+          <button
             key={drawingId}
-            src={url}
-            alt={label}
-            width={width}
-            height={height}
-            className={`${PAPER} h-auto max-w-full rounded-xl border border-stone-200`}
-          />
+            type="button"
+            onClick={() => setLarger({ src: url, words: label })}
+            title={t`See it larger`}
+            className="block max-w-full cursor-zoom-in rounded-xl"
+          >
+            <img
+              src={url}
+              alt={label}
+              width={width}
+              height={height}
+              className={`${PAPER} h-auto max-w-full rounded-xl border border-stone-200`}
+            />
+          </button>
         ) : null;
       })}
+      <LargerPicture picture={larger} onClose={() => setLarger(null)} />
     </div>
   );
 }

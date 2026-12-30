@@ -5946,6 +5946,7 @@ msgstr "عرض المحادثات"
 msgid "See highlights"
 msgstr "عرض التظليلات"
 
+#: src/components/chat/message-steps.tsx
 #: src/components/ui/larger-picture.tsx
 #: src/lib/rich-text.ts
 msgid "See it larger"

@@ -7,6 +7,7 @@ import { createRoot } from 'react-dom/client';
 import { afterEach, beforeEach, expect, it, vi } from 'vite-plus/test';
 import { i18n } from '../../i18n/i18n.ts';
 import { queryKeys } from '../../state/query-keys.ts';
+import { workbenchStore } from '../../state/workbench-store.ts';
 import { ReplySteps } from './message-steps.tsx';
 import { itemsIn } from './use-quizzes-taken.ts';
 
@@ -20,11 +21,17 @@ let close = () => {};
 beforeEach(() => vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', true));
 afterEach(() => {
   close();
+  workbenchStore.setState({ connection: { status: 'idle' } as never });
   vi.unstubAllGlobals();
 });
 
 /** A reply with two calculations. Its chat's quiz was handed in at `handedIn`, or not yet. */
-function shown(quizIds: string[] | null, handedIn: string | null = null, isOwn = true) {
+function shown(
+  quizIds: string[] | null,
+  handedIn: string | null = null,
+  isOwn = true,
+  steps = [calculation('The answer is 3'), calculation('It is not 4')],
+) {
   const cache = new QueryClient({ defaultOptions: { queries: { staleTime: Infinity } } });
   cache.setQueryData(queryKeys.quizRun('p', 'quiz'), {
     run: { submittedAt: handedIn, itemIds: null, status: handedIn ? 'submitted' : 'in_progress' },
@@ -45,7 +52,7 @@ function shown(quizIds: string[] | null, handedIn: string | null = null, isOwn =
             ownQuizIds={isOwn ? quizIds : []}
             quizIds={quizIds}
             savedAt="2026-12-24T10:00"
-            steps={[calculation('The answer is 3'), calculation('It is not 4')]}
+            steps={steps}
           />
         </QueryClientProvider>
       </I18nProvider>,
@@ -61,6 +68,30 @@ it('opens a calculation to show what was worked out', () => {
   expect(host.textContent).not.toContain('The answer is 3');
   act(() => first!.click());
   expect(host.textContent).toContain('The answer is 3print(3)3');
+});
+
+/** With a plot for the learner, of a reply that its chat's quiz can be about. */
+function plotted(quizIds: string[], handedIn: string | null = null) {
+  const bootstrap = { httpUrl: 'http://127.0.0.1:1', sessionToken: 'token' };
+  workbenchStore.setState({ connection: { status: 'connected', bootstrap } as never });
+  const { output, ...step } = calculation('Its slope is 3');
+  const pictures = [{ drawingId: 'drw_1', width: 9, height: 3 }];
+  const plot = { ...step, output: { ...(output as object), pictures, showsPictures: true } };
+  return shown(quizIds, handedIn, true, [plot]);
+}
+
+it('shows a plot larger, and nothing of it while a quiz waits', () => {
+  const host = plotted([]);
+  act(() => host.querySelector<HTMLElement>('button:has(img)')!.click());
+  const dialog = document.querySelector('[role=dialog]')!;
+  expect(dialog.querySelector('img')!.src).toContain('/drawings/drw_1');
+  expect(dialog.textContent).toContain('Its slope is 3');
+  close();
+
+  const hidden = plotted(['quiz']);
+  expect(hidden.querySelector('img')).toBeNull();
+  expect(hidden.querySelectorAll('button')).toHaveLength(1);
+  expect(hidden.innerHTML).not.toMatch(/slope|drw_1|larger/);
 });
 
 it('keeps calculations closed until the quiz of the reply was taken: they hold its answers', () => {
