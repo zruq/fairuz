@@ -1,6 +1,5 @@
 import { filesInside, readBook } from './book.ts';
 import type { FileItem, IntakeItem, PicturesItem } from './file-intake.ts';
-import { BrowserPdfDocument } from './pdfium-browser.ts';
 import { getReady, pictureCover } from './pictures.ts';
 
 /** A picture of a first page, and its width for a height of 1. */
@@ -48,6 +47,8 @@ export async function openItem(item: IntakeItem): Promise<Opened> {
 }
 
 async function pdfCover(file: Blob): Promise<Cover[]> {
+  // Not needed to start the app.
+  const { BrowserPdfDocument } = await import('./pdfium-browser.ts');
   const doc = await BrowserPdfDocument.open(new Uint8Array(await file.arrayBuffer()));
   try {
     const canvas = document.createElement('canvas');
