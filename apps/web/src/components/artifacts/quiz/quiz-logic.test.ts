@@ -51,7 +51,6 @@ function attempt(itemId: string, overrides: Partial<Attempt> = {}): Attempt {
     seconds: null,
     grading: { method: 'choice_match', status: 'done', criteria: [], error: null },
     responseText: 'b',
-    drawingId: null,
     isCorrect: true,
     errorType: null,
     score: 1,
@@ -157,7 +156,12 @@ describe('quiz logic', () => {
     expect(isAnswered({ ...EMPTY_ANSWER, response: '' })).toBe(false);
     expect(isAnswered({ ...EMPTY_ANSWER, response: '   \n\t  ' })).toBe(false);
     expect(isAnswered({ ...EMPTY_ANSWER, response: '**answer**' })).toBe(true);
-    expect(isAnswered({ ...EMPTY_ANSWER, response: '', drawingId: 'drw_1' })).toBe(true);
+    const picture = '![sketch](fairuz-drawing:drw_1#sk_1)';
+    expect(isAnswered({ ...EMPTY_ANSWER, response: picture })).toBe(true);
+    // Just opened, there is nothing on the canvas.
+    expect(isAnswered({ ...EMPTY_ANSWER, response: '![sketch](fairuz-drawing:#sk_1)' })).toBe(
+      false,
+    );
   });
 });
 
@@ -196,7 +200,7 @@ describe('quizProgress', () => {
     const answers = {
       1: { ...EMPTY_ANSWER, unknown: true },
       2: { ...EMPTY_ANSWER, hintsUsed: 1 },
-      3: { ...EMPTY_ANSWER, drawingId: 'd' },
+      3: { ...EMPTY_ANSWER, response: '![sketch](fairuz-drawing:d#sk_1)' },
     };
     expect(quizProgress(payload, { run: run({ answers }), attempts: [] })).toEqual({
       stage: 'started',

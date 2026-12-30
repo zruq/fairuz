@@ -3,9 +3,11 @@ import {
   isChoiceItem,
   type Mistake,
   picksIn,
+  picturesInAnswer,
   takesSeveral,
 } from '@fairuz/contracts';
 import type { FairuzDatabase } from '../db.ts';
+import { answerInWords } from '../workflows/quiz-results.ts';
 import { mistakeOf, pageForTutor } from '../mistakes/mistake-service.ts';
 
 /** Enough to see that a mistake came back. */
@@ -38,8 +40,8 @@ export function weakSpots(db: FairuzDatabase, projectId: string, limit: number) 
         page: question?.citation,
         ...(question && isChoiceItem(question)
           ? describePicks(question, attempt.responseText)
-          : { answer: attempt.responseText.trim() }),
-        attachedSketch: attempt.drawingId ? true : undefined,
+          : { answer: answerInWords(attempt.responseText) }),
+        hasPictures: picturesInAnswer(attempt.responseText).length > 0 ? true : undefined,
         feedback: attempt.feedback || undefined,
         errorType: attempt.errorType ?? undefined,
         confidence: attempt.confidence,

@@ -25,12 +25,15 @@ interface LayoutPreferencesState {
   readerPanelWidth: number;
   /** The steps of an item being worked on show above the page. */
   planGuide: boolean;
+  /** The chat is beside an answer that has the window. Not at first, and then as they left it. */
+  deskChat: boolean;
   toggleSidebar: () => void;
   /** Sets the chat pane width; `null` resets it. */
   setTutorWidth: (width: number | null) => void;
   setReaderPanel: (tab: ReaderPanelTab | null) => void;
   setReaderPanelWidth: (width: number) => void;
   setPlanGuide: (shown: boolean) => void;
+  setDeskChat: (shown: boolean) => void;
 }
 
 export const useLayoutPreferences = create<LayoutPreferencesState>()(
@@ -41,8 +44,10 @@ export const useLayoutPreferences = create<LayoutPreferencesState>()(
       readerPanel: null,
       readerPanelWidth: READER_PANEL_WIDTH,
       planGuide: true,
+      deskChat: false,
       toggleSidebar: () => set((s) => ({ sidebarOpen: !s.sidebarOpen })),
       setPlanGuide: (planGuide) => set({ planGuide }),
+      setDeskChat: (deskChat) => set({ deskChat }),
       setTutorWidth: (width) =>
         set({
           tutorWidth:
@@ -67,6 +72,7 @@ export const useLayoutPreferences = create<LayoutPreferencesState>()(
         readerPanel: s.readerPanel,
         readerPanelWidth: s.readerPanelWidth,
         planGuide: s.planGuide,
+        deskChat: s.deskChat,
       }),
       // Of what is stored, only what is known here.
       merge: (persisted, current) => {
@@ -84,6 +90,7 @@ export const useLayoutPreferences = create<LayoutPreferencesState>()(
             ? { readerPanelWidth: p.readerPanelWidth }
             : {}),
           ...(typeof p.planGuide === 'boolean' ? { planGuide: p.planGuide } : {}),
+          ...(typeof p.deskChat === 'boolean' ? { deskChat: p.deskChat } : {}),
         };
       },
     },

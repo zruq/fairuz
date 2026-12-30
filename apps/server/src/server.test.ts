@@ -1284,11 +1284,10 @@ describe('@fairuz/server', () => {
       artifactId: savedArt.artifact.id,
       runId: taken.id,
       itemId: 'i1',
-      responseText: 'b',
-      drawingId: drawingRes.drawing.id,
+      responseText: `![image](fairuz-drawing:${drawingRes.drawing.id})`,
       isCorrect: true,
     });
-    expect(attempt).toMatchObject({ isCorrect: true, drawingId: drawingRes.drawing.id });
+    expect(attempt).toMatchObject({ isCorrect: true });
 
     // Resolve a mistake the tutor logged
     const { mistake } = server.db.createMistake({
@@ -2671,13 +2670,11 @@ Body v2
       artifactId: quiz.id,
       runId: run.id,
       itemId: 'q1',
-      responseText: 'answer',
-      drawingId: onAttempt.id,
+      responseText: `answer\n\n![image](fairuz-drawing:${onAttempt.id})`,
     });
     server.db.saveAssessmentRunAnswers(run.id, {
       q1: {
-        response: 'draft',
-        drawingId: onActiveRun.id,
+        response: `![sketch](fairuz-drawing:${onActiveRun.id}#sk_1)\n\ndraft`,
         confidence: null,
         hintsUsed: 0,
         questionId: null,
@@ -2690,8 +2687,9 @@ Body v2
     });
 
     const sketch = { pluginId: 'whiteboards', kind: 'board', data: '{}', dataVersion: 1 };
-    server.db.sketches.save(run.id, 'q1', sketch);
-    server.db.sketches.pictured(run.id, 'q1', ofSketch.id);
+    const place = { runId: run.id, itemId: 'q1', sketchId: 'sk_1' };
+    server.db.sketches.save(place, sketch);
+    server.db.sketches.pictured(place, ofSketch.id);
 
     const liveBoard = server.db.items.create({
       ...WHITEBOARD_ITEM,

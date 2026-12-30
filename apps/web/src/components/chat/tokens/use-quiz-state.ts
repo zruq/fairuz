@@ -1,4 +1,4 @@
-import { type Artifact, type AssessmentItem, EMPTY_ANSWER } from '@fairuz/contracts';
+import { type Artifact, asHandedIn, type AssessmentItem, EMPTY_ANSWER } from '@fairuz/contracts';
 import { useQuizRunData } from '../../../state/use-workbench-data.ts';
 import {
   checkedOutcome,
@@ -10,8 +10,8 @@ import {
 type Quiz = Extract<Artifact, { primitive: 'assessment' }>;
 
 export interface QuestionState {
+  /** With their pictures in it. */
   response: string;
-  drawingId: string | null;
   /** Null until the answer has been checked: nothing may hint at the right one before that. */
   outcome: ItemOutcome | null;
 }
@@ -46,10 +46,7 @@ export function useQuizState(quiz: Quiz | null, runId: string | null): QuizState
       submitted: true,
       items: run.items,
       questions: new Map(
-        result.attempts.map((a) => [
-          a.itemId,
-          { response: a.responseText, drawingId: a.drawingId, outcome: outcomeOf(a) },
-        ]),
+        result.attempts.map((a) => [a.itemId, { response: a.responseText, outcome: outcomeOf(a) }]),
       ),
     };
   }
@@ -62,8 +59,7 @@ export function useQuizState(quiz: Quiz | null, runId: string | null): QuizState
         return [
           item.id,
           {
-            response: answer.response,
-            drawingId: answer.drawingId,
+            response: asHandedIn(answer.response),
             outcome: checkedOutcome(item, answer) ?? writtenCheckOutcome(answer.writtenCheck),
           },
         ];

@@ -338,7 +338,8 @@ it('offers “I don’t know yet” again once an answer is taken back', () => {
 });
 
 it('forgets how sure they were with an answer that is taken back', async () => {
-  const sketched = { ...EMPTY_ANSWER, questionId: 'q1-v1', drawingId: 'd', confidence: 'sure' };
+  const response = '![image](fairuz-drawing:d)';
+  const sketched = { ...EMPTY_ANSWER, questionId: 'q1-v1', response, confidence: 'sure' };
   const { host, press, sent, wait } = taking(
     {
       ...RUN,
@@ -347,9 +348,12 @@ it('forgets how sure they were with an answer that is taken back', async () => {
     },
     { payload: AssessmentPayloadSchema.parse({ mode: 'diagnostic', items: [essay] }) },
   );
-  act(() => host.querySelector<HTMLElement>('[aria-label="Remove Your sketch"]')!.click());
+  // The editor is loaded once it is needed.
+  const remove = () => host.querySelector<HTMLElement>('.answer-picture [aria-label="Remove"]');
+  while (!remove()) await wait(0.01);
+  act(() => remove()!.click());
   await wait(1);
-  expect(sent.at(-1)?.q1).toMatchObject({ drawingId: null, confidence: null });
+  expect(sent.at(-1)?.q1).toMatchObject({ response: '', confidence: null });
   press('I don’t know yet');
   await wait(1);
   expect(sent.at(-1)?.q1).toMatchObject({ unknown: true, confidence: null });

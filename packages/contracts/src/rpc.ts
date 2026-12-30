@@ -271,7 +271,11 @@ export const ActiveViewContextSchema = z.discriminatedUnion('kind', [
 export type ActiveViewContext = z.infer<typeof ActiveViewContextSchema>;
 
 /** One question of one sitting. */
-const SketchPlaceSchema = z.object({ runId: z.string().min(1), itemId: z.string().min(1) });
+const SketchPlaceSchema = z.object({
+  runId: z.string().min(1),
+  itemId: z.string().min(1),
+  sketchId: z.string().regex(/^[\w-]{1,64}$/),
+});
 
 export const RpcRequestSchema = z.discriminatedUnion('method', [
   z.object({
@@ -1312,7 +1316,6 @@ export const RpcRequestSchema = z.discriminatedUnion('method', [
       itemId: z.string().min(1),
       questionId: z.string().min(1).nullable().optional(),
       response: z.string().max(RUN_ANSWER_MAX_CHARS),
-      drawingId: z.string().min(1).nullable(),
       ...AnsweringSchema.partial().shape,
     }),
   }),

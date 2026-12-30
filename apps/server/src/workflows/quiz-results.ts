@@ -7,7 +7,14 @@ import {
   isChoiceItem,
   isWithHelp,
   picksIn,
+  asHandedIn,
+  picturesInAnswer,
+  withPicturesAs,
 } from '@fairuz/contracts';
+
+/** What they wrote, for the tutor: it can't look at the pictures here, and is told where they are. */
+export const answerInWords = (answer: string): string =>
+  withPicturesAs(asHandedIn(answer), ({ isSketch }) => (isSketch ? '[a sketch]' : '[a picture]'));
 
 export function summarizeRun(run: AssessmentRun, attempts: Attempt[]): AssessmentRunSummary | null {
   if (run.status !== 'submitted' || !run.submittedAt) return null;
@@ -28,7 +35,7 @@ function describeResult(attempt: Attempt | undefined) {
       ? ('grading' as const)
       : grading?.status === 'failed'
         ? ('grading_failed' as const)
-        : !attempt.responseText.trim() && !attempt.drawingId
+        : !attempt.responseText.trim()
           ? ('unanswered' as const)
           : attempt.isCorrect === true
             ? ('correct' as const)
@@ -101,8 +108,8 @@ export function buildQuizResultsForTutor(
         ...(item.rubric ? { rubric: item.rubric } : {}),
         ...(item.explanation ? { explanation: item.explanation } : {}),
         learner: {
-          ...(isChoice ? {} : { answer: response }),
-          ...((attempt?.drawingId ?? answer?.drawingId) ? { attachedSketch: true } : {}),
+          ...(isChoice ? {} : { answer: answerInWords(response) }),
+          ...(picturesInAnswer(response).length > 0 ? { hasPictures: true } : {}),
           ...((attempt?.saidUnknown ?? answer?.unknown) ? { saidIDontKnowYet: true } : {}),
           confidence: attempt?.confidence ?? answer?.confidence ?? null,
           hintsUsed: attempt?.hintsUsed ?? answer?.hintsUsed ?? 0,

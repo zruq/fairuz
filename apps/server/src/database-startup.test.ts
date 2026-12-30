@@ -445,8 +445,8 @@ describe('new and current databases', () => {
     // Changed the schema? Databases that already have this version will not get the change. Leave the
     // first version as it is, add a step (`schema/steps.ts`), then update both values here.
     expect({ version: FairuzDatabase.SCHEMA_VERSION, fingerprint }).toEqual({
-      version: 3,
-      fingerprint: '34ddac492de54d9b',
+      version: 4,
+      fingerprint: '6d4d2be912928dd7',
     });
   });
 
@@ -1017,10 +1017,77 @@ describe('upgrading an older database', () => {
       data: '{"elements":[]}',
       dataVersion: 1,
     };
-    db.sketches.save(runId, 'q1', sketch);
-    expect(db.sketches.get(runId, 'q1')).toEqual(sketch);
+    const place = { runId, itemId: 'q1', sketchId: 'sk_1' };
+    db.sketches.save(place, sketch);
+    expect(db.sketches.get(place)).toEqual(sketch);
     db.deleteArtifact(id, {});
     expect(db.sketches.of(runId)).toEqual({});
+    db.close();
+  });
+
+  it('puts the one picture that an answer had into its text, and loses no sketch', async () => {
+    const dbPath = join(makeDir(), 'fairuz.sqlite');
+    // Before the pictures of an answer were in its text.
+    const old = new FairuzDatabase(dbPath, { steps: STEPS.slice(0, 2) });
+    fill(old.db);
+    const itemIds = ['photo', 'sketch', 'more', 'lost', 'out', 'words'];
+    const payload = AssessmentPayloadSchema.parse({
+      items: itemIds.map((id) => ({ id, kind: 'short_answer', prompt: `Draw ${id}.` })),
+    });
+    const quiz = { projectId: 'p1', title: 'Groups', pinned: false, payload };
+    const { id: artifactId } = old.saveArtifact({ ...quiz, primitive: 'assessment' });
+    const { id: runId } = old.createAssessmentRun({ projectId: 'p1', artifactId, itemIds: null });
+    const attempt = old.createAttempt({
+      projectId: 'p1',
+      artifactId,
+      runId,
+      itemId: 'photo',
+      responseText: 'As here:',
+    });
+    old.db.exec(`
+      INSERT INTO drawings (id, project_id, kind, mime_type, image_path, created_at) VALUES
+        ('drw_photo', 'p1', 'attachment', 'image/png', 'a.png', '2026-12-01T00:00:00.000Z'),
+        ('drw_ink', 'p1', 'ink', 'image/png', 'b.png', '2026-12-01T00:00:00.000Z');
+      UPDATE attempts SET drawing_id = 'drw_photo';
+      INSERT INTO answer_sketches VALUES
+        ('${runId}', 'sketch', 'whiteboards', 'board', '{"n":1}', 1, 'drw_ink'),
+        ('${runId}', 'more', 'whiteboards', 'board', '{"n":2}', 1, NULL),
+        ('${runId}', 'lost', 'whiteboards', 'board', '{"n":3}', 1, NULL),
+        ('${runId}', 'out', 'whiteboards', 'board', '{"n":4}', 1, 'drw_ink');
+    `);
+    const answers = {
+      photo: { response: 'As here:', drawingId: 'drw_photo', confidence: 'sure' },
+      sketch: { response: '', drawingId: 'drw_ink' },
+      more: { response: 'So far', drawingId: 'drw_ink' },
+      out: { response: 'No picture', drawingId: null },
+      words: { response: 'Words' },
+    };
+    old.db.prepare('UPDATE assessment_runs SET answers_json = ?').run(JSON.stringify(answers));
+    old.close();
+
+    const db = await openDatabase(dbPath);
+    expect(db.getAttempt(attempt.id)!.responseText).toBe(
+      'As here:\n\n![image](fairuz-drawing:drw_photo)',
+    );
+    const run = db.getAssessmentRun(runId)!;
+    expect(run.answers.photo!.confidence).toBe('sure');
+    const texts = Object.entries(run.answers).map(([id, { response }]) => [id, response]);
+    expect(Object.fromEntries(texts)).toEqual({
+      photo: 'As here:\n\n![image](fairuz-drawing:drw_photo)',
+      sketch: '![sketch](fairuz-drawing:drw_ink#sk_1)',
+      // They drew more since that picture, and before there was any.
+      more: 'So far\n\n![sketch](fairuz-drawing:drw_ink#sk_1)',
+      lost: '![sketch](fairuz-drawing:#sk_1)',
+      out: 'No picture',
+      words: 'Words',
+    });
+    const dataOf = (itemId: string) => db.sketches.get({ runId, itemId, sketchId: 'sk_1' })?.data;
+    expect(['sketch', 'more', 'lost', 'out'].map(dataOf)).toEqual([
+      '{"n":1}',
+      '{"n":2}',
+      '{"n":3}',
+      '{"n":4}',
+    ]);
     db.close();
   });
 

@@ -1,0 +1,115 @@
+/* Where an answer is written or drawn large, in the place of the sidebar and the tabs: see `DeskPlace`. */
+.answer-desk {
+  display: flex;
+  height: 100%;
+  border-top: 1px solid var(--color-stone-200);
+  background: var(--color-white);
+}
+.answer-side {
+  display: flex;
+  width: clamp(18rem, 27vw, 25rem);
+  flex-shrink: 0;
+  flex-direction: column;
+  border-inline-end: 1px solid var(--color-stone-200);
+}
+.answer-side-top {
+  min-height: 0;
+  flex: 1;
+  overflow-y: auto;
+  padding-block: 18px 24px;
+}
+/* One under the other, with their words: beside a question there is the room for that. */
+.answer-tools {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  margin-block-start: 10px;
+  font-size: 13px;
+}
+/* Their icons begin where the words of the question do. */
+.answer-tools > .fairuz-btn,
+.answer-tools > .contents > .fairuz-btn {
+  margin-inline-start: -12px;
+}
+/* The way out stays where it is, however long the question or its hints. */
+.answer-foot {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 8px;
+  border-top: 1px solid var(--color-stone-200);
+  padding: 12px 20px;
+}
+.answer-main {
+  position: relative;
+  min-width: 0;
+  flex: 1;
+}
+
+/*
+ * The page that they write on: no edge around it, and lines as long as in a book. The text begins where
+ * the question does.
+ */
+.answer-page {
+  /* The last line of a long text is not at the very edge of the window. */
+  height: calc(100% - 28px);
+  overflow: hidden auto;
+  scrollbar-gutter: stable both-edges;
+  container-type: size;
+}
+.answer-sheet {
+  max-width: 46rem;
+  margin-inline: auto;
+  padding: 18px 32px 32px;
+}
+.answer-page .fairuz-field-prose {
+  font-size: 1.0625rem;
+}
+/* Down to the end of the window, so that a click anywhere is in the text. */
+.answer-page .fairuz-field-prose {
+  min-height: calc(100cqh - 4rem);
+}
+.answer-page .answer-picture img {
+  max-height: 60cqh;
+}
+
+/*
+ * A sketch while they draw it: as wide as the page, and nearly as high. A line or two of the text is in
+ * sight over it or under it, to say that it goes on there.
+ */
+.answer-canvas {
+  width: 100cqw;
+  height: max(20rem, calc(100cqh - 9rem));
+  margin-inline: calc(50% - 50cqw);
+  scroll-margin-block: 3.5rem;
+  border-block: 1px solid var(--color-stone-200);
+  background: var(--color-white);
+}
+/* The canvas is wider than the text, and nothing scrolls but the page. */
+.answer-page .answer-rich-field > div {
+  overflow: visible;
+}
+
+/* The way to the page, at the end of the field: there for who is writing. */
+.answer-expand {
+  opacity: 0;
+}
+.answer-field:is(:hover, :focus-within) .answer-expand {
+  opacity: 1;
+}
+
+/* It comes from its card and goes back there: `movingQuestion`. */
+.desk-question {
+  view-transition-name: desk-question;
+}
+::view-transition-group(desk-question) {
+  animation-duration: 0.28s;
+  animation-timing-function: cubic-bezier(0.3, 0.7, 0.2, 1);
+}
+/* Its lines break elsewhere in the other place, and words that are stretched meanwhile look broken. */
+::view-transition-old(desk-question),
+::view-transition-new(desk-question) {
+  width: auto;
+  height: auto;
+}

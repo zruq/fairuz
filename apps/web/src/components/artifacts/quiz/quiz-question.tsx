@@ -7,6 +7,7 @@ import {
   choiceLetter,
   isAnswered,
   isChoiceItem,
+  partsOfAnswer,
   picksIn,
   rightChoices,
   type RunAnswer,
@@ -14,18 +15,23 @@ import {
   takesSeveral,
 } from '@fairuz/contracts';
 import { serverMessageText } from '../../../lib/server-messages.ts';
-import { type KeyboardEvent, type ReactNode, useRef, useState } from 'react';
+import { type KeyboardEvent, type ReactNode, useCallback, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import type { PictureFile } from '../../../lib/pictures.ts';
-import { SketchDesk } from './sketch-desk.tsx';
-import { SketchPicture } from './sketch-picture.tsx';
-import { isSketch, type Sketches } from './use-sketches.ts';
+import { MovablePlace, useMovable } from '../../frame/movable.tsx';
+import { type FieldPictures } from '../../rich-field/rich-field.tsx';
+import { type PictureInField, PictureView } from '../../rich-field/picture-view.ts';
+import { AnswerCanvas } from './answer-canvas.tsx';
+import { AnswerDesk } from './answer-desk.tsx';
+import { AnswerPicture } from './answer-picture.tsx';
+import type { AnswerDeskState } from './use-answer-desk.ts';
 import type { ImageAttachResult } from '../../composer/image-utils.ts';
 import { isTextInputTarget } from '../../composer/composer-keys.ts';
 import { useCitationText } from '../../use-citation-text.ts';
 import { SmartComposer } from '../../composer/smart-composer.tsx';
 import { MOD } from '../../notes/note-toolbar.tsx';
 import { QuizText } from './quiz-text.tsx';
-import { BookIcon, BulbIcon } from '../../ui/icons.tsx';
+import { BookIcon, BulbIcon, ExpandIcon } from '../../ui/icons.tsx';
 import { PencilLoop, TickGlyph } from './ink.tsx';
 import {
   areChoicesPictures,
@@ -79,9 +85,10 @@ export interface QuizQuestionProps {
     kind: 'ink' | 'attachment',
   ) => Promise<string | null>;
   drawingUrl?: (drawingId: string) => string | null;
-  /** For drawing the answer. */
-  drawn?: Sketches;
-  sketches?: RunSketches;
+  /** For more room than there is on the card, and for drawing the answer. */
+  desk?: AnswerDeskState;
+  /** Those of this answer that they can go on with. */
+  sketches?: RunSketches[string];
   runId?: string | null;
   /** The time that is left, for while they draw. */
   clock?: ReactNode;
@@ -110,7 +117,7 @@ export function QuizQuestion({
   onJumpToPage,
   onSaveDrawing,
   drawingUrl,
-  drawn,
+  desk,
   sketches = {},
   runId = null,
   clock,
@@ -122,8 +129,11 @@ export function QuizQuestion({
   const [justLooped, setJustLooped] = useState<AnswerConfidence | null>(null);
   const cardRef = useRef<HTMLLIElement>(null);
   const [heldHeight, setHeldHeight] = useState<number>();
-  /** The canvas is up for this one, and all that is on the card is beside that. */
-  const isDrawing = drawn?.openId === item.id;
+  /** It has the window. All that is on the card is there then. */
+  const isOnDesk = desk?.onDesk?.itemId === item.id;
+  /** The field is the same one on the card and on the desk. */
+  const fieldNode = useMovable();
+  const [insertNode, setInsertNode] = useState<HTMLElement | null>(null);
   const checked = checkedOutcome(item, answer);
   const locked = disabled || checked !== null;
   const isChoice = isChoiceItem(item);
@@ -164,12 +174,55 @@ export function QuizQuestion({
   // The page has the answer: it is help in practice, and elsewhere it waits until the answer is in. A
   // picture can be cut out of it, without the words that say what it shows, so there it always waits.
   const showsPage = isChecked || (helps && !hasPictures(item));
-  const pictureSrc = answer.drawingId ? (drawingUrl?.(answer.drawingId) ?? null) : null;
-  /** One that they can go on with. Any other picture is an attachment, and is taken out first. */
-  const hasSketch = isSketch(sketches, item.id, answer);
-  function draw() {
-    setHeldHeight(cardRef.current?.offsetHeight);
-    drawn?.open(item.id);
+  /** What the card holds the room for, while the answer is on the desk. */
+  const holdHeight = () => {
+    if (!isOnDesk) setHeldHeight(cardRef.current?.offsetHeight);
+  };
+  const pictures = useRef<FieldPictures | null>(null);
+  const setFieldRef = useRef(desk?.setField);
+  setFieldRef.current = desk?.setField;
+  const picturesRef = useCallback(
+    (field: FieldPictures | null) => {
+      pictures.current = field;
+      setFieldRef.current?.(item.id, field);
+    },
+    [item.id],
+  );
+  const hasWords = partsOfAnswer(answer.response).some((part) => typeof part === 'string');
+  function showPicture({ isSelected, remove, ...picture }: PictureInField) {
+    const { drawingId, sketchId } = picture;
+    const sketch = sketchId ? { itemId: item.id, sketchId } : null;
+    if (desk && sketch && isOnDesk && desk.onDesk?.sketchId === sketchId) {
+      return (
+        <AnswerCanvas
+          key={sketchId}
+          sketch={sketch}
+          title={t`Sketch for question ${number}`}
+          runId={runId}
+          isPictured={drawingId !== null && sketches[sketchId!]?.drawingId === drawingId}
+          desk={desk}
+        />
+      );
+    }
+    // One that came with words from another answer is only a picture.
+    const isTheirs = sketch && sketches[sketchId!] && desk?.canDraw && !writtenLocked;
+    return (
+      <AnswerPicture
+        picture={picture}
+        urlOf={drawingUrl}
+        answer={answer.response}
+        isSelected={isSelected}
+        onOpen={
+          isTheirs
+            ? () => {
+                holdHeight();
+                void desk.goOn(sketch);
+              }
+            : undefined
+        }
+        onRemove={writtenLocked ? undefined : remove}
+      />
+    );
   }
 
   /**
@@ -271,6 +324,171 @@ export function QuizQuestion({
     </Button>
   ) : null;
 
+  const canExpand = desk && item.kind === 'free_response' && !isOnDesk && !writtenLocked;
+  const expandName = t({
+    message: 'Write in the whole window',
+    comment: 'Makes the field of an answer large, with the question beside it',
+  });
+  /** Always at the same place in here, or it would be another field after each move. */
+  const editor =
+    isChoice || writtenChecked
+      ? null
+      : createPortal(
+          <PictureView value={showPicture}>
+            <SmartComposer
+              richText
+              frame="answer"
+              ariaLabel={t`Answer to question ${number}`}
+              value={answer.response}
+              onChange={(next) =>
+                onChange(next.trim() ? { response: next, unknown: false } : { response: next })
+              }
+              // Ctrl/Cmd+Enter checks the answer, the same as Grade answer in its corner.
+              onSubmit={check}
+              canSubmit={canCheckNow}
+              submitOnEnter={false}
+              hideSubmitButton
+              disabled={writtenLocked}
+              minRows={item.kind === 'free_response' ? 4 : 2}
+              maxHeightClass="max-h-none"
+              placeholder={t`Write your answer, or type / for more`}
+              // On the card a picture with words is an answer, and does not ask for more of them.
+              underPicture={isOnDesk || !hasWords ? t`Add words if you like` : undefined}
+              menuButton={t`Add something (or type /)`}
+              footerRight={
+                <>
+                  {canExpand ? (
+                    <Button
+                      variant="ghost"
+                      className="answer-expand"
+                      icon={<ExpandIcon size={16} />}
+                      aria-label={expandName}
+                      title={expandName}
+                      onClick={() => {
+                        holdHeight();
+                        desk?.write(item.id);
+                      }}
+                    />
+                  ) : null}
+                  {isOnDesk ? null : checkButton}
+                </>
+              }
+              menuPlace={
+                insertNode
+                  ? {
+                      node: insertNode,
+                      words: t({ message: 'Insert', context: 'note toolbar' }),
+                    }
+                  : undefined
+              }
+              isPage={isOnDesk}
+              onCancel={isOnDesk ? () => void desk?.done() : undefined}
+              picturesRef={picturesRef}
+              onAttachImage={
+                onSaveDrawing
+                  ? async (res) => {
+                      const id = await onSaveDrawing(res, 'attachment');
+                      if (id) pictures.current?.insert({ drawingId: id });
+                    }
+                  : undefined
+              }
+              onSketch={
+                desk?.canDraw
+                  ? () => {
+                      holdHeight();
+                      void desk.draw(item.id);
+                    }
+                  : undefined
+              }
+            />
+          </PictureView>,
+          fieldNode,
+        );
+  const field = writtenChecked ? (
+    // Sent to the tutor: shown as written (maths typeset), no longer editable.
+    <WrittenAnswer text={answer.response} drawingUrl={drawingUrl} showEmpty={false} />
+  ) : (
+    <MovablePlace node={fieldNode} className="answer-field" />
+  );
+
+  const confidence = askConfidence ? (
+    <div
+      role="group"
+      aria-label={t`How sure are you?`}
+      className="flex flex-wrap items-center gap-x-3 text-stone-500"
+    >
+      <span>
+        <Trans comment="Followed by the choices Sure, Unsure, Guessing">How sure?</Trans>
+      </span>
+      <span className="flex items-center gap-2">
+        {CONFIDENCE_ORDER.map((level) => {
+          const on = answer.confidence === level;
+          return (
+            <button
+              key={level}
+              type="button"
+              aria-pressed={on}
+              disabled={disabled || isChecked}
+              onClick={() => {
+                onChange({ confidence: on ? null : level });
+                setJustLooped(on ? null : level);
+              }}
+              className={`relative cursor-pointer rounded-sm px-1.5 py-0.5 font-medium disabled:cursor-default ${
+                on ? 'text-stone-900' : 'text-quiet enabled:hover:text-stone-900'
+              }`}
+            >
+              {on ? <PencilLoop draw={justLooped === level} /> : null}
+              {t(CONFIDENCE_LABELS[level])}
+            </button>
+          );
+        })}
+      </span>
+    </div>
+  ) : offersUnknown && !isChoice ? (
+    <Button
+      variant="ghost"
+      className="-ms-3"
+      aria-pressed={answer.unknown}
+      disabled={disabled}
+      onClick={() => onChange({ unknown: !answer.unknown })}
+    >
+      {t`I don’t know yet`}
+    </Button>
+  ) : null;
+  const tools = (
+    <>
+      {item.citation && showsPage ? (
+        <Button
+          variant="ghost"
+          icon={<BookIcon size={13} />}
+          className="max-w-full"
+          onClick={() => onJumpToPage?.(item.citation!.pageNum, item.citation!.resourceId)}
+        >
+          {/* Cut off at its own end, whatever the interface reads like. */}
+          <bdi className="block truncate">{citationText(item.citation)}</bdi>
+        </Button>
+      ) : null}
+      {offersHints ? (
+        <Button
+          variant="ghost"
+          icon={<BulbIcon size={16} />}
+          // Once all are shown it stays, so that nothing slides under the pointer.
+          focusableWhenDisabled
+          disabled={disabled || hintsShown === item.hints.length}
+          onClick={showNextHint}
+        >
+          {hintsShown === 0 ? (
+            <Trans context="quiz hint button">Hint</Trans>
+          ) : (
+            <Trans context="quiz hint button">Next hint</Trans>
+          )}
+        </Button>
+      ) : null}
+      {onToChat ? (
+        <ToChatButton hasWords={isOnDesk} disabled={disabled} onClick={onToChat} />
+      ) : null}
+    </>
+  );
   const rest = (
     <>
       {isChoice ? (
@@ -314,65 +532,7 @@ export function QuizQuestion({
             />
           ) : null}
         </ChoiceList>
-      ) : (
-        <div className={`mt-3 ${QUESTION_COLUMN}`}>
-          {writtenChecked ? (
-            // Sent to the tutor: shown as written (maths typeset), no longer editable.
-            <WrittenAnswer text={answer.response} sketchUrl={pictureSrc} showEmpty={false} />
-          ) : (
-            <SmartComposer
-              richText
-              frame="answer"
-              ariaLabel={t`Answer to question ${number}`}
-              value={answer.response}
-              onChange={(next) =>
-                onChange(next.trim() ? { response: next, unknown: false } : { response: next })
-              }
-              // Ctrl/Cmd+Enter checks the answer, the same as Grade answer in its corner.
-              onSubmit={check}
-              canSubmit={canCheckNow}
-              submitOnEnter={false}
-              hideSubmitButton
-              disabled={writtenLocked}
-              minRows={item.kind === 'free_response' ? 4 : 2}
-              maxHeightClass="max-h-none"
-              placeholder={t`Write your answer, or type / for more`}
-              menuButton={t`Add something (or type /)`}
-              footerRight={checkButton}
-              attachments={
-                answer.drawingId && !hasSketch
-                  ? [
-                      {
-                        id: answer.drawingId,
-                        kind: 'attachment',
-                        previewUrl: pictureSrc,
-                        label: t`Your sketch`,
-                      },
-                    ]
-                  : []
-              }
-              onRemoveAttachment={writtenLocked ? undefined : () => onChange({ drawingId: null })}
-              onAttachImage={
-                onSaveDrawing && !isDrawing
-                  ? async (res) => {
-                      const id = await onSaveDrawing(res, 'attachment');
-                      if (id) onChange({ drawingId: id, unknown: false });
-                    }
-                  : undefined
-              }
-              onSketch={drawn?.canDraw && !answer.drawingId && !isDrawing ? draw : undefined}
-            />
-          )}
-          {hasSketch && pictureSrc && !writtenChecked && !isDrawing ? (
-            <SketchPicture
-              src={pictureSrc}
-              disabled={disabled}
-              onOpen={draw}
-              onRemove={() => onChange({ drawingId: null })}
-            />
-          ) : null}
-        </div>
-      )}
+      ) : null}
 
       {checked !== null ? (
         <AfterAnswer item={item} ref={resultRef} role="status">
@@ -424,84 +584,12 @@ export function QuizQuestion({
         </div>
       ) : null}
 
-      <QuestionActions
-        left={
-          askConfidence ? (
-            <div
-              role="group"
-              aria-label={t`How sure are you?`}
-              className="flex flex-wrap items-center gap-x-3 text-stone-500"
-            >
-              <span>
-                <Trans comment="Followed by the choices Sure, Unsure, Guessing">How sure?</Trans>
-              </span>
-              <span className="flex items-center gap-2">
-                {CONFIDENCE_ORDER.map((level) => {
-                  const on = answer.confidence === level;
-                  return (
-                    <button
-                      key={level}
-                      type="button"
-                      aria-pressed={on}
-                      disabled={disabled || isChecked}
-                      onClick={() => {
-                        onChange({ confidence: on ? null : level });
-                        setJustLooped(on ? null : level);
-                      }}
-                      className={`relative cursor-pointer rounded-sm px-1.5 py-0.5 font-medium disabled:cursor-default ${
-                        on ? 'text-stone-900' : 'text-quiet enabled:hover:text-stone-900'
-                      }`}
-                    >
-                      {on ? <PencilLoop draw={justLooped === level} /> : null}
-                      {t(CONFIDENCE_LABELS[level])}
-                    </button>
-                  );
-                })}
-              </span>
-            </div>
-          ) : offersUnknown && !isChoice ? (
-            <Button
-              variant="ghost"
-              className="-ms-3"
-              aria-pressed={answer.unknown}
-              disabled={disabled}
-              onClick={() => onChange({ unknown: !answer.unknown })}
-            >
-              {t`I don’t know yet`}
-            </Button>
-          ) : null
-        }
-      >
-        {item.citation && showsPage ? (
-          <Button
-            variant="ghost"
-            icon={<BookIcon size={13} />}
-            className="max-w-full"
-            onClick={() => onJumpToPage?.(item.citation!.pageNum, item.citation!.resourceId)}
-          >
-            {/* Cut off at its own end, whatever the interface reads like. */}
-            <bdi className="block truncate">{citationText(item.citation)}</bdi>
-          </Button>
-        ) : null}
-        {offersHints ? (
-          <Button
-            variant="ghost"
-            icon={<BulbIcon size={16} />}
-            // Once all are shown it stays, so that nothing slides under the pointer.
-            focusableWhenDisabled
-            disabled={disabled || hintsShown === item.hints.length}
-            onClick={showNextHint}
-          >
-            {hintsShown === 0 ? (
-              <Trans context="quiz hint button">Hint</Trans>
-            ) : (
-              <Trans context="quiz hint button">Next hint</Trans>
-            )}
-          </Button>
-        ) : null}
-        {onToChat ? <ToChatButton disabled={disabled} onClick={onToChat} /> : null}
-        {isChoice ? checkButton : null}
-      </QuestionActions>
+      {isOnDesk ? null : (
+        <QuestionActions left={confidence}>
+          {tools}
+          {isChoice ? checkButton : null}
+        </QuestionActions>
+      )}
 
       {item.hints.length > 0 ? (
         <HintList item={item} hints={item.hints.slice(0, hintsShown)} onJumpToPage={onJumpToPage} />
@@ -512,7 +600,7 @@ export function QuizQuestion({
   return (
     <QuestionShell
       ref={cardRef}
-      heldHeight={isDrawing ? heldHeight : undefined}
+      heldHeight={isOnDesk ? heldHeight : undefined}
       item={item}
       number={number}
       missing={missing}
@@ -527,22 +615,32 @@ export function QuizQuestion({
       }
       onJumpToPage={onJumpToPage}
     >
-      {isDrawing ? (
-        <SketchDesk
+      {editor}
+      {desk && isOnDesk ? (
+        <AnswerDesk
           item={item}
           number={number}
-          answer={answer}
-          runId={runId}
-          sketches={sketches}
-          desk={drawn.desk}
-          onClose={drawn.close}
+          desk={desk}
           onJumpToPage={onJumpToPage}
           clock={clock}
+          field={field}
+          confidence={confidence}
+          tools={
+            <>
+              {/* The `+` of the field, which has a row of its own everywhere else. */}
+              <span ref={setInsertNode} className="contents" />
+              {tools}
+            </>
+          }
+          grade={checkButton}
         >
           {rest}
-        </SketchDesk>
+        </AnswerDesk>
       ) : (
-        rest
+        <>
+          {isChoice ? null : <div className={`mt-3 ${QUESTION_COLUMN}`}>{field}</div>}
+          {rest}
+        </>
       )}
     </QuestionShell>
   );

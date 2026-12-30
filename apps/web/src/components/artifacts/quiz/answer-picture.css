@@ -1,0 +1,50 @@
+/* Large enough to read. */
+.answer-picture {
+  position: relative;
+  width: fit-content;
+  max-width: 100%;
+  /* To the side where its own text begins, which can be the other one than that of the field. */
+  margin-inline: 0 auto;
+}
+.field-picture {
+  margin-block: 0.75rem;
+}
+.answer-picture img {
+  display: block;
+  max-height: 18rem;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  background: #fff;
+}
+.answer-picture span {
+  display: block;
+  border: 1px solid var(--color-stone-200);
+  border-radius: 8px;
+  padding: 16px 48px;
+  color: var(--color-stone-500);
+  font-size: 0.8125rem;
+}
+.answer-picture > button {
+  display: block;
+  cursor: pointer;
+  border-radius: 8px;
+}
+/* It is on the paper of the field, and has an edge once there is something to press. */
+.answer-picture:has(.answer-picture-tools):is(:hover, :focus-within) img {
+  border-color: var(--color-stone-200);
+}
+.answer-picture[data-selected] :is(img, span) {
+  border-color: var(--color-nuqta);
+  box-shadow: 0 0 0 1px var(--color-nuqta);
+}
+.answer-picture-tools {
+  position: absolute;
+  inset-block-start: 6px;
+  inset-inline-end: 6px;
+  display: flex;
+  gap: 4px;
+  opacity: 0;
+}
+.answer-picture:is(:hover, :focus-within) > .answer-picture-tools {
+  opacity: 1;
+}

@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { asHandedIn } from './answer-text.ts';
 import { TocEntrySchema } from './domain.ts';
 import { MistakePayloadSchema } from './mistake.ts';
 import { PluginIdSchema, PluginItemKindSchema } from './plugin-items.ts';
@@ -217,8 +218,8 @@ export const AttemptSchema = z.object({
   /** About how long they worked on it. */
   seconds: z.number().int().min(0).nullable().default(null),
   grading: AttemptGradingSchema.nullable().default(null),
+  /** What they wrote, with their pictures in it (`answer-text.ts`), or the ids of what they picked. */
   responseText: z.string(),
-  drawingId: z.string().min(1).nullable().default(null),
   isCorrect: z.boolean().nullable().default(null),
   errorType: ErrorTypeSchema.nullable().default(null),
   score: z.number().min(0).max(1).nullable().default(null),
@@ -233,7 +234,6 @@ export const CreateAttemptInputSchema = z.object({
   itemId: z.string().min(1),
   runId: z.string().min(1),
   responseText: z.string().default(''),
-  drawingId: z.string().min(1).nullable().optional(),
   isCorrect: z.boolean().nullable().optional(),
   errorType: ErrorTypeSchema.nullable().optional(),
   score: z.number().min(0).max(1).nullable().optional(),
@@ -249,7 +249,7 @@ export type CreateAttemptInput = z.infer<typeof CreateAttemptInputSchema>;
 
 // --- Quiz runs (one sitting of an `assessment`) ---
 
-export const RUN_ANSWER_MAX_CHARS = 20_000;
+export const RUN_ANSWER_MAX_CHARS = 24_000;
 
 /** A written answer the tutor scores at least this high counts as right. */
 export const CORRECT_SCORE_THRESHOLD = 0.8;
@@ -280,9 +280,11 @@ export type WrittenCheck = z.infer<typeof WrittenCheckSchema>;
 export const RunAnswerSchema = z.object({
   /** The wording they answered, in case the quiz changes before this is saved. */
   questionId: z.string().min(1).nullable().default(null),
-  /** What they wrote, or the ids of the choices they picked, see `picksIn`. */
+  /**
+   * What they wrote, with their pictures in it (`answer-text.ts`), or the ids of the choices they
+   * picked (`picksIn`).
+   */
   response: z.string().max(RUN_ANSWER_MAX_CHARS).default(''),
-  drawingId: z.string().min(1).nullable().default(null),
   confidence: AnswerConfidenceSchema.nullable().default(null),
   /** Diagnostic: "I don't know yet" was picked, which is an answer and not a blank. */
   unknown: z.boolean().default(false),
@@ -303,7 +305,7 @@ export type RunAnswer = z.infer<typeof RunAnswerSchema>;
 
 /** “I don’t know yet” is an answer too. */
 export const isAnswered = (answer: RunAnswer | undefined): boolean =>
-  Boolean(answer && (answer.response.trim() || answer.drawingId || answer.unknown));
+  Boolean(answer && (asHandedIn(answer.response) || answer.unknown));
 
 export const EMPTY_ANSWER: RunAnswer = RunAnswerSchema.parse({});
 
@@ -343,13 +345,19 @@ export const AssessmentRunSchema = z.object({
 });
 export type AssessmentRun = z.infer<typeof AssessmentRunSchema>;
 
-/** The sketches of a sitting by their questions. What is in one is loaded once it is opened. */
+/**
+ * The sketches of a sitting: those of each question by their ids, which are in the text of its answer.
+ * What is in one is loaded once it is opened.
+ */
 export const RunSketchesSchema = z.record(
   z.string(),
-  z.object({
-    /** Its picture, as the answer has it. Null when they drew more since, and there is none of that. */
-    drawingId: z.string().min(1).nullable(),
-  }),
+  z.record(
+    z.string(),
+    z.object({
+      /** Its picture, as the answer has it. Null when they drew more since, and there is none of that. */
+      drawingId: z.string().min(1).nullable(),
+    }),
+  ),
 );
 export type RunSketches = z.infer<typeof RunSketchesSchema>;
 

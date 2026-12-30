@@ -1,10 +1,9 @@
-import { flushSync } from 'react-dom';
-
-const NAME = 'sketch-question';
+const NAME = 'desk-question';
 
 /**
- * The question goes from its card to where it stays while they draw, and back, so that nobody has to
- * look for it. `row` is the question on the card; over the desk it has the name in `sketch.css`.
+ * The question goes from its card to where it stays while they write or draw, and back, so that nobody has to
+ * look for it. `row` is the question on the card; on the desk it has the name in `answer-desk.css`.
+ * `change` has all drawn when it returns.
  */
 export function movingQuestion(
   row: HTMLElement | null,
@@ -12,11 +11,11 @@ export function movingQuestion(
   change: () => void,
 ): void {
   const isStill = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  if (isStill || !document.startViewTransition || !row) return flushSync(change);
+  if (isStill || !document.startViewTransition || !row) return change();
   if (to === 'desk') row.style.viewTransitionName = NAME;
   const transition = document.startViewTransition(() => {
     row.style.viewTransitionName = '';
-    flushSync(change);
+    change();
     if (to === 'card') row.style.viewTransitionName = NAME;
   });
   const clear = () => {

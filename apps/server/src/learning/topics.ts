@@ -174,7 +174,7 @@ export class Topics {
       `SELECT q.topic_id AS topicId, a.is_correct AS isCorrect, a.created_at AS answeredAt
        FROM attempts a JOIN asked_questions q ON q.id = a.question_id
        WHERE a.project_id = ? AND q.topic_id IS NOT NULL AND a.is_correct IS NOT NULL
-         AND (a.said_unknown = 1 OR a.response_text <> '' OR a.drawing_id IS NOT NULL)
+         AND (a.said_unknown = 1 OR a.response_text <> '')
        ORDER BY a.created_at, a.rowid`,
     );
     const mistakes = byTopic<{
@@ -292,7 +292,7 @@ export class Topics {
          JOIN asked_questions q ON q.id = a.question_id
          JOIN topic_names n ON n.id = q.topic_id
          WHERE a.project_id = ? AND a.is_correct IS NOT NULL
-           AND (a.said_unknown = 1 OR a.response_text <> '' OR a.drawing_id IS NOT NULL)
+           AND (a.said_unknown = 1 OR a.response_text <> '')
          GROUP BY n.topic_id
          ORDER BY avg(a.alone), answered DESC, n.topic
          LIMIT ?`,

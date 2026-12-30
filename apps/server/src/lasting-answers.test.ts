@@ -335,8 +335,7 @@ describe('answers and their questions', () => {
     const { db, project, quizzes, grader, save, answersOf } = setUp();
     const quiz = save([essay('q1', 'Why Paris?')]);
     const run = quizzes.start(project.id, quiz);
-    const check = () =>
-      quizzes.checkAnswer({ runId: run.id, itemId: 'q1', response: 'The river', drawingId: null });
+    const check = () => quizzes.checkAnswer({ runId: run.id, itemId: 'q1', response: 'The river' });
     check();
     await settled();
     expect(answersOf(run.id)).toEqual([]);
@@ -370,7 +369,6 @@ describe('answers and their questions', () => {
       itemId: 'q2',
       questionId: read('q2'),
       response: 'The river',
-      drawingId: null,
     });
     const { run: done, attempts } = quizzes.submit({ runId: run.id, answers });
     expect(done?.items.map((item) => item.prompt)).toEqual(['France?', 'Why Paris?', 'Peru?']);
@@ -396,7 +394,7 @@ describe('answers and their questions', () => {
     grader.reply = '## Item q1\nscore: 1\n### Feedback\nYes.';
     const quiz = save([essay('q1', 'Why Paris?', 'Names the river')]);
     const run = quizzes.start(project.id, quiz);
-    quizzes.checkAnswer({ runId: run.id, itemId: 'q1', response: 'The Seine', drawingId: null });
+    quizzes.checkAnswer({ runId: run.id, itemId: 'q1', response: 'The Seine' });
     save([essay('q1', 'Why Paris?', 'Names the kings')], quiz);
     await settled();
     const [attempt] = answersOf(run.id);

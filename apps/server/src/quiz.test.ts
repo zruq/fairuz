@@ -143,7 +143,7 @@ describe('QuizService', () => {
     while (dirs.length > 0) rmSync(dirs.pop()!, { recursive: true, force: true });
   });
 
-  function setup(reply: () => string, payload: AssessmentPayload = QUIZ) {
+  function setup(reply: () => string | Promise<string>, payload: AssessmentPayload = QUIZ) {
     const dir = createSafeDir('quiz-');
     dirs.push(dir);
     const paths = resolveStoragePaths({ dataDir: dir, dbPath: join(dir, 'fairuz.sqlite') });
@@ -224,7 +224,6 @@ describe('QuizService', () => {
         {
           q1: {
             response: 'a',
-            drawingId: null,
             confidence: 'sure',
             hintsUsed: 0,
             questionId: null,
@@ -236,7 +235,6 @@ describe('QuizService', () => {
           },
           unknown: {
             response: 'x',
-            drawingId: null,
             confidence: null,
             hintsUsed: 0,
             questionId: null,
@@ -258,7 +256,6 @@ describe('QuizService', () => {
       const answers = {
         q1: {
           response: 'a',
-          drawingId: null,
           confidence: 'sure' as const,
           hintsUsed: 0,
           questionId: null,
@@ -270,7 +267,6 @@ describe('QuizService', () => {
         },
         q2: {
           response: 'α(e)α(e) = α(e)',
-          drawingId: null,
           confidence: 'unsure' as const,
           hintsUsed: 1,
           questionId: null,
@@ -282,7 +278,6 @@ describe('QuizService', () => {
         },
         q3: {
           response: ' 1 ',
-          drawingId: null,
           confidence: null,
           hintsUsed: 0,
           questionId: null,
@@ -334,6 +329,71 @@ describe('QuizService', () => {
     }
   });
 
+  it('grades so many answers at a time that all of their pictures are seen', async () => {
+    const items = Array.from({ length: 4 }, (_, i) => ({
+      id: `q${i}`,
+      kind: 'short_answer' as const,
+      prompt: `Draw ${i}.`,
+      choices: [],
+      hints: [],
+    }));
+    const reply = items.map(({ id }) => `## Item ${id}\nscore: 1\n### Feedback\nRight.`).join('\n');
+    let hold = async () => {};
+    const ctx = setup(() => hold().then(() => reply), { ...QUIZ, items });
+    try {
+      const { db, paths, quizzes, project, artifact } = ctx;
+      const library = new LibraryService(db, paths, new PdfiumService());
+      const picture = (name: string) => {
+        const { id } = library.saveDrawing({
+          projectId: project.id,
+          kind: 'ink',
+          mimeType: 'image/png',
+          fileBase64: Buffer.from(name).toString('base64'),
+        });
+        return `![sketch](fairuz-drawing:${id})`;
+      };
+      const run = quizzes.start(project.id, artifact.id);
+      const answers = Object.fromEntries(
+        items.map(({ id }) => {
+          const response = [1, 2, 3].map((n) => picture(`${id} ${n}`)).join('\n\n');
+          return [id, RunAnswerSchema.parse({ response })];
+        }),
+      );
+      const { attempts } = quizzes.submit({ runId: run.id, answers });
+      await waitUntil(() =>
+        attempts.every(({ id }) => db.getAttempt(id)?.grading?.status === 'done'),
+      );
+      expect(ctx.prompts).toHaveLength(2);
+      expect(ctx.prompts.join()).not.toContain('cannot see');
+      expect(ctx.prompts[1]).toContain('[a sketch of theirs: image 6]');
+
+      // One that is graded again while a later lot is still under way is only graded once more.
+      const again = quizzes.start(project.id, artifact.id);
+      const before = ctx.prompts.length;
+      const held: Array<() => void> = [];
+      hold = () => new Promise((go) => held.push(go));
+      const later = quizzes.submit({ runId: again.id, answers }).attempts;
+      const idOf = (itemId: string) => later.find((one) => one.itemId === itemId)!.id;
+      const statusOf = (itemId: string) => db.getAttempt(idOf(itemId))?.grading?.status;
+      await waitUntil(() => held.length === 1);
+      held[0]!();
+      await waitUntil(() => statusOf('q0') === 'done');
+      quizzes.regrade({ attemptId: idOf('q0') });
+      await waitUntil(() => held.length === 3);
+      // The second lot comes to its end, and the first answer is still being graded.
+      held[1]!();
+      await waitUntil(() => statusOf('q3') === 'done');
+      quizzes.regrade({ attemptId: idOf('q0') });
+      expect(statusOf('q0')).toBe('pending');
+      held[2]!();
+      await waitUntil(() => statusOf('q0') === 'done');
+      expect(ctx.prompts.length - before).toBe(3);
+    } finally {
+      await ctx.providers.shutdown();
+      ctx.db.close();
+    }
+  });
+
   it('keeps what is drawn as an answer until the quiz is handed in', async () => {
     const ctx = setup(() => '## Item q2\nscore: 1\n### Feedback\nRight.');
     try {
@@ -346,36 +406,64 @@ describe('QuizService', () => {
         dataVersion: 1,
       });
       const sketches = () => quizzes.current(project.id, artifact.id).sketches;
-      quizzes.saveSketch(run.id, 'q2', sketch(1));
-      quizzes.saveSketch(run.id, 'q3', sketch(1));
-      expect(sketches()).toEqual({ q2: { drawingId: null }, q3: { drawingId: null } });
-      quizzes.sketchPictured(run.id, 'q2', 'drw_1');
-      expect(sketches().q2).toEqual({ drawingId: 'drw_1' });
-      // They went on with it, so that picture is not of it any more.
-      quizzes.saveSketch(run.id, 'q2', sketch(2));
-      expect(sketches().q2).toEqual({ drawingId: null });
-      expect(quizzes.getSketch(run.id, 'q2')).toEqual(sketch(2));
-      expect(() => quizzes.saveSketch(run.id, 'q9', sketch(1))).toThrow('not in the quiz');
-
-      const drawing = new LibraryService(db, paths, new PdfiumService()).saveDrawing({
-        projectId: project.id,
-        kind: 'ink',
-        mimeType: 'image/png',
-        fileBase64: Buffer.from('a line').toString('base64'),
+      const at = (itemId: string, sketchId = 'sk_1') => ({ runId: run.id, itemId, sketchId });
+      quizzes.saveSketch(at('q2'), sketch(1));
+      quizzes.saveSketch(at('q2', 'sk_2'), sketch(5));
+      quizzes.saveSketch(at('q3'), sketch(1));
+      quizzes.saveSketch(at('q3', 'sk_9'), sketch(1));
+      quizzes.sketchPictured(at('q2'), 'drw_1');
+      expect(sketches()).toEqual({
+        q2: { sk_1: { drawingId: 'drw_1' }, sk_2: { drawingId: null } },
+        q3: { sk_1: { drawingId: null }, sk_9: { drawingId: null } },
       });
-      quizzes.sketchPictured(run.id, 'q2', drawing.id);
-      const answer = RunAnswerSchema.parse({ drawingId: drawing.id });
-      quizzes.submit({ runId: run.id, answers: { q2: answer } });
+      // They went on with it, so that picture is not of it any more.
+      quizzes.saveSketch(at('q2'), sketch(2));
+      expect(sketches().q2!.sk_1).toEqual({ drawingId: null });
+      expect(quizzes.getSketch(at('q2'))).toEqual(sketch(2));
+      expect(quizzes.getSketch(at('q2', 'sk_2'))).toEqual(sketch(5));
+      expect(() => quizzes.saveSketch(at('q9'), sketch(1))).toThrow('not in the quiz');
+
+      const library = new LibraryService(db, paths, new PdfiumService());
+      const drawingOf = (words: string) =>
+        library.saveDrawing({
+          projectId: project.id,
+          kind: 'ink',
+          mimeType: 'image/png',
+          fileBase64: Buffer.from(words).toString('base64'),
+        }).id;
+      const [first, second] = [drawingOf('a line'), drawingOf('a circle')];
+      quizzes.sketchPictured(at('q2'), first);
+      quizzes.sketchPictured(at('q2', 'sk_2'), second);
+      const response = `Two: ![sketch](fairuz-drawing:${first}#sk_1)\n\nand\n\n![sketch](fairuz-drawing:${second}#sk_2)\n\nas shown.`;
+      const { attempts } = quizzes.submit({
+        runId: run.id,
+        answers: {
+          q2: RunAnswerSchema.parse({ response }),
+          q3: RunAnswerSchema.parse({ response: '![sketch](fairuz-drawing:#sk_1)' }),
+        },
+      });
       expect(sketches()).toEqual({});
-      // The answer has the picture of the one, and there is none of the other.
-      expect(db.sketches.of(run.id)).toEqual({ q3: { drawingId: null } });
+      // The answers have their pictures, and there is none of this one. What was taken out is gone.
+      expect(db.sketches.of(run.id)).toEqual({ q3: { sk_1: { drawingId: null } } });
+      const answerTo = (id: string) => attempts.find(({ itemId }) => itemId === id)!.responseText;
+      expect(answerTo('q2')).toBe(
+        `Two: ![sketch](fairuz-drawing:${first})\n\nand\n\n![sketch](fairuz-drawing:${second})\n\nas shown.`,
+      );
+      expect(answerTo('q3')).toBe('');
+      // The grader is told where each of them stands.
+      await waitUntil(() => ctx.prompts.length > 0);
+      expect(ctx.prompts[0]).toContain(
+        'Two: [a sketch of theirs: image 1]\n\nand\n\n[a sketch of theirs: image 2]\n\nas shown.',
+      );
+      expect(ctx.prompts[0]).not.toContain('fairuz-drawing');
       // The last save of a window that was still open.
-      quizzes.saveSketch(run.id, 'q2', sketch(3));
-      expect(quizzes.getSketch(run.id, 'q2')).toBeNull();
+      quizzes.saveSketch(at('q2'), sketch(3));
+      expect(quizzes.getSketch(at('q2'))).toBeNull();
 
       const retake = quizzes.start(project.id, artifact.id);
-      quizzes.saveSketch(retake.id, 'q2', sketch(1));
-      quizzes.saveSketch(retake.id, 'q2', null);
+      const again = { runId: retake.id, itemId: 'q2', sketchId: 'sk_1' };
+      quizzes.saveSketch(again, sketch(1));
+      quizzes.saveSketch(again, null);
       expect(sketches()).toEqual({});
     } finally {
       await ctx.providers.shutdown();
@@ -395,18 +483,17 @@ describe('QuizService', () => {
       const proof = 'α(e)α(e) = α(ee) = α(e), then cancel α(e) in H.';
 
       // Choices are checked in the renderer, and an empty answer has nothing to check.
-      expect(() =>
-        quizzes.checkAnswer({ runId: run.id, itemId: 'q1', response: 'b', drawingId: null }),
-      ).toThrow(/without the tutor/);
-      expect(() =>
-        quizzes.checkAnswer({ runId: run.id, itemId: 'q2', response: '  ', drawingId: null }),
-      ).toThrow(/Write an answer/);
+      expect(() => quizzes.checkAnswer({ runId: run.id, itemId: 'q1', response: 'b' })).toThrow(
+        /without the tutor/,
+      );
+      expect(() => quizzes.checkAnswer({ runId: run.id, itemId: 'q2', response: '  ' })).toThrow(
+        /Write an answer/,
+      );
 
       const pending = quizzes.checkAnswer({
         runId: run.id,
         itemId: 'q2',
         response: proof,
-        drawingId: null,
       });
       expect(pending.answers.q2).toMatchObject({
         response: proof,
@@ -430,7 +517,7 @@ describe('QuizService', () => {
         ],
       });
       // Checking again once done changes nothing.
-      quizzes.checkAnswer({ runId: run.id, itemId: 'q2', response: 'other', drawingId: null });
+      quizzes.checkAnswer({ runId: run.id, itemId: 'q2', response: 'other' });
       expect(prompts).toHaveLength(1);
 
       const submitted = quizzes.submit({
@@ -464,7 +551,7 @@ describe('QuizService', () => {
     try {
       const { quizzes, project, artifact, db } = ctx;
       const run = quizzes.start(project.id, artifact.id);
-      quizzes.checkAnswer({ runId: run.id, itemId: 'q2', response: 'proof', drawingId: null });
+      quizzes.checkAnswer({ runId: run.id, itemId: 'q2', response: 'proof' });
       await waitUntil(
         () => db.getAssessmentRun(run.id)?.answers.q2?.writtenCheck?.status === 'failed',
       );
@@ -483,9 +570,9 @@ describe('QuizService', () => {
     try {
       const { quizzes, project, artifact } = diagnostic;
       const run = quizzes.start(project.id, artifact.id);
-      expect(() =>
-        quizzes.checkAnswer({ runId: run.id, itemId: 'q2', response: 'proof', drawingId: null }),
-      ).toThrow(/practice/);
+      expect(() => quizzes.checkAnswer({ runId: run.id, itemId: 'q2', response: 'proof' })).toThrow(
+        /practice/,
+      );
     } finally {
       await diagnostic.providers.shutdown();
       diagnostic.db.close();
@@ -506,7 +593,6 @@ describe('QuizService', () => {
         answers: {
           q2: {
             response: 'proof',
-            drawingId: null,
             confidence: null,
             hintsUsed: 0,
             questionId: null,
@@ -564,7 +650,6 @@ describe('QuizService', () => {
         answers: {
           q1: {
             response: 'b',
-            drawingId: null,
             confidence: 'guess',
             hintsUsed: 0,
             questionId: null,

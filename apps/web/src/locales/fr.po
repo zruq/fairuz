@@ -831,6 +831,10 @@ msgstr "Une image"
 msgid "A sign-in is still open and will be stopped."
 msgstr "Une connexion à un compte est encore en cours et sera interrompue."
 
+#: src/components/artifacts/quiz/quiz-taking.tsx
+msgid "A sketch in question {number} can’t be handed in. Open it and close it again, or take it out."
+msgstr "Un croquis de la question {number} ne peut pas être envoyé. Ouvrez-le et refermez-le, ou retirez-le."
+
 #: src/components/sidebar/about-file-dialog.tsx
 msgid "About this file"
 msgstr "À propos de ce fichier"
@@ -961,6 +965,10 @@ msgstr "Ajouter au projet"
 #: src/components/chat/reply-actions.tsx
 msgid "Add to the comment on page {notePage}"
 msgstr "Ajouter au commentaire de la page {notePage}"
+
+#: src/components/artifacts/quiz/quiz-question.tsx
+msgid "Add words if you like"
+msgstr "Ajoutez du texte si vous voulez"
 
 #. Adds the learner’s own file of a recommended book
 #: src/plugins/api/add-file.tsx
@@ -1135,6 +1143,7 @@ msgstr "Répondre à quelques questions sur de nouveaux cas"
 msgid "Answer Fairuz"
 msgstr "Répondre à Fairuz"
 
+#: src/components/artifacts/quiz/answer-desk.tsx
 #: src/components/artifacts/quiz/quiz-question.tsx
 msgid "Answer to question {number}"
 msgstr "Réponse à la question {number}"
@@ -1678,6 +1687,11 @@ msgstr "Fermer les autres"
 #: src/components/pdf/find-bar.tsx
 msgid "Close search"
 msgstr "Fermer la recherche"
+
+#. It stays in the answer, as a picture
+#: src/components/artifacts/quiz/answer-canvas.tsx
+msgid "Close sketch"
+msgstr "Fermer le croquis"
 
 #: src/components/artifact-stage.tsx
 #: src/components/notes/note-stage.tsx
@@ -2329,7 +2343,7 @@ msgstr "Ne cherche pas sur le web sauf si je le demande."
 msgid "Done"
 msgstr "Terminé"
 
-#: src/components/artifacts/quiz/sketch-desk.tsx
+#: src/components/artifacts/quiz/answer-desk.tsx
 #: src/components/formula/formula-source.tsx
 #: src/components/notes/extensions/plugin-item.tsx
 msgctxt "finish editing"
@@ -3032,7 +3046,7 @@ msgid "Go on"
 msgstr "Continuer"
 
 #. Opens the sketch in an answer again
-#: src/components/artifacts/quiz/sketch-picture.tsx
+#: src/components/artifacts/quiz/answer-picture.tsx
 msgid "Go on drawing"
 msgstr "Continuer à dessiner"
 
@@ -3217,7 +3231,7 @@ msgstr "Masquer la barre latérale"
 msgid "Hide sidebar ({sidebarShortcut})"
 msgstr "Masquer la barre latérale ({sidebarShortcut})"
 
-#: src/components/artifacts/quiz/sketch-desk.tsx
+#: src/components/artifacts/quiz/answer-desk.tsx
 msgid "Hide the chat"
 msgstr "Masquer la discussion"
 
@@ -3366,8 +3380,9 @@ msgctxt "alt text"
 msgid "image"
 msgstr "image"
 
+#: src/components/artifacts/quiz/answer-picture.tsx
 #: src/components/chat/tokens/chat-items.tsx
-#: src/components/composer/smart-composer.tsx
+#: src/components/chat/tokens/preview.tsx
 msgctxt "attachment"
 msgid "Image"
 msgstr "Image"
@@ -3517,6 +3532,7 @@ msgctxt "insert citation"
 msgid "Insert"
 msgstr "Insérer"
 
+#: src/components/artifacts/quiz/quiz-question.tsx
 #: src/components/notes/note-toolbar.tsx
 msgctxt "note toolbar"
 msgid "Insert"
@@ -5443,11 +5459,10 @@ msgstr "Retenu dans tous les projets : {subjects}"
 msgid "Remembered in this project"
 msgstr "Retenu dans ce projet"
 
-#: src/components/artifacts/quiz/sketch-picture.tsx
+#: src/components/artifacts/quiz/answer-picture.tsx
 #: src/components/chat/drawn-rows.tsx
 #: src/components/chat/marked-rows.tsx
 #: src/components/chat/queued-messages.tsx
-#: src/components/composer/smart-composer.tsx
 #: src/components/drawn/drawing-row.tsx
 #: src/components/guided/margin-note-card.tsx
 #: src/components/guided/reading-in-chat.tsx
@@ -5467,9 +5482,7 @@ msgid "Remove “{title}”?"
 msgstr "Retirer « {title} » ?"
 
 #. Removes an attachment from the message; {attachment} is its name, e.g. “Image” or “Your sketch”
-#. Removes an attachment from the message; {attachment} is its name, e.g. “Image” or “Your sketch”
 #: src/components/chat/tokens/preview.tsx
-#: src/components/composer/smart-composer.tsx
 msgid "Remove {attachment}"
 msgstr "Retirer : {attachment}"
 
@@ -6178,7 +6191,7 @@ msgstr "Afficher les {count} meilleurs résultats"
 msgid "Show the best {count} pages"
 msgstr "Afficher les {count} meilleures pages"
 
-#: src/components/artifacts/quiz/sketch-desk.tsx
+#: src/components/artifacts/quiz/answer-desk.tsx
 msgid "Show the chat"
 msgstr "Afficher la discussion"
 
@@ -6277,7 +6290,6 @@ msgid "Simple list"
 msgstr "Liste simple"
 
 #: src/components/chat/tokens/chat-items.tsx
-#: src/components/composer/smart-composer.tsx
 msgctxt "attachment"
 msgid "Sketch"
 msgstr "Croquis"
@@ -6288,7 +6300,7 @@ msgctxt "note block"
 msgid "Sketch"
 msgstr "Croquis"
 
-#: src/components/artifacts/quiz/sketch-desk.tsx
+#: src/components/artifacts/quiz/quiz-question.tsx
 msgid "Sketch for question {number}"
 msgstr "Croquis pour la question {number}"
 
@@ -6750,11 +6762,11 @@ msgstr "Le service de ce modèle est très sollicité en ce moment. Réessayez d
 msgid "The service of this model is busy right now. Try again on {day}."
 msgstr "Le service de ce modèle est très sollicité en ce moment. Réessayez le {day}."
 
-#: src/components/artifacts/quiz/sketch-desk.tsx
+#: src/components/artifacts/quiz/answer-canvas.tsx
 msgid "The sketch could not be opened."
 msgstr "Le croquis n’a pas pu être ouvert."
 
-#: src/components/artifacts/quiz/sketch-desk.tsx
+#: src/components/artifacts/quiz/answer-desk.tsx
 msgid "The sketch could not be saved."
 msgstr "Le croquis n’a pas pu être enregistré."
 
@@ -7294,7 +7306,7 @@ msgstr "Outils"
 
 #: src/components/artifacts/assessment-view.tsx
 #: src/components/artifacts/mistake/to-know-by-heart.tsx
-#: src/components/artifacts/quiz/sketch-desk.tsx
+#: src/components/artifacts/quiz/answer-canvas.tsx
 #: src/components/boot-screen.tsx
 #: src/components/broken-screen.tsx
 #: src/components/note-field.tsx
@@ -7832,6 +7844,11 @@ msgstr "Écrire un message…"
 msgid "Write an answer first."
 msgstr "Rédigez d’abord une réponse."
 
+#. Makes the field of an answer large, with the question beside it
+#: src/components/artifacts/quiz/quiz-question.tsx
+msgid "Write in the whole window"
+msgstr "Écrire dans toute la fenêtre"
+
 #: src/components/overview/project-page.tsx
 msgid "Write notes with math, diagrams, tables, and citations."
 msgstr "Rédigez des notes avec formules, diagrammes, tableaux et citations."
@@ -8049,9 +8066,7 @@ msgstr "Votre message précédent ou suivant"
 msgid "Your previous or next message, while you read"
 msgstr "Votre message précédent ou suivant, pendant la lecture"
 
-#: src/components/artifacts/quiz/quiz-question.tsx
-#: src/components/artifacts/quiz/sketch-picture.tsx
-#: src/components/artifacts/quiz/worksheet.tsx
+#: src/components/artifacts/quiz/answer-picture.tsx
 #: src/components/chat/tokens/preview.tsx
 msgid "Your sketch"
 msgstr "Votre croquis"

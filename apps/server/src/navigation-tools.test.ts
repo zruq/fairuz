@@ -330,7 +330,6 @@ describe('get_recent_activity', () => {
     });
     db.setRunAnswer(quizRun.id, 'q1', {
       response: 'partition',
-      drawingId: null,
       confidence: null,
       hintsUsed: 0,
       questionId: null,

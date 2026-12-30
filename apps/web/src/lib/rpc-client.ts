@@ -1529,7 +1529,11 @@ export class FairuzRpcClient {
       .run;
   }
 
-  async getAnswerSketch(input: { runId: string; itemId: string }): Promise<AnswerSketch | null> {
+  async getAnswerSketch(input: {
+    runId: string;
+    itemId: string;
+    sketchId: string;
+  }): Promise<AnswerSketch | null> {
     return AnswerSketchResultSchema.parse(await this.call('assessmentRuns.getSketch', input))
       .sketch;
   }
@@ -1537,13 +1541,19 @@ export class FairuzRpcClient {
   async saveAnswerSketch(input: {
     runId: string;
     itemId: string;
+    sketchId: string;
     sketch: AnswerSketch | null;
   }): Promise<void> {
     await this.call('assessmentRuns.saveSketch', input);
   }
 
   /** The answer has this picture of the sketch as it was saved last. */
-  async sketchPictured(input: { runId: string; itemId: string; drawingId: string }): Promise<void> {
+  async sketchPictured(input: {
+    runId: string;
+    itemId: string;
+    sketchId: string;
+    drawingId: string;
+  }): Promise<void> {
     await this.call('assessmentRuns.sketchPictured', input);
   }
 
@@ -1564,7 +1574,6 @@ export class FairuzRpcClient {
       itemId: string;
       questionId?: string | null;
       response: string;
-      drawingId: string | null;
     } & Partial<Answering>,
   ): Promise<AssessmentRun> {
     const result = AssessmentRunResultSchema.parse(

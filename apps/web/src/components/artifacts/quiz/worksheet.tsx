@@ -7,6 +7,7 @@ import {
   type ErrorType,
   markChoices,
   PARTIAL_SCORE_THRESHOLD,
+  partsOfAnswer,
   type RubricCriterionResult,
   takesSeveral,
 } from '@fairuz/contracts';
@@ -19,6 +20,7 @@ import { RichMarkdown } from '../../rich-markdown.tsx';
 import { LargerButton } from '../../ui/larger-picture.tsx';
 import { Button } from '../../ui/button.tsx';
 import { BulbIcon } from '../../ui/icons.tsx';
+import { AnswerPicture } from './answer-picture.tsx';
 import { type ChoiceMark, ChoiceDisc } from './choice-disc.tsx';
 import { CrossGlyph, TickGlyph } from './ink.tsx';
 import type { ItemOutcome } from './quiz-logic.ts';
@@ -520,17 +522,17 @@ export function HintList({
 /** A read-only written answer (and optional sketch), used after sending to the tutor and on results. */
 export function WrittenAnswer({
   text,
-  sketchUrl,
+  drawingUrl,
   showEmpty = true,
 }: {
+  /** With their pictures in it. */
   text: string;
-  sketchUrl?: string | null;
-  /** Show "No written answer." when neither text nor sketch is present. */
+  drawingUrl?: (drawingId: string) => string | null;
+  /** Show "No written answer." when there is nothing. */
   showEmpty?: boolean;
 }) {
-  const { t } = useLingui();
-  const hasText = Boolean(text.trim());
-  if (!hasText && !sketchUrl) {
+  const parts = partsOfAnswer(text);
+  if (parts.length === 0) {
     return showEmpty ? (
       <p className="text-xs text-stone-500">
         <Trans>No written answer.</Trans>
@@ -538,24 +540,19 @@ export function WrittenAnswer({
     ) : null;
   }
   return (
-    <div className="space-y-2">
-      {hasText ? (
-        <div className="fairuz-answer-text rounded-control px-3.5 py-2.5 ring-1 ring-stone-200">
-          <span className="sr-only">
-            <Trans comment="Screen-reader label before the learner's written answer">
-              Your answer:
-            </Trans>{' '}
-          </span>
-          <RichMarkdown content={text} className="fairuz-prose-inherit" />
-        </div>
-      ) : null}
-      {sketchUrl ? (
-        <img
-          src={sketchUrl}
-          alt={t`Your sketch`}
-          className="max-h-48 rounded-lg border border-stone-200 bg-white object-contain"
-        />
-      ) : null}
+    <div className="fairuz-answer-text space-y-2 rounded-control px-3.5 py-2.5 ring-1 ring-stone-200">
+      <span className="sr-only">
+        <Trans comment="Screen-reader label before the learner's written answer">
+          Your answer:
+        </Trans>{' '}
+      </span>
+      {parts.map((part, i) =>
+        typeof part === 'string' ? (
+          <RichMarkdown key={i} content={part} className="fairuz-prose-inherit" />
+        ) : (
+          <AnswerPicture key={i} picture={part} urlOf={drawingUrl} answer={text} />
+        ),
+      )}
     </div>
   );
 }

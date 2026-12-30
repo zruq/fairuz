@@ -24,6 +24,9 @@ import {
   type ServerMessage,
   serverMessage,
   CORRECT_SCORE_THRESHOLD,
+  asHandedIn,
+  picturesInAnswer,
+  withPicturesAs,
 } from '@fairuz/contracts';
 import type { FairuzDatabase } from '../db.ts';
 import type { ProviderManager } from '../providers/manager.ts';
@@ -38,6 +41,7 @@ import {
 import { itemBlocks, linesWithFence } from './item-blocks.ts';
 import { pictureAttachments, picturesBehind, picturesRead } from './question-pictures.ts';
 import { summarizeRun } from './quiz-results.ts';
+import type { SketchPlace } from './answer-sketches.ts';
 import { saidBeforeQuiz } from './said-before-quiz.ts';
 import { toServerMessage, userError } from '../user-error.ts';
 
@@ -55,9 +59,10 @@ const GRADING_INTERRUPTED = serverMessage(
 
 /** A written answer at or above this score counts as correct (weak spots track the rest). */
 const MAX_HISTORY = 10;
-const MAX_SKETCHES = 4;
 /** Of the questions of one quiz. The grader knows the others by their descriptions. */
-const MAX_PICTURES = 8;
+const MAX_QUESTION_PICTURES = 8;
+/** Those in answers that go to the grader at a time. An answer with more of them is not seen in full. */
+const MAX_ANSWER_PICTURES = 8;
 
 export interface QuizServiceOptions {
   db: FairuzDatabase;
@@ -74,8 +79,24 @@ export interface QuizServiceOptions {
 /** Written answers to grade: each question with the answer given (an attempt, or a draft). */
 type GradingBatch = Array<{
   item: AssessmentItem;
-  answer: Pick<Attempt, 'id' | 'responseText' | 'drawingId' | 'hintsUsed'>;
+  answer: Pick<Attempt, 'id' | 'responseText' | 'hintsUsed'>;
 }>;
+
+/** So many answers at a time that the grader can see their pictures. */
+function inLots<T extends { attempt: Attempt }>(batch: readonly T[]): T[][] {
+  const lots: T[][] = [];
+  let room = 0;
+  for (const one of batch) {
+    const pictures = picturesInAnswer(one.attempt.responseText).length;
+    if (lots.length === 0 || pictures > room) {
+      lots.push([]);
+      room = MAX_ANSWER_PICTURES;
+    }
+    lots.at(-1)!.push(one);
+    room -= pictures;
+  }
+  return lots;
+}
 
 /** A written answer the tutor already checked while practising keeps that grade on submitting. */
 function markFromWrittenCheck(answer: RunAnswer | undefined) {
@@ -114,7 +135,7 @@ function normalizeAnswer(text: string): string {
 }
 
 function hasAnswer(answer: RunAnswer | undefined): answer is RunAnswer {
-  return Boolean(answer && (answer.response.trim() || answer.drawingId));
+  return Boolean(answer && asHandedIn(answer.response));
 }
 
 function parseScore(raw: string): number | null {
@@ -326,20 +347,20 @@ export class QuizService {
     };
   }
 
-  getSketch(runId: string, itemId: string): AnswerSketch | null {
-    return this.db.sketches.get(runId, itemId);
+  getSketch(place: SketchPlace): AnswerSketch | null {
+    return this.db.sketches.get(place);
   }
 
   /** A last save can come after they handed it in, or had it graded. Then the answer stays as it was. */
-  saveSketch(runId: string, itemId: string, sketch: AnswerSketch | null): void {
-    if (this.canDraw(runId, itemId)) this.db.sketches.save(runId, itemId, sketch);
+  saveSketch(place: SketchPlace, sketch: AnswerSketch | null): void {
+    if (this.canDraw(place)) this.db.sketches.save(place, sketch);
   }
 
-  sketchPictured(runId: string, itemId: string, drawingId: string): void {
-    if (this.canDraw(runId, itemId)) this.db.sketches.pictured(runId, itemId, drawingId);
+  sketchPictured(place: SketchPlace, drawingId: string): void {
+    if (this.canDraw(place)) this.db.sketches.pictured(place, drawingId);
   }
 
-  private canDraw(runId: string, itemId: string): boolean {
+  private canDraw({ runId, itemId }: SketchPlace): boolean {
     const run = this.requireRun(runId);
     if (!run.items.some(({ id }) => id === itemId)) {
       throw userError('question_not_found', {}, 'This question is not in the quiz.');
@@ -424,7 +445,7 @@ export class QuizService {
         true,
       );
       if (!saved) throw userError('quiz_run_not_found', {}, `Quiz run not found: ${run.id}`);
-      this.db.sketches.forgetPictured(run.id);
+      this.db.sketches.handedIn(saved);
       return { submitted: saved, answered: this.record(saved, saved.items) };
     });
     // Also those recorded before: a plan counts a quiz once the whole of it is handed in.
@@ -457,8 +478,7 @@ export class QuizService {
         artifactId: run.artifactId,
         runId: run.id,
         itemId: item.id,
-        responseText: answer?.response.trim() ?? '',
-        drawingId: answer?.drawingId ?? null,
+        responseText: asHandedIn(answer?.response ?? ''),
         confidence: answer?.confidence ?? null,
         hintsUsed: answer?.hintsUsed ?? 0,
         askedTutor: answer?.askedTutor ?? false,
@@ -498,7 +518,7 @@ export class QuizService {
     const matches =
       item.expectedAnswer !== undefined &&
       normalizeAnswer(answer.response) === normalizeAnswer(item.expectedAnswer);
-    if (matches && !answer.drawingId) {
+    if (matches) {
       return {
         isCorrect: true,
         score: 1,
@@ -530,16 +550,15 @@ export class QuizService {
       /** The wording they answered. */
       questionId?: string | null;
       response: string;
-      drawingId: string | null;
     } & Partial<Answering>,
   ): AssessmentRun {
     const found = this.requireRun(input.runId);
     if (found.status !== 'in_progress')
       throw userError('quiz_already_submitted', {}, 'This quiz has been submitted.');
     const { artifact, payload } = this.requireQuiz(found.artifactId, found.projectId);
-    const { itemId, questionId, response, drawingId } = input;
+    const { itemId, questionId, response } = input;
     const run = this.db.askAsAnswered(found, {
-      [itemId]: RunAnswerSchema.parse({ questionId, response, drawingId }),
+      [itemId]: RunAnswerSchema.parse({ questionId, response }),
     });
     if (!isWithHelp(payload)) {
       throw userError(
@@ -553,15 +572,12 @@ export class QuizService {
     if (isChoiceItem(item)) throw new Error('Choices are checked without the tutor.');
     const existing = run.answers[item.id];
     if (existing?.writtenCheck && existing.writtenCheck.status !== 'failed') return run;
-    const responseText = input.response.trim();
-    if (!responseText && !input.drawingId)
-      throw userError('answer_empty', {}, 'Write an answer first.');
+    if (!asHandedIn(input.response)) throw userError('answer_empty', {}, 'Write an answer first.');
 
     const answer = RunAnswerSchema.parse({
       ...existing,
       questionId: item.questionId,
       response: input.response,
-      drawingId: input.drawingId,
       checked: true,
       writtenCheck: { status: 'pending' },
     });
@@ -575,7 +591,7 @@ export class QuizService {
     artifact: Artifact,
     item: AssessmentItem,
     runId: string,
-    { response, drawingId, hintsUsed }: RunAnswer,
+    { response, hintsUsed }: RunAnswer,
     ai: Partial<Answering>,
   ): Promise<void> {
     const id = `check:${runId}:${item.id}`;
@@ -584,7 +600,7 @@ export class QuizService {
       [
         {
           item,
-          answer: { id, responseText: response.trim(), drawingId, hintsUsed },
+          answer: { id, responseText: asHandedIn(response), hintsUsed },
         },
       ],
       ai,
@@ -634,7 +650,7 @@ export class QuizService {
     const question = this.db.questions.get(attempt.questionId);
     if (!question) throw userError('question_not_found', {}, 'This question no longer exists.');
     const item = { ...question, id: attempt.itemId };
-    if (!attempt.responseText.trim() && !attempt.drawingId) {
+    if (!attempt.responseText.trim()) {
       throw userError('answer_missing', {}, 'There is no answer to grade.');
     }
     const pending =
@@ -653,8 +669,8 @@ export class QuizService {
   private buildGradingPrompt(
     artifact: Artifact,
     batch: GradingBatch,
-    sketchNumbers: Map<string, number>,
-    canSeeImages: boolean,
+    /** The number of each picture that goes along, by its drawing. */
+    pictureNumbers: ReadonlyMap<string, number>,
   ): string {
     const blocks = batch.map(({ item, answer: attempt }) => {
       const parts = [`## Item ${item.id}`, '### Question', item.prompt.trim()];
@@ -673,18 +689,27 @@ export class QuizService {
       if (item.expectedAnswer?.trim())
         parts.push('### Reference answer', item.expectedAnswer.trim());
       if (item.explanation?.trim()) parts.push('### Explanation', item.explanation.trim());
+      const numbers = picturesInAnswer(attempt.responseText).map(({ drawingId }) =>
+        drawingId ? pictureNumbers.get(drawingId) : undefined,
+      );
       parts.push(
         "### Learner's answer",
         '<<<',
-        attempt.responseText.trim() || '(no written text)',
+        withPicturesAs(attempt.responseText.trim(), ({ drawingId, isSketch }) => {
+          const number = drawingId && pictureNumbers.get(drawingId);
+          const what = isSketch ? 'a sketch of theirs' : 'a picture they added';
+          return number ? `[${what}: image ${number}]` : `[${what}, which you cannot see]`;
+        }),
         '>>>',
       );
-      const sketch = sketchNumbers.get(attempt.id);
-      if (attempt.drawingId) {
+      if (numbers.some(Boolean)) {
         parts.push(
-          sketch && canSeeImages
-            ? `(The learner also attached a sketch: image ${sketch}. Grade it as part of the answer.)`
-            : '(The learner attached a sketch you cannot see. Grade only the written part and say so in the feedback.)',
+          '(The pictures belong to the answer, each where it is named in it. Grade them as part of it.)',
+        );
+      }
+      if (numbers.includes(undefined)) {
+        parts.push(
+          '(You cannot see every picture of this answer. Grade only the rest and say so in the feedback.)',
         );
       }
       return parts.join('\n');
@@ -724,22 +749,24 @@ export class QuizService {
   ): Promise<GraderReply> {
     const canSeeImages = this.providers.supportsImageInput(providerId);
     const attachments: ProviderAttachment[] = [];
-    const sketchNumbers = new Map<string, number>();
+    const pictureNumbers = new Map<string, number>();
     if (canSeeImages) {
-      for (const { answer } of batch) {
-        if (!answer.drawingId || attachments.length >= MAX_SKETCHES) continue;
-        const drawing = this.db.getDrawing(answer.drawingId);
+      const pictures = batch.flatMap(({ answer }) => picturesInAnswer(answer.responseText));
+      for (const { drawingId, isSketch } of pictures) {
+        if (!drawingId || pictureNumbers.has(drawingId)) continue;
+        if (attachments.length >= MAX_ANSWER_PICTURES) break;
+        const drawing = this.db.getDrawing(drawingId);
         if (!drawing || drawing.projectId !== artifact.projectId) continue;
         attachments.push({
           id: drawing.id,
-          resourceTitle: 'Learner sketch',
+          resourceTitle: isSketch ? 'Learner sketch' : 'Picture in the answer',
           pageNum: 1,
           captureKind: 'drawing',
           extractedText: '',
           imagePath: drawing.imagePath,
           mimeType: drawing.mimeType,
         });
-        sketchNumbers.set(answer.id, attachments.length);
+        pictureNumbers.set(drawingId, attachments.length);
       }
     }
 
@@ -749,7 +776,7 @@ export class QuizService {
     let by: Grader | undefined;
     this.gradersAtWork++;
     try {
-      const prompt = `${this.describeChat(artifact, { providerId, model })}${this.buildGradingPrompt(artifact, batch, sketchNumbers, canSeeImages)}`;
+      const prompt = `${this.describeChat(artifact, { providerId, model })}${this.buildGradingPrompt(artifact, batch, pictureNumbers)}`;
       if (canSeeImages) {
         // Those in the prompt, which leaves out hints that nobody opened.
         // What is asked about goes first, as not all may fit.
@@ -757,7 +784,7 @@ export class QuizService {
           .flatMap((picturesOf) => batch.flatMap(({ item }) => picturesOf(item)))
           .filter(({ drawingId }) => prompt.includes(drawingAddress(drawingId)));
         const attached = pictureAttachments(this.db, artifact.projectId, pictures);
-        attachments.push(...attached.slice(0, MAX_PICTURES));
+        attachments.push(...attached.slice(0, MAX_QUESTION_PICTURES));
       }
       let missing = itemIds;
       let calculations = '';
@@ -815,8 +842,24 @@ export class QuizService {
     batch: Array<{ item: AssessmentItem; attempt: Attempt }>,
     ai: Partial<Answering>,
   ): Promise<void> {
+    for (const { attempt } of batch) this.grading.add(attempt.id);
+    const waiting = inLots(batch);
+    try {
+      for (let lot = waiting.shift(); lot; lot = waiting.shift()) {
+        await this.gradeLot(artifact, lot, ai);
+      }
+    } finally {
+      // Not of those that had their turn: they can be graded again by now.
+      for (const { attempt } of waiting.flat()) this.grading.delete(attempt.id);
+    }
+  }
+
+  private async gradeLot(
+    artifact: Artifact,
+    batch: Array<{ item: AssessmentItem; attempt: Attempt }>,
+    ai: Partial<Answering>,
+  ): Promise<void> {
     const waiting = new Map(batch.map(({ item, attempt }) => [item.id, attempt.id]));
-    for (const attemptId of waiting.values()) this.grading.add(attemptId);
     const settle = (itemId: string, grade: Parameters<FairuzDatabase['updateAttemptGrade']>[1]) => {
       const attemptId = waiting.get(itemId)!;
       waiting.delete(itemId);

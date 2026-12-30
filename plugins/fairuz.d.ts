@@ -945,9 +945,11 @@ declare module 'fairuz/next' {
   /** Of what a view gets. */
   export interface NextOfItemViewProps {
     /**
-     * They draw the answer to a question of a quiz. It opens as in a note that is shown over the whole
-     * window, with the question beside it, and belongs to no item of the project. Have the pen ready,
-     * also when there is a drawing already, and show only what somebody with a pen needs.
+     * They draw in the answer to a question of a quiz, in which there can be several drawings. It opens
+     * as in a note that is shown over the whole window, between the words of the answer, and belongs to
+     * no item of the project. `controls` closes it. Have the pen ready, also when there is a drawing
+     * already, and show only what somebody with a pen needs. The answer shows what `toImage` gives at
+     * half its size, for a sharp screen.
      */
     isAnswer?: boolean;
   }

@@ -1,4 +1,3 @@
-import { ph } from '@lingui/core/macro';
 import { useLingui } from '@lingui/react/macro';
 import {
   type ClipboardEvent,
@@ -11,7 +10,7 @@ import {
 } from 'react';
 import { RichField, type RichFieldProps } from '../rich-field/rich-field.tsx';
 import { Button } from '../ui/button.tsx';
-import { ArrowUpIcon, CloseIcon, PaperclipIcon, PenIcon, StopIcon } from '../ui/icons.tsx';
+import { ArrowUpIcon, PaperclipIcon, PenIcon, StopIcon } from '../ui/icons.tsx';
 import {
   isRichFieldEditorTarget,
   shouldComposerHandleTransfer,
@@ -22,13 +21,6 @@ import {
   type ImageAttachResult,
   readImageFile,
 } from './image-utils.ts';
-
-export interface ComposerAttachment {
-  id: string;
-  kind: 'ink' | 'attachment';
-  previewUrl?: string | null;
-  label?: string;
-}
 
 export interface SmartComposerProps {
   value: string;
@@ -47,8 +39,6 @@ export interface SmartComposerProps {
   minRows?: number;
   /** Tailwind max-height for the text box; it grows with its text up to this. */
   maxHeightClass?: string;
-  attachments?: ComposerAttachment[];
-  onRemoveAttachment?: (id: string) => void;
   savingAttachment?: boolean;
   onAttachImage?: (result: ImageAttachResult) => void | Promise<void>;
   /** Shows a Draw button; the caller opens what is there to draw with, which a plugin brings. */
@@ -67,6 +57,11 @@ export interface SmartComposerProps {
    * dropped. Rich text only.
    */
   frame?: 'composer' | 'answer';
+  /** Rich text only: puts pictures in the text of an answer. */
+  picturesRef?: RichFieldProps['picturesRef'];
+  underPicture?: RichFieldProps['underPicture'];
+  /** An answer that has the whole window: there is no edge around it, and no row of buttons under it. */
+  isPage?: boolean;
   /** The chat box over the text of a chat: a sheet instead of a card. */
   isFloating?: boolean;
   /** Accessible label for the text input (textarea or rich field). */
@@ -96,6 +91,8 @@ export interface SmartComposerProps {
   slashGroups?: RichFieldProps['slashGroups'];
   /** Rich text only: names a `+` that opens the `/` menu, which then has to offer images itself. */
   menuButton?: string;
+  /** Somewhere else for the `+`, where it has words too. */
+  menuPlace?: RichFieldProps['menuPlace'];
   /** Rich text only: Escape while typing. */
   onCancel?: () => void;
 }
@@ -121,13 +118,14 @@ export function SmartComposer({
   placeholder,
   minRows = 1,
   maxHeightClass = 'max-h-44',
-  attachments = [],
-  onRemoveAttachment,
   savingAttachment = false,
   onAttachImage,
   onSketch,
   richText = false,
   frame = 'composer',
+  picturesRef,
+  underPicture,
+  isPage = false,
   isFloating = false,
   ariaLabel,
   onKeyDownIntercept,
@@ -141,6 +139,7 @@ export function SmartComposer({
   slashCommands,
   slashGroups,
   menuButton,
+  menuPlace,
   onCancel,
 }: SmartComposerProps) {
   const { t } = useLingui();
@@ -171,8 +170,7 @@ export function SmartComposer({
     el.setSelectionRange(el.value.length, el.value.length);
   }, [focusToken, richText]);
 
-  const effectiveCanSubmit =
-    canSubmit ?? (!disabled && !isStreaming && Boolean(value.trim() || attachments.length > 0));
+  const effectiveCanSubmit = canSubmit ?? (!disabled && !isStreaming && Boolean(value.trim()));
 
   async function processImageFile(file: File | null | undefined) {
     if (!file || !onAttachImage || disabled || savingAttachment) return;
@@ -364,23 +362,27 @@ export function SmartComposer({
     ) : undefined;
 
   const answerFrame = richText && frame === 'answer';
-  const frameClass = answerFrame
-    ? `rounded-control px-3.5 pt-3 pb-2 ring-1 transition-shadow ${
-        dragActive
-          ? 'bg-chosen-place ring-2 ring-nuqta'
-          : disabled
-            ? 'bg-off ring-transparent'
-            : 'ring-edge focus-within:ring-2 focus-within:ring-nuqta'
-      }`
-    : isFloating
-      ? `@container fairuz-sheet chat-sheet ${dragActive ? 'bg-chosen-place' : ''}`
-      : `@container rounded-sheet ring-1 transition-shadow ${
+  const frameClass = isPage
+    ? dragActive
+      ? 'bg-chosen-place'
+      : ''
+    : answerFrame
+      ? `rounded-control px-3.5 pt-3 pb-2 ring-1 transition-shadow ${
           dragActive
             ? 'bg-chosen-place ring-2 ring-nuqta'
             : disabled
-              ? 'bg-stone-50 ring-stone-300'
-              : 'bg-white ring-edge focus-within:ring-nuqta'
-        }`;
+              ? 'bg-off ring-transparent'
+              : 'ring-edge focus-within:ring-2 focus-within:ring-nuqta'
+        }`
+      : isFloating
+        ? `@container fairuz-sheet chat-sheet ${dragActive ? 'bg-chosen-place' : ''}`
+        : `@container rounded-sheet ring-1 transition-shadow ${
+            dragActive
+              ? 'bg-chosen-place ring-2 ring-nuqta'
+              : disabled
+                ? 'bg-stone-50 ring-stone-300'
+                : 'bg-white ring-edge focus-within:ring-nuqta'
+          }`;
 
   return (
     <div className="relative">
@@ -406,47 +408,6 @@ export function SmartComposer({
           />
         ) : null}
 
-        {/* Pictures beside an answer; in a chat they stand in the text. */}
-        {attachments.length > 0 ? (
-          <div className={`flex flex-wrap gap-2 ${answerFrame ? 'pb-2' : 'px-2.5 pt-2.5'}`}>
-            {attachments.map((att) => {
-              const label =
-                att.label ??
-                (att.kind === 'ink'
-                  ? t({ message: 'Sketch', context: 'attachment' })
-                  : t({ message: 'Image', context: 'attachment' }));
-              return (
-                <div
-                  key={att.id}
-                  className="group relative h-16 w-24 shrink-0 overflow-hidden rounded-lg border border-stone-200 bg-white"
-                >
-                  {att.previewUrl ? (
-                    <img src={att.previewUrl} alt={label} className="h-full w-full object-cover" />
-                  ) : (
-                    <span className="flex h-full items-center justify-center text-2xs text-stone-500">
-                      {label}
-                    </span>
-                  )}
-                  {onRemoveAttachment ? (
-                    <Button
-                      variant="ghost"
-                      icon={<CloseIcon size={11} />}
-                      aria-label={t({
-                        message: `Remove ${ph({ attachment: label })}`,
-                        comment:
-                          'Removes an attachment from the message; {attachment} is its name, e.g. “Image” or “Your sketch”',
-                      })}
-                      title={t`Remove`}
-                      onClick={() => onRemoveAttachment(att.id)}
-                      className="is-floating absolute end-1 top-1 size-5.5 opacity-0 group-hover:opacity-100 focus-visible:opacity-100"
-                    />
-                  ) : null}
-                </div>
-              );
-            })}
-          </div>
-        ) : null}
-
         {richText ? (
           <RichField
             value={value}
@@ -457,7 +418,7 @@ export function SmartComposer({
             maxHeightClass={maxHeightClass}
             focusToken={focusToken}
             ariaLabel={ariaLabel}
-            toolbar="bottom"
+            toolbar={isPage ? false : 'bottom'}
             formatting={!answerFrame && formatting}
             submitOnEnter={submitOnEnter}
             mentions={mentions}
@@ -465,11 +426,14 @@ export function SmartComposer({
             slashCommands={slashCommands}
             slashGroups={slashGroups}
             menuButton={menuButton}
+            menuPlace={menuPlace}
             onCancel={onCancel}
             variant={answerFrame ? 'prose' : 'ui'}
             toolbarStart={answerFrame ? undefined : richToolbarStart}
             toolbarEnd={richToolbarEnd}
-            className={`${answerFrame ? '' : isFloating ? 'px-5 pt-3.5 pb-2' : 'px-3 pt-2.5 pb-1.5'} [&_[role=toolbar]]:-mx-1.5`}
+            picturesRef={picturesRef}
+            underPicture={underPicture}
+            className={`${answerFrame ? 'answer-rich-field' : isFloating ? 'px-5 pt-3.5 pb-2' : 'px-3 pt-2.5 pb-1.5'} [&_[role=toolbar]]:-mx-1.5`}
             onSubmit={
               onSubmit
                 ? () => {

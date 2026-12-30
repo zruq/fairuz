@@ -110,7 +110,6 @@ describe('a reply that ended early', () => {
         q1: {
           response: 'They set prices.',
           unknown: false,
-          drawingId: null,
           confidence: null,
           hintsUsed: 0,
           questionId: null,

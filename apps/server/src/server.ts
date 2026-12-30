@@ -1457,20 +1457,19 @@ async function dispatchRpcRequest(
       return RpcResponseSchema.parse({ type: 'response', id: request.id, ok: true, result });
     }
     case 'assessmentRuns.getSketch': {
-      const { runId, itemId } = request.params;
       const result = AnswerSketchResultSchema.parse({
-        sketch: ctx.quizzes.getSketch(runId, itemId),
+        sketch: ctx.quizzes.getSketch(request.params),
       });
       return RpcResponseSchema.parse({ type: 'response', id: request.id, ok: true, result });
     }
     case 'assessmentRuns.saveSketch': {
-      const { runId, itemId, sketch } = request.params;
-      ctx.quizzes.saveSketch(runId, itemId, sketch);
+      const { sketch, ...place } = request.params;
+      ctx.quizzes.saveSketch(place, sketch);
       return RpcResponseSchema.parse({ type: 'response', id: request.id, ok: true, result: {} });
     }
     case 'assessmentRuns.sketchPictured': {
-      const { runId, itemId, drawingId } = request.params;
-      ctx.quizzes.sketchPictured(runId, itemId, drawingId);
+      const { drawingId, ...place } = request.params;
+      ctx.quizzes.sketchPictured(place, drawingId);
       return RpcResponseSchema.parse({ type: 'response', id: request.id, ok: true, result: {} });
     }
     case 'assessmentRuns.submit': {

@@ -14,7 +14,12 @@ import { CaptionField } from './caption-field.tsx';
 import { useNoteEditorCallbacks } from './note-editor-context.tsx';
 import { Button } from '../../ui/button.tsx';
 
-function NoteImageView({ node, updateAttributes, deleteNode, selected }: ReactNodeViewProps) {
+export function NoteImageView({
+  node,
+  updateAttributes,
+  deleteNode,
+  selected,
+}: ReactNodeViewProps) {
   const { t } = useLingui();
   const { resolveDrawingUrl, resolveCropUrl, onJumpToPage, defaultResourceId } =
     useNoteEditorCallbacks();

@@ -7,7 +7,7 @@ import { TableKit } from '@tiptap/extension-table/kit';
 import { Placeholder } from '@tiptap/extensions/placeholder';
 import { splitBlock } from '@tiptap/pm/commands';
 import { type Node as ProseMirrorNode, type ResolvedPos, Slice } from '@tiptap/pm/model';
-import { NodeSelection } from '@tiptap/pm/state';
+import { NodeSelection, Selection } from '@tiptap/pm/state';
 import type { EditorView } from '@tiptap/pm/view';
 import { type Editor, EditorContent, useEditor, useEditorState } from '@tiptap/react';
 import { StarterKit } from '@tiptap/starter-kit';
@@ -21,12 +21,12 @@ import {
   useRef,
   useState,
 } from 'react';
+import { createPortal } from 'react-dom';
 import { Attachment } from '../notes/extensions/attachment.tsx';
 import { Callout } from '../notes/extensions/callout.tsx';
 import { DirAuto } from '../notes/extensions/dir-auto.ts';
 import { BlockMath, InlineMath, selectedFormula } from '../notes/extensions/math-nodes.tsx';
 import { MermaidBlock } from '../notes/extensions/mermaid-block.tsx';
-import { NoteImage } from '../notes/extensions/note-image.tsx';
 import { PdfCitation } from '../notes/extensions/pdf-citation.tsx';
 import { ResourceMention } from '../notes/extensions/resource-mention.tsx';
 import { insertInlineMath } from '../notes/note-blocks.ts';
@@ -68,6 +68,8 @@ import {
   removeAttachments,
   typeAfter,
 } from './field-attachments.ts';
+import { FieldImage } from './field-image.tsx';
+import { picturesInAnswer, picturesOf } from './field-pictures.ts';
 import {
   FIELD_MENTION_TRIGGER,
   limitMentionResults,
@@ -334,8 +336,11 @@ export default function RichFieldEditor({
   slashCommands,
   slashGroups,
   menuButton,
+  menuPlace,
   mentions,
   attachmentsRef,
+  picturesRef,
+  underPicture,
 }: RichFieldProps) {
   const { t } = useLingui();
   const [linkEditing, setLinkEditing] = useState(false);
@@ -354,6 +359,10 @@ export default function RichFieldEditor({
   linkEditingRef.current = linkEditing;
   const placeholderRef = useRef(placeholder);
   placeholderRef.current = placeholder;
+  const underPictureRef = useRef(underPicture);
+  underPictureRef.current = underPicture;
+  const takesPicturesRef = useRef(Boolean(picturesRef));
+  takesPicturesRef.current = Boolean(picturesRef);
   const syncSlashRef = useRef<(instance: Editor) => void>(() => {});
   const clearSlashRef = useRef<() => void>(() => {});
   const leaveTextRef = useRef<() => void>(() => {});
@@ -409,7 +418,11 @@ export default function RichFieldEditor({
       ResourceMention,
       Attachment,
       ItemsInSelection,
-      NoteImage,
+      FieldImage,
+      picturesInAnswer({
+        isAnswer: () => takesPicturesRef.current,
+        hint: () => underPictureRef.current,
+      }),
     ],
     content: initialDoc,
     editorProps: {
@@ -487,10 +500,16 @@ export default function RichFieldEditor({
         }
         return pasteMarkdown(view, event.clipboardData);
       },
-      handleDrop(_view, event) {
+      handleDrop(view, event) {
         const file = extractRichFieldImage(event.dataTransfer, { preferText: false });
         if (!file) return false;
         event.preventDefault();
+        const at = view.posAtCoords({ left: event.clientX, top: event.clientY });
+        if (at && takesPicturesRef.current) {
+          usedRef.current = true;
+          const { tr } = view.state;
+          view.dispatch(tr.setSelection(Selection.near(tr.doc.resolve(at.pos))));
+        }
         if (!disabledRef.current) onPasteImageRef.current?.(file);
         return true;
       },
@@ -580,6 +599,8 @@ export default function RichFieldEditor({
     [editor],
   );
 
+  useImperativeHandle(picturesRef, () => picturesOf(editor, () => usedRef.current), [editor]);
+
   // Keep editable flag and link editing state aligned with `disabled`.
   useEffect(() => {
     if (!editor || editor.isDestroyed) return;
@@ -598,7 +619,7 @@ export default function RichFieldEditor({
   useEffect(() => {
     if (!editor || editor.isDestroyed) return;
     editor.view.dispatch(editor.state.tr.setMeta('addToHistory', false));
-  }, [editor, placeholder]);
+  }, [editor, placeholder, underPicture]);
 
   // Focus at end on mount when `autoFocus` is set.
   useEffect(() => {
@@ -624,7 +645,7 @@ export default function RichFieldEditor({
       variant="ghost"
       icon={<PlusIcon size={16} />}
       disabled={disabled}
-      aria-label={menuButton}
+      aria-label={menuPlace ? undefined : menuButton}
       title={menuButton}
       aria-haspopup="listbox"
       aria-expanded={slash.slashOpen}
@@ -632,7 +653,9 @@ export default function RichFieldEditor({
       // The caret stays in the text, where what they pick goes.
       onMouseDown={(e) => e.preventDefault()}
       onClick={(e) => (slash.slashOpen ? slash.closeSlash() : slash.openFrom(e.currentTarget))}
-    />
+    >
+      {menuPlace?.words}
+    </Button>
   ) : null;
   const placement = resolveToolbarPlacement(toolbar);
   const toolbarNode = placement ? (
@@ -641,7 +664,7 @@ export default function RichFieldEditor({
       disabled={disabled}
       placement={placement}
       toolbarStart={
-        menuNode ? (
+        menuNode && !menuPlace ? (
           <>
             {menuNode}
             {toolbarStart}
@@ -673,6 +696,7 @@ export default function RichFieldEditor({
         <EditorContent editor={editor} />
       </div>
       {placement === 'bottom' ? toolbarNode : null}
+      {menuNode && menuPlace ? createPortal(menuNode, menuPlace.node) : null}
       {editor && !disabled ? (
         <NoteBubbleMenu
           floating

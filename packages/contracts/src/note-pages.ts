@@ -984,7 +984,14 @@ function serializeBlock(
       );
       const caption = attrStr(node, 'caption').trim();
       const pageNum = attrNum(node, 'pageNum');
-      const uri = drawingId ? `fairuz-drawing:${drawingId}` : cropId ? `fairuz-crop:${cropId}` : '';
+      // Only in the answer to a question, see `answer-text.ts`.
+      const sketchId = attrStr(node, 'sketchId').trim();
+      const uri =
+        drawingId || sketchId
+          ? `fairuz-drawing:${drawingId}${sketchId ? `#${sketchId}` : ''}`
+          : cropId
+            ? `fairuz-crop:${cropId}`
+            : '';
       const imgLine = uri ? `![${alt}](${uri})` : `[image: ${alt}]`;
       const meta: string[] = [];
       if (caption && caption !== alt) meta.push(caption);
@@ -1122,7 +1129,7 @@ export function collectNoteImageRefs(doc: unknown): NoteImageRef[] {
   return refs;
 }
 
-const MARKDOWN_MEDIA_RE = /!\[([^\]]*)\]\((fairuz-(?:drawing|crop):([^)\s]+))\)/g;
+const MARKDOWN_MEDIA_RE = /!\[([^\]]*)\]\((fairuz-(?:drawing|crop):([^)#\s]+))[^)\s]*\)/g;
 
 /**
  * Extracts `![alt](fairuz-drawing:<id>)` and `![alt](fairuz-crop:<id>)` references from plain

@@ -55,6 +55,85 @@ export const STEPS: readonly Step[] = [
       ) STRICT;
     `);
   },
+  // The pictures of an answer are in its text, each on a line, so there can be several. Before, it had one,
+  // under the text. A sketch says which one it is, for as long as they can go on with it.
+  (db) => {
+    const line = (alt: string, drawingId: string, sketchId?: string) =>
+      `![${alt}](fairuz-drawing:${drawingId}${sketchId ? `#${sketchId}` : ''})`;
+    const under = (text: string, picture: string) =>
+      text.trim() ? `${text.trimEnd()}\n\n${picture}` : picture;
+    const kindOf = db.prepare('SELECT kind FROM drawings WHERE id = ?');
+    const altOf = (drawingId: string) =>
+      kindOf.get(drawingId)?.kind === 'ink' ? 'sketch' : 'image';
+
+    const saveAttempt = db.prepare('UPDATE attempts SET response_text = ? WHERE id = ?');
+    const attempts = db
+      .prepare('SELECT id, response_text, drawing_id FROM attempts WHERE drawing_id IS NOT NULL')
+      .all() as Array<{ id: string; response_text: string; drawing_id: string }>;
+    for (const { id, response_text, drawing_id } of attempts) {
+      saveAttempt.run(under(response_text, line(altOf(drawing_id), drawing_id)), id);
+    }
+    db.exec('DROP INDEX idx_attempts_drawing; ALTER TABLE attempts DROP COLUMN drawing_id;');
+
+    const sketchOf = db.prepare(
+      'SELECT drawing_id FROM answer_sketches WHERE run_id = ? AND item_id = ?',
+    );
+    const saveRun = db.prepare('UPDATE assessment_runs SET answers_json = ? WHERE id = ?');
+    const runs = db.prepare('SELECT id, status, answers_json FROM assessment_runs').all() as Array<{
+      id: string;
+      status: string;
+      answers_json: string;
+    }>;
+    for (const { id, status, answers_json } of runs) {
+      let answers: Record<string, { response?: string; drawingId?: string | null }>;
+      try {
+        answers = JSON.parse(answers_json) ?? {};
+      } catch {
+        // Nothing could read it before either.
+        continue;
+      }
+      const isOpen = status === 'in_progress';
+      const items = db.prepare('SELECT item_id FROM answer_sketches WHERE run_id = ?').all(id);
+      // Drawn just before Fairuz ended, there is a sketch without any answer.
+      if (isOpen) for (const { item_id } of items) answers[String(item_id)] ??= {};
+      for (const [itemId, answer] of Object.entries(answers)) {
+        if (!answer || typeof answer !== 'object') continue;
+        const { drawingId } = answer;
+        delete answer.drawingId;
+        const sketch = isOpen
+          ? (sketchOf.get(id, itemId) as { drawing_id: string | null } | undefined)
+          : undefined;
+        // Without a picture of its own, they drew more since. One that was taken out stays out.
+        const isSketch = sketch && (sketch.drawing_id === null || sketch.drawing_id === drawingId);
+        if (isSketch) {
+          answer.response = under(answer.response ?? '', line('sketch', drawingId ?? '', 'sk_1'));
+        } else if (drawingId) {
+          answer.response = under(answer.response ?? '', line(altOf(drawingId), drawingId));
+        }
+      }
+      saveRun.run(JSON.stringify(answers), id);
+    }
+
+    db.exec(`
+      CREATE TABLE sketches_in_answers (
+        run_id TEXT NOT NULL REFERENCES assessment_runs(id) ON DELETE CASCADE,
+        item_id TEXT NOT NULL,
+        sketch_id TEXT NOT NULL,
+        plugin_id TEXT NOT NULL,
+        kind TEXT NOT NULL,
+        data TEXT NOT NULL,
+        data_version INTEGER NOT NULL,
+        -- The picture of just this, which the answer had then. Null until there is one.
+        drawing_id TEXT,
+        PRIMARY KEY (run_id, item_id, sketch_id)
+      ) STRICT;
+      INSERT INTO sketches_in_answers
+        SELECT run_id, item_id, 'sk_1', plugin_id, kind, data, data_version, drawing_id
+        FROM answer_sketches;
+      DROP TABLE answer_sketches;
+      ALTER TABLE sketches_in_answers RENAME TO answer_sketches;
+    `);
+  },
 ];
 
 /** The version of a database that has had all of these. */

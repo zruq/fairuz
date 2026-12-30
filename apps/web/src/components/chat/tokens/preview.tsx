@@ -7,6 +7,7 @@ import {
   type Crop,
   isChoiceItem,
   mistakeMarkdown,
+  partsOfAnswer,
   picksIn,
   type PluginItem,
   type Resource,
@@ -324,7 +325,6 @@ function Question({
   const isSeveral = takesSeveral(question);
   const picks = picksIn(question, state?.response ?? '');
   const checked = submitted || state?.outcome != null;
-  const sketch = state?.drawingId ? drawingUrl(state.drawingId) : null;
   return (
     <div className="space-y-2 [--drawing-height:9rem] text-sm">
       <div dir="auto">
@@ -376,11 +376,21 @@ function Question({
       ) : null}
       {!choice && state?.response.trim() ? (
         <div dir="auto" className="rounded-lg px-2.5 py-2 ring-1 ring-stone-200">
-          <RichMarkdown content={state.response} className="fairuz-preview-reading" />
+          {partsOfAnswer(state.response).map((part, i) =>
+            typeof part === 'string' ? (
+              <RichMarkdown key={i} content={part} className="fairuz-preview-reading" />
+            ) : (
+              <img
+                key={i}
+                src={drawingUrl(part.drawingId!) ?? undefined}
+                alt={
+                  part.isSketch ? t`Your sketch` : t({ message: 'Image', context: 'attachment' })
+                }
+                className={`${PAPER} my-1 max-h-32 rounded-control`}
+              />
+            ),
+          )}
         </div>
-      ) : null}
-      {sketch ? (
-        <img src={sketch} alt={t`Your sketch`} className={`${PAPER} max-h-32 rounded-control`} />
       ) : null}
       {!questions ? null : !checked ? (
         <p className="text-xs text-stone-500">

@@ -335,7 +335,10 @@ describe('what an AI is shown of a question with pictures', () => {
     expect(second).toEqual(first);
     // A sketch in the answer is called by its number, so it comes first.
     const sketch = draw(9);
-    const [withSketch] = await mark(true, { drawingId: sketch, hintsUsed: 1 });
+    const [withSketch] = await mark(true, {
+      response: `![sketch](fairuz-drawing:${sketch})`,
+      hintsUsed: 1,
+    });
     expect(withSketch!.map(([id]) => id)).toEqual([sketch, shown, hidden, model]);
     expect(requests[0]!.prompt).toContain('image 1');
     expect(await mark(false, {})).toEqual([[], []]);

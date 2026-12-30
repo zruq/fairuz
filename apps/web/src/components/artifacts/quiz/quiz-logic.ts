@@ -37,7 +37,7 @@ export function outcomeOf(attempt: Attempt | undefined): ItemOutcome {
   if (!attempt) return 'unanswered';
   if (attempt.grading?.status === 'pending') return 'grading';
   if (attempt.grading?.status === 'failed') return 'grading_failed';
-  if (!attempt.responseText.trim() && !attempt.drawingId) return 'unanswered';
+  if (!attempt.responseText.trim()) return 'unanswered';
   return markedOutcome(attempt);
 }
 

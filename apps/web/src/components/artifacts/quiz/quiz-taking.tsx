@@ -12,6 +12,7 @@ import {
   isWithHelp,
   type RunAnswer,
   type RunSketches,
+  withSketchPicture,
 } from '@fairuz/contracts';
 import {
   type ReactNode,
@@ -26,12 +27,12 @@ import { flushSync } from 'react-dom';
 import { useAutosave } from '../../../state/autosave.ts';
 import type { PictureFile } from '../../../lib/pictures.ts';
 import type { ImageAttachResult } from '../../composer/image-utils.ts';
-import { useDesk } from '../../frame/desk-place.tsx';
+import { useLayoutPreferences } from '../../../state/layout-preferences.ts';
 import { Button } from '../../ui/button.tsx';
 import { formatClock } from './quiz-logic.ts';
 import { QuizQuestion } from './quiz-question.tsx';
 import { focusOnce } from './use-focus-result.ts';
-import { type SketchServer, useSketches } from './use-sketches.ts';
+import { type SketchServer, useAnswerDesk } from './use-answer-desk.ts';
 import { ItemCover } from '../item/item-cover.tsx';
 import { ItemMap, type MapEntry } from '../item/item-map.tsx';
 import { QuizWords, SummaryCard, scrollBehavior, useQuestionCards } from './worksheet-frame.tsx';
@@ -41,7 +42,7 @@ const ELAPSED_SAVE_EVERY_S = 30;
 /** Longer without a change is a break, not work on the question. */
 const LONGEST_THOUGHT_S = 300;
 /** What makes a change an answer to the question on screen. */
-const ANSWERS = ['response', 'drawingId', 'unknown', 'checked'] as const;
+const ANSWERS = ['response', 'unknown', 'checked'] as const;
 
 const NO_SKETCHES: RunSketches = {};
 
@@ -87,7 +88,6 @@ export interface QuizTakingProps {
     itemId: string;
     questionId: string | null;
     response: string;
-    drawingId: string | null;
   }) => Promise<unknown>;
   /** Puts one question in the message box of a chat, attached to this run. */
   onToChat?: (question: { runId: string; itemId: string }) => void;
@@ -257,40 +257,57 @@ export function QuizTaking({
   );
 
   const { cardsRef, cardOf, scrollToQuestion } = useQuestionCards();
-  const drawn = useSketches({
+  const desk = useAnswerDesk({
     run,
+    items,
     answers,
     sketches,
     server: sketchServer,
     savePicture: onSaveDrawing,
     ensureRun,
-    putPicture: async (itemId, drawingId) => {
-      if ((answersRef.current[itemId]?.drawingId ?? null) !== drawingId) {
-        update(itemId, drawingId ? { drawingId, unknown: false } : { drawingId });
+    putPicture: async ({ itemId, sketchId }, drawingId) => {
+      // The field keeps where they are in the text, and what they can undo.
+      const field = desk.fieldOf(itemId);
+      if (field) field.update(sketchId, drawingId);
+      else {
+        const { response } = answersRef.current[itemId] ?? EMPTY_ANSWER;
+        update(itemId, { response: withSketchPicture(response, sketchId, drawingId) });
       }
       await autosave.flush();
     },
     cardOf,
   });
-  const settleRef = useRef(drawn.settle);
-  settleRef.current = drawn.settle;
+  const unseenRef = useRef(desk.unseen);
+  unseenRef.current = desk.unseen;
+  /** The number of a question in whose answer a sketch has no picture that could be handed in. */
+  const [unseen, setUnseen] = useState<number | null>(null);
+  const sayUnseen = (number: number) =>
+    t`A sketch in question ${number} can’t be handed in. Open it and close it again, or take it out.`;
 
-  const submit = useCallback(async () => {
-    if (submittedRef.current) return;
-    const runId = await ensureRun();
-    submittedRef.current = true;
-    autosave.cancel();
-    try {
-      // The time can be up while they draw.
-      await settleRef.current().catch((err: unknown) => {
-        console.error('[fairuz] a quiz was handed in without a sketch:', err);
-      });
-      await submitRun({ runId, answers: answersRef.current, elapsedSeconds: elapsedRef.current });
-    } catch {
-      submittedRef.current = false;
-      autosave.touch();
-    }
-  }, [autosave, ensureRun, submitRun]);
+  const submit = useCallback(
+    async (isTimeUp = false) => {
+      if (submittedRef.current) return;
+      const runId = await ensureRun();
+      submittedRef.current = true;
+      autosave.cancel();
+      try {
+        // The time can be up while they draw. Then what is there has to do.
+        const [without] = await unseenRef.current({ isTimeUp });
+        setUnseen(null);
+        if (without !== undefined && !isTimeUp) {
+          submittedRef.current = false;
+          autosave.touch();
+          setUnseen(items.findIndex(({ id }) => id === without) + 1);
+          return;
+        }
+        await submitRun({ runId, answers: answersRef.current, elapsedSeconds: elapsedRef.current });
+      } catch {
+        submittedRef.current = false;
+        autosave.touch();
+      }
+    },
+    [autosave, ensureRun, submitRun, items],
+  );
 
   const submitRef = useRef(submit);
   submitRef.current = submit;
@@ -302,7 +319,7 @@ export function QuizTaking({
       elapsedRef.current += 1;
       thinkingRef.current += 1;
       if (limit !== null && timed && elapsedRef.current >= limit) {
-        void submitRef.current();
+        void submitRef.current(true);
         return;
       }
       if (runIdRef.current && elapsedRef.current % ELAPSED_SAVE_EVERY_S === 0) autosave.touch();
@@ -344,7 +361,12 @@ export function QuizTaking({
     setCheckError(null);
     try {
       const runId = await ensureRun();
-      await drawn.close();
+      if ((await desk.unseen({ itemId })).length > 0) {
+        const number = items.findIndex(({ id }) => id === itemId) + 1;
+        setCheckError({ itemId, message: sayUnseen(number) });
+        return;
+      }
+      desk.leave();
       // The check locks the answer with what the server has of it: how sure they are, and hints.
       await autosave.flush();
       const answer = answersRef.current[itemId] ?? EMPTY_ANSWER;
@@ -353,7 +375,6 @@ export function QuizTaking({
         itemId,
         questionId: answer.questionId,
         response: answer.response,
-        drawingId: answer.drawingId,
       });
     } catch (err) {
       setCheckError({
@@ -367,7 +388,7 @@ export function QuizTaking({
     if (!onToChat) return;
     // The message is attached to this run, which starts now if nothing was answered yet.
     const runId = await ensureRun();
-    if (drawn.openId) flushSync(() => useDesk.setState({ showsChat: true }));
+    if (desk.onDesk) flushSync(() => useLayoutPreferences.getState().setDeskChat(true));
     onToChat({ runId, itemId });
   }
 
@@ -529,8 +550,8 @@ export function QuizTaking({
                 onJumpToPage={onJumpToPage}
                 onSaveDrawing={onSaveDrawing}
                 drawingUrl={drawingUrl}
-                drawn={drawn}
-                sketches={sketches}
+                desk={desk}
+                sketches={sketches[item.id]}
                 runId={run?.id ?? null}
                 clock={showClock ? <Clock elapsedRef={elapsedRef} limit={limit} /> : null}
               />
@@ -577,9 +598,9 @@ export function QuizTaking({
                 <QuestionChips entries={blank} onGo={scrollToQuestion} />
               </div>
             ) : null}
-            {submitError ? (
+            {submitError || unseen !== null ? (
               <p className="mt-4 text-sm text-red-700" role="alert">
-                {submitError}
+                {unseen === null ? submitError : sayUnseen(unseen)}
               </p>
             ) : null}
             <div className="mt-5 flex flex-wrap items-center gap-x-4 gap-y-2">

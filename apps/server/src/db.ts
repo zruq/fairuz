@@ -355,7 +355,6 @@ interface AttemptRow {
   item_id: string;
   question_id: string;
   response_text: string;
-  drawing_id: string | null;
   is_correct: number | null;
   error_type: ErrorType | null;
   score: number | null;
@@ -512,7 +511,6 @@ function mapAttemptRow(row: AttemptRow): Attempt {
     itemId: row.item_id,
     questionId: row.question_id,
     responseText: row.response_text ?? '',
-    drawingId: row.drawing_id ?? null,
     isCorrect: row.is_correct === null ? null : Number(row.is_correct) === 1,
     errorType: row.error_type ?? null,
     score: row.score === null ? null : Number(row.score),
@@ -818,7 +816,6 @@ function keepServerOwned(current: RunAnswer | undefined, incoming: RunAnswer): R
     return {
       ...incoming,
       response: current.response,
-      drawingId: current.drawingId,
       checked: true,
       writtenCheck: check,
       askedTutor,
@@ -2106,38 +2103,23 @@ export class FairuzDatabase {
       .get(drawingId);
     if (onItem) return true;
 
-    const onAttempt = this.db
-      .prepare('SELECT 1 FROM attempts WHERE drawing_id = ? LIMIT 1')
-      .get(drawingId);
-    if (onAttempt) return true;
-
     const onSketch = this.db
       .prepare('SELECT 1 FROM answer_sketches WHERE drawing_id = ? LIMIT 1')
       .get(drawingId);
     if (onSketch) return true;
 
     const likePattern = `%${escapeLikePattern(drawingId)}%`;
-    const runRows = this.db
-      .prepare("SELECT answers_json FROM assessment_runs WHERE answers_json LIKE ? ESCAPE '\\'")
-      .all(likePattern) as Array<{ answers_json: string }>;
-    for (const row of runRows) {
-      try {
-        const parsed: unknown = JSON.parse(row.answers_json || '{}');
-        if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
-          for (const value of Object.values(parsed as Record<string, unknown>)) {
-            if (
-              value &&
-              typeof value === 'object' &&
-              (value as { drawingId?: unknown }).drawingId === drawingId
-            ) {
-              return true;
-            }
-          }
-        }
-      } catch {
-        // Ignore malformed rows.
-      }
-    }
+    const escaped = escapeRegExp(drawingId);
+    const jsonIdRe = new RegExp(`"${escaped}"`);
+    const drawingUriRe = new RegExp(`fairuz-drawing:${escaped}(?![A-Za-z0-9_-])`);
+
+    const answerRows = this.db
+      .prepare(
+        `SELECT answers_json AS answer FROM assessment_runs WHERE answers_json LIKE ? ESCAPE '\\'
+         UNION ALL SELECT response_text FROM attempts WHERE response_text LIKE ? ESCAPE '\\'`,
+      )
+      .all(likePattern, likePattern) as Array<{ answer: string }>;
+    if (answerRows.some(({ answer }) => drawingUriRe.test(answer))) return true;
 
     const msgRows = this.db
       .prepare("SELECT drawing_ids_json FROM messages WHERE drawing_ids_json LIKE ? ESCAPE '\\'")
@@ -2150,10 +2132,6 @@ export class FairuzDatabase {
         // Ignore malformed rows.
       }
     }
-
-    const escaped = escapeRegExp(drawingId);
-    const jsonIdRe = new RegExp(`"${escaped}"`);
-    const drawingUriRe = new RegExp(`fairuz-drawing:${escaped}(?![A-Za-z0-9_-])`);
 
     const noteRows = this.db
       .prepare(
@@ -2229,7 +2207,7 @@ export class FairuzDatabase {
   /**
    * Deletes up to `limit` (default 200) `drawings` rows older than `graceHours` (default 24 h)
    * that are not referenced by any table or JSON payload. Narrows candidates in SQL first
-   * (excluding pictures of items, sketches and `attempts` rows), then scans each JSON/Markdown
+   * (excluding pictures of items and sketches), then scans each JSON/Markdown
    * reference table once so older referenced drawings never starve later unreferenced rows.
    * Returns content-addressed `imagePath` values that are no longer shared by any remaining row.
    * `waiting` are those in messages that are not sent yet, which only the window knows of.
@@ -2250,7 +2228,6 @@ export class FairuzDatabase {
         `SELECT d.id FROM drawings d
          WHERE d.created_at < ?
            AND NOT EXISTS (SELECT 1 FROM plugin_items i WHERE i.image_drawing_id = d.id)
-           AND NOT EXISTS (SELECT 1 FROM attempts a WHERE a.drawing_id = d.id)
            AND d.id NOT IN (SELECT drawing_id FROM answer_sketches WHERE drawing_id IS NOT NULL)
          ORDER BY d.created_at ASC, d.id ASC`,
       )
@@ -2276,16 +2253,13 @@ export class FairuzDatabase {
       }
     };
 
-    for (const row of this.db
-      .prepare('SELECT answers_json FROM assessment_runs')
-      .iterate() as Iterable<{ answers_json: string | null }>) {
-      const parsed = parseJson(row.answers_json);
-      if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
-        for (const value of Object.values(parsed as Record<string, unknown>)) {
-          if (value && typeof value === 'object')
-            release((value as { drawingId?: unknown }).drawingId);
-        }
-      }
+    for (const { answer } of this.db
+      .prepare(
+        `SELECT answers_json AS answer FROM assessment_runs
+         UNION ALL SELECT response_text FROM attempts`,
+      )
+      .iterate() as Iterable<{ answer: string | null }>) {
+      releaseDrawingUris(answer);
     }
     for (const row of this.db
       .prepare('SELECT drawing_ids_json FROM messages WHERE drawing_ids_json IS NOT NULL')
@@ -4201,10 +4175,10 @@ export class FairuzDatabase {
     this.db
       .prepare(
         `INSERT INTO attempts (
-          id, project_id, artifact_id, item_id, response_text, drawing_id,
+          id, project_id, artifact_id, item_id, response_text,
           is_correct, error_type, score, feedback, created_at, run_id, confidence, hints_used, grading_json, asked_tutor,
           question_id, said_unknown, seconds
-        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
       )
       .run(
         id,
@@ -4212,7 +4186,6 @@ export class FairuzDatabase {
         input.artifactId,
         input.itemId,
         input.responseText ?? '',
-        input.drawingId ?? null,
         input.isCorrect === undefined || input.isCorrect === null ? null : input.isCorrect ? 1 : 0,
         input.errorType ?? null,
         input.score ?? null,
@@ -4324,8 +4297,7 @@ export class FairuzDatabase {
          SELECT a.* FROM last_answers a JOIN artifacts quiz ON quiz.id = a.artifact_id
          WHERE a.nth = 1 AND a.is_correct = 0 AND a.said_unknown = 0
            -- Blanks of a quiz without help say what is new to them, not what they get wrong.
-           AND NOT (a.response_text = '' AND a.drawing_id IS NULL
-             AND quiz.payload_json ->> 'mode' = 'diagnostic')
+           AND NOT (a.response_text = '' AND quiz.payload_json ->> 'mode' = 'diagnostic')
            -- The same question can be in another quiz.
            AND NOT EXISTS (
              SELECT 1 FROM attempts later WHERE later.question_id = a.question_id

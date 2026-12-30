@@ -334,7 +334,6 @@ function MarkedQuestion({
       : isChoice
         ? markedAs
         : null;
-  const sketchSrc = attempt?.drawingId ? (drawingUrl?.(attempt.drawingId) ?? null) : null;
 
   return (
     <QuestionShell
@@ -371,7 +370,7 @@ function MarkedQuestion({
       ) : unknown ? null : (
         <div className={`mt-3 ${QUESTION_COLUMN}`}>
           <div ref={resultRef} tabIndex={-1} className="rounded-lg">
-            <WrittenAnswer text={response} sketchUrl={sketchSrc} />
+            <WrittenAnswer text={response} drawingUrl={drawingUrl} />
             {hasTutorGrade && attempt && grading ? (
               <TutorGradeNote
                 status={grading.status}

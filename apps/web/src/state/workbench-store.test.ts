@@ -1271,7 +1271,6 @@ describe('@fairuz/web workbench-store', () => {
           seconds: null,
           grading: null,
           responseText: 'b',
-          drawingId: null,
           isCorrect: true,
           errorType: null,
           score: null,

@@ -75,15 +75,12 @@ function setUp(
     title: 'Expanding',
     payload: { mode: 'practice', timeLimitSeconds: null, instructions: '', items },
   }).id;
-  const handIn = (answers: Record<string, string>, drawingId: string | null = null) => {
+  const handIn = (answers: Record<string, string>) => {
     const { id: runId } = quizzes.start(projectId, quizId);
     quizzes.submit({
       runId,
       answers: Object.fromEntries(
-        Object.entries(answers).map(([id, response]) => [
-          id,
-          RunAnswerSchema.parse({ response, drawingId }),
-        ]),
+        Object.entries(answers).map(([id, response]) => [id, RunAnswerSchema.parse({ response })]),
       ),
     });
     const of = (id: string) =>
@@ -139,7 +136,7 @@ describe('a grade that depends on a calculation', () => {
       grade('q1', 0.9),
     ]);
     const { id: runId } = quizzes.start(projectId, quizId);
-    quizzes.checkAnswer({ runId, itemId: 'q1', response: 'x(x+1)', drawingId: null });
+    quizzes.checkAnswer({ runId, itemId: 'q1', response: 'x(x+1)' });
     const check = () => db.getAssessmentRun(runId)!.answers.q1!.writtenCheck!;
     await waitUntil(() => check().status !== 'pending');
     expect(check()).toMatchObject({ status: 'done', score: 0.9 });
@@ -251,7 +248,7 @@ describe('a grade that depends on a calculation', () => {
       width: 10,
       height: 10,
     });
-    const { isMarked } = handIn({ q1: 'x(x+1)' }, drawing.id);
+    const { isMarked } = handIn({ q1: `x(x+1)\n\n![sketch](fairuz-drawing:${drawing.id})` });
     await isMarked('q1');
     expect(asked.map(({ attachments }) => attachments?.map(({ id }) => id))).toEqual([
       [drawing.id],

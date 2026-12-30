@@ -2415,23 +2415,28 @@ export function useQuizRunMutations(projectId: string, artifactId: string) {
       threadId: prev?.threadId ?? null,
       sketches: prev?.run?.id === run.id ? prev.sketches : {},
     }));
-  const putSketch = (runId: string, itemId: string, sketch: RunSketches[string] | null) =>
+  type SketchPlace = { runId: string; itemId: string; sketchId: string };
+  const putSketch = (
+    { runId, itemId, sketchId }: SketchPlace,
+    sketch: RunSketches[string][string] | null,
+  ) =>
     queryClient.setQueryData<AssessmentRunResult>(key, (prev) => {
       if (prev?.run?.id !== runId) return prev;
-      const { [itemId]: _, ...others } = prev.sketches;
-      return { ...prev, sketches: sketch ? { ...others, [itemId]: sketch } : others };
+      const { [sketchId]: _, ...others } = prev.sketches[itemId] ?? {};
+      const its = sketch ? { ...others, [sketchId]: sketch } : others;
+      return { ...prev, sketches: { ...prev.sketches, [itemId]: its } };
     });
 
-  /** What they draw as an answer: see `useSketches`. */
+  /** What they draw as an answer: see `useAnswerDesk`. */
   const sketches = {
-    load: (at: { runId: string; itemId: string }) => getReadyRpcClient().getAnswerSketch(at),
-    save: async (at: { runId: string; itemId: string }, sketch: AnswerSketch | null) => {
+    load: (at: SketchPlace) => getReadyRpcClient().getAnswerSketch(at),
+    save: async (at: SketchPlace, sketch: AnswerSketch | null) => {
       await getReadyRpcClient().saveAnswerSketch({ ...at, sketch });
-      putSketch(at.runId, at.itemId, sketch && { drawingId: null });
+      putSketch(at, sketch && { drawingId: null });
     },
-    pictured: async (at: { runId: string; itemId: string }, drawingId: string) => {
+    pictured: async (at: SketchPlace, drawingId: string) => {
       await getReadyRpcClient().sketchPictured({ ...at, drawingId });
-      putSketch(at.runId, at.itemId, { drawingId });
+      putSketch(at, { drawingId });
     },
   };
 
@@ -2487,7 +2492,6 @@ export function useQuizRunMutations(projectId: string, artifactId: string) {
         itemId: string;
         questionId?: string | null;
         response: string;
-        drawingId: string | null;
       } & Partial<Answering>,
     ) => {
       const run = await getReadyRpcClient().checkQuizAnswer(input);

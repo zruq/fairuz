@@ -45,8 +45,25 @@ export interface RichFieldProps {
   slashCommands?: readonly BlockCommand[]; // everything the "/" menu offers (default: lists, quote, code, equations)
   slashGroups?: readonly string[]; // "/" menu section order when those commands use their own groups
   menuButton?: string; // name of a "+" at the start of the toolbar row that opens the "/" menu, with a search in it
+  menuPlace?: { node: HTMLElement; words: string }; // somewhere else for that "+", which has words there
   mentions?: readonly MentionOption[]; // enables the "@" menu: picking one inserts a mention chip
+  picturesRef?: Ref<FieldPictures>; // an answer: puts pictures in the text; set once the editor is ready
+  underPicture?: string; // the hint on the empty line after a picture that is last
   attachmentsRef?: Ref<FieldAttachments>; // a message box: puts attachments in the text and takes them out; set once the editor is ready
+}
+
+/** Changes the pictures in the text of an answer. */
+export interface FieldPictures {
+  /** On a line of its own at the cursor, or at the end of a field not used yet. */
+  insert: (picture: { drawingId?: string; sketchId?: string }) => void;
+  /** A sketch gets another picture. With null it goes: there is nothing on it. */
+  update: (sketchId: string, drawingId: string | null) => void;
+  /** The cursor goes under a sketch, for when they come back to the text. */
+  placeUnder: (sketchId: string) => void;
+  /** Where the cursor is, and never on a picture: a letter would take its place. */
+  focus: () => void;
+  /** The same, and brings it into view. */
+  goOn: () => void;
 }
 
 /** Changes the attachments in the text of a message box. */

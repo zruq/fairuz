@@ -1165,6 +1165,9 @@ button.fairuz-drawing {
   height: 0;
   pointer-events: none;
 }
+:is(.fairuz-note-editor, .fairuz-field-editor) .is-empty[data-hint]::before {
+  content: attr(data-hint);
+}
 /* What says that something loads would only flicker where that is done at once. */
 .fairuz-late {
   animation: fairuz-late 0s 0.3s both;

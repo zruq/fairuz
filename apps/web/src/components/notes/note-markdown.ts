@@ -192,10 +192,14 @@ function parseResourceCitationLink(token: Tokens.Link): JSONContent | null {
   };
 }
 
-function parseImageUri(href: string): { drawingId: string | null; cropId: string | null } | null {
+function parseImageUri(
+  href: string,
+): { drawingId: string | null; cropId: string | null; sketchId?: string } | null {
   if (href.startsWith('fairuz-drawing:')) {
-    const id = href.slice('fairuz-drawing:'.length).trim();
-    return id ? { drawingId: id, cropId: null } : null;
+    // A sketch in an answer says which one it is, see `answer-text.ts`.
+    const [id, sketchId] = href.slice('fairuz-drawing:'.length).trim().split('#');
+    if (!id && !sketchId) return null;
+    return { drawingId: id || null, cropId: null, ...(sketchId && { sketchId }) };
   }
   if (href.startsWith('fairuz-crop:')) {
     const id = href.slice('fairuz-crop:'.length).trim();
@@ -410,6 +414,7 @@ function parsePictureLines(
     attrs: {
       drawingId: ref.drawingId,
       cropId: ref.cropId,
+      ...(ref.sketchId && { sketchId: ref.sketchId }),
       alt: picture.text || 'image',
       caption,
       resourceId: defaultResourceId ?? null,

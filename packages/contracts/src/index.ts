@@ -13,6 +13,7 @@ export * from './recipes.ts';
 export * from './making.ts';
 export * from './reactions.ts';
 export * from './setup-chat.ts';
+export * from './answer-text.ts';
 export * from './artifacts.ts';
 export * from './choices.ts';
 export * from './ink.ts';
