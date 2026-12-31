@@ -82,7 +82,7 @@ export function TermDialog({
                 placeholder={say(words.term)}
                 value={name}
                 onChange={setName}
-                className="glossary-line"
+                className="is-line glossary-line"
               />
             </AsRead>
             <AsRead text={also}>
@@ -92,7 +92,7 @@ export function TermDialog({
                 placeholder={say(words.otherNamesHint)}
                 value={also}
                 onChange={setAlso}
-                className="glossary-line"
+                className="is-line glossary-line"
               />
             </AsRead>
           </div>
@@ -231,7 +231,7 @@ function OneText({
         lines={2}
         // As high as what is in it.
         style={{ minHeight: 0 }}
-        className="glossary-line"
+        className="is-line glossary-line"
         label={label}
         placeholder={hint}
         value={value}

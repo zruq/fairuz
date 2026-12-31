@@ -680,10 +680,20 @@
   .fairuz-message:has(> .fairuz-message-go:active) {
     background: color-mix(in srgb, var(--color-tint-words) 14%, var(--color-sheet));
   }
+  /* The tick is drawn once the message is there. */
+  .fairuz-message[data-done] > .fairuz-message-sign path {
+    stroke-dasharray: 16;
+    animation: fairuz-tick 0.35s 0.2s ease-out backwards;
+  }
   @keyframes fairuz-message {
     from {
       opacity: 0;
       translate: 0 10px;
+    }
+  }
+  @keyframes fairuz-tick {
+    from {
+      stroke-dashoffset: 16;
     }
   }
   /* The name of a tool, under the pointer. */
@@ -771,6 +781,31 @@
     border-color: transparent;
     background: var(--color-off);
     color: var(--color-stone-500);
+  }
+
+  /* For words that stand on the page like any others: a line under them says that they can be
+     changed. */
+  .fairuz-field.is-line {
+    min-height: 0;
+    border: 0;
+    border-bottom: 1px solid var(--color-tint);
+    border-radius: 0;
+    padding: 0 0 8px;
+    background: transparent;
+    font-size: 14px;
+    line-height: 24px;
+    transition: border-color 0.15s;
+  }
+  .fairuz-field.is-line:hover {
+    border-color: var(--color-edge);
+  }
+  .fairuz-field.is-line:is(:focus, :focus-within) {
+    border-color: var(--color-nuqta);
+    box-shadow: 0 1px 0 var(--color-nuqta);
+  }
+  .fairuz-field.is-line[aria-invalid='true'] {
+    border-color: var(--color-danger-words);
+    box-shadow: 0 1px 0 var(--color-danger-words);
   }
 
   /* How much of something: a line with a stop for each step, up to a knob that is on one of them. */
@@ -885,7 +920,8 @@
     transition: none;
   }
   .fairuz-stone polygon,
-  .fairuz-message {
+  .fairuz-message,
+  .fairuz-message[data-done] > .fairuz-message-sign path {
     animation: none;
   }
 }

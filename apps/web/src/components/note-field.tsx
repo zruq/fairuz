@@ -94,7 +94,7 @@ function Editor({
     <div>
       <div
         ref={box}
-        className="fairuz-field note-field"
+        className="fairuz-field is-line note-field"
         // Around the text, and below a short one, a press is one in the note.
         onMouseDown={(event) => {
           if (event.target !== event.currentTarget) return;

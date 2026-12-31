@@ -2361,7 +2361,6 @@ msgstr "Don’t search the web unless I ask."
 #: src/components/days/parts.tsx
 #: src/components/guide/use-way-on.ts
 #: src/components/guided/use-guided-reading.ts
-#: src/components/report/report-form.tsx
 msgid "Done"
 msgstr "Done"
 
@@ -6105,7 +6104,7 @@ msgstr "Sending…"
 msgid "Sends after this reply"
 msgstr "Sends after this reply"
 
-#: src/components/report/report-form.tsx
+#: src/components/report/report-dialog.tsx
 msgid "Sent. Thank you."
 msgstr "Sent. Thank you."
 

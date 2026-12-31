@@ -81,7 +81,6 @@ it('sends what is on the screen, after they changed it, and the picture only whe
     details: 'only this',
   });
   expect(page().textContent).toContain('Sent. Thank you.');
-  await press('Done');
   expect(page().textContent).not.toContain('Report a problem');
 
   await act(() => openReport('problem'));
@@ -169,6 +168,24 @@ it('begins with the words, also where a link comes first, and gives the keyboard
   await act(() => openReport('idea'));
   await vi.waitFor(() => expect(document.activeElement).toBe(fields()[0]));
   await press('Cancel');
+  await vi.waitFor(() => expect(document.activeElement).toBe(from));
+});
+
+it('closes once it is sent, says so for a moment, and gives the keyboard back', async () => {
+  const from = page().appendChild(document.createElement('button'));
+  from.focus();
+  await act(() => openReport('idea'));
+  await write(fields()[0]!, 'Printing.');
+  vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+  try {
+    await press('Send');
+    expect(page().querySelector('form')).toBeNull();
+    expect(page().querySelector('[role=status]')!.textContent).toBe('Sent. Thank you.');
+    await act(async () => vi.advanceTimersByTime(5_000));
+    expect(page().querySelector('[role=status]')!.textContent).toBe('');
+  } finally {
+    vi.useRealTimers();
+  }
   await vi.waitFor(() => expect(document.activeElement).toBe(from));
 });
 

@@ -17,9 +17,9 @@ import {
 } from '../../state/report.ts';
 import { Button } from '../ui/button.tsx';
 import { DialogFooter } from '../ui/dialog.tsx';
+import { ChevronDownIcon } from '../ui/icons.tsx';
 
 const COPIED_MS = 1_500;
-const LABEL = 'mb-1.5 block text-xs font-medium text-stone-700';
 
 /** An address or a name on a network, which is read from left to right in every language. */
 export function Address({ children }: { children: ReactNode }) {
@@ -43,7 +43,6 @@ export function ReportForm({
   const isIdea = kind === 'idea';
   const [hasFailed, setHasFailed] = useState(false);
   const isSending = useReport((s) => s.isSending);
-  const isSent = useReport((s) => s.isSent);
   const [isEmailWrong, setIsEmailWrong] = useState(false);
   const [isCopied, setIsCopied] = useState(false);
   const ids = { email: useId(), picture: useId() };
@@ -53,20 +52,6 @@ export function ReportForm({
     const timer = setTimeout(() => setIsCopied(false), COPIED_MS);
     return () => clearTimeout(timer);
   }, [isCopied]);
-
-  if (isSent)
-    return (
-      <>
-        <p role="status" className="text-sm text-stone-800">
-          <Trans>Sent. Thank you.</Trans>
-        </p>
-        <DialogFooter>
-          <Button autoFocus onClick={closeReport}>
-            <Trans>Done</Trans>
-          </Button>
-        </DialogFooter>
-      </>
-    );
 
   const written: Report = {
     kind,
@@ -99,13 +84,9 @@ export function ReportForm({
     <form noValidate onSubmit={(e) => void send(e)}>
       {/* In a low window this part scrolls, and what is under it stays in reach. The scrollbar is in
           the margin of the window, so the fields still end where the buttons do. */}
-      <div
-        className={`-mx-5 space-y-4 overflow-y-auto ps-5 pe-2.5 pb-1 [scrollbar-gutter:stable] ${
-          hasFailed ? 'max-h-[calc(100dvh-16rem)]' : 'max-h-[calc(100dvh-11.5rem)]'
-        }`}
-      >
+      <div className="report-parts" data-failed={hasFailed || undefined}>
         <label className="block">
-          <span className={LABEL}>
+          <span className="report-label">
             {isIdea ? (
               <Trans>What would make Fairuz better?</Trans>
             ) : (
@@ -119,11 +100,11 @@ export function ReportForm({
             readOnly={isSending}
             maxLength={REPORT_MAX.text}
             onChange={(e) => changeReport({ text: e.target.value })}
-            className="fairuz-field block field-sizing-content max-h-52 min-h-23 w-full resize-none"
+            className="fairuz-field is-line report-words"
           />
         </label>
         <div>
-          <label htmlFor={ids.email} className={LABEL}>
+          <label htmlFor={ids.email} className="report-label">
             <Trans>Email address, if you want an answer</Trans>
           </label>
           <input
@@ -139,20 +120,17 @@ export function ReportForm({
               changeReport({ email: e.target.value });
               setIsEmailWrong(false);
             }}
-            className="fairuz-field block w-full"
+            className="fairuz-field is-line block w-full"
           />
           {isEmailWrong ? (
-            <p id={`${ids.email}-wrong`} role="alert" className="mt-1 text-xs text-red-700">
+            <p id={`${ids.email}-wrong`} role="alert" className="mt-1.5 text-xs text-red-700">
               <Trans>This isn’t a whole email address.</Trans>
             </p>
           ) : null}
         </div>
         {picture ? (
           <div>
-            <label
-              htmlFor={ids.picture}
-              className="flex w-fit cursor-pointer items-center gap-2 text-xs text-stone-800"
-            >
+            <label htmlFor={ids.picture} className="flex w-fit cursor-pointer items-center gap-2">
               <input
                 id={ids.picture}
                 type="checkbox"
@@ -167,18 +145,19 @@ export function ReportForm({
               <img
                 src={`data:image/jpeg;base64,${picture}`}
                 alt={t`The picture that goes along`}
-                className="mt-2 block w-full rounded-lg border border-stone-200"
+                className="report-picture"
               />
             ) : null}
           </div>
         ) : null}
         {isIdea ? null : (
-          <details open={report.showsDetails} className="text-xs text-stone-800">
-            <summary className="w-fit cursor-pointer select-none">
+          <details open={report.showsDetails} className="report-details">
+            <summary>
+              <ChevronDownIcon size={16} />
               <Trans>Also sent: version, system, AI, plugins and the last errors</Trans>
             </summary>
             {/* The space around the text is outside of what scrolls, so no line is cut by it. */}
-            <div dir="ltr" className="fairuz-field mt-2 pe-1">
+            <div dir="ltr">
               <textarea
                 aria-label={t`Version, system, AI, plugins and the last errors`}
                 value={details}
@@ -186,17 +165,16 @@ export function ReportForm({
                 spellCheck={false}
                 maxLength={REPORT_MAX.details}
                 onChange={(e) => changeReport({ details: e.target.value })}
-                className="block field-sizing-content max-h-40 min-h-16 w-full resize-none bg-transparent font-mono text-2xs outline-none"
               />
             </div>
-            <p className="mt-1.5 text-stone-600">
+            <p>
               <Trans>You can change or delete any of this.</Trans>
             </p>
           </details>
         )}
       </div>
       {hasFailed ? (
-        <p role="alert" className="mt-3 text-xs text-pretty text-red-700">
+        <p role="alert" className="report-failed">
           <Trans comment="The tag holds an email address">
             Couldn’t send it. Check your internet connection and try again, or copy it and send it
             to <Address>{ph({ address: CONTACT_ADDRESS })}</Address>.
@@ -209,7 +187,7 @@ export function ReportForm({
           ) : null}
         </p>
       ) : null}
-      <DialogFooter>
+      <DialogFooter className="report-end">
         {hasFailed ? (
           <Button className="me-auto" onClick={() => void copy()}>
             {isCopied ? <Trans>Copied</Trans> : <Trans>Copy</Trans>}

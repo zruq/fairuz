@@ -9,6 +9,7 @@ import { CloseIcon } from './icons.tsx';
  */
 export function Message({
   sign,
+  isDone = false,
   children,
   detail,
   outcome,
@@ -17,6 +18,8 @@ export function Message({
 }: {
   /** What it is about, on the ink at its start: an icon of 16 px, or the thing itself. */
   sign: ReactNode;
+  /** Something they asked for has worked, and that is all there is to say. */
+  isDone?: boolean;
   /** The words, in a line or two. */
   children: ReactNode;
   /** What to say of it, when the words only name it. */
@@ -28,7 +31,7 @@ export function Message({
   onDismiss?: () => void;
 }) {
   return (
-    <div className="fairuz-message">
+    <div className="fairuz-message" data-done={isDone || undefined}>
       <span aria-hidden className="fairuz-message-sign">
         {sign}
       </span>

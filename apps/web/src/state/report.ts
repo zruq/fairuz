@@ -37,6 +37,7 @@ export const useReport = create<{
   report: OpenReport | null;
   opened: number;
   isSending: boolean;
+  /** Just now, which is said for a moment. */
   isSent: boolean;
 }>(() => ({ report: null, opened: 0, isSending: false, isSent: false }));
 
@@ -90,11 +91,10 @@ function takeDraft(): OpenReport | null {
  */
 export function keepReport(): void {
   const draft = takeDraft();
-  useReport.subscribe(({ report, isSent }, last) => {
-    const now = isSent ? null : report;
-    if (now === (last.isSent ? null : last.report)) return;
-    if (now?.picture !== last.report?.picture || !now) save(DRAFT_PICTURE, now?.picture);
-    save(DRAFT, now && JSON.stringify({ ...now, picture: null }));
+  useReport.subscribe(({ report }, last) => {
+    if (report === last.report) return;
+    if (report?.picture !== last.report?.picture || !report) save(DRAFT_PICTURE, report?.picture);
+    save(DRAFT, report && JSON.stringify({ ...report, picture: null }));
   });
   if (draft && canReport()) show(draft);
 }
@@ -130,8 +130,7 @@ export async function openReport(
     ]);
     const about = [facts?.about, ...inUse()].filter(Boolean).join('\n');
     // One that was open is under the screen that leads here now, with what they wrote.
-    const { report: open, isSent } = useReport.getState();
-    const last = isSent ? null : open;
+    const { report: last } = useReport.getState();
     show({
       kind,
       text: last?.text ?? '',
@@ -162,11 +161,12 @@ export function closeReport(): void {
   });
 }
 
-/** Whether it got there. */
+/** Whether it got there. Then there is nothing left to do in its window. */
 export async function sendReport(report: Report): Promise<boolean> {
   useReport.setState({ isSending: true });
   const isSent = (await window.fairuz?.reports?.send(report).catch(() => false)) ?? false;
   useReport.setState({ isSending: false, isSent });
+  if (isSent) closeReport();
   return isSent;
 }
 

@@ -276,25 +276,9 @@
  * A term being changed: its entry, to write in. The names are on the cover, and under them each text
  * is on a line of its own beside what it is, as on the page.
  */
-.glossary-line.fairuz-field {
+.glossary-line {
   display: block;
   width: 100%;
-  min-height: 0;
-  border: 0;
-  border-bottom: 1px solid var(--color-tint);
-  border-radius: 0;
-  padding: 0 0 8px;
-  background: transparent;
-  font-size: 14px;
-  line-height: 24px;
-  transition: border-color 0.15s;
-}
-.glossary-line.fairuz-field:hover {
-  border-color: var(--color-edge);
-}
-.glossary-line.fairuz-field:is(:focus, :focus-within) {
-  border-color: var(--color-nuqta);
-  box-shadow: 0 1px 0 var(--color-nuqta);
 }
 /* What it reads like lies on the field, whose own text can't be seen meanwhile. */
 .glossary-as-read {
