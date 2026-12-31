@@ -1077,6 +1077,7 @@ export const ar: SiteText = {
       tea: { ready: 'الشاي جاهز.', waits: 'والصفحة 9 تنتظر.' },
       home: {
         name: 'المواد',
+        order: 'آخر فتح',
         settings: 'الإعدادات',
         place: 'الفصل الثاني، صفحة 9',
         goOn: 'متابعة القراءة',

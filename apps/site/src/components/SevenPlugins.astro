@@ -304,7 +304,12 @@ const PHASES = [
           <div class="app-strip">
             <span>{wishes.home.name}</span>
             <span data-current>{PLUGINS.calendar.name[locale]}</span>
-            <span>{wishes.home.settings}</span>
+            <div>
+              <span data-less>
+                <AppIcon name="settings" />
+                {wishes.home.settings}
+              </span>
+            </div>
           </div>
           <p data-part="month">{format.month(today)}</p>
           <div class="weekdays" aria-hidden="true">

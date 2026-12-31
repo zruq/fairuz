@@ -40,7 +40,20 @@ const others = [
 <div class="app-strip">
   <span data-current>{words.name}</span>
   <span>{PLUGINS.calendar.name[locale]}</span>
-  <span>{words.settings}</span>
+  <div>
+    <span data-less>
+      {words.order}
+      <AppIcon name="down" size={9} />
+    </span>
+    <span data-less>
+      <AppIcon name="settings" />
+      {words.settings}
+    </span>
+    <span data-main>
+      <AppIcon name="plus" />
+      {app.newProject}
+    </span>
+  </div>
 </div>
 <div class="projects">
   <div class="app-card project-last">
@@ -81,15 +94,6 @@ const others = [
         <span>{when}</span>
       </li>
     ))}
-    <li>
-      <i class="project-new">
-        <AppIcon name="plus" size={13} />
-      </i>
-      <div>
-        <b>{app.newProject}</b>
-        <p>{app.drop}</p>
-      </div>
-    </li>
   </ul>
 
   <div class="app-card project-today">

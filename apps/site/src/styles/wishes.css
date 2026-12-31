@@ -349,18 +349,9 @@
   font-size: 0.6875rem;
   font-weight: 500;
 }
-/* What can be done there, where there is room for it beside the tabs. */
-.shelf-strip {
-  container-type: inline-size;
-}
-.shelf-do {
-  gap: 7px;
-}
-.app-strip > :not(.shelf-do) + .shelf-do {
-  margin-inline-start: auto;
-}
-@container (max-width: 630px) {
-  .shelf-strip > .shelf-do {
+/* Only where there is room for it beside the tabs. */
+@container strip (max-width: 630px) {
+  .app-strip > .shelf-do {
     display: none;
   }
 }
@@ -462,12 +453,6 @@
 .project-plain {
   border-radius: 2px;
   background: linear-gradient(#f6ead2, #f6ead2) 50% 11px / 60% 2px no-repeat #22315f;
-}
-.project-new {
-  display: grid !important;
-  place-items: center;
-  border: 1.5px dashed var(--app-300);
-  border-radius: 3px;
 }
 
 /* It is no part of a project. */

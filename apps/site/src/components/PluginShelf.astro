@@ -13,19 +13,21 @@ const shelf = [calendar, whiteboards, interactive, glossary, ...Object.values(re
 const { tabs } = settings;
 ---
 
-<div class="app-strip shelf-strip">
+<div class="app-strip">
   <span>{tabs.general}</span>
   <span>{tabs.ai}</span>
   <span data-current>{tabs.plugins}</span>
   <span>{tabs.shortcuts}</span>
-  <span class="shelf-do">
-    <AppIcon name="folder" />
-    {settings.folder}
-  </span>
-  <span class="shelf-do">
-    <AppIcon name="plus" />
-    {settings.add}
-  </span>
+  <div class="shelf-do">
+    <span>
+      <AppIcon name="folder" />
+      {settings.folder}
+    </span>
+    <span>
+      <AppIcon name="plus" />
+      {settings.add}
+    </span>
+  </div>
 </div>
 <div class="shelf">
   {shelf.map(({ name, about, picture }) => (

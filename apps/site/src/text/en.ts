@@ -1264,6 +1264,7 @@ export const en = {
       /** The projects, with a card of the plugin among them. */
       home: {
         name: 'Projects',
+        order: 'Last opened',
         settings: 'Settings',
         place: 'Chapter II, page 9',
         goOn: 'Go on reading',

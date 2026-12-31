@@ -1,28 +1,47 @@
 /* What the app has outside of a project, and small things of it: tabs over cards, buttons, a switch. */
 .app-strip {
+  container: strip / inline-size;
   display: flex;
   flex: none;
-  align-items: stretch;
-  gap: 4px;
   height: 40px;
-  padding-inline: 12px;
   border-block: 1px solid var(--app-200);
-  background: var(--app-50);
+  background: var(--app-100);
   color: var(--app-600);
 }
-.app-strip > span {
+.app-strip span {
   display: flex;
   align-items: center;
-  padding-inline: 10px;
+  gap: 7px;
+  padding-inline: 14px;
   white-space: nowrap;
 }
-.app-strip > [data-current] {
-  color: #0d1518;
-  font-weight: 600;
-  box-shadow: inset 0 -2px 0 #0d1518;
+.app-strip > span {
+  border-inline-end: 1px solid var(--app-200);
 }
-:is([data-layer='home'], .weeks) > .app-strip > :last-child {
+/* It goes on in the page under it. */
+.app-strip > [data-current] {
+  margin-bottom: -1px;
+  background: var(--app-50);
+  color: #0d1518;
+  font-weight: 500;
+}
+/* What can be done there, at the other end. */
+.app-strip > div {
+  display: flex;
   margin-inline-start: auto;
+}
+.app-strip [data-main] {
+  border-inline-start: 1px solid var(--app-200);
+  color: #0d1518;
+  font-weight: 500;
+}
+.app-strip [data-main] .app-icon {
+  color: var(--app-stone);
+}
+@container strip (max-width: 560px) {
+  .app-strip [data-less] {
+    display: none;
+  }
 }
 .app-card {
   overflow: hidden;

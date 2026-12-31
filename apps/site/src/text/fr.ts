@@ -1212,6 +1212,7 @@ export const fr: SiteText = {
       tea: { ready: 'Votre thé est prêt.', waits: 'La page 9 attendra.' },
       home: {
         name: 'Projets',
+        order: 'Dernier accès',
         settings: 'Paramètres',
         place: 'Chapitre II, page 9',
         goOn: 'Reprendre la lecture',
