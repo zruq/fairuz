@@ -91,6 +91,19 @@ async function dialog(Dialog: typeof StudyTimeDialog, plan: Plan = PLAN) {
     show,
     isOn: (name: string) => button(name).ariaPressed === 'true',
     isOff: (name: string) => button(name).hasAttribute('disabled'),
+    /** With the knob of the scale, by the name of the stop. */
+    setTime: async (name: string) => {
+      const knob = document.querySelector<HTMLInputElement>('input[type=range]')!;
+      const key = (code: string) =>
+        act(async () => {
+          knob.focus();
+          knob.dispatchEvent(new KeyboardEvent('keydown', { key: code, bubbles: true }));
+        });
+      await key('Home');
+      for (let i = 0; i < 30 && knob.ariaValueText !== name; i++) await key('ArrowRight');
+      expect(knob.ariaValueText).toBe(name);
+    },
+    knob: () => document.querySelector<HTMLInputElement>('input[type=range]')!,
     press: async (...names: string[]) => {
       for (const name of names) await act(async () => button(name).click());
     },
@@ -104,7 +117,8 @@ async function dialog(Dialog: typeof StudyTimeDialog, plan: Plan = PLAN) {
 it('changes the time and the days in one go, and only with the button that says so', async () => {
   const t = await dialog(StudyTimeDialog);
   expect(t.isReady()).toBe(false);
-  await t.press('Monday', 'Wednesday', 'Sunday', 'Friday', '30 min');
+  await t.press('Monday', 'Wednesday', 'Sunday', 'Friday');
+  await t.setTime('30 min');
   expect(t.isReady()).toBe(true);
   expect(t.sent()).toEqual([]);
   await t.press('Update plan');
@@ -116,16 +130,20 @@ it('changes the time and the days in one go, and only with the button that says 
 
 it('has nothing to change when it is as it was, and changes nothing with Cancel', async () => {
   const t = await dialog(StudyTimeDialog);
-  await t.press('Sunday', 'Sunday', '45 min', '1 hr');
+  await t.press('Sunday', 'Sunday');
+  await t.setTime('45 min');
+  await t.setTime('1 hr');
   expect(t.isReady()).toBe(false);
-  await t.press('45 min', 'Cancel');
+  await t.setTime('45 min');
+  await t.press('Cancel');
   expect(t.onClose).toHaveBeenCalledOnce();
   expect(t.sent()).toEqual([]);
 });
 
 it('stays open with what was chosen when it could not be saved', async () => {
   const t = await dialog(StudyTimeDialog);
-  await t.press('30 min', 'Update plan');
+  await t.setTime('30 min');
+  await t.press('Update plan');
   await t.answer(false);
   expect(t.onClose).not.toHaveBeenCalled();
   expect(t.text()).toContain('Couldn’t save that.');
@@ -136,8 +154,18 @@ it('stays open with what was chosen when it could not be saved', async () => {
 
 it('lets a time of the tutor’s own be chosen back', async () => {
   const t = await dialog(StudyTimeDialog, { ...PLAN, minutes: 50 });
-  await t.press('45 min', '50 min');
+  await t.setTime('45 min');
+  expect(t.isReady()).toBe(true);
+  await t.setTime('50 min');
   expect(t.isReady()).toBe(false);
+});
+
+it('has room for as much time as a plan can have', async () => {
+  const t = await dialog(StudyTimeDialog);
+  await t.setTime('10 hr');
+  expect(t.text()).toContain('20 hr a week');
+  await t.press('Update plan');
+  expect(t.sent()).toEqual([{ kind: 'settings', minutes: 600 }]);
 });
 
 it('leaves alone what the tutor changes meanwhile', async () => {
@@ -155,13 +183,14 @@ it('leaves alone what the tutor changes meanwhile', async () => {
 
 it('takes no other choice while it saves', async () => {
   const t = await dialog(StudyTimeDialog);
-  await t.press('30 min', 'Update plan');
-  expect(t.isOff('45 min')).toBe(true);
+  await t.setTime('30 min');
+  await t.press('Update plan');
+  expect(t.knob().disabled).toBe(true);
   expect(t.isOff('Monday')).toBe(true);
   await t.press('Update plan');
   expect(t.sent()).toHaveLength(1);
   await t.answer(false);
-  expect(t.isOff('45 min')).toBe(false);
+  expect(t.knob().disabled).toBe(false);
   close();
   const exam = await dialog(ExamDialog, { ...PLAN, exam: '2027-01-20' });
   await exam.press('21', 'Update plan', '22');
@@ -190,9 +219,39 @@ it('says what a change does, with an exam and without one', async () => {
   expect(before.text()).toContain('as far as it fits before the exam.');
   close();
   const date = await dialog(ExamDialog, { ...PLAN, exam });
-  expect(date.text()).toContain('gets new days before it, as far as it fits.');
+  expect(date.text()).toContain('as far as it fits before the exam.');
   await date.press('No exam');
   expect(date.text()).toContain('What is left to do gets new days.');
+});
+
+it('says what comes of a choice before it is made', async () => {
+  const item = (id: string, minutes: number, date: string) => ({
+    id,
+    title: `Read ${id}`,
+    kind: 'read',
+    minutes,
+    date,
+  });
+  // Fridays and Sundays from Wednesday, January 6, on.
+  const items = [item('a', 45, '2027-01-08'), item('b', 45, '2027-01-10')];
+  const plan = PlanSchema.parse({ ...PLAN, exam: '2027-01-20', items });
+  const time = await dialog(StudyTimeDialog, plan);
+  expect(time.text()).toContain('1 hr, Sun and Fri2 hr a week');
+  expect(time.text()).toContain('Everything fits on 2 days. The last one is Sunday, January 10.');
+  await time.setTime('2 hr');
+  expect(time.text()).toContain('Everything fits on 1 day.');
+  expect(time.text()).not.toContain('Some days take longer');
+  // A part that is longer than their time has a day of its own all the same.
+  await time.setTime('15 min');
+  expect(time.text()).toContain('Some days take longer: up to 45 min.');
+  expect(time.sent()).toEqual([]);
+  close();
+  const exam = await dialog(ExamDialog, plan);
+  expect(exam.text()).toContain('Wednesday, January 20in 14 days');
+  await exam.press('9');
+  expect(exam.text()).toContain('Does not fit before the exam: ');
+  expect(exam.text()).toContain('Read b');
+  expect(exam.sent()).toEqual([]);
 });
 
 it('sets an exam, and takes it away, with the button', async () => {

@@ -751,7 +751,12 @@
     outline-offset: 2px;
   }
 
-  /* Where files can be dropped: a dashed line, whole and turquoise while a file is over it. */
+  .fairuz-scale[data-disabled] {
+    cursor: default;
+    opacity: 0.5;
+  }
+
+  /* Where files can be dropped, while some are held over it. */
   .fairuz-drop {
     border: 2px solid var(--color-nuqta);
     border-radius: 15px;

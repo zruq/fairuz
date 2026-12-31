@@ -275,12 +275,28 @@ export const newDays = text(
   'Ce qui reste à faire est réparti sur de nouveaux jours.',
   'يُوزَّع ما تبقّى على أيام جديدة.',
 );
-/** Under “Exam date”: “it” is the exam. */
-export const newDaysBeforeIt = text(
-  'What is left to do gets new days before it, as far as it fits.',
-  'Ce qui reste à faire est réparti sur les jours d’ici là, dans la limite du temps disponible.',
-  'يُوزَّع ما تبقّى على الأيام التي قبله بقدر ما يسمح الوقت.',
+/** Beside what a change would make of the plan. */
+export const yourPlan = text('Your plan', 'Votre plan', 'خطتك');
+/** What comes of a choice, before it is made: on how many days there is work, up to `lastOne`. */
+export const fitsOnDays: TranslatedCount = {
+  en: { one: 'Everything fits on {count} day.', other: 'Everything fits on {count} days.' },
+  fr: { one: 'Tout tient sur {count} jour.', other: 'Tout tient sur {count} jours.' },
+  ar: {
+    one: 'الوقت يكفي لكل شيء في يوم واحد.',
+    two: 'الوقت يكفي لكل شيء في يومين.',
+    few: 'الوقت يكفي لكل شيء في {count} أيام.',
+    other: 'الوقت يكفي لكل شيء في {count} يومًا.',
+  },
+};
+export const lastOne = text('The last one is {day}.', 'Le dernier est le {day}.', 'آخرها {day}.');
+/** After it, when a part is longer than the time they have: it gets a day of its own. */
+export const longerDays = text(
+  'Some days take longer: up to {duration}.',
+  'Certains jours demandent plus de temps : jusqu’à {duration}.',
+  'بعض الأيام تحتاج إلى وقت أطول، حتى {duration}.',
 );
+/** Under “1 hr, Monday – Saturday”. {duration} is a time such as “6 hr”. */
+export const perWeek = text('{duration} a week', '{duration} par semaine', '{duration} في الأسبوع');
 export const notSaved = text(
   'Couldn’t save that. Try again.',
   'Impossible d’enregistrer ce choix. Réessayez.',

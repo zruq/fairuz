@@ -12,6 +12,7 @@ interface ScaleProps {
   value: number | null;
   /** Names the place beside the scale, for a value that can be left open. */
   unset?: string | undefined;
+  disabled?: boolean | undefined;
   /** On the way, while the knob is dragged. */
   onMove: (value: number | null) => void;
   /** Where it was let go, or put with a key or a click. */
@@ -19,7 +20,16 @@ interface ScaleProps {
 }
 
 /** How much of something: a line with a stop for each step, and the knob on one of them. */
-export function Scale({ label, stops, usual, value, unset, onMove, onChange }: ScaleProps) {
+export function Scale({
+  label,
+  stops,
+  usual,
+  value,
+  unset,
+  disabled,
+  onMove,
+  onChange,
+}: ScaleProps) {
   // What is left open is not less than the least: its place is before the line, not on it.
   const min = unset === undefined ? 0 : -1;
   const max = stops.length - 1;
@@ -32,6 +42,7 @@ export function Scale({ label, stops, usual, value, unset, onMove, onChange }: S
       max={max}
       largeStep={1}
       value={at}
+      disabled={disabled}
       onValueChange={(place) => onMove(valueOf(place))}
       onValueCommitted={(place) => onChange(valueOf(place))}
     >

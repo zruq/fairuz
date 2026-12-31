@@ -1,15 +1,28 @@
-import { Button, Dialog, useWords } from 'fairuz';
-import { PickDay } from 'fairuz/next';
-import { type KeyboardEvent, type ReactNode, useState } from 'react';
-import { addDays, daysBetween } from './days';
-import { useFormat } from './format';
+import { Button, Dialog, useWords, type Words } from 'fairuz';
+import { PickDay, Scale } from 'fairuz/next';
+import { type CSSProperties, type ReactNode, useMemo, useState } from 'react';
+import { addDays, daysBetween, type Now } from './days';
+import { editPlan } from './edit-plan';
+import { type Format, useFormat } from './format';
 import { FlagIcon, WatchIcon } from './icons';
 import { isBehind } from './parts';
-import { isPlanOver, type PlanEdit } from './plan';
+import { isPlanOver, namesWithoutDay, type Plan, PLAN_MINUTES_MAX, type PlanEdit } from './plan';
 import { usePlan } from './plan-context';
 import * as words from './words';
 
 export type Changing = 'time' | 'exam';
+
+/** “1 hr, Monday – Saturday” */
+const timeInWords = (
+  { minutes, weekdays }: Pick<Plan, 'minutes' | 'weekdays'>,
+  say: Words['say'],
+  format: Format,
+): string => {
+  const duration = format.duration(minutes);
+  return weekdays.length === 7
+    ? say(words.everyDay, { duration })
+    : say(words.onDays, { duration, days: format.weekdays(weekdays) });
+};
 
 /** The time and the exam a plan is made for. A click changes them, which moves its days. */
 export function PlanFacts({ onChange }: { onChange: (what: Changing) => void }) {
@@ -18,11 +31,6 @@ export function PlanFacts({ onChange }: { onChange: (what: Changing) => void }) 
   const { today } = now;
   const format = useFormat();
   const { exam } = plan;
-  const duration = format.duration(plan.minutes);
-  const time =
-    plan.weekdays.length === 7
-      ? say(words.everyDay, { duration })
-      : say(words.onDays, { duration, days: format.weekdays(plan.weekdays) });
   return (
     <div className="study-plan-facts">
       <button
@@ -33,7 +41,7 @@ export function PlanFacts({ onChange }: { onChange: (what: Changing) => void }) 
         onClick={() => onChange('time')}
       >
         <WatchIcon size={13} />
-        {time}
+        {timeInWords(plan, say, format)}
       </button>
       <button
         type="button"
@@ -56,18 +64,74 @@ export function PlanFacts({ onChange }: { onChange: (what: Changing) => void }) 
 
 type Settings = Omit<Extract<PlanEdit, { kind: 'settings' }>, 'kind'>;
 
-/** Says what a change does to the plan, and makes it only with the button that says so. */
+/** What is left of the plan once `change` is made: its days, and what has none before the exam. */
+function outcomeOf(plan: Plan, change: Settings | null, now: Now) {
+  const next = change ? editPlan(plan, [{ kind: 'settings', ...change }], now, 'learner') : plan;
+  const open = next.items.filter(({ doneOn, leftOut }) => !doneOn && !leftOut);
+  const minutes = new Map<string, number>();
+  for (const item of open) {
+    if (item.date) minutes.set(item.date, (minutes.get(item.date) ?? 0) + item.minutes);
+  }
+  const longest = Math.max(0, ...minutes.values());
+  return {
+    /** Those with work on them. */
+    days: [...minutes.keys()].toSorted(),
+    /** Of one day, when that is more than they have. */
+    longest: longest > next.minutes ? longest : null,
+    withoutDay: next.exam
+      ? namesWithoutDay(
+          next,
+          open.filter(({ date }) => !date),
+        )
+      : [],
+  };
+}
+
+/** What comes of the choice, by the same rule that makes the change. */
+function Outcome({ change, effect }: { change: Settings | null; effect: string }) {
+  const { say, count } = useWords();
+  const format = useFormat();
+  const { plan, now } = usePlan();
+  const { days, longest, withoutDay } = useMemo(
+    () => outcomeOf(plan, change, now),
+    [plan, change, now],
+  );
+  return (
+    <div className="study-plan-outcome">
+      <div role="status">
+        {withoutDay.length > 0 ? (
+          <p>{say(words.doesNotFit, { topics: format.names(withoutDay) })}</p>
+        ) : days.length > 0 ? (
+          <p>
+            {count(words.fitsOnDays, days.length)}{' '}
+            {days.length > 1 ? say(words.lastOne, { day: format.longDay(days.at(-1)!) }) : null}
+          </p>
+        ) : null}
+        {longest ? <p>{say(words.longerDays, { duration: format.duration(longest) })}</p> : null}
+      </div>
+      <p>{effect}</p>
+    </div>
+  );
+}
+
+/** Shows what is chosen on its cover, and changes the plan only with the button that says so. */
 function SettingsDialog({
   title,
-  effect,
+  chosen,
+  about,
   change,
+  beside,
   onClose,
   children,
 }: {
   title: string;
-  effect: string;
+  /** What is chosen now, in a few words, and a little more about it. */
+  chosen: string;
+  about: string | null;
   /** What is not as the plan has it; null when all of it is. */
   change: Settings | null;
+  /** Something tall, such as a month: the rest is beside it, with the buttons at its foot. */
+  beside?: (isSaving: boolean) => ReactNode;
   onClose: () => void;
   children: (isSaving: boolean) => ReactNode;
 }) {
@@ -87,33 +151,56 @@ function SettingsDialog({
       setHasFailed(true);
     }
   };
-  return (
-    <Dialog
-      title={title}
-      description={effect}
-      onClose={() => (isSaving ? undefined : onClose())}
-      buttons={
-        <>
-          <Button variant="ghost" disabled={isSaving} onClick={onClose}>
-            {say(words.cancel)}
-          </Button>
-          <Button
-            variant="primary"
-            busy={isSaving}
-            disabled={!change || isSaving}
-            onClick={() => (change ? void update(change) : undefined)}
-          >
-            {say(words.update)}
-          </Button>
-        </>
-      }
-    >
+  const buttons = (
+    <>
+      <Button variant="ghost" disabled={isSaving} onClick={onClose}>
+        {say(words.cancel)}
+      </Button>
+      <Button
+        variant="primary"
+        busy={isSaving}
+        disabled={!change || isSaving}
+        onClick={() => (change ? void update(change) : undefined)}
+      >
+        {say(words.update)}
+      </Button>
+    </>
+  );
+  const content = (
+    <>
       {children(isSaving)}
       {hasFailed ? (
-        <p className="mt-3 text-xs text-red-700" role="alert">
+        <p className="mt-3 text-sm text-red-700" role="alert">
           {say(words.notSaved)}
         </p>
       ) : null}
+    </>
+  );
+  return (
+    <Dialog
+      title={title}
+      onClose={() => (isSaving ? undefined : onClose())}
+      next={{
+        cover: (
+          <div className="study-plan-chosen">
+            <p>{chosen}</p>
+            <p>{about}</p>
+          </div>
+        ),
+      }}
+      buttons={beside ? undefined : buttons}
+    >
+      {beside ? (
+        <div className="study-plan-beside">
+          {beside(isSaving)}
+          <div>
+            {content}
+            <div className="fairuz-end">{buttons}</div>
+          </div>
+        </div>
+      ) : (
+        content
+      )}
     </Dialog>
   );
 }
@@ -121,55 +208,71 @@ function SettingsDialog({
 /** What is chosen is kept apart from what the plan has: the tutor can change that meanwhile. */
 export function StudyTimeDialog({ onClose }: { onClose: () => void }) {
   const { say } = useWords();
+  const format = useFormat();
   const { plan } = usePlan();
   const [chosen, setChosen] = useState<Pick<Settings, 'minutes' | 'weekdays'>>({});
   const { minutes = plan.minutes, weekdays = plan.weekdays } = chosen;
-  const hasSameDays =
-    weekdays.length === plan.weekdays.length &&
-    weekdays.every((day) => plan.weekdays.includes(day));
-  const change: Settings = {
-    ...(minutes === plan.minutes ? {} : { minutes }),
-    ...(hasSameDays ? {} : { weekdays }),
-  };
+  const change = useMemo((): Settings | null => {
+    const hasSameDays =
+      weekdays.length === plan.weekdays.length &&
+      weekdays.every((day) => plan.weekdays.includes(day));
+    const settings: Settings = {
+      ...(minutes === plan.minutes ? {} : { minutes }),
+      ...(hasSameDays ? {} : { weekdays }),
+    };
+    return Object.keys(settings).length > 0 ? settings : null;
+  }, [minutes, weekdays, plan.minutes, plan.weekdays]);
   return (
     <SettingsDialog
       title={say(words.studyTime)}
-      effect={say(plan.exam ? words.newDaysBeforeExam : words.newDays)}
-      change={Object.keys(change).length > 0 ? change : null}
+      chosen={timeInWords({ minutes, weekdays }, say, format)}
+      about={say(words.perWeek, { duration: format.duration(minutes * weekdays.length) })}
+      change={change}
       onClose={onClose}
     >
       {(isSaving) => (
-        <StudyTimeField
-          minutes={minutes}
-          weekdays={weekdays}
-          disabled={isSaving}
-          onMinutes={(next) => setChosen((now) => ({ ...now, minutes: next }))}
-          onWeekdays={(next) => setChosen((now) => ({ ...now, weekdays: next }))}
-        />
+        <div className="study-plan-choices">
+          <StudyTimeField
+            minutes={minutes}
+            weekdays={weekdays}
+            disabled={isSaving}
+            onMinutes={(next) => setChosen((now) => ({ ...now, minutes: next }))}
+            onWeekdays={(next) => setChosen((now) => ({ ...now, weekdays: next }))}
+          />
+          <span>{say(words.yourPlan)}</span>
+          <Outcome
+            change={change}
+            effect={say(plan.exam ? words.newDaysBeforeExam : words.newDays)}
+          />
+        </div>
       )}
     </SettingsDialog>
   );
 }
 
-const MINUTES = [15, 30, 45, 60, 90, 120, 180];
-/** Short names fit seven to a row, except where they are whole words, as in Arabic. */
-const LONGEST_SHORT_NAME = 4;
-
-/** Left and right go to the choice beside it, as among radio buttons. */
-function moveFocus(event: KeyboardEvent<HTMLElement>) {
-  const step = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[event.key];
-  if (!step) return;
-  const all = [...event.currentTarget.querySelectorAll<HTMLElement>('[role="radio"]')];
-  const at = all.indexOf(document.activeElement as HTMLElement);
-  const isTurned =
-    event.key.startsWith('Arrow') &&
-    ['ArrowLeft', 'ArrowRight'].includes(event.key) &&
-    getComputedStyle(event.currentTarget).direction === 'rtl';
-  const next = all[(at + (isTurned ? -step : step) + all.length) % all.length];
-  next?.focus();
-  next?.click();
-  event.preventDefault();
-}
+/** Up to the most that a plan can have. The more it is, the less a quarter of an hour matters. */
+const MINUTES = [
+  15,
+  30,
+  45,
+  60,
+  75,
+  90,
+  105,
+  120,
+  150,
+  180,
+  210,
+  240,
+  300,
+  360,
+  420,
+  480,
+  540,
+  PLAN_MINUTES_MAX,
+];
+/** Those whose names stand under the scale. */
+const NAMED_MINUTES = new Set([15, 60, 120, 240, 360, 480, PLAN_MINUTES_MAX]);
 
 /** How long on a study day, and on which days. */
 function StudyTimeField({
@@ -190,35 +293,29 @@ function StudyTimeField({
   // A time of the tutor's own, such as 50 minutes, can be chosen back.
   const [first] = useState(minutes);
   const choices = [...new Set([...MINUTES, first, minutes])].toSorted((a, b) => a - b);
-  const isShort = format.week.every((d) => format.weekday(d).length <= LONGEST_SHORT_NAME);
   return (
-    <div className="@container pt-1 pb-2">
-      <div
-        role="radiogroup"
-        aria-label={say(words.timePerDay)}
-        onKeyDown={moveFocus}
-        className="-mx-2 flex flex-wrap gap-x-1.5 gap-y-1"
-      >
-        {choices.map((m) => (
-          <button
-            key={m}
-            type="button"
-            role="radio"
-            tabIndex={m === minutes ? 0 : -1}
-            aria-checked={m === minutes}
-            disabled={disabled}
-            onClick={() => onMinutes(m)}
-            className="study-plan-time"
-          >
-            {format.duration(m)}
-          </button>
-        ))}
+    <>
+      <span aria-hidden>{say(words.timePerDay)}</span>
+      <div className="study-plan-scale">
+        <Scale
+          label={say(words.timePerDay)}
+          stops={choices.map(format.duration)}
+          value={choices.indexOf(minutes)}
+          disabled={disabled}
+          onChange={(place) => onMinutes(choices[place]!)}
+        />
+        <div aria-hidden>
+          {choices.map((m, place) =>
+            NAMED_MINUTES.has(m) ? (
+              <span key={m} style={{ '--at': place / (choices.length - 1) } as CSSProperties}>
+                {format.duration(m)}
+              </span>
+            ) : null,
+          )}
+        </div>
       </div>
-      <div
-        role="group"
-        aria-label={say(words.days)}
-        className="mt-3 grid max-w-72 grid-cols-7 gap-1"
-      >
+      <span aria-hidden>{say(words.days)}</span>
+      <div role="group" aria-label={say(words.days)}>
         {format.week.map((d) => {
           const on = weekdays.includes(d);
           return (
@@ -232,23 +329,20 @@ function StudyTimeField({
               onClick={() =>
                 onWeekdays(on ? weekdays.filter((day) => day !== d) : [...weekdays, d])
               }
-              className={`h-9 cursor-pointer rounded-control text-2xs transition-colors @min-[15rem]:text-xs motion-reduce:transition-none disabled:cursor-default ${
-                on
-                  ? 'bg-chosen font-medium text-chosen-words hover:bg-chosen-over'
-                  : 'text-stone-500 line-through hover:bg-tint hover:text-tint-words'
-              }`}
+              className="study-plan-choice"
             >
-              {format.weekday(d, isShort ? 'short' : 'narrow').replace('.', '')}
+              {format.weekday(d).replace('.', '')}
             </button>
           );
         })}
       </div>
-    </div>
+    </>
   );
 }
 
 export function ExamDialog({ onClose }: { onClose: () => void }) {
   const { say } = useWords();
+  const format = useFormat();
   const { plan, now } = usePlan();
   const { today } = now;
   /** Null is no exam; undefined while they chose nothing. */
@@ -256,32 +350,43 @@ export function ExamDialog({ onClose }: { onClose: () => void }) {
   const exam = chosen === undefined ? plan.exam : chosen;
   // A day that was still to come when it was picked can have come since.
   const isPossible = exam === null || exam > today;
+  const isSame = exam === plan.exam || !isPossible;
+  const change = useMemo(() => (isSame ? null : { exam }), [isSame, exam]);
   return (
     <SettingsDialog
       title={say(words.examDate)}
-      effect={say(chosen === null ? words.newDays : words.newDaysBeforeIt)}
-      change={exam === plan.exam || !isPossible ? null : { exam }}
+      chosen={exam ? format.longDay(exam) : say(plan.exam ? words.noExam : words.examDate)}
+      about={exam && isPossible ? format.inDays(daysBetween(today, exam)) : null}
+      change={change}
+      beside={(isSaving) => (
+        <PickDay
+          value={exam}
+          min={addDays(today, 1)}
+          label={say(words.examDate)}
+          onPick={(day) => (isSaving ? undefined : setChosen(day))}
+        />
+      )}
       onClose={onClose}
     >
       {(isSaving) => (
-        <div className="flex flex-col items-center gap-1">
-          <PickDay
-            value={exam}
-            min={addDays(today, 1)}
-            label={say(words.examDate)}
-            onPick={(day) => (isSaving ? undefined : setChosen(day))}
+        <>
+          <span>{say(words.yourPlan)}</span>
+          <Outcome
+            change={change}
+            effect={say(exam === null ? words.newDays : words.newDaysBeforeExam)}
           />
           {plan.exam ? (
-            <Button
-              variant="ghost"
+            <button
+              type="button"
               aria-pressed={exam === null}
               disabled={isSaving}
               onClick={() => setChosen(null)}
+              className="study-plan-choice"
             >
               {say(words.noExam)}
-            </Button>
+            </button>
           ) : null}
-        </div>
+        </>
       )}
     </SettingsDialog>
   );

@@ -1566,6 +1566,23 @@ declare module 'fairuz/next' {
    */
   export const PickDay: ComponentType<PickDayProps>;
 
+  export interface ScaleProps {
+    /** What it is of. Said to those who don't see it, before the name of where it stands. */
+    label: string;
+    /** The names of its stops, from the least to the most: two or more. */
+    stops: readonly string[];
+    /** The place of the one it stands at. */
+    value: number;
+    /** Also on the way, while the knob is dragged. */
+    onChange: (value: number) => void;
+    disabled?: boolean;
+  }
+  /**
+   * How much of something: a line with a stop for each step, and a knob to drag or to move with the arrow
+   * keys. It is as wide as its place, and shows no names: say where it stands beside it.
+   */
+  export const Scale: ComponentType<ScaleProps>;
+
   export interface EntryProps {
     sourceId: string;
     entryId: string;

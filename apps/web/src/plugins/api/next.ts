@@ -32,6 +32,7 @@ import {
   StartEntry,
   useDays,
 } from './days.tsx';
+import { Scale } from './scale.tsx';
 import { ToChat } from './to-chat.tsx';
 import { useTopics } from './topics.ts';
 import { finishWork, getWork, StartWork, useWork, WorkSheets } from './work.tsx';
@@ -48,6 +49,7 @@ export function fairuzNextFor(pluginId: string): typeof next {
     mentionOf,
     AddFile,
     RememberKnown,
+    Scale,
 
     usePageNames,
     getPageNames,
