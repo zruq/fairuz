@@ -222,10 +222,10 @@ describe('a table', () => {
     expect(files).toBeUndefined();
     expect(runs[0]!.files).toEqual([
       {
-        name: `${file.id}-1.csv`,
+        path: `/files/${file.id}-1.csv`,
         text: `n,v\n${Array.from({ length: 700 }, (_, i) => `${i},${i / 8}\n`).join('')}`,
       },
-      { name: `${file.id}-2.csv`, text: 'm\n"a, ""b"""\n' },
+      { path: `/files/${file.id}-2.csv`, text: 'm\n"a, ""b"""\n' },
     ]);
     expect(tables).toMatchObject([
       { path: `/files/${file.id}-1.csv`, sheet: 'A', rows: 700, dataBeginsInRow: 2 },

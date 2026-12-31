@@ -491,12 +491,19 @@ for letter in ["ب", "ط", "لا"]:
   }, 120_000);
 
   it('keeps variables and files within a session, and from every other', async () => {
-    const files = [{ name: 'a.json', text: '["été"]' }];
-    await run('x = 41', { sessionId: 'a', files });
-    const again = await run('import json\nprint(x + 1, json.load(open("/files/a.json")))', {
-      sessionId: 'a',
-    });
-    expect(again.stdout).toBe("42 ['été']\n");
+    const files = [
+      { path: '/files/a.json', text: '["été"]' },
+      { path: '/results/find_items-1.json', text: '{"items": 2}' },
+    ];
+    await run('x = 41\nopen("made.csv", "w").write("a,b")', { sessionId: 'a', files });
+    const again = await run(
+      `
+import json
+print(x + 1, json.load(open("/files/a.json")), open("made.csv").read())
+print(json.load(open("/results/find_items-1.json"))["items"])`,
+      { sessionId: 'a' },
+    );
+    expect(again.stdout).toBe("42 ['été'] a,b\n2\n");
     expect((await run('print(x)', { sessionId: 'b' })).stderr).toContain('NameError');
     expect((await run('open("/files/a.json")')).stderr).toContain('FileNotFoundError');
     runner.endSession('a');

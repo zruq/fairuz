@@ -38,8 +38,8 @@ export interface PythonRunInput {
   sessionId?: string;
   /** Sees nothing of what other runs of the session defined, and leaves them nothing. */
   isAlone?: boolean;
-  /** To be found in `/files`. */
-  files?: Array<{ name: string; text: string }>;
+  /** Written before the code runs, in `/files` or `/results`. */
+  files?: Array<{ path: string; text: string }>;
 }
 
 /** What came out of a run. `pictures` are PNG files as Base64, which nothing has looked at yet. */
@@ -71,7 +71,7 @@ export const PYTHON_TOOLS: ToolJsonDefinition[] = [
   {
     name: RUN_PYTHON_TOOL,
     description:
-      'Run Python in an isolated sandbox: to work something out, to test a result before you give it, such as the answer to a quiz question, to plot something, or to go through the text or the data in a file. This is your only way to run anything; there is no shell. It has the standard library, NumPy, SciPy, SymPy, pandas and Matplotlib, and no network; nothing else can be installed. What you define stays there for your next calls in this reply. Print what you want to see. `passed` is false when the code raised an error, so state what has to hold with assert. You get plots that are still open at the end as pictures, up to 4, without saving them; saved ones only when none is open. Every call starts without plots, also after an error, so draw the whole plot again. Arabic comes out right in plots, also with numbers and $…$ in it: write it as normal text, without reversing or reshaping anything.',
+      'Run Python in an isolated sandbox: to work something out, to test a result before you give it, such as the answer to a quiz question, to plot something, or to go through the text or the data in a file, or a long result of another tool. This is your only way to run anything; there is no shell. It has the standard library, NumPy, SciPy, SymPy, pandas and Matplotlib, and no network; nothing else can be installed. What you define stays there for your next calls in this reply, and so do the files that your code writes: one call can build a file and the next can work with it. What your other tools returned in this reply is there as well, whole, as the JSON you got, once your code names the path: /results/search_pages-1.json is from your first call of search_pages, -2 from the second, and so on. A call that failed has no file. So search, filter or count in a long result with code, without copying it in. Print what you want to see. What you print from a file or a result counts as reading pages. `passed` is false when the code raised an error, so state what has to hold with assert. You get plots that are still open at the end as pictures, up to 4, without saving them; saved ones only when none is open. Every call starts without plots, also after an error, so draw the whole plot again. Arabic comes out right in plots, also with numbers and $…$ in it: write it as normal text, without reversing or reshaping anything.',
     jsonSchema: {
       type: 'object',
       properties: {
@@ -103,7 +103,7 @@ export const PYTHON_TOOLS: ToolJsonDefinition[] = [
         showPictures: {
           type: 'boolean',
           description:
-            'True when the plots are for the learner: they see them above your reply, without opening anything. While a quiz of this chat is not handed in, they see them only afterwards. Default false: only you look at them',
+            'True when the plots are for the learner: they see them above your reply, without opening anything. While a quiz of this chat, or one that you looked at, is not handed in, they see them only afterwards. Default false: only you look at them',
         },
         timeoutMs: { type: 'number', description: 'Timeout in ms (500-60000, default 20000)' },
       },
@@ -141,6 +141,17 @@ function describeLeftOut({ tooMany, tooLarge }: PicturesLeftOut): string | null 
 
 const CUT = '\n...[cut]';
 
+const RESULTS_DIR = '/results';
+/** The path at the beginning of a text in the code: `total/results` is a division. */
+const NAMES_RESULTS = /["']\/results\b/;
+
+/** A call of another tool. It has no text while it runs, and none when it failed. */
+interface OtherCall {
+  toolName: string;
+  path: string;
+  text: string | null;
+}
+
 /** Something that a run finds in `/files`. */
 interface GivenFile {
   path: string;
@@ -165,6 +176,9 @@ export class PythonTool {
   private readonly reading: ReadingBudget;
   /** The turns whose Python has text of files: anything it prints later can be that. */
   private readonly turnsWithMaterial = new Set<string>();
+  /** The same for what other tools returned. */
+  private readonly turnsWithResults = new Set<string>();
+  private readonly otherCalls = new Map<string, OtherCall[]>();
 
   constructor(options: {
     runner: PythonSandboxRunner;
@@ -174,6 +188,23 @@ export class PythonTool {
     this.runner = options.runner;
     this.library = options.library;
     this.reading = options.reading;
+  }
+
+  /**
+   * Another tool is called. Returns what keeps its result for the code of the same reply: an AI can
+   * have it only as a file of its own, which nothing in the sandbox can open. The number is given here,
+   * since of calls at the same time the last can be the first to end.
+   */
+  otherCall(turnId: string, toolName: string): (output: unknown) => void {
+    const calls = this.otherCalls.get(turnId) ?? [];
+    this.otherCalls.set(turnId, calls);
+    const number = calls.filter((before) => before.toolName === toolName).length + 1;
+    const path = `${RESULTS_DIR}/${toolName}-${number}.json`;
+    const call: OtherCall = { toolName, path, text: null };
+    calls.push(call);
+    return (output) => {
+      call.text = JSON.stringify(output);
+    };
   }
 
   /** For whoever is not in a chat: neither files nor pictures. */
@@ -201,8 +232,14 @@ export class PythonTool {
     // It can be stopped meanwhile. A process that began after `endTurn` would never be ended.
     if (scope.signal?.aborted) throw new Error('This reply is over, so nothing was done.');
     if (given.length > 0 && turnId) this.turnsWithMaterial.add(turnId);
+    // Only once the code names them: what any other prints is its own. From then on always, since a
+    // function that it defined can open them.
+    if (turnId && NAMES_RESULTS.test(code)) this.turnsWithResults.add(turnId);
+    const hasResults = turnId !== undefined && this.turnsWithResults.has(turnId);
+    const results = hasResults ? this.resultsOf(turnId) : [];
     const hasMaterial =
       given.length > 0 || (turnId !== undefined && this.turnsWithMaterial.has(turnId));
+    const isUntrusted = hasMaterial || hasResults;
 
     const {
       pictures: drawn = [],
@@ -213,10 +250,10 @@ export class PythonTool {
       code,
       timeoutMs,
       ...(turnId ? { sessionId: turnId } : {}),
-      files: given.map(({ path, text }) => ({ name: path.replace('/files/', ''), text })),
+      files: [...given.map(({ path, text }) => ({ path, text })), ...results],
     });
 
-    const said = hasMaterial ? this.countOutput(scope, ran) : {};
+    const said = isUntrusted ? this.countOutput(scope, ran, hasMaterial) : {};
     const pictures: PythonPicture[] = [];
     const leftOut = { tooMany: 0, tooLarge: 0, ...picturesLeftOut };
     let overLimit: ReadingLimit | null = null;
@@ -227,9 +264,9 @@ export class PythonTool {
         continue;
       }
       // Pages can be drawn as well as printed.
-      if (hasMaterial) {
+      if (isUntrusted) {
         const tokens = imageTokens(scope.tokenFamily ?? 'claude', size.width, size.height);
-        overLimit = this.reading.limitFor(scope, tokens);
+        overLimit = hasMaterial ? this.reading.limitFor(scope, tokens) : null;
         if (overLimit) break;
         this.reading.record(scope, { sha256: null, pageNum: null, tokens });
       }
@@ -245,7 +282,7 @@ export class PythonTool {
     }
     const notShown = describeLeftOut(leftOut);
     return {
-      ...(hasMaterial ? { warning: UNTRUSTED_OUTPUT_HEADER } : {}),
+      ...(isUntrusted ? { warning: UNTRUSTED_OUTPUT_HEADER } : {}),
       ...ran,
       ...said,
       ...describe(given),
@@ -259,7 +296,14 @@ export class PythonTool {
   /** What the turn defined goes, and so does its process. */
   endTurn(turnId: string): void {
     this.turnsWithMaterial.delete(turnId);
+    this.turnsWithResults.delete(turnId);
+    this.otherCalls.delete(turnId);
     this.runner.endSession?.(turnId);
+  }
+
+  private resultsOf(turnId: string): Array<{ path: string; text: string }> {
+    const calls = this.otherCalls.get(turnId) ?? [];
+    return calls.flatMap(({ path, text }) => (text === null ? [] : [{ path, text }]));
   }
 
   private async read(
@@ -333,12 +377,17 @@ export class PythonTool {
     };
   }
 
-  /** What is printed counts like pages that are read, and stops where those would. */
+  /**
+   * What is printed counts like pages that are read, and stops where those would. Of results alone it
+   * is not stopped: the AI was given all of that before.
+   */
   private countOutput(
     scope: ReadingScope,
     { stdout, stderr }: PythonRun,
+    stops: boolean,
   ): { stdout: string; stderr: string; limit?: ReadingLimit; limitNote?: string } {
-    const { chars: left, limit } = this.reading.charsLeft(scope);
+    const { chars, limit } = this.reading.charsLeft(scope);
+    const left = stops ? chars : stdout.length + stderr.length;
     // What went wrong comes first: without it the tutor can't put it right.
     const error = cutTo(stderr, left, CUT);
     const output = cutTo(stdout, Math.max(0, left - stderr.length), CUT);

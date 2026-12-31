@@ -1568,9 +1568,13 @@ export class FairuzToolExecutor {
     try {
       if (scope.signal?.aborted) throw new Error('This reply is over, so nothing was done.');
       const images: ToolExecutionImage[] = [];
+      const { turnId } = scope;
+      const isForPython = toolName !== RUN_PYTHON_TOOL && this.mayUse(scope, RUN_PYTHON_TOOL);
+      const keep = turnId && isForPython ? this.python.otherCall(turnId, toolName) : null;
       const result = await this.dispatch(scope, toolName, rawInput ?? {}, images, signal);
       if (NAME_PLACES.has(toolName)) this.recordExcerpts(scope, listedChars(result));
       const output = this.withNewFiles(scope, toolName, result);
+      keep?.(output);
       return images.length > 0 ? { output, isError: false, images } : { output, isError: false };
     } catch (err) {
       return {

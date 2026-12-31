@@ -15,8 +15,8 @@ interface WorkerRunRequest {
   code: string;
   /** Loaded before the code runs. */
   packages: string[];
-  /** Put into `/files` before the code runs. */
-  files: Array<{ name: string; text: string }>;
+  /** Written before the code runs. */
+  files: Array<{ path: string; text: string }>;
   pictureLimits: typeof PICTURE_LIMITS;
   /** How long the packages may take, and then the code. The parent kills the worker after that; past it
    * (and a margin) the worker ends itself. */
@@ -84,7 +84,8 @@ interface PyodideLike {
 }
 
 const MAX_OUTPUT_CHARS = 65_536;
-const FILES_DIR = '/files';
+/** For files of the project, and for what other tools returned. */
+const GIVEN_DIRS = ['/files', '/results'];
 const PICTURES_DIR = '/pictures';
 
 // Narrow shim ONLY for Emscripten's NODEFS.staticInit() reading fs flag constants
@@ -381,7 +382,7 @@ async function main(): Promise<void> {
   });
   // Kept from here: the code can't reach these, and nothing of it has run yet.
   const { FS } = pyodide;
-  FS.mkdirTree(FILES_DIR);
+  for (const dir of GIVEN_DIRS) FS.mkdirTree(dir);
   FS.mkdirTree(PICTURES_DIR);
 
   // Capture stdout/stderr strictly in JS (never via Python StringIO / json.dumps).
@@ -487,7 +488,7 @@ async function main(): Promise<void> {
       let pictures: string[] = [];
       let leftOut: PicturesLeftOut = { tooMany: 0, tooLarge: 0 };
       try {
-        for (const { name, text } of msg.files) FS.writeFile(`${FILES_DIR}/${name}`, text);
+        for (const { path, text } of msg.files) FS.writeFile(path, text);
         await loadPackages(msg.packages);
         runStart = performance.now();
         watchdog.start(msg.timeoutMs + WATCHDOG_MARGIN_MS);

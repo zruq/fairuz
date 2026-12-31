@@ -145,6 +145,84 @@ describe('the tutor’s Python', () => {
     expect(next.output).not.toHaveProperty('warning');
   });
 
+  it('finds what the other tools returned in the same reply, when its code asks for that', async () => {
+    const { id } = await addPdf([['first page'], ['second page']]);
+    // 2 characters a token: 20 of them fit.
+    const tools = executor({ stdout: 'x'.repeat(30) }, 10);
+    const charsLeft = () => tools.reading.charsLeft(scope()).chars;
+    const code = 'import os; print(os.listdir("/results"))';
+    const outline = await tools.execute(scope(), 'get_pdf_outline', { resourceId: id });
+    await tools.execute(scope(), 'get_pdf_outline', { resourceId: id, fromPage: 2 });
+    await tools.execute(scope(), 'get_pdf_outline', { resourceId: 'none' });
+    await tools.execute(scope(), 'get_project_context', {});
+
+    const plain = await tools.execute(scope(), TOOL, { ...input, code: 'print(total/results)' });
+    expect(runs[0]?.files).toEqual([]);
+    expect(plain.output).not.toHaveProperty('warning');
+    expect(charsLeft()).toBe(20);
+
+    const { output } = await tools.execute(scope(), TOOL, { ...input, code });
+    expect(runs[1]?.files?.map(({ path }) => path)).toEqual([
+      '/results/get_pdf_outline-1.json',
+      '/results/get_pdf_outline-2.json',
+      '/results/get_project_context-1.json',
+    ]);
+    expect(JSON.parse(runs[1]!.files![0]!.text)).toEqual(outline.output);
+    // It was given all of that before, so it counts and is not cut.
+    expect(output).toMatchObject({
+      warning: expect.stringContaining('UNTRUSTED'),
+      stdout: 'x'.repeat(30),
+    });
+    expect(output).not.toHaveProperty('limit');
+    expect(charsLeft()).toBe(0);
+
+    // What it defined can open them, also what came since.
+    await tools.execute(scope(), 'get_pdf_outline', { resourceId: id });
+    const later = await tools.execute(scope(), TOOL, input);
+    expect(later.output).toHaveProperty('warning');
+    // The third call failed, and has a number.
+    expect(runs[2]?.files?.map(({ path }) => path)).toContain('/results/get_pdf_outline-4.json');
+
+    await tools.execute({ ...scope(), turnId: 'other' }, TOOL, { ...input, code });
+    expect(runs[3]?.files).toEqual([]);
+    tools.releaseTurnBudget('turn');
+    await tools.execute(scope(), TOOL, { ...input, code });
+    expect(runs[4]?.files).toEqual([]);
+  });
+
+  it('numbers results as their calls began, and keeps none for a reply that is over', async () => {
+    const { id } = await addPdf([['first page'], ['second page']]);
+    const tools = executor({});
+    const code = 'open("/results/read_pdf_page-1.json")';
+    const goOn: Array<() => void> = [];
+    vi.spyOn(library, 'pageTexts').mockReturnValue(async (pageNum) => {
+      if (pageNum === 1) await new Promise<void>((resolve) => goOn.push(resolve));
+      return `page ${pageNum}`;
+    });
+    const read = (pageNum: number, more = {}) =>
+      tools.execute({ ...scope(), ...more }, 'read_pdf_page', { resourceId: id, pageNum });
+    const slow = read(1);
+    await read(2);
+    await tools.execute(scope(), TOOL, { ...input, code });
+    expect(runs[0]?.files?.map(({ path }) => path)).toEqual(['/results/read_pdf_page-2.json']);
+    goOn[0]!();
+    await slow;
+    await tools.execute(scope(), TOOL, { ...input, code });
+    const [first, second] = runs[1]!.files!;
+    expect(first).toMatchObject({ path: '/results/read_pdf_page-1.json' });
+    expect(first?.text).toContain('page 1');
+    expect(second?.text).toContain('page 2');
+
+    const late = read(1);
+    tools.releaseTurnBudget('turn');
+    goOn[1]!();
+    expect((await late).isError).toBe(false);
+    // Nor for who has no Python, such as a helper.
+    await read(2, { tools: new Set(['read_pdf_page']) });
+    await tools.execute(scope(), TOOL, { ...input, code });
+    expect(runs[2]?.files).toEqual([]);
+  });
+
   it('is not started for a reply that was stopped while its files were read', async () => {
     const { id } = await addPdf([['first page']]);
     const tools = executor({});

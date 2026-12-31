@@ -115,6 +115,8 @@ The tutor can run Python to calculate, to plot and to go through the text of fil
 - That model doesn't cover the network in the Node that Electron brings. So everything that could open a connection is taken out before the code runs.
 - A run that takes longer than its limit, a minute at most, is killed with its process. Loading its packages comes before that and has a minute of its own.
 - It gets the text of a file only when the tutor names the file, and only from the project of the chat. Of a table, that is all of its rows. What it prints then counts as reading, and is marked as untrusted. The names of the columns are told to the tutor without that, cut to a length.
+- It also gets what our other tools returned in the same reply, when the code names that folder. The AI was given all of it before, so nothing new gets out this way. What is printed is marked and counted like the text of a file. It is cut at the limit only when the reply gave Python a file as well.
+- Files that the code writes are only in the memory of its process, and gone with the reply.
 - An AI that grades written answers can have a calculation run as well. All programs of one grading share a process, which gets no files and ends with them. The learner's answer can be in such a program. The AI is told to write it as expressions of its own and never to have it run as text, but nothing relies on that. What is printed goes back to the grader as data.
 - A plot comes back as a picture. Only a PNG of an ordinary size is kept.
 - Its packages come with the app. They are downloaded when Fairuz is built, and compared with the checksums that Pyodide has on npm. Nothing can be installed later.
