@@ -25,6 +25,10 @@ import { newChatKey, workbenchStore } from './workbench-store.ts';
 
 vi.mock('@tanstack/react-router', () => ({
   useNavigate: () => () => Promise.resolve(),
+  useRouter: () => ({
+    navigate: () => Promise.resolve(),
+    state: { location: { pathname: '/', search: { projectId: 'p' } } },
+  }),
   useSearch: ({ select }: { select: (search: object) => unknown }) => select({ projectId: 'p' }),
 }));
 

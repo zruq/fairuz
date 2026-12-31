@@ -16,7 +16,7 @@ const { search } = vi.hoisted(() => {
 
 vi.mock('@tanstack/react-router', () => ({
   useNavigate: () => () => Promise.resolve(),
-  useRouter: () => ({}),
+  useRouter: () => ({ state: { location: { search } } }),
   useSearch: ({ select }: { select: (from: object) => unknown }) => select(search),
 }));
 
