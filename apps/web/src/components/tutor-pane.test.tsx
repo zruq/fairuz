@@ -363,6 +363,46 @@ it('keeps to itself where it looks for a quiz that is open, as long as they talk
   expect(none.live).toMatch(/page 7.*page 9/s);
 });
 
+it('closes calculations from the reply on in which the tutor looked at a quiz that is open', async () => {
+  const output = { code: '1', stdout: '1', stderr: '', passed: true, durationMs: 1 };
+  const did = (id: string, ...steps: [toolName: string, more?: Partial<MessageStep>][]) => ({
+    ...reply('', null),
+    id,
+    turnId: id,
+    steps: steps.map(([toolName, more]): MessageStep => ({ toolName, isError: false, ...more })),
+  });
+  const work = (claim: string): [string, Partial<MessageStep>] => [
+    'run_python_sandbox',
+    { output: { ...output, claim } },
+  ];
+  const target = { kind: 'artifact', id: 'q' } as const;
+  const talk = {
+    message: did('a', work('first')),
+    // The learner sees it, and the tutor gets none of its answers.
+    more: [
+      did('b', ['open_item', { target }], work('second')),
+      did('c', ['get_artifact', { target }], work('third')),
+      did('d', work('fourth')),
+    ],
+  };
+  const quiz = { id: 'q', projectId: 'p', primitive: 'assessment', title: 'Q', payload: {} };
+  const openIn = async (status: string) => {
+    const { host } = await chat({
+      ...talk,
+      rpc: {
+        listArtifacts: async () => [quiz as unknown as Artifact],
+        getCurrentQuizRun: async () =>
+          ({ run: { status }, history: [], attempts: [] }) as unknown as AssessmentRunResult,
+      },
+    });
+    return ['a', 'b', 'c', 'd'].filter((id) =>
+      host.querySelector(`[data-message-id="${id}"] li button[aria-expanded]`),
+    );
+  };
+  expect(await openIn('in_progress')).toEqual(['a', 'b']);
+  expect(await openIn('submitted')).toEqual(['a', 'b', 'c', 'd']);
+});
+
 it('says that something was finished, and not as the learner', async () => {
   const message: ThreadMessage = {
     ...reply('', null),

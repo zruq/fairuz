@@ -3,6 +3,7 @@ import {
   extractMentionRefs,
   type ThreadMessage,
 } from '@fairuz/contracts';
+import { baseToolName } from '../../lib/tool-labels.ts';
 import { useQuizRunsData, useSkillsData } from '../../state/use-workbench-data.ts';
 
 /** The items a chat made, was asked about or was told of. Some of them can be quizzes. */
@@ -12,6 +13,17 @@ export const itemsIn = (messages: readonly ThreadMessage[]): string[] =>
     ...(quizRef ? [quizRef.artifactId] : []),
     ...extractMentionRefs(content).flatMap(({ kind, id }) => (kind === 'artifact' ? [id] : [])),
   ]);
+
+/** These give the tutor a quiz with its answers. Opening one for the learner doesn't. */
+const GIVE_ANSWERS: ReadonlySet<string> = new Set(['get_artifact', 'get_quiz_results']);
+
+/** The items whose content the tutor got. From then on, a calculation can print it. */
+export const itemsLookedAtIn = (messages: readonly ThreadMessage[]): string[] =>
+  messages.flatMap(({ steps }) =>
+    steps.flatMap(({ toolName, target }) =>
+      target?.kind === 'artifact' && GIVE_ANSWERS.has(baseToolName(toolName)) ? [target.id] : [],
+    ),
+  );
 
 /** Whether a quiz was handed in as a whole after `savedAt`. */
 function isTakenSince(quiz: AssessmentRunResult | null, savedAt: string): boolean {

@@ -102,7 +102,7 @@ import {
 import { LiveReply } from './chat/live-reply.tsx';
 import { ReplySteps } from './chat/message-steps.tsx';
 import { withoutCards } from './chat/step-rows.ts';
-import { askedQuizIn, itemsIn, useIsQuizAid } from './chat/use-quizzes-taken.ts';
+import { askedQuizIn, itemsIn, itemsLookedAtIn, useIsQuizAid } from './chat/use-quizzes-taken.ts';
 import { AiPicker } from './ai/ai-picker.tsx';
 import { QuestionReplies } from './chat/replies.tsx';
 import { DrawnRows } from './chat/drawn-rows.tsx';
@@ -444,15 +444,15 @@ function ChatPane({ placement = 'side', threadId }: TutorPaneProps) {
     [artifactsById, artifactsReady],
   );
   const workQuizId = work && quizOfPart(work.part, work.place);
-  const chatQuizIds = useMemo(
-    () =>
-      quizzesAmong([
-        ...itemsIn([...parentMessages, ...activeMessages]),
-        ...tabsOnScreen(projectTabs).map(({ id }) => id),
-        ...(workQuizId ? [workQuizId] : []),
-      ]),
-    [quizzesAmong, parentMessages, activeMessages, projectTabs, workQuizId],
+  const chatItemIds = useMemo(
+    () => [
+      ...itemsIn([...parentMessages, ...activeMessages]),
+      ...tabsOnScreen(projectTabs).map(({ id }) => id),
+      ...(workQuizId ? [workQuizId] : []),
+    ],
+    [parentMessages, activeMessages, projectTabs, workQuizId],
   );
+  const chatQuizIds = useMemo(() => quizzesAmong(chatItemIds), [quizzesAmong, chatItemIds]);
   const capturesById = useMemo(
     () => new Map(activeCaptures.map((cap) => [cap.id, cap])),
     [activeCaptures],
@@ -1054,7 +1054,10 @@ function ChatPane({ placement = 'side', threadId }: TutorPaneProps) {
             <ReplySteps
               projectId={projectId}
               ownQuizIds={ownQuizIds}
-              quizIds={chatQuizIds}
+              quizIds={quizzesAmong([
+                ...chatItemIds,
+                ...itemsLookedAtIn([...parentMessages, ...activeMessages.slice(0, msgIndex + 1)]),
+              ])}
               askedQuizIds={quizzesAmong(askedQuizIn(activeMessages.slice(0, msgIndex)))}
               savedAt={msg.createdAt}
               steps={withoutCards(msg.steps)}

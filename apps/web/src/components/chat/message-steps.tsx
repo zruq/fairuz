@@ -100,7 +100,7 @@ export function ReplySteps({
   projectId: string;
   /** Those the reply saved. Null while it is not known which items are quizzes. */
   ownQuizIds: readonly string[] | null;
-  /** Those its chat is about, and the one on screen. */
+  /** Those its chat is about, the one on screen, and those the tutor had looked at by then. */
   quizIds: readonly string[] | null;
   /** The one that was asked about before it, if there is one. Null as above. */
   askedQuizIds?: readonly string[] | null;
