@@ -288,6 +288,41 @@
     --body: color-mix(in srgb, var(--color-tint-words) 18%, var(--color-sheet));
   }
 
+  /* The buttons at the end of a window (`DialogFooter`): larger, and round. Their tint is lighter for
+     it. Those of tool bars and in the page stay small. */
+  .fairuz-end .fairuz-btn {
+    height: 36px;
+    gap: 8px;
+    border-radius: 18px;
+    corner-shape: round;
+    padding-inline: 16px;
+    font-size: 14px;
+  }
+  .fairuz-end .fairuz-btn[data-icon] {
+    padding-inline-start: 13px;
+  }
+  /* One that is only words, at the start of the row: they begin where all that is over them does. */
+  .fairuz-end > .fairuz-btn.me-auto[data-variant='ghost'] {
+    margin-inline-start: -16px;
+  }
+  .fairuz-end .fairuz-btn[data-variant='secondary'] {
+    --color-tint: rgb(8 74 96 / 0.08);
+    --color-tint-over: rgb(8 74 96 / 0.14);
+    --color-tint-down: rgb(8 74 96 / 0.2);
+  }
+  .fairuz-end .fairuz-btn[data-variant='secondary'] > svg {
+    color: var(--color-tool);
+  }
+  .fairuz-end .fairuz-btn:is([data-variant='primary'], [data-variant='danger']) {
+    padding-inline: 20px;
+    font-weight: 600;
+  }
+  [data-theme='dark'] .fairuz-end .fairuz-btn[data-variant='secondary'] {
+    --color-tint: rgb(176 224 238 / 0.1);
+    --color-tint-over: rgb(176 224 238 / 0.16);
+    --color-tint-down: rgb(176 224 238 / 0.22);
+  }
+
   /* The stone of something at work, where there is no room for the mark. */
   .fairuz-stone {
     flex-shrink: 0;

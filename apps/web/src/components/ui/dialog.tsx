@@ -53,5 +53,7 @@ export function DialogContent({
 }
 
 export function DialogFooter({ className = '', ...props }: ComponentPropsWithoutRef<'div'>) {
-  return <div className={`mt-4 flex justify-end gap-2 ${className}`} {...props} />;
+  return (
+    <div className={`fairuz-end mt-5 flex flex-wrap justify-end gap-1.5 ${className}`} {...props} />
+  );
 }

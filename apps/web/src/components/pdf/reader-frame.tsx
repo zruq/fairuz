@@ -120,6 +120,7 @@ function RemoveDialog({ confirmRemove, setConfirmRemove, removeConfirmed, busy }
       }}
     >
       <DialogContent
+        wide
         title={
           confirmRemove?.captureKind === 'crop' ? t`Remove this area?` : t`Remove this highlight?`
         }
