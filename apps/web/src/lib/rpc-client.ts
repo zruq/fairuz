@@ -252,7 +252,6 @@ import { msg, ph } from '@lingui/core/macro';
 import { i18n } from '../i18n/i18n.ts';
 import { RpcError } from './server-messages.ts';
 
-/** Tutor note generation runs a live model turn, so it gets more time than ordinary calls. */
 /** Reading a long book takes a minute; LibreOffice may take ten for each of two passes. */
 const FILE_IMPORT_TIMEOUT_MS = 25 * 60_000;
 /** A link can lead to a big file, which the app waits an hour for before it is imported. */
