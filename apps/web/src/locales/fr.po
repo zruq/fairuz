@@ -438,6 +438,7 @@ msgstr "{notice} {shortcut} pour annuler."
 msgid "{number} on the page"
 msgstr "{number} sur la page"
 
+#: src/components/add-files/item-parts.tsx
 #: src/components/chat/chat-field-options.ts
 #: src/components/overview/lists.tsx
 #: src/components/projects/project-parts.tsx
@@ -471,6 +472,10 @@ msgstr "{part} sur {total}"
 #: src/components/artifacts/quiz/quiz-results.tsx
 msgid "{partialCount, plural, one {# partially correct.} other {# partially correct.}}"
 msgstr "{partialCount, plural, one {# partiellement juste.} other {# partiellement justes.}}"
+
+#: src/components/add-files/item-parts.tsx
+msgid "{photoCount, plural, one {# photo} other {# photos}}"
+msgstr "{photoCount, plural, one {# photo} other {# photos}}"
 
 #. Search in a PDF: which match is shown, and how many there are, e.g. 3 of 17
 #: src/components/pdf/find-bar.tsx
@@ -907,6 +912,10 @@ msgstr "Ajouter une image de la fenêtre"
 msgid "Add a plugin"
 msgstr "Ajouter une extension"
 
+#: src/components/add-files/add-files-dialog.tsx
+msgid "Add a web page…"
+msgstr "Page web…"
+
 #: src/components/composer/model-picker.tsx
 msgid "Add an AI"
 msgstr "Ajouter une IA"
@@ -1304,6 +1313,7 @@ msgstr "Disponible une fois la réponse terminée"
 
 #. To the step before
 #. To the step before
+#: src/components/add-files/add-files-dialog.tsx
 #: src/components/guide/guide-bar.tsx
 msgid "Back"
 msgstr "Retour"
@@ -2506,8 +2516,8 @@ msgid "Drop an image to send it, or a file to add it to the project"
 msgstr "Déposez une image pour l’envoyer, ou un fichier pour l’ajouter au projet"
 
 #: src/components/add-files/add-files-dialog.tsx
-msgid "Drop files here"
-msgstr "Déposez des fichiers ici"
+msgid "Drop files or paste a link"
+msgstr "Déposez des fichiers ou collez un lien"
 
 #: src/components/composer/smart-composer.tsx
 msgid "Drop image to attach…"
@@ -2517,9 +2527,15 @@ msgstr "Déposez l’image pour la joindre…"
 msgid "Drop in what you want to learn from"
 msgstr "Déposez ce que vous voulez lire ou étudier"
 
+#: src/components/add-files/add-files-dialog.tsx
 #: src/components/add-files/drop-to-add.tsx
 msgid "Drop to add to this project"
 msgstr "Déposez pour ajouter à ce projet"
+
+#: src/lib/labels.ts
+msgctxt "kind of file"
+msgid "E-book"
+msgstr "Livre numérique"
 
 #. The last seven days
 #: src/components/overview/lists.tsx
@@ -3697,7 +3713,7 @@ msgctxt "when removing a highlight"
 msgid "Keep as a note"
 msgstr "En faire une note"
 
-#: src/components/add-files/add-files-dialog.tsx
+#: src/components/add-files/item-parts.tsx
 msgid "Keep each photo as its own file"
 msgstr "Garder chaque photo comme un fichier à part"
 
@@ -5022,6 +5038,11 @@ msgstr "Pause"
 msgid "Paused. The questions are hidden until you resume."
 msgstr "En pause. Les questions sont masquées jusqu’à la reprise."
 
+#: src/lib/labels.ts
+msgctxt "kind of file"
+msgid "PDF"
+msgstr "PDF"
+
 #. Shown when hovering a citation: the page’s place in the file, which can differ from the number printed in the book
 #. Under a page number box, when the number printed in the book differs from the page’s place in the file
 #: src/components/notes/note-citation-popover.tsx
@@ -5513,7 +5534,7 @@ msgstr "Retirer « {title} » ?"
 msgid "Remove {attachment}"
 msgstr "Retirer : {attachment}"
 
-#: src/components/add-files/add-files-dialog.tsx
+#: src/components/add-files/item-parts.tsx
 msgid "Remove {title}"
 msgstr "Retirer « {title} »"
 
@@ -6344,6 +6365,11 @@ msgstr "Croquis pour la question {number}"
 msgid "Skip"
 msgstr "Passer"
 
+#: src/lib/labels.ts
+msgctxt "kind of file"
+msgid "Slides"
+msgstr "Diapositives"
+
 #. downloadMb is a number of megabytes
 #: src/components/add-files/add-files-dialog.tsx
 msgid "Slides, Word files, and XLS or ODS tables need LibreOffice, a free app. Fairuz sets it up for you: a one-time download of {downloadMb} MB."
@@ -6594,6 +6620,11 @@ msgstr "Changer de discussion"
 msgid "Switch chat (double-click to rename)"
 msgstr "Changer de discussion (double-cliquer pour renommer)"
 
+#: src/lib/labels.ts
+msgctxt "kind of file"
+msgid "Table"
+msgstr "Tableau"
+
 #: src/components/notes/note-blocks.ts
 msgctxt "note block"
 msgid "Table"
@@ -6652,6 +6683,11 @@ msgstr "Détails techniques"
 
 #: src/components/notes/note-blocks.ts
 msgctxt "block menu section"
+msgid "Text"
+msgstr "Texte"
+
+#: src/lib/labels.ts
+msgctxt "kind of file"
 msgid "Text"
 msgstr "Texte"
 
@@ -7289,7 +7325,7 @@ msgstr "Examen chronométré"
 msgid "Tip (switch to warning)"
 msgstr "Astuce (passer en avertissement)"
 
-#: src/components/add-files/add-files-dialog.tsx
+#: src/components/add-files/item-parts.tsx
 msgid "Title"
 msgstr "Titre"
 
@@ -7393,6 +7429,10 @@ msgstr "Réactiver"
 #: src/components/add-files/picture-strip.tsx
 msgid "Turn photo {number}"
 msgstr "Pivoter la photo {number}"
+
+#: src/components/add-files/item-parts.tsx
+msgid "Turn the photo"
+msgstr "Pivoter la photo"
 
 #: src/plugins/added/turned-off.tsx
 msgid "Turned off because its files changed."
@@ -7644,6 +7684,11 @@ msgstr "En attente d’envoi"
 msgid "Warning (switch to note)"
 msgstr "Avertissement (passer en note)"
 
+#: src/lib/labels.ts
+msgctxt "kind of file"
+msgid "Web page"
+msgstr "Page web"
+
 #: src/lib/rpc-client.ts
 msgid "WebSocket connection closed"
 msgstr "La connexion interne a été coupée"
@@ -7842,6 +7887,11 @@ msgstr "Large"
 msgctxt "study plan step"
 msgid "With Fairuz"
 msgstr "Avec Fairuz"
+
+#: src/lib/labels.ts
+msgctxt "kind of file"
+msgid "Word document"
+msgstr "Document Word"
 
 #: src/components/updates/update-control.tsx
 msgid "Work in progress will be stopped."

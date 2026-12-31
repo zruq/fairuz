@@ -10,6 +10,7 @@ export function DialogContent({
   wide = false,
   narrow = false,
   large = false,
+  flush = false,
   initialFocus,
   children,
 }: {
@@ -20,6 +21,8 @@ export function DialogContent({
   narrow?: boolean;
   /** As the window has room for. What is in it fills it, and the title is only read aloud. */
   large?: boolean;
+  /** Up to its edges with what is in it, which also shows what it is called. */
+  flush?: boolean;
   /** What gets the keyboard when it opens, if not the first thing in it. */
   initialFocus?: RefObject<HTMLElement | null>;
   children: ReactNode;
@@ -29,23 +32,33 @@ export function DialogContent({
   const [container] = useState(
     () => document.querySelector<HTMLElement>('dialog[open]') ?? document.body,
   );
+  const isBare = large || flush;
+  const size = large
+    ? 'relative h-full max-h-200 max-w-6xl'
+    : flush
+      ? 'max-w-160'
+      : wide
+        ? 'max-w-xl'
+        : narrow
+          ? 'max-w-73'
+          : 'max-w-md';
   return (
     <BaseDialog.Portal container={container}>
       <BaseDialog.Backdrop className="fixed inset-0 bg-scrim transition-opacity" />
       <div className="fixed inset-0 flex overflow-y-auto p-4">
         <BaseDialog.Popup
           initialFocus={initialFocus}
-          className={`fairuz-sheet is-dialog m-auto w-full ${large ? 'relative h-full max-h-200 max-w-6xl overflow-clip' : `p-5 ${wide ? 'max-w-xl' : narrow ? 'max-w-73' : 'max-w-md'}`}`}
+          className={`fairuz-sheet is-dialog m-auto w-full ${size} ${isBare ? 'overflow-clip' : 'p-5'}`}
         >
-          <BaseDialog.Title className={large ? 'sr-only' : 'text-sm font-semibold text-stone-900'}>
+          <BaseDialog.Title className={isBare ? 'sr-only' : 'text-sm font-semibold text-stone-900'}>
             {title}
           </BaseDialog.Title>
           {description ? (
-            <BaseDialog.Description className={large ? 'sr-only' : 'mt-1 text-xs text-stone-600'}>
+            <BaseDialog.Description className={isBare ? 'sr-only' : 'mt-1 text-xs text-stone-600'}>
               {description}
             </BaseDialog.Description>
           ) : null}
-          {large ? children : <div className="mt-4">{children}</div>}
+          {isBare ? children : <div className="mt-4">{children}</div>}
         </BaseDialog.Popup>
       </div>
     </BaseDialog.Portal>

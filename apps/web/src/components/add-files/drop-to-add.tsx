@@ -19,10 +19,7 @@ export function DropToAdd({
     <div ref={ref} className={`relative ${className}`}>
       {children}
       {over ? (
-        <div
-          data-over=""
-          className="fairuz-drop pointer-events-none absolute inset-1 z-40 grid place-items-center bg-chosen-place/90 p-2 text-center text-sm font-medium"
-        >
+        <div className="fairuz-drop pointer-events-none absolute inset-1 z-40 grid place-items-center bg-chosen-place/90 p-2 text-center text-sm font-medium">
           <Trans>Drop to add to this project</Trans>
         </div>
       ) : null}

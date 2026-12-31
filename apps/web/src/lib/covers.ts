@@ -1,5 +1,7 @@
+import type { ResourceKind } from '@fairuz/contracts';
 import { filesInside, readBook } from './book.ts';
 import type { FileItem, IntakeItem, PicturesItem } from './file-intake.ts';
+import { inTurn } from './in-turn.ts';
 import { getReady, pictureCover } from './pictures.ts';
 
 /** A picture of a first page, and its width for a height of 1. */
@@ -35,7 +37,7 @@ export async function openItem(item: IntakeItem): Promise<Opened> {
   if (item.kind === 'web') return { ...none, item, covers: [] };
   if (item.kind === 'images') return openPictures(item);
   try {
-    if (item.kind === 'pdf') return { ...none, item, covers: await pdfCover(item.file) };
+    if (item.kind === 'pdf') return { ...none, item, covers: (await lookAtPdf(item.file)).covers };
     if (item.kind === 'epub') return await openBook(item);
   } catch (err) {
     console.error('[fairuz] could not open a file that was added:', err);
@@ -46,19 +48,78 @@ export async function openItem(item: IntakeItem): Promise<Opened> {
   return { ...none, item, covers };
 }
 
-async function pdfCover(file: Blob): Promise<Cover[]> {
+/** What a file shows of itself in a list, before it is added. */
+export interface Look {
+  /** Null for one that has no picture. */
+  cover: Cover | null;
+  /** The words it begins with, of one that is only text. */
+  begins: string | null;
+  /** Of a PDF. The others get their pages when they are added. */
+  pageCount: number | null;
+}
+
+const NO_LOOK: Look = { cover: null, begins: null, pageCount: null };
+const looks = new WeakMap<File, Look>();
+/** As much of a text as fits on a small sheet. */
+const BEGINS_CHARS = 900;
+
+/**
+ * One file after the other, as a large one takes a lot of memory. Null when nobody waits for it any
+ * more. One that cannot be opened shows nothing: adding it says what is wrong.
+ */
+export function lookAt(file: File, kind: ResourceKind, signal: AbortSignal): Promise<Look | null> {
+  return inTurn('look', async () => {
+    if (signal.aborted) return null;
+    const known = looks.get(file);
+    if (known) return known;
+    const look = await openLook(file, kind).catch((err: unknown) => {
+      console.warn('[fairuz] no look at a file to add:', err);
+      return NO_LOOK;
+    });
+    looks.set(file, look);
+    return look;
+  });
+}
+
+async function openLook(file: File, kind: ResourceKind): Promise<Look> {
+  if (kind === 'pdf') {
+    const { covers, pageCount } = await lookAtPdf(file);
+    return { ...NO_LOOK, cover: covers[0] ?? null, pageCount };
+  }
+  if (kind === 'images') return { ...NO_LOOK, cover: await coverOf(file) };
+  if (kind === 'epub') {
+    const { cover } = await readBook(file);
+    return { ...NO_LOOK, cover: cover ? await coverOf(cover) : null };
+  }
+  if (kind === 'slides' || kind === 'word') {
+    return { ...NO_LOOK, cover: (await savedPreview(file))[0] ?? null };
+  }
+  const isPlain = /\.(?:md|markdown|txt|csv|tsv)$/i.test(file.name);
+  return isPlain ? { ...NO_LOOK, begins: await beginningOf(file) } : NO_LOOK;
+}
+
+/** Null when it is empty, or not in UTF-8: the server finds out which it is in. */
+async function beginningOf(file: Blob): Promise<string | null> {
+  // A letter has four bytes at most, and the last one can be cut in two.
+  const text = (await file.slice(0, BEGINS_CHARS * 4 + 4).text()).slice(0, BEGINS_CHARS).trim();
+  return text && !text.includes('\uFFFD') ? text.replace(/^#+ +/gm, '') : null;
+}
+
+async function lookAtPdf(file: Blob): Promise<{ covers: Cover[]; pageCount: number }> {
   // Not needed to start the app.
   const { BrowserPdfDocument } = await import('./pdfium-browser.ts');
   const doc = await BrowserPdfDocument.open(new Uint8Array(await file.arrayBuffer()), 'adding');
+  const { pageCount } = doc;
   try {
     const canvas = document.createElement('canvas');
     doc.renderPageToCanvas(1, canvas, COVER_WIDTH, 1);
     const aspect = canvas.width / Math.max(1, canvas.height);
-    return [{ id: crypto.randomUUID(), src: canvas.toDataURL('image/webp', 0.85), aspect }];
+    const src = canvas.toDataURL('image/webp', 0.85);
+    return { covers: [{ id: crypto.randomUUID(), src, aspect }], pageCount };
   } catch (err) {
     // The file is fine to read without a picture of it.
     console.warn('[fairuz] could not draw the first page:', err);
-    return [];
+    return { covers: [], pageCount };
   } finally {
     doc.dispose();
   }

@@ -1354,7 +1354,6 @@ function ChatPane({ placement = 'side', threadId }: TutorPaneProps) {
         {paneDrop.dragging ? (
           <div
             aria-hidden
-            data-over
             className="fairuz-drop pointer-events-none absolute inset-2 z-40 flex items-center justify-center text-sm font-medium"
           >
             <Trans>Drop an image to send it, or a file to add it to the project</Trans>

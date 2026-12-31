@@ -753,13 +753,9 @@
 
   /* Where files can be dropped: a dashed line, whole and turquoise while a file is over it. */
   .fairuz-drop {
-    border: 1.5px dashed var(--color-edge);
+    border: 2px solid var(--color-nuqta);
     border-radius: 15px;
     corner-shape: squircle;
-    color: var(--color-tint-words);
-  }
-  .fairuz-drop:is([data-over], [data-drop-target]) {
-    border: 2px solid var(--color-nuqta);
     background: var(--color-chosen-place);
     color: var(--color-chosen-words);
   }

@@ -2,7 +2,7 @@ import { isUnspoken, standingProposal } from '@fairuz/contracts';
 import { useQueryClient } from '@tanstack/react-query';
 import { Trans } from '@lingui/react/macro';
 import { useCallback, useEffect, useEffectEvent, useRef, useState } from 'react';
-import { ACCEPTED_FILES, addressesIn, needsOffice } from '../../lib/file-intake.ts';
+import { ACCEPTED_FILES, needsOffice } from '../../lib/file-intake.ts';
 import { filesChosen, type Incoming } from '../../lib/incoming-files.ts';
 import { RestoreButton } from '../backup/restore-button.tsx';
 import {
@@ -23,6 +23,7 @@ import {
   useThreadDetailData,
 } from '../../state/use-workbench-data.ts';
 import { useFileDrop } from '../add-files/use-file-drop.ts';
+import { usePasted } from '../add-files/use-pasted.ts';
 import { OfficeProgress } from '../office-progress.tsx';
 import { Button } from '../ui/button.tsx';
 import { GiveUpDialog } from './give-up-dialog.tsx';
@@ -90,9 +91,8 @@ export function Onboarding() {
   const take = (incoming: Promise<Incoming>) => {
     if (!opening) void add(incoming);
   };
-  const takeLinks = (links: string[]) => take(Promise.resolve({ files: [], unopened: [], links }));
   const dragging = useFileDrop('window', take, !opening);
-  usePastedLinks(takeLinks);
+  usePasted(take, !opening);
   const choose = () => picker.current?.click();
   const openFailed = () => void open(useNewProject.getState().threadId ?? undefined);
   /** What they said is lost with the project. The files are still where they were. */
@@ -349,21 +349,4 @@ export function Onboarding() {
       </p>
     </div>
   );
-}
-
-/** A link pasted anywhere but in a field, where it would be text. */
-function usePastedLinks(onLinks: (links: string[]) => void): void {
-  const takeLinks = useEffectEvent(onLinks);
-  useEffect(() => {
-    const paste = (e: ClipboardEvent) => {
-      const { target } = e;
-      if (target instanceof HTMLElement && target.closest('input, textarea, [contenteditable]')) {
-        return;
-      }
-      const links = addressesIn(e.clipboardData?.getData('text') ?? '');
-      if (links.length > 0) takeLinks(links);
-    };
-    window.addEventListener('paste', paste);
-    return () => window.removeEventListener('paste', paste);
-  }, []);
 }

@@ -62,7 +62,7 @@ export function PictureStrip({ pictures, onChange, disabled }: PictureStripProps
               id={picture.id}
               textValue={t({ message: `Photo ${number}`, comment: 'number is its place in order' })}
               className={
-                'group relative size-23 cursor-grab overflow-hidden rounded-control bg-stone-200/70 data-dragging:opacity-40'
+                'group relative size-23 cursor-grab overflow-hidden rounded-control bg-tint data-dragging:opacity-40'
               }
             >
               <Thumbnail picture={picture} />

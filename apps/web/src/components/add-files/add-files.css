@@ -1,0 +1,503 @@
+/*
+ * The window that files are added in. Pages of what can be added stand in it, cut off by the bar
+ * with the buttons, and the first page of what was dropped comes up in their place.
+ */
+.add-stage {
+  --pages: 176px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  overflow: clip;
+  padding-top: 34px;
+  position: relative;
+  text-align: center;
+  transition: background-color 0.2s;
+}
+.add-stage.is-empty {
+  cursor: pointer;
+}
+.add-stage[data-over] {
+  background: color-mix(in srgb, var(--color-cover) 72%, #2ba5c0);
+}
+/* Over the pages, which lie on its edges. */
+.add-stage[data-over]::after {
+  position: absolute;
+  inset: 0;
+  border: 2px solid #3ac2dd;
+  border-radius: 18px 18px 0 0;
+  corner-shape: squircle;
+  content: '';
+}
+/* The same room for what the window asks and for a title to edit, so that nothing moves. */
+.add-name {
+  display: flex;
+  width: 100%;
+  height: 40px;
+  align-items: center;
+  justify-content: center;
+  padding-inline: 48px;
+  color: var(--color-stone-950);
+  font-family: var(--font-reading);
+  font-size: 24px;
+  font-weight: 500;
+  line-height: 32px;
+}
+.add-line {
+  min-height: 36px;
+  max-width: 420px;
+  margin-top: 6px;
+  color: var(--color-stone-700);
+  font-size: 12.5px;
+  line-height: 18px;
+  text-wrap: balance;
+}
+.add-bar {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 6px;
+  padding: 16px 20px;
+}
+.add-ways {
+  display: flex;
+  flex: 1;
+  gap: 8px;
+}
+/* A list ends where the bar begins, which the ground of a cover shows by itself. */
+:is(.add-rows, .add-notes) + .add-notes,
+.add-rows ~ .add-bar {
+  border-top: 1px solid var(--color-tint);
+}
+.add-notes {
+  padding: 12px 20px;
+  line-height: 20px;
+}
+.add-notes > p + p {
+  margin-top: 8px;
+}
+
+/* Paper */
+.add-page,
+.add-sheet {
+  grid-area: 1 / 1;
+  overflow: hidden;
+  background: #fdfdfc;
+  box-shadow:
+    0 0 0 0.5px rgb(15 40 48 / 0.28),
+    0 1px 2px rgb(15 40 48 / 0.1),
+    0 8px 16px -8px rgb(15 40 48 / 0.3);
+}
+[data-theme='dark'] :is(.add-page, .add-sheet) {
+  filter: brightness(0.88);
+}
+
+/* The specimens are held like a hand of cards: all turn around one point far under them, and make
+   room in the middle for what is held over the window. */
+.add-hand {
+  display: grid;
+  width: 100%;
+  height: var(--pages);
+  justify-items: center;
+  margin-top: 26px;
+}
+.add-page {
+  position: relative;
+  width: 132px;
+  height: 187px;
+  rotate: calc(var(--i) * 9.4deg + sign(var(--i)) * var(--apart, 0deg));
+  transform-origin: 50% 640px;
+  transition: rotate 0.4s cubic-bezier(0.2, 0.8, 0.3, 1);
+  animation: add-rise 0.5s calc(abs(var(--i)) * 35ms) cubic-bezier(0.2, 0.8, 0.3, 1) backwards;
+}
+.add-stage.is-empty:hover {
+  --apart: 0.6deg;
+}
+.add-stage[data-over] {
+  --apart: 5deg;
+}
+.add-page > svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  /* Their words are Latin in every language of the app. */
+  direction: ltr;
+}
+/* Set at a size that is made for reading, then made small as a whole. */
+.add-page > :is(div, table) {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 300%;
+  height: 300%;
+  scale: 0.33333;
+  transform-origin: 0 0;
+}
+.add-page > div {
+  padding: 44px 40px;
+  color: #23282a;
+  font-family: var(--font-reading);
+  font-size: 18px;
+  line-height: 1.45;
+  text-align: justify;
+  hyphens: auto;
+}
+.add-page h4 {
+  margin-bottom: 4px;
+  font-size: 25px;
+  font-weight: 600;
+  text-align: center;
+}
+.add-page h5 {
+  margin-bottom: 20px;
+  font-size: 17px;
+  font-style: italic;
+  line-height: 1.3;
+  text-align: center;
+  text-wrap: balance;
+}
+.add-page h5:lang(ar) {
+  font-style: normal;
+}
+.add-page.is-novel p::first-letter {
+  float: left;
+  padding-inline-end: 6px;
+  font-size: 58px;
+  font-weight: 500;
+  line-height: 0.92;
+}
+.add-page.is-arabic {
+  background: #fbf8f0;
+}
+.add-page.is-arabic > div {
+  font-size: 22px;
+  line-height: 1.75;
+}
+.add-page.is-arabic h4 {
+  font-size: 34px;
+}
+
+.add-page.is-chart {
+  background: #efe8d8;
+  color: #3a3127;
+}
+.is-chart path {
+  fill: currentColor;
+}
+.is-chart text {
+  fill: currentColor;
+  font-family: var(--font-reading);
+}
+.add-chart-title {
+  font-size: 5.6px;
+  letter-spacing: 0.04em;
+}
+.add-chart-words {
+  font-size: 5px;
+  font-style: italic;
+}
+
+.add-page.is-slide {
+  width: 212px;
+  height: 119.25px;
+  /* Lower than the others: the head of the page behind it stays in view. */
+  top: 50px;
+  background: #1f7d95;
+}
+.add-slide-title {
+  fill: #fff;
+  font-family: var(--font-sans);
+  font-size: 9px;
+  font-weight: 600;
+}
+.add-slide-line {
+  stroke: rgb(255 255 255 / 0.22);
+  stroke-width: 0.6;
+}
+.add-moon-dark {
+  fill: #0a303c;
+}
+.add-moon-lit {
+  fill: #f3ecd9;
+}
+
+.add-page.is-table > table {
+  border-collapse: collapse;
+  color: #23282a;
+  font-family: var(--font-sans);
+  font-size: 17px;
+  font-variant-numeric: tabular-nums;
+}
+.is-table td {
+  border: 1.5px solid #d5dcde;
+  padding: 0 8px;
+  text-align: right;
+}
+.is-table td:first-child {
+  text-align: left;
+}
+.is-table :is(tr:first-child td, td:first-child) {
+  background: #e4f1ea;
+  font-weight: 600;
+}
+
+.add-page.is-notes {
+  height: 176px;
+  background: linear-gradient(155deg, #fbfaf4, #e9e6dc);
+}
+.add-notes-squares {
+  fill: none;
+  stroke: rgb(70 120 150 / 0.22);
+  stroke-width: 0.5;
+}
+.add-notes-ink {
+  fill: none;
+  stroke: #22418a;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.5;
+}
+.add-notes-line {
+  stroke: #b3402f;
+  stroke-linecap: round;
+  stroke-width: 1.4;
+}
+.add-notes-dot {
+  fill: #b3402f;
+}
+
+/* The first page of a file. As much paper for every shape: a slide is wider than a page, not larger. */
+.add-sheet {
+  --paper: 232px;
+  --tallest: 400px;
+  display: grid;
+  width: min(
+    var(--widest, 100%),
+    var(--paper) * sqrt(var(--aspect)),
+    var(--tallest) * var(--aspect)
+  );
+  aspect-ratio: var(--aspect);
+  place-items: center;
+  container-type: size;
+  color: #8b969a;
+  rotate: calc(var(--i) * 6deg + var(--turns) * 90deg);
+  translate: calc(var(--i) * 6px) 0;
+  transition: rotate 0.3s cubic-bezier(0.2, 0.8, 0.3, 1);
+}
+.add-held {
+  position: relative;
+  display: grid;
+  height: var(--pages);
+  --widest: 400px;
+  align-items: start;
+  justify-items: center;
+  margin-top: 26px;
+  animation: add-rise 0.45s cubic-bezier(0.2, 0.8, 0.3, 1);
+}
+/* A photo is seen whole, whichever way it is turned. */
+.add-held.is-photo {
+  align-items: center;
+  padding-bottom: 22px;
+}
+.add-held.is-photo > .add-sheet {
+  --paper: 154px;
+  --tallest: 154px;
+}
+/* In the middle of the paper that can be seen. */
+.add-held > .add-sheet > svg {
+  position: absolute;
+  top: calc(var(--pages) / 2);
+  height: 64px;
+  translate: 0 -50%;
+}
+.add-held-actions {
+  position: absolute;
+  top: 0;
+  inset-inline-start: calc(100% + 8px);
+}
+.add-sheet > img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  animation: add-show 0.2s;
+}
+.add-sheet > svg {
+  width: auto;
+  height: 34cqh;
+  stroke-width: 1;
+}
+/* What a text begins with, as if it had been printed. */
+.add-begins {
+  position: absolute;
+  top: 0;
+  left: 0;
+  overflow: hidden;
+  width: 400cqw;
+  height: 400cqh;
+  padding: 40cqw;
+  color: #23282a;
+  font-family: var(--font-reading);
+  font-size: 22cqw;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+  scale: 0.25;
+  transform-origin: 0 0;
+  white-space: pre-wrap;
+}
+@keyframes add-rise {
+  from {
+    opacity: 0;
+    translate: 0 64px;
+  }
+}
+@keyframes add-show {
+  from {
+    opacity: 0;
+  }
+}
+
+/* A title and a link are written on a line, which is there while they are. Under the pointer it says
+   that a title can be changed. */
+.add-field {
+  width: 100%;
+  height: 28px;
+  border-bottom: 1.5px solid transparent;
+  background: transparent;
+  caret-color: var(--color-nuqta);
+  color: var(--color-stone-900);
+  font-size: 14px;
+  font-weight: 500;
+  /* Beside its picture whatever its language, as in the sidebar. */
+  text-align: -webkit-match-parent;
+  text-overflow: ellipsis;
+  transition: border-color 0.15s;
+}
+.add-field::placeholder {
+  color: var(--color-stone-500);
+}
+.add-field:not(:disabled):hover,
+.add-link {
+  border-color: var(--color-edge);
+}
+.add-field:not(:disabled):focus {
+  outline: none;
+  border-color: var(--color-nuqta);
+}
+.add-field:disabled {
+  color: var(--color-stone-500);
+}
+.add-stage .add-field {
+  height: 40px;
+  max-width: 460px;
+  color: inherit;
+  font: inherit;
+  text-align: center;
+}
+/* On the cover it is a field like any other, as nothing is there yet to be changed. */
+.add-stage .add-link {
+  height: 40px;
+  max-width: 400px;
+  border: 2px solid transparent;
+  border-radius: 20px;
+  padding-inline: 18px;
+  background: #fff;
+  color: #172225;
+  font-family: var(--font-sans);
+  font-size: 14px;
+  text-align: start;
+}
+.add-stage .add-link::placeholder {
+  color: #626e74;
+}
+.add-stage .add-link:focus {
+  outline: 2px solid var(--color-nuqta);
+  outline-offset: 2px;
+  border-color: transparent;
+}
+.add-row .add-link[aria-invalid]:not(:disabled) {
+  border-color: var(--color-danger-words);
+}
+.add-stage .add-link[aria-invalid] {
+  outline-color: var(--color-danger-words);
+}
+.add-about {
+  display: flex;
+  min-width: 0;
+  gap: 12px;
+  color: var(--color-stone-600);
+  font-size: 12px;
+  line-height: 18px;
+}
+:is(.add-problem, .add-about.is-wrong) {
+  color: var(--color-danger-words);
+}
+.add-problem {
+  margin-top: 4px;
+  font-size: 13px;
+  line-height: 20px;
+  white-space: pre-line;
+}
+.add-line > .add-about {
+  font-size: inherit;
+  justify-content: center;
+}
+.add-line > .add-about:not(.is-wrong) {
+  color: inherit;
+}
+
+/* Round, as the buttons in the bar. */
+:is(.add-row-actions, .add-held-actions) .fairuz-btn {
+  border-radius: 50%;
+  corner-shape: round;
+}
+
+/* Several */
+.add-rows {
+  max-height: 54vh;
+  overflow-y: auto;
+}
+.add-list-name {
+  padding: 16px 20px;
+  font-family: var(--font-reading);
+  font-size: 19px;
+  font-weight: 500;
+  line-height: 28px;
+}
+.add-row {
+  display: grid;
+  grid-template-columns: 48px minmax(0, 1fr) auto;
+  gap: 14px;
+  padding: 10px 20px;
+}
+.add-row + .add-row {
+  border-top: 1px solid var(--color-tint);
+}
+.add-row-look {
+  display: grid;
+  height: 56px;
+  place-items: center;
+}
+.add-row .add-sheet {
+  --paper: 47px;
+  --tallest: 56px;
+}
+.add-row .add-sheet:not(:only-child) {
+  --paper: 38px;
+  --tallest: 46px;
+}
+/* Level with the picture, also when there is more under the words. */
+.add-row-words {
+  min-width: 0;
+  padding-top: 5px;
+}
+.add-row-actions {
+  margin-block: 14px;
+  margin-inline-end: -6px;
+}
+@media (prefers-reduced-motion: reduce) {
+  :is(.add-page, .add-sheet, .add-stage) {
+    transition: none;
+  }
+  :is(.add-page, .add-held, .add-sheet > img) {
+    animation: none;
+  }
+}

@@ -33,7 +33,11 @@ export function useFileDrop(
     // Entering a child comes before leaving its parent, so this is zero only outside.
     let depth = 0;
     const listeners = new AbortController();
-    const listen = (type: string, handle: (event: DragEvent, data: DataTransfer) => void) => {
+    const listen = (
+      type: string,
+      handle: (event: DragEvent, data: DataTransfer) => void,
+      capture = false,
+    ) => {
       element.addEventListener(
         type,
         (event) => {
@@ -41,17 +45,20 @@ export function useFileDrop(
           if (!bringsFiles(dataTransfer)) return;
           handle(event as DragEvent, dataTransfer);
         },
-        { signal: listeners.signal },
+        { signal: listeners.signal, capture },
       );
     };
-    listen('dragenter', () => {
+    // On their way down: photos that can be moved let nothing of a drag over them back up.
+    const enter = () => {
       depth += 1;
       setOver(true);
-    });
-    listen('dragleave', () => {
+    };
+    const leave = () => {
       depth = Math.max(0, depth - 1);
       if (depth === 0) setOver(false);
-    });
+    };
+    listen('dragenter', enter, true);
+    listen('dragleave', leave, true);
     listen('dragover', (event, data) => {
       event.preventDefault();
       data.dropEffect = 'copy';

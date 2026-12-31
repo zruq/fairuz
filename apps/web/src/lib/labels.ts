@@ -10,6 +10,7 @@ import type {
   NonThreadPrimitive,
   NotePage,
   ProviderAuthStatus,
+  ResourceKind,
   StepTargetKind,
   WorkStepKind,
 } from '@fairuz/contracts';
@@ -114,6 +115,18 @@ export const PROVIDER_AUTH_LABELS = {
   checking: msg`Checking…`,
   unknown: msg`Status unknown`,
 } satisfies Record<ProviderAuthStatus, MessageDescriptor>;
+
+/** What a file is, by what is in it. Photos say how many they are instead. */
+export const FILE_KIND_LABELS = {
+  pdf: msg({ message: 'PDF', context: 'kind of file' }),
+  epub: msg({ message: 'E-book', context: 'kind of file' }),
+  slides: msg({ message: 'Slides', context: 'kind of file' }),
+  word: msg({ message: 'Word document', context: 'kind of file' }),
+  table: msg({ message: 'Table', context: 'kind of file' }),
+  markdown: msg({ message: 'Text', context: 'kind of file' }),
+  text: msg({ message: 'Text', context: 'kind of file' }),
+  web: msg({ message: 'Web page', context: 'kind of file' }),
+} satisfies Record<Exclude<ResourceKind, 'images'>, MessageDescriptor>;
 
 /** What an `@` mention or a tutor step points at, by kind. */
 export const MENTION_KIND_LABELS = {
