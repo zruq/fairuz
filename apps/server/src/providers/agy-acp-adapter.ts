@@ -11,6 +11,7 @@ import {
   type ServerMessage,
   serverMessage,
 } from '@fairuz/contracts';
+import { RUN_PYTHON_TOOL } from '../tools/python-tool.ts';
 import { userError } from '../user-error.ts';
 import { ListedModels } from './listed-models.ts';
 import { z } from 'zod';
@@ -37,12 +38,29 @@ import {
   type ProviderTurnRequest,
 } from './types.ts';
 
+const hasPython = ({ mcpServer }: ProviderTurnRequest): boolean =>
+  mcpServer?.tools.includes(RUN_PYTHON_TOOL) === true;
+
+/** It still sees its own shell, and tries it on the files that long results of tools are saved to. */
+const longResultsRule = (request: ProviderTurnRequest): string =>
+  '\n\nNever call run_command: it is always refused. When the result of a tool was large and was saved to a file, open that file with read_file right away, without looking at its size first.' +
+  (hasPython(request)
+    ? ` To work through it with code instead, call ${RUN_PYTHON_TOOL}. It can't open the path that you were given, but has the same result: /results/get_pdf_outline-1.json is from your first call of get_pdf_outline, -2 from the second.`
+    : '');
+
 /**
- * It still sees its own shell, which Fairuz refuses, and it ends its reply after that. It tried one on
- * the files that long results of tools are saved to (1.6.4, 2026-12-28).
+ * It ends its reply when something is refused, so it is told to go on. `agy` also tells it not to get
+ * around a refusal with other tools, so what it may still do is named.
  */
-const LONG_RESULTS_RULE =
-  '\n\nNever call run_command: it is always refused. When the result of a tool was large and was saved to a file, open that file with read_file right away, without looking at its size first.';
+const goOnPrompt = (request: ProviderTurnRequest): string =>
+  '[From the app, not from the learner: what you tried last is not allowed here, and that cut your reply off. Do not try it again.' +
+  (hasPython(request)
+    ? ` Python in ${RUN_PYTHON_TOOL} is allowed, and no way around that: what your tools returned in this reply is there in /results.`
+    : '') +
+  (request.mcpServer
+    ? ' A result of a tool that was saved to a file can still be opened with read_file.'
+    : '') +
+  ' Go on from where you were, and write your reply.]';
 
 const RAW_INPUT_PATH_KEYS = [
   'Path',
@@ -1055,6 +1073,8 @@ export class AgyAcpProviderAdapter implements ProviderAdapter {
     const done = (async () => {
       let finalText = '';
       let told = 0;
+      /** Something was refused, and nothing was written after it. */
+      let isCutOff = false;
       /** Tells what was written up to there. */
       const tell = (upTo: number, raw?: unknown) => {
         if (upTo <= told) return;
@@ -1104,6 +1124,7 @@ export class AgyAcpProviderAdapter implements ProviderAdapter {
         );
 
         const sendDenyOutcome = () => {
+          isCutOff = true;
           connection?.respond(id, {
             outcome: rawDenyOptionId
               ? { outcome: 'selected', optionId: rawDenyOptionId }
@@ -1225,6 +1246,7 @@ export class AgyAcpProviderAdapter implements ProviderAdapter {
             onSearch(params);
             const delta = acpReplyText(params);
             if (!delta) return;
+            isCutOff = false;
             finalText += delta;
             // What may be the notice of a limit is never shown as the tutor's words.
             tell(agySafeLength(finalText), params);
@@ -1264,7 +1286,7 @@ export class AgyAcpProviderAdapter implements ProviderAdapter {
               mcpServers,
               _meta: {
                 antigravity: {
-                  systemPrompt: { append: `${request.systemPrompt}${LONG_RESULTS_RULE}` },
+                  systemPrompt: { append: `${request.systemPrompt}${longResultsRule(request)}` },
                 },
               },
             });
@@ -1275,7 +1297,7 @@ export class AgyAcpProviderAdapter implements ProviderAdapter {
             mcpServers,
             _meta: {
               antigravity: {
-                systemPrompt: { append: `${request.systemPrompt}${LONG_RESULTS_RULE}` },
+                systemPrompt: { append: `${request.systemPrompt}${longResultsRule(request)}` },
               },
             },
           });
@@ -1346,17 +1368,23 @@ export class AgyAcpProviderAdapter implements ProviderAdapter {
         // 4. The message.
         // `session/prompt` stays open for the entire turn (including tool calls & user approvals),
         // so never apply the short control-RPC timeout to it.
-        const promptRes = await cli.request(
-          'session/prompt',
-          {
-            sessionId: activeSessionId,
-            prompt: acpPrompt(request, resumedSession),
-          },
-          turnTimeoutMs,
-        );
+        const send = async (prompt: unknown[]) => {
+          const answer = await cli.request(
+            'session/prompt',
+            { sessionId: activeSessionId, prompt },
+            turnTimeoutMs,
+          );
+          if (agyLimitNotice(finalText)) throw new Error('Antigravity reached a limit');
+          return answer;
+        };
+        let promptRes = await send(acpPrompt(request, resumedSession));
+        // Once: each time is a message on the learner's account.
+        if (isCutOff && !cancelled) {
+          if (finalText.trim()) finalText += '\n\n';
+          promptRes = await send([{ type: 'text', text: goOnPrompt(request) }]);
+        }
 
         const stopReason = acpStopReason(promptRes);
-        if (agyLimitNotice(finalText)) throw new Error('Antigravity reached a limit');
         tell(finalText.length);
 
         callbacks.onEvent({
