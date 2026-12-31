@@ -7,7 +7,9 @@ import { addDays, weekdayOf, type Work } from '../scripts/schedule.ts';
 
 export const MINUTES = 45;
 /** What it can be changed to. */
-export const CHOICES = [15, 30, 45, 60, 90, 120, 180];
+export const CHOICES = [
+  15, 30, 45, 60, 75, 90, 105, 120, 150, 180, 210, 240, 300, 360, 420, 480, 540, 600,
+];
 /** The days up to the exam that a plan can have, with that of the exam. */
 export const DAYS = 21;
 

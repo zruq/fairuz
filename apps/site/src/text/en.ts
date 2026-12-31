@@ -173,7 +173,6 @@ export const en = {
       quiz: 'Quiz',
       talk: 'With Fairuz',
       board: 'Whiteboard',
-      open: 'Open plan',
       done: 'Mark as done',
       undone: 'Not done yet',
       isDone: 'Done',

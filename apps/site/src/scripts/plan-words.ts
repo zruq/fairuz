@@ -26,8 +26,6 @@ export function formatOf(locale: string) {
     longDay: (day: string) => date(day, { weekday: 'long', day: 'numeric', month: 'long' }),
     /** January 1 */
     monthDay: (day: string) => date(day, { day: 'numeric', month: 'long' }),
-    /** January 1, 2027 */
-    fullDay: (day: string) => date(day, { dateStyle: 'long' }),
     /** January 2027 */
     month: (day: string) => date(day, { month: 'long', year: 'numeric' }),
     /** In a calendar, where the first is a number like the others. */

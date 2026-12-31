@@ -400,6 +400,7 @@
 /* The time there is, over the whole window ------------------------------------------------------- */
 
 .plan-over {
+  container: over / inline-size;
   position: absolute;
   z-index: 5;
   inset: 0;
@@ -411,112 +412,216 @@
 }
 .plan-dialog {
   width: 100%;
-  max-width: 448px;
+  max-width: 540px;
   max-height: 100%;
-  padding: 20px;
   overflow-y: auto;
   border-radius: 18px;
   corner-shape: squircle;
   cursor: default;
 }
-.plan-dialog > p:first-child {
+/* What is chosen now, on ink. */
+.plan-chosen {
+  padding: 20px 24px 18px;
+  background: var(--app-main);
+}
+.app-window .plan-chosen p {
+  color: var(--app-on-ink);
+}
+.app-window .plan-chosen p:first-child {
+  color: #fff;
+  font-family: var(--font-text);
+  font-size: 1.375rem;
+  line-height: 1.35;
+  text-wrap: balance;
+}
+/* Each choice beside what it is about, and then what comes of it. */
+.plan-dialog form {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  gap: 14px 18px;
+  padding: 20px 24px;
+}
+.plan-dialog form > span {
+  color: #0d1518;
   font-weight: 600;
+  line-height: 32px;
 }
-.plan-dialog > p + p {
-  margin-top: 4px;
-  color: var(--app-600);
-  font-size: 0.75rem;
+.plan-scale {
+  --knob: 16px;
+
+  padding-top: 6px;
 }
-.plan-dialog :is(button, label) {
-  border-radius: 11px;
-  corner-shape: squircle;
-  cursor: pointer;
+/* The middle of the knob is on its stop, so the line goes on for half a knob at both ends. */
+.plan-scale > div {
+  position: relative;
+  height: 20px;
 }
-/* Seen by what is around it. */
-.plan-dialog input {
+.plan-scale > div::before,
+.plan-scale > div::after {
+  content: '';
   position: absolute;
-  opacity: 0;
-  pointer-events: none;
+  inset-block: 7px;
+  inset-inline-start: 0;
+  width: 100%;
+  border-radius: 99px;
+  background: var(--app-tint);
 }
-.plan-dialog label:has(:focus-visible) {
+.plan-scale > div::after {
+  z-index: 1;
+  width: calc(var(--knob) / 2 + var(--at) * (100% - var(--knob)));
+  /* The stops that are passed are seen through it. */
+  background: rgb(1 126 153 / 0.2);
+}
+.plan-scale i {
+  position: absolute;
+  top: 8px;
+  inset-inline-start: calc(var(--knob) / 2 - 2px + var(--at) * (100% - var(--knob)));
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: var(--app-edge);
+}
+.plan-scale input {
+  position: absolute;
+  z-index: 2;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  background: none;
+  cursor: pointer;
+  appearance: none;
+}
+.plan-scale ::-webkit-slider-thumb {
+  width: var(--knob);
+  height: var(--knob);
+  border-radius: 50%;
+  background: var(--app-stone);
+  box-shadow: 0 0 0 3px #fff;
+  appearance: none;
+}
+.plan-scale ::-moz-range-thumb {
+  width: var(--knob);
+  height: var(--knob);
+  border: 0;
+  border-radius: 50%;
+  background: var(--app-stone);
+  box-shadow: 0 0 0 3px #fff;
+}
+/* Firefox has a line of its own. */
+.plan-scale ::-moz-range-track {
+  background: none;
+}
+/* Around the knob, and not around all of the scale. */
+.app-window .plan-scale input:focus-visible {
+  outline: none;
+}
+.plan-scale input:focus-visible::-webkit-slider-thumb {
   outline: 2px solid var(--app-stone);
   outline-offset: 2px;
 }
-.plan-minutes {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 4px 6px;
-  margin-block: 20px 12px;
-  margin-inline: -8px;
+.plan-scale input:focus-visible::-moz-range-thumb {
+  outline: 2px solid var(--app-stone);
+  outline-offset: 2px;
 }
-.plan-minutes label {
+/* The names of some stops. The first and the last end where the line does. */
+.plan-scale > p {
   position: relative;
-  padding: 6px 8px;
-  color: #3f4f55;
+  height: 18px;
+  margin: 2px calc(var(--knob) / 2) 0;
+  color: var(--app-600);
+  font-size: 0.6875rem;
+  line-height: 18px;
   white-space: nowrap;
 }
-.plan-minutes label:has(:checked) {
-  color: #0d1518;
-  font-weight: 600;
-}
-.plan-minutes span {
-  position: relative;
-}
-/* The mark of a pencil around what was picked, as in a quiz. */
-.plan-minutes svg {
+.plan-scale span {
   position: absolute;
-  inset: -4px -6px;
-  width: calc(100% + 12px);
-  height: calc(100% + 8px);
-  overflow: visible;
-  fill: none;
-  stroke: var(--app-700);
-  stroke-width: 1.4;
-  stroke-linecap: round;
+  inset-inline-start: calc(var(--at) * 100%);
+  translate: -50% 0;
 }
-.plan-minutes path {
-  vector-effect: non-scaling-stroke;
+.plan-scale span:dir(rtl) {
+  translate: 50% 0;
 }
-.plan-minutes :not(:checked) + span svg {
-  display: none;
+.plan-scale span:first-child {
+  inset-inline-start: calc(var(--knob) / -2);
+  translate: none;
+}
+.plan-scale span:last-child {
+  inset-inline: auto calc(var(--knob) / -2);
+  translate: none;
 }
 .plan-weekdays {
-  display: grid;
-  max-width: 288px;
-  grid-template-columns: repeat(7, 1fr);
-  gap: 4px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
 }
 .plan-weekdays label {
   position: relative;
-  color: var(--app-500);
-  font-size: 0.75rem;
-  line-height: 36px;
+  min-width: 42px;
+  padding-inline: 8px;
+  border-radius: 99px;
+  background: rgb(8 74 96 / 0.06);
+  color: #3f4f55;
+  line-height: 32px;
   text-align: center;
-  text-decoration: line-through;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.plan-weekdays label:hover {
+  background: var(--app-tint);
 }
 .plan-weekdays label:has(:checked) {
   background: var(--app-chosen);
   color: var(--app-chosen-words);
-  font-weight: 500;
-  text-decoration: none;
+  font-weight: 600;
 }
 .plan-weekdays label:has(:checked):hover {
   background: #add9dd;
 }
-.plan-dialog :is(label:not(:has(:checked)), .plan-ends button):hover {
-  background: var(--app-tint);
+.plan-weekdays label:has(:focus-visible) {
+  outline: 2px solid var(--app-stone);
+  outline-offset: 2px;
+}
+/* Seen by what is around it. */
+.plan-weekdays input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+.plan-comes {
+  padding-top: 6px;
+  color: var(--app-600);
+  line-height: 20px;
+}
+.app-window .plan-comes p {
+  text-wrap: balance;
+}
+.app-window .plan-comes [role] p {
+  color: #0d1518;
+  font-weight: 500;
 }
 .plan-ends {
   display: flex;
+  grid-column: 1 / -1;
   justify-content: flex-end;
-  gap: 8px;
-  margin-top: 20px;
+  gap: 6px;
+  margin-top: 4px;
 }
 .plan-ends button {
-  height: 28px;
-  padding-inline: 13px;
+  height: 36px;
+  padding-inline: 16px;
+  border-radius: 99px;
   color: #3f4f55;
+  font-size: 0.875rem;
   font-weight: 500;
+  cursor: pointer;
+}
+.plan-ends button:hover {
+  background: var(--app-tint);
+}
+.plan-ends .plan-main {
+  padding-inline: 20px;
+  font-weight: 600;
 }
 .app-window .plan-main {
   background: var(--app-main);
@@ -529,6 +634,29 @@
   background: rgb(8 74 96 / 0.05);
   color: #7c898e;
   cursor: default;
+}
+@container over (max-width: 480px) {
+  .plan-chosen {
+    padding: 16px 18px 14px;
+  }
+  .plan-dialog form {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 4px;
+    padding: 12px 18px 16px;
+  }
+  .plan-scale {
+    padding-top: 0;
+  }
+  /* No room beside the last one. */
+  .plan-scale span:nth-last-child(2) {
+    display: none;
+  }
+  .plan-comes {
+    padding-top: 0;
+  }
+  .plan-ends {
+    margin-top: 14px;
+  }
 }
 
 /* No room beside the time and the exam. */

@@ -24,6 +24,9 @@ type Words = Record<
   | 'nowIn'
   | 'more'
   | 'lacks'
+  | 'perWeek'
+  | 'last'
+  | 'longer'
   | 'everyDay'
   | 'onDays'
   | 'options'
@@ -34,7 +37,17 @@ type Words = Record<
   | 'name'
   | 'examOn',
   string
->;
+> & {
+  /** That everything fits, by the number of days it is on. */
+  fits: string[];
+  /** The times that can be picked, in minutes. */
+  choices: number[];
+};
+
+const together = (...said: (string | false)[]) => said.filter(Boolean).join(' ');
+
+const minutesOn = (items: readonly Planned[], day: string) =>
+  items.reduce((sum, { date, minutes }) => sum + (date === day ? minutes : 0), 0);
 
 /** So many names stand in a list, and then how many more there are. */
 const MOST_NAMES = 3;
@@ -121,7 +134,6 @@ function use(room: HTMLElement): void {
     el.textContent = fill(say.name, onDay);
   }
   options.ariaLabel = fill(say.options, { title: fill(say.name, onDay) });
-  part('offers-exam').textContent = fill(say.examOn, { day: format.fullDay(exam) });
   part('exam-on').textContent = fill(say.examOn, { day: format.day(exam) });
   // It is 17 to 20 days, which have the same words in every language.
   part('left').textContent = part('left').textContent.replace(/\d+/, `${daysBetween(today, exam)}`);
@@ -142,6 +154,13 @@ function use(room: HTMLElement): void {
     // One more name is as short as saying that there is one.
     if (rest < 2) return format.list(all);
     return `${format.list(all.slice(0, MOST_NAMES))} ${fill(say.more, { count: String(rest) })}`;
+  };
+
+  const timeText = ({ minutes, weekdays }: Pick<Plan, 'minutes' | 'weekdays'>) => {
+    const time = format.duration(minutes);
+    return weekdays.length === WEEK.length
+      ? fill(say.everyDay, { time })
+      : fill(say.onDays, { time, days: format.weekdays(weekdays) });
   };
 
   /** Everything where the plan has it now. What moves goes there, unless nobody has seen it yet. */
@@ -178,11 +197,7 @@ function use(room: HTMLElement): void {
       row.toggleAttribute('data-open', id === open);
       row.querySelector('.plan-row')!.ariaExpanded = String(id === open);
     }
-    const time = format.duration(plan.minutes);
-    part('study-time').textContent =
-      plan.weekdays.length === WEEK.length
-        ? fill(say.everyDay, { time })
-        : fill(say.onDays, { time, days: format.weekdays(plan.weekdays) });
+    part('study-time').textContent = timeText(plan);
     if (focused && focused !== document.activeElement && focused.offsetParent) {
       focused.focus({ preventScroll: true });
     }
@@ -237,13 +252,11 @@ function use(room: HTMLElement): void {
     ];
     plan = to;
     tellNews(
-      [
+      together(
         words,
         lost.length > 0 && fill(say.nowOut, { names: names(lost) }),
         found.length > 0 && fill(say.nowIn, { names: names(found) }),
-      ]
-        .filter(Boolean)
-        .join(' '),
+      ),
     );
     draw();
   }
@@ -367,26 +380,53 @@ function use(room: HTMLElement): void {
 
   const over = part('over');
   const study = part<HTMLFormElement>('study');
+  const place = part<HTMLInputElement>('place');
   /** What is picked there. The plan does not have it before they press the button for that. */
-  const chosen = () => {
-    const data = new FormData(study);
-    return {
-      minutes: Number(data.get('minutes')),
-      weekdays: data.getAll('weekdays').map(Number),
-    };
-  };
+  const chosen = () => ({
+    minutes: say.choices[place.valueAsNumber]!,
+    weekdays: new FormData(study).getAll('weekdays').map(Number),
+  });
   /** In words, what of it the plan does not have. */
   function changes() {
     const { minutes, weekdays } = chosen();
     const [days, before] = [weekdays, plan.weekdays].map(daysText);
-    return [
+    return together(
       minutes !== plan.minutes && fill(say.time, { time: format.duration(minutes) }),
       days !== before && fill(say.days, { days: days! }),
-    ]
-      .filter(Boolean)
-      .join(' ');
+    );
   }
-  const offer = () => (part<HTMLButtonElement>('update').disabled = !changes());
+  /** Shows what is picked, and what would come of it, by the same rule that makes the change. */
+  function offer() {
+    const [words, next] = [changes(), chosen()];
+    const { minutes, weekdays } = next;
+    part('chosen').textContent = timeText(next);
+    part('per-week').textContent = fill(say.perWeek, {
+      duration: format.duration(minutes * weekdays.length),
+    });
+    place.ariaValueText = format.duration(minutes);
+    place.parentElement!.style.setProperty(
+      '--at',
+      `${place.valueAsNumber / (say.choices.length - 1)}`,
+    );
+
+    const undone = (words ? schedule({ ...plan, ...next }) : plan).items.filter(
+      ({ isDone }) => !isDone,
+    );
+    const lacking = undone.filter(({ date }) => !date);
+    /** Those with work on them. */
+    const busy = [...new Set(undone.flatMap(({ date }) => date ?? []))].toSorted();
+    part('comes').textContent =
+      lacking.length > 0
+        ? fill(say.lacks, { names: names(lacking) })
+        : together(
+            say.fits[busy.length]!,
+            busy.length > 1 && fill(say.last, { day: format.longDay(busy.at(-1)!) }),
+          );
+    const longest = Math.max(...busy.map((day) => minutesOn(undone, day)));
+    part('longer').textContent =
+      longest > minutes ? fill(say.longer, { duration: format.duration(longest) }) : '';
+    part<HTMLButtonElement>('update').disabled = !words;
+  }
   const show = (isShown: boolean) => {
     over.hidden = !isShown;
     // What lies under it cannot be used meanwhile.
@@ -407,19 +447,21 @@ function use(room: HTMLElement): void {
   );
   part('change-time').addEventListener('click', () => {
     close();
-    for (const input of study.querySelectorAll('input')) {
-      input.checked = [plan.minutes, ...plan.weekdays].includes(Number(input.value));
+    place.valueAsNumber = say.choices.indexOf(plan.minutes);
+    for (const input of study.querySelectorAll<HTMLInputElement>('[name=weekdays]')) {
+      input.checked = plan.weekdays.includes(Number(input.value));
     }
     offer();
     show(true);
-    study.querySelector<HTMLElement>(':checked')!.focus({ preventScroll: true });
+    place.focus({ preventScroll: true });
   });
-  study.addEventListener('change', ({ target }) => {
-    hear('tap');
+  // Also on the way, while the knob is dragged.
+  study.addEventListener('input', ({ target }) => {
     // One day has to stay.
     if (chosen().weekdays.length === 0) (target as HTMLInputElement).checked = true;
     offer();
   });
+  study.addEventListener('change', () => hear('tap'));
   study.addEventListener('submit', (e) => {
     e.preventDefault();
     const [words, next] = [changes(), chosen()];
@@ -438,10 +480,7 @@ function use(room: HTMLElement): void {
     menu.replaceChildren(
       ...choices.map((day) => {
         const [name, note] = [document.createElement('span'), document.createElement('small')];
-        const minutes = plan.items.reduce(
-          (sum, item) => sum + (item.date === day ? item.minutes : 0),
-          0,
-        );
+        const minutes = minutesOn(plan.items, day);
         name.textContent = dayName(day);
         note.textContent = minutes > 0 ? format.duration(minutes) : '';
         const button = buttonOf([name, note], () => {

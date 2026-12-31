@@ -118,7 +118,6 @@ export const fr: SiteText = {
       quiz: 'Quiz',
       talk: 'Avec Fairuz',
       board: 'Tableau blanc',
-      open: 'Ouvrir le programme',
       done: 'Marquer comme fait',
       undone: 'Décocher',
       isDone: 'Fait',

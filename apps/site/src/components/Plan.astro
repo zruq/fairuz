@@ -1,8 +1,10 @@
 ---
 import { MARK_CUTS } from '@fairuz/brand';
+import * as says from '../../../../plugins/study-plan/words.ts';
 import { ALL, CHOICES, DAYS, type ItemId, termsOn } from '../book/arm.ts';
 import { sizesOf } from '../layout.ts';
 import hand from '../pictures/hand-222.jpg';
+import { PLUGINS } from '../plugins.ts';
 import { addDays, dayOf, daysBetween, schedule } from '../scripts/schedule.ts';
 import { fill, formatOf, nearFrom, WEEK } from '../scripts/plan-words.ts';
 import { localeOf, textIn } from '../text/index.ts';
@@ -26,10 +28,11 @@ import '../styles/plan.css';
  * Start is not there, because the work itself cannot be done here, and its menu has only what
  * changes the time. Without script it stands as it was made.
  */
-const { app, home } = textIn(Astro.currentLocale);
+const locale = localeOf(Astro.currentLocale);
+const { app, home } = textIn(locale);
 const { plans } = home;
 const { arc, nuqta } = MARK_CUTS.text;
-const format = formatOf(localeOf(Astro.currentLocale));
+const format = formatOf(locale);
 
 /** The day this was built. The script puts the visitor's own there. */
 const terms = termsOn(dayOf(new Date()));
@@ -49,8 +52,9 @@ const time =
   weekdays.length === 7
     ? fill(app.plan.everyDay, { time: duration })
     : fill(app.plan.onDays, { time: duration, days: format.weekdays(weekdays) });
-/** Short names fit seven to a row, except where they are whole words, as in Arabic. */
-const areShort = WEEK.every((day) => format.weekday(day).length <= 4);
+/** The times whose names stand under the scale. */
+const NAMED = [15, 60, 120, 240, 360, 480, 600];
+const placeOn = (place: number) => `--at: ${place / (CHOICES.length - 1)}`;
 
 const items = ALL.map((item) => {
   const [title, why] = plans.items[item.id as ItemId];
@@ -83,6 +87,12 @@ const days = Array.from({ length: DAYS }, (_, i) => {
   };
 });
 const [first] = items;
+/** That everything fits, for each number of days that a plan can be on. */
+const many = says.fitsOnDays[locale]!;
+const plural = new Intl.PluralRules(locale);
+const fits = Array.from({ length: DAYS }, (_, count) =>
+  count > 0 ? fill(many[plural.select(count)] ?? many.other!, { count: String(count) }) : '',
+);
 /** What the script says when something changes. */
 const { moved, later, nowOut, nowIn, more, lacks } = app.plan;
 const { everyDay, onDays, tomorrow, isDone, options } = app.plan;
@@ -95,6 +105,11 @@ const said = {
   nowIn,
   more,
   lacks,
+  perWeek: says.perWeek[locale],
+  fits,
+  choices: CHOICES,
+  last: says.lastOne[locale],
+  longer: says.longerDays[locale],
   everyDay,
   onDays,
   tomorrow,
@@ -136,8 +151,8 @@ const minutesOf = (list: { minutes: number }[]) =>
               <AppIcon name="plan" size={16} />
               <b>{name}</b>
               <span>
-                <span data-part="opens">{app.plan.open}</span>
-                <span data-part="offers-exam">{examOn(format.fullDay(exam))}</span>
+                <span data-part="opens">{app.open}</span>
+                <span>{PLUGINS['study-plan'].item[locale]}</span>
               </span>
             </button>
           </div>
@@ -378,25 +393,36 @@ const minutesOf = (list: { minutes: number }[]) =>
         <div
           class="plan-dialog"
           role="dialog"
-          aria-labelledby="study-time"
+          aria-label={app.plan.studyTime}
           aria-describedby="study-time-does"
         >
-          <p id="study-time">{app.plan.studyTime}</p>
-          <p id="study-time-does">{app.plan.newDays}</p>
+          <div class="plan-chosen">
+            <p data-part="chosen"></p>
+            <p data-part="per-week"></p>
+          </div>
           <form data-part="study">
-            <div class="plan-minutes" role="radiogroup" aria-label={app.plan.perDay}>
-              {CHOICES.map((each) => (
-                <label>
-                  <input type="radio" name="minutes" value={each} />
-                  <span>
-                    <svg viewBox="0 0 100 40" preserveAspectRatio="none" aria-hidden="true">
-                      <path d="M60 4C28 1 3 9 3 21 3 33 36 39 68 36 92 34 99 24 96 14 92 4 70 1 42 6" />
-                    </svg>
-                    {format.duration(each)}
-                  </span>
-                </label>
-              ))}
+            <span aria-hidden="true">{app.plan.perDay}</span>
+            <div class="plan-scale">
+              <div>
+                {CHOICES.map((_, place) => (
+                  <i style={placeOn(place)} />
+                ))}
+                <input
+                  type="range"
+                  name="place"
+                  data-part="place"
+                  min="0"
+                  max={CHOICES.length - 1}
+                  aria-label={app.plan.perDay}
+                />
+              </div>
+              <p aria-hidden="true">
+                {NAMED.map((each) => (
+                  <span style={placeOn(CHOICES.indexOf(each))}>{format.duration(each)}</span>
+                ))}
+              </p>
             </div>
+            <span aria-hidden="true">{app.plan.whichDays}</span>
             <div class="plan-weekdays" role="group" aria-label={app.plan.whichDays}>
               {WEEK.map((day) => (
                 <label>
@@ -406,9 +432,17 @@ const minutesOf = (list: { minutes: number }[]) =>
                     value={day}
                     aria-label={format.weekday(day, 'long')}
                   />
-                  {format.weekday(day, areShort ? 'short' : 'narrow').replace('.', '')}
+                  {format.weekday(day).replace('.', '')}
                 </label>
               ))}
+            </div>
+            <span>{says.yourPlan[locale]}</span>
+            <div class="plan-comes">
+              <div role="status">
+                <p data-part="comes"></p>
+                <p data-part="longer"></p>
+              </div>
+              <p id="study-time-does">{app.plan.newDays}</p>
             </div>
             <div class="plan-ends">
               <button type="button" data-part="cancel">

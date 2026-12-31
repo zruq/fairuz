@@ -121,7 +121,6 @@ export const ar: SiteText = {
       quiz: 'اختبار',
       talk: 'مع فيروز',
       board: 'سبّورة',
-      open: 'فتح الخطة',
       done: 'أنهيتُ هذا',
       undone: 'لم أنتهِ بعد',
       isDone: 'تم',
