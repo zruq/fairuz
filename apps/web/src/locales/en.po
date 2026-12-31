@@ -139,6 +139,11 @@ msgstr "{blankCount, plural, one {This question has no answer and will be graded
 msgid "{chats, plural, one {# chat} other {# chats}}"
 msgstr "{chats, plural, one {# chat} other {# chats}}"
 
+#. Beside a mistake with several parts: how many of them the learner has said right since
+#: src/components/overview/lists.tsx
+msgid "{cleared} of {total} cleared up"
+msgstr "{cleared} of {total} cleared up"
+
 #: src/components/delete-with-contents.tsx
 msgid "{comments, plural, one {# comment} other {# comments}}"
 msgstr "{comments, plural, one {# comment} other {# comments}}"
@@ -7859,10 +7864,6 @@ msgstr "Which project is “{title}” for?"
 #: src/components/notes/note-before.tsx
 msgid "Which version"
 msgstr "Which version"
-
-#: src/components/overview/lists.tsx
-msgid "Whole project"
-msgstr "Whole project"
 
 #: src/components/artifacts/quiz/quiz-results.tsx
 msgctxt "explanation of a quiz answer"

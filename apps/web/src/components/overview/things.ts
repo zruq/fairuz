@@ -4,6 +4,7 @@ import {
   type Crop,
   type GuidedReading,
   isByHeart,
+  isLeftToFind,
   type Mistake,
   type MistakePayload,
   type NotePage,
@@ -69,7 +70,11 @@ export interface MistakeThing extends About {
   artifact: Artifact;
   isOver: boolean;
   said: string | null;
+  /** Null while it is for them to find. */
   right: string | null;
+  /** How many things they had wrong about it, and how many of these are cleared up. */
+  points: number;
+  cleared: number;
 }
 export type Thing = HighlightThing | ChatThing | NoteThing | ItemThing | QuizThing | MistakeThing;
 
@@ -208,21 +213,31 @@ const fileOfQuiz = ({ items }: AssessmentPayload): string | null =>
   items.find(({ citation }) => citation?.resourceId)?.citation?.resourceId ?? null;
 
 function ofMistake(
-  { points, toDo }: MistakePayload,
+  payload: MistakePayload,
   mistake: Mistake | undefined,
   threads: readonly Thread[],
-): Pick<MistakeThing, 'fileId' | 'page' | 'isOver' | 'said' | 'right'> {
+): Pick<MistakeThing, 'fileId' | 'page' | 'isOver' | 'said' | 'right' | 'points' | 'cleared'> {
+  const { points, toDo } = payload;
   const toRead = toDo.find((one) => one.kind === 'read');
   const chat = threads.find(({ id }) => id === mistake?.threadId);
-  // What they still get wrong, else what they did.
-  const point = points.find(({ clearedAt }) => clearedAt === null) ?? points[0];
+  const shown = points.map((point) => ({
+    said: point.said.at(-1)?.words ?? null,
+    // Something to know by heart would be given away.
+    right: isByHeart(point) || isLeftToFind(point, payload) ? null : point.right,
+    isCleared: point.clearedAt !== null,
+  }));
+  // What they still get wrong, else what they did. Of one with nothing to show there is only the title.
+  const [point] = shown
+    .filter(({ said, right }) => said || right)
+    .toSorted((a, b) => Number(a.isCleared) - Number(b.isCleared));
   return {
     fileId: toRead?.resourceId ?? chat?.resourceId ?? null,
     page: toRead?.pageNum ?? chat?.pageNum ?? null,
     isOver: mistake?.resolved ?? false,
-    said: point?.said.at(-1)?.words ?? null,
-    // Something to know by heart would be given away.
-    right: point && !isByHeart(point) ? point.right : null,
+    said: point?.said ?? null,
+    right: point?.right ?? null,
+    points: points.length,
+    cleared: shown.filter(({ isCleared }) => isCleared).length,
   };
 }
 

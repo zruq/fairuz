@@ -123,6 +123,19 @@ export const MistakePayloadSchema = z.object({
 });
 export type MistakePayload = z.infer<typeof MistakePayloadSchema>;
 
+/**
+ * Whether what holds instead is for them to find: something is still missing in their own words, or these
+ * are being looked at. Its page covers it then, and nothing else may show it.
+ */
+export const isLeftToFind = (
+  { clearedAt }: Pick<MistakePoint, 'clearedAt'>,
+  { check }: Pick<MistakePayload, 'check'>,
+): boolean => {
+  if (check === null) return false;
+  if (check.status === 'pending') return true;
+  return clearedAt === null && !(check.status === 'done' && check.isUnderstood);
+};
+
 /** Where the learner is with a mistake. What it is about is in its page. */
 export const MistakeSchema = z.object({
   id: z.string().min(1),

@@ -15,6 +15,7 @@ import {
   type Crop,
   dayOf,
   isByHeart,
+  isLeftToFind,
   markdownToPlainText,
   type Mistake as SavedMistake,
   type MistakePoint as SavedPoint,
@@ -312,7 +313,7 @@ export async function getNotePagesWithText(
 /** Whether the page of a mistake shows what holds in place of this, or has them find it first. */
 function isOnItsPage(
   point: SavedPoint,
-  { id, payload: { check } }: MistakePage,
+  { id, payload }: MistakePage,
   { today, drafts }: Pick<MistakeRecord, 'today' | 'drafts'>,
 ): boolean {
   if (isByHeart(point)) {
@@ -321,10 +322,8 @@ function isOnItsPage(
     const isTried = last !== undefined && dayOf(new Date(last.at)) >= today;
     return isTried && !(`${id}/${point.id}` in drafts);
   }
-  // While they write, or their words are looked at. Then what is left is for them to find first.
-  if (id in drafts || check?.status === 'pending') return false;
-  const isLeft = check !== null && !(check.status === 'done' && check.isUnderstood);
-  return !isLeft || point.clearedAt !== null;
+  // While they write it would only be copied.
+  return !(id in drafts) && !isLeftToFind(point, payload);
 }
 
 function pointForPlugin(point: SavedPoint, canShow: boolean, pageName: PageNames): MistakePoint {

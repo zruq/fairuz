@@ -48,8 +48,8 @@ export function MistakeView({
   const byHeart = points.filter(isByHeart);
   const ideas = points.filter((point) => !isByHeart(point));
 
-  // While they write it would only be copied. Then what is left is for them to find first. Plugins go by
-  // the same in `isOnItsPage` (`plugins/api/record.ts`), or they show what is covered here.
+  // While they write it would only be copied. Then what is left is for them to find first. Lists and
+  // plugins go by the same in `isLeftToFind`, or they show what is covered here.
   const isBusy = writing.isWriting || check?.status === 'pending';
   const isLeft =
     writing.hasUnread ||

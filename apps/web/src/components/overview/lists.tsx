@@ -1,11 +1,12 @@
 import { ph, plural } from '@lingui/core/macro';
 import { Trans, useLingui } from '@lingui/react/macro';
-import { dayOf, daysBetween, type MarkedText, type Resource } from '@fairuz/contracts';
+import { dayOf, daysBetween, type MarkedText, type Resource, weekdayOf } from '@fairuz/contracts';
 import { type MouseEvent, useState } from 'react';
 import { useFormatters } from '../../i18n/format.ts';
 import { chaptersOf } from '../../lib/outline.ts';
 import { usePageNames } from '../../lib/page-names.ts';
 import { directionOfFile, directionOfText } from '../../lib/text-direction.ts';
+import { useMistakeDrafts } from '../../state/mistake-drafts.ts';
 import { MathLabel } from '../chat/tokens/math-label.tsx';
 import { useDayFormat, useToday } from '../../lib/day-format.ts';
 import { Button } from '../ui/button.tsx';
@@ -150,20 +151,30 @@ function FileRow({
 function usePeriods() {
   const { t } = useLingui();
   const format = useDayFormat();
+  const { date } = useFormatters();
   const today = useToday();
-  return (things: readonly Thing[]): Array<{ key: string; name: string; things: Thing[] }> => {
-    const groups = new Map<string, { name: string; things: Thing[] }>();
+  return <T extends Thing>(things: readonly T[]) => {
+    /** `when` is what the name of its period leaves open: the hour, the day of the week or the date. */
+    const groups = new Map<string, { name: string; things: { thing: T; when: string }[] }>();
     for (const thing of things) {
       const day = dayOf(new Date(thing.at));
       const ago = daysBetween(day, today);
-      const [key, name] =
+      const [key, name, when] =
         ago <= 1
-          ? [day, ago <= 0 ? t`Today` : format.inDays(-1)]
+          ? [
+              day,
+              ago <= 0 ? t`Today` : format.inDays(-1),
+              date(thing.at, { hour: 'numeric', minute: '2-digit' }),
+            ]
           : ago < 7
-            ? ['week', t({ message: 'Earlier this week', comment: 'The last seven days' })]
-            : [day.slice(0, 7), format.month(day)];
+            ? [
+                'week',
+                t({ message: 'Earlier this week', comment: 'The last seven days' }),
+                format.weekday(weekdayOf(day), 'long'),
+              ]
+            : [day.slice(0, 7), format.month(day), format.dayMonth(day)];
       const group = groups.get(key) ?? { name, things: [] };
-      group.things.push(thing);
+      group.things.push({ thing, when });
       groups.set(key, group);
     }
     return [...groups].map(([key, group]) => ({ key, ...group }));
@@ -184,35 +195,39 @@ export function ChatList({
   return periods(things).map(({ key, name, things: chats }) => (
     <Card key={key} title={<span className="ov-period">{name}</span>} className="ov-chats">
       <ul className="ov-rows">
-        {chats.map((thing) => (
-          <li key={thing.key}>
-            <button
-              type="button"
-              dir={directionOfText(thing.title)}
-              className="ov-row"
-              onClick={() => onOpen(thing)}
-            >
-              <span>
+        {chats.map(({ thing, when }) => {
+          const file = files.find(({ id }) => id === thing.fileId);
+          const fact = shortFact(thing);
+          return (
+            <li key={thing.key}>
+              <button
+                type="button"
+                dir={directionOfText(thing.title)}
+                className="ov-row"
+                onClick={() => onOpen(thing)}
+              >
                 <span className="ov-row-head">
                   <bdi>{thing.title}</bdi>
+                  <span className="ov-meta">
+                    {fact && !file ? <bdi>{fact}</bdi> : null}
+                    <bdi>{when}</bdi>
+                  </span>
                 </span>
-                <span className="ov-snippet" dir="auto">
-                  {thing.kind === 'chat' ? thing.lastWords : null}
-                </span>
-              </span>
-              <span className="ov-meta">
-                <bdi>
-                  {files.find(({ id }) => id === thing.fileId)?.title ?? (
-                    <Trans>Whole project</Trans>
-                  )}
-                </bdi>
-                <span>
-                  <bdi>{shortFact(thing)}</bdi>
-                </span>
-              </span>
-            </button>
-          </li>
-        ))}
+                {thing.lastWords ? (
+                  <span className="ov-last-words" dir="auto">
+                    <MathLabel text={thing.lastWords} />
+                  </span>
+                ) : null}
+                {file ? (
+                  <span className="ov-meta">
+                    <bdi>{file.title}</bdi>
+                    {fact ? <bdi>{fact}</bdi> : null}
+                  </span>
+                ) : null}
+              </button>
+            </li>
+          );
+        })}
       </ul>
     </Card>
   ));
@@ -374,7 +389,6 @@ export function MistakeList({
   onOpen: Open;
   onGoOver: () => void;
 }) {
-  const pageText = usePageText();
   const { t } = useLingui();
   return (
     <>
@@ -391,29 +405,7 @@ export function MistakeList({
           <ul>
             {things.map((thing) => (
               <li key={thing.key}>
-                <button
-                  type="button"
-                  dir={directionOfText([thing.title, thing.said, thing.right].join(' '))}
-                  className="ov-row"
-                  onClick={() => onOpen(thing)}
-                >
-                  <span className="ov-row-head">
-                    <bdi>{thing.title}</bdi>
-                    {thing.fileId && thing.page ? (
-                      <span className="ov-meta">{pageText(thing.fileId, thing.page)}</span>
-                    ) : null}
-                  </span>
-                  {thing.said ? (
-                    <span dir="auto" className="ov-said">
-                      <MathLabel text={thing.said} />
-                    </span>
-                  ) : null}
-                  {thing.right ? (
-                    <span dir="auto" className="ov-right">
-                      <MathLabel text={thing.right} />
-                    </span>
-                  ) : null}
-                </button>
+                <MistakeRow thing={thing} onOpen={onOpen} />
               </li>
             ))}
           </ul>
@@ -423,25 +415,63 @@ export function MistakeList({
         <Card
           title={t({ message: 'Put away', comment: 'Mistakes the learner no longer makes' })}
           count={over.length}
+          className="ov-mistakes is-over"
         >
-          <ul className="ov-rows">
+          <ul>
             {over.map((thing) => (
               <li key={thing.key}>
-                <button
-                  type="button"
-                  dir={directionOfText(thing.title)}
-                  className="ov-row"
-                  onClick={() => onOpen(thing)}
-                >
-                  <span className="ov-row-head">
-                    <bdi>{thing.title}</bdi>
-                  </span>
-                </button>
+                <MistakeRow thing={thing} onOpen={onOpen} />
               </li>
             ))}
           </ul>
         </Card>
       ) : null}
     </>
+  );
+}
+
+/** What they said, struck out, and what holds instead, unless that is for them to find. */
+function MistakeRow({ thing, onOpen }: { thing: MistakeThing; onOpen: Open }) {
+  const { t } = useLingui();
+  const pageText = usePageText();
+  // While they write about it on its page, that covers it as well.
+  const isWriting = useMistakeDrafts((drafts) => thing.artifact.id in drafts);
+  const { title, said, points, cleared } = thing;
+  const right = isWriting ? null : thing.right;
+  return (
+    <button
+      type="button"
+      dir={directionOfText([title, said, right].join(' '))}
+      className="ov-row"
+      onClick={() => onOpen(thing)}
+    >
+      <span className="ov-row-head">
+        <bdi>{title}</bdi>
+        {cleared > 0 && points > 1 && !thing.isOver ? (
+          <span className="ov-meta">
+            <bdi>
+              {t({
+                message: `${ph({ cleared })} of ${ph({ total: points })} cleared up`,
+                comment:
+                  'Beside a mistake with several parts: how many of them the learner has said right since',
+              })}
+            </bdi>
+          </span>
+        ) : null}
+        {thing.fileId && thing.page ? (
+          <span className="ov-meta">{pageText(thing.fileId, thing.page)}</span>
+        ) : null}
+      </span>
+      {said ? (
+        <span dir="auto" className="ov-said">
+          <MathLabel text={said} />
+        </span>
+      ) : null}
+      {right ? (
+        <span dir="auto" className="ov-right">
+          <MathLabel text={right} />
+        </span>
+      ) : null}
+    </button>
   );
 }

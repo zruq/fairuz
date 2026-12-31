@@ -161,6 +161,7 @@ describe('the things of a project', () => {
         createdAt: at(1),
         payload: {
           toDo: [],
+          check: null,
           points: [
             { said: [{ words: 'old' }, { words: 'new' }], right: 'So', clearedAt: null, recall },
           ],
@@ -178,6 +179,32 @@ describe('the things of a project', () => {
       { title: 'open', said: 'new', right: 'So', fileId: 'book', page: 9 },
       { title: 'heart', right: null },
     ]);
+  });
+
+  it('keep what holds instead to themselves while it is for them to find', () => {
+    const cleared = { said: [{ words: 'old' }], right: 'Known', clearedAt: at(2), recall: null };
+    const open = { said: [{ words: 'new' }], right: 'To find', clearedAt: null, recall: null };
+    const shown = (points: object[], check: object | null) => {
+      const payload = { toDo: [], points, check };
+      const page = { id: 'm', title: 'm', primitive: 'mistake', createdAt: at(1), payload };
+      return thingsOf({ ...NONE, artifacts: [page as unknown as Artifact] })[0];
+    };
+    const isMissing = { status: 'done', isUnderstood: false };
+    expect(shown([cleared, open], null)).toMatchObject({ said: 'new', right: 'To find' });
+    expect(shown([cleared, open], isMissing)).toMatchObject({ said: 'new', right: null });
+    expect(shown([open], { status: 'failed' })).toMatchObject({ right: null });
+    expect(shown([cleared], { status: 'pending' })).toMatchObject({ right: null });
+    expect(shown([open], { status: 'done', isUnderstood: true })).toMatchObject({
+      right: 'To find',
+    });
+    // Of one that they never said, there is nothing to show then but what is cleared up.
+    const unsaid = { ...open, said: [] };
+    expect(shown([cleared, unsaid], isMissing)).toMatchObject({
+      said: 'old',
+      right: 'Known',
+      points: 2,
+      cleared: 1,
+    });
   });
 });
 

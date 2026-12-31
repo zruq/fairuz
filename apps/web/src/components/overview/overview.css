@@ -1092,15 +1092,37 @@
 
 /* ——— Chats, passages and mistakes in full ——— */
 
+/* The last row has room of its own. */
+.ov-card:is(.ov-chats, .ov-mistakes) {
+  padding-bottom: 8px;
+}
+.ov-chats li + li {
+  border-top: 1px solid var(--color-tint);
+}
+.ov-chats .ov-rows {
+  gap: 0;
+}
 .ov-chats .ov-row {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) 15rem;
-  gap: 40px;
-  padding-block: 9px;
+  padding-block: 12px;
+}
+.ov-chats .ov-row-head {
+  font-size: 14px;
+}
+/* How the last message begins: enough of it to know the chat again. */
+.ov-last-words {
+  display: -webkit-box;
+  overflow: hidden;
+  max-width: 44rem;
+  margin-top: 2px;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  color: var(--color-stone-600);
+  font-size: 13px;
+  line-height: 20px;
+  overflow-wrap: anywhere;
 }
 .ov-chats .ov-row > .ov-meta {
-  justify-content: space-between;
-  padding-top: 1px;
+  margin-top: 4px;
 }
 
 .ov-book {
@@ -1210,7 +1232,7 @@
   font-size: 13px;
 }
 .ov-mistakes li + li {
-  border-top: 1px solid var(--color-stone-200);
+  border-top: 1px solid var(--color-tint);
 }
 .ov-mistakes .ov-row {
   padding-block: 13px;
@@ -1228,10 +1250,20 @@
   font-size: 13.5px;
   line-height: 1.55;
 }
+/* In the face of their words, as on its page. */
 .ov-said {
+  margin-top: 4px;
   color: var(--color-stone-600);
-  text-decoration: line-through;
+  font-family: var(--font-reading);
+  font-size: 15.5px;
+  text-decoration: line-through 1px;
   text-decoration-color: var(--color-danger);
+}
+.ov-right {
+  margin-top: 2px;
+}
+.ov-mistakes.is-over :is(.ov-row-head, .ov-said, .ov-right) {
+  color: var(--color-stone-600);
 }
 
 /* ——— Less room ——— */
@@ -1327,10 +1359,6 @@
   }
   .ov-file-line > :nth-child(4) {
     display: none;
-  }
-  .ov-chats .ov-row {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 2px;
   }
   .ov-book {
     padding-inline: 20px;

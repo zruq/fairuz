@@ -61,6 +61,25 @@ describe('how chats ended', () => {
     ]);
   });
 
+  it('keeps formulas whole, and what only looks like Markdown as it is written', () => {
+    const { db, addChat, overview } = setUp();
+    const chat = addChat('Loops');
+    const lastWordsOf = (content: string) => {
+      db.insertMessage({ threadId: chat.id, role: 'assistant', content });
+      return overview().chats[0]!.lastWords;
+    };
+    expect(lastWordsOf('Yes, when $\\lambda$ is **negative**:\n\n$$x = 1$$\n\nSo it turns.')).toBe(
+      'Yes, when $\\lambda$ is negative: So it turns.',
+    );
+    expect(lastWordsOf('It costs \\$5, and 2 \\* 3 is 6.')).toBe(
+      'It costs \\$5, and 2 \\* 3 is 6.',
+    );
+    // It is cut before a formula that has no room any more.
+    const long = 'word '.repeat(46);
+    expect(lastWordsOf(`${long}$a + b + c + d$ and on`)).toBe(`${long.trimEnd()}…`);
+    expect(lastWordsOf('字'.repeat(500))).toBe(`${'字'.repeat(240)}…`);
+  });
+
   it('knows a question that waits, until something is written', () => {
     const { db, addChat, overview } = setUp();
     const chat = addChat('Loops');

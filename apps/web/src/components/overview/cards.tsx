@@ -6,6 +6,7 @@ import { usePageNames } from '../../lib/page-names.ts';
 import { directionOfFile, directionOfText } from '../../lib/text-direction.ts';
 import { usePagePreviewUrlBuilder } from '../../state/use-workbench-data.ts';
 import type { FollowingFile } from '../../state/following-files.ts';
+import { MathLabel } from '../chat/tokens/math-label.tsx';
 import { ResourceIcon } from '../resource-icon.tsx';
 import { Button } from '../ui/button.tsx';
 import { PlusIcon } from '../ui/icons.tsx';
@@ -268,7 +269,7 @@ export function ChatsCard({ things, onOpen, onAll }: CardProps<ChatThing>) {
                 </span>
               </span>
               <span className="ov-snippet" dir="auto">
-                {thing.lastWords}
+                <MathLabel text={thing.lastWords} />
               </span>
             </button>
           </li>

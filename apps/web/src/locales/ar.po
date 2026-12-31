@@ -139,6 +139,11 @@ msgstr "{blankCount, plural, zero {لا أسئلة دون إجابة:} one {هذ
 msgid "{chats, plural, one {# chat} other {# chats}}"
 msgstr "{chats, plural, zero {لا محادثات} one {محادثة واحدة} two {محادثتان} few {# محادثات} many {# محادثة} other {# محادثة}}"
 
+#. Beside a mistake with several parts: how many of them the learner has said right since
+#: src/components/overview/lists.tsx
+msgid "{cleared} of {total} cleared up"
+msgstr "صحّحت {cleared} من {total}"
+
 #: src/components/delete-with-contents.tsx
 msgid "{comments, plural, one {# comment} other {# comments}}"
 msgstr "{comments, plural, zero {لا تعليقات} one {تعليق واحد} two {تعليقان} few {# تعليقات} many {# تعليقًا} other {# تعليق}}"
@@ -7859,10 +7864,6 @@ msgstr "إلى أي مادة تريد إضافة «{title}»؟"
 #: src/components/notes/note-before.tsx
 msgid "Which version"
 msgstr "أي نسخة"
-
-#: src/components/overview/lists.tsx
-msgid "Whole project"
-msgstr "المادة كلها"
 
 #: src/components/artifacts/quiz/quiz-results.tsx
 msgctxt "explanation of a quiz answer"

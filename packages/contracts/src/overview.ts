@@ -13,7 +13,7 @@ export const ProjectOverviewSchema = z.object({
   chats: z.array(
     z.object({
       threadId: z.string().min(1),
-      /** What was said last, as plain text. */
+      /** What was said last, on one line of Markdown: only its formulas are more than plain text. */
       lastWords: z.string(),
       /** The question of the tutor's that it ends with, and that has no answer. */
       question: z.string().min(1).nullable(),
