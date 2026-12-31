@@ -1,6 +1,19 @@
-.note-field {
+/* Their own words, straight on the page: a line under them says that they can be changed. */
+.note-field.fairuz-field {
   cursor: text;
-  padding: 0.5rem 0.75rem;
+  border: 0;
+  border-bottom: 1px solid var(--color-tint);
+  border-radius: 0;
+  padding: 0 0 10px;
+  background: transparent;
+  transition: border-color 0.15s;
+}
+.note-field.fairuz-field:hover {
+  border-color: var(--color-edge);
+}
+.note-field.fairuz-field:focus-within {
+  border-color: var(--color-nuqta);
+  box-shadow: 0 1px 0 var(--color-nuqta);
 }
 /* What it says just came from elsewhere, such as from the chat beside it. */
 .note-field[data-arrived] {
@@ -10,6 +23,7 @@
   from,
   30% {
     background: var(--color-chosen-wide);
+    box-shadow: 0 0 0 8px var(--color-chosen-wide);
   }
 }
 @media (prefers-reduced-motion: reduce) {

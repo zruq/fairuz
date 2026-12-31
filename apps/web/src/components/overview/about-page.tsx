@@ -6,7 +6,7 @@ import {
   PROJECT_TUTOR_NOTE_MAX_CHARS,
 } from '@fairuz/contracts';
 import { useNavigate } from '@tanstack/react-router';
-import { type ReactNode, useId } from 'react';
+import { type ReactNode, useId, useState } from 'react';
 import { settingsAt } from '../../lib/workbench-search.ts';
 import { projectNote, type ProjectText, useProjectNote } from '../../state/project-notes.ts';
 import { useProjectsData } from '../../state/use-workbench-data.ts';
@@ -16,7 +16,6 @@ import { Button } from '../ui/button.tsx';
 import { ChatIcon } from '../ui/icons.tsx';
 import { TextLink } from '../ui/text-link.tsx';
 import './about-page.css';
-import { Card } from './card.tsx';
 
 /**
  * What the learner tells the tutor about a project, a page of it like the others: what it is for
@@ -34,64 +33,61 @@ function AboutProject({ project }: { project: Project }) {
   const purpose = useProjectNote(project, 'purpose');
   const tutorNote = useProjectNote(project, 'tutorNote');
   return (
-    <>
-      <div className="about-texts">
-        <TextCard
-          project={project}
-          field="purpose"
-          state={purpose}
-          maxChars={PROJECT_PURPOSE_MAX_CHARS}
-          title={t`What it’s for`}
-          hint={
-            <Trans comment="Under “What it’s for”, about a project">
-              What you want from it, by when, and where you stand. Fairuz keeps this up to date when
-              something changes.
-            </Trans>
-          }
-          placeholder={t({
-            message:
-              'I have an exam in organic chemistry on 14 June. I know the basics, but I get lost in the reaction mechanisms…',
-            comment:
-              'Placeholder: an example of what a learner can write about what a project is for',
-          })}
-        />
-        <TextCard
-          project={project}
-          field="tutorNote"
-          state={tutorNote}
-          maxChars={PROJECT_TUTOR_NOTE_MAX_CHARS}
-          title={t`How Fairuz should work here`}
-          hint={
-            <Trans comment="Under “How Fairuz should work here”. “About you” is the name of a card in Settings">
-              What it should do or leave out, and when. Only you change this. For every project, use{' '}
-              <TextLink
-                onClick={() =>
-                  void navigate({ ...settingsAt('about-you'), search: (prev) => prev })
-                }
-              >
-                About you
-              </TextLink>
-              .
-            </Trans>
-          }
-          placeholder={t({
-            message: 'Speak French with me. When we finish a chapter, ask me what I take from it…',
-            comment:
-              'Placeholder: an example of what a learner can tell the tutor about working in one project. It shows a wish that says when it is meant',
-          })}
-        />
-      </div>
+    <div className="ov-card about-card">
+      <AboutText
+        project={project}
+        field="purpose"
+        state={purpose}
+        maxChars={PROJECT_PURPOSE_MAX_CHARS}
+        title={t`What it’s for`}
+        hint={
+          <Trans comment="Under “What it’s for”, about a project">
+            What you want from it, by when, and where you stand. Fairuz keeps this up to date when
+            something changes.
+          </Trans>
+        }
+        placeholder={t({
+          message:
+            'I have an exam in organic chemistry on 14 June. I know the basics, but I get lost in the reaction mechanisms…',
+          comment:
+            'Placeholder: an example of what a learner can write about what a project is for',
+        })}
+      />
+      <AboutText
+        project={project}
+        field="tutorNote"
+        state={tutorNote}
+        maxChars={PROJECT_TUTOR_NOTE_MAX_CHARS}
+        title={t`How Fairuz should work here`}
+        hint={
+          <Trans comment="Under “How Fairuz should work here”. “About you” is the name of a card in Settings">
+            What it should do or leave out, and when. Only you change this. For every project, use{' '}
+            <TextLink
+              onClick={() => void navigate({ ...settingsAt('about-you'), search: (prev) => prev })}
+            >
+              About you
+            </TextLink>
+            .
+          </Trans>
+        }
+        placeholder={t({
+          message: 'Speak French with me. When we finish a chapter, ask me what I take from it…',
+          comment:
+            'Placeholder: an example of what a learner can tell the tutor about working in one project. It shows a wish that says when it is meant',
+        })}
+      />
       <Talk
         project={project}
         isEmpty={
           !(purpose.text ?? project.purpose).trim() && !(tutorNote.text ?? project.tutorNote).trim()
         }
       />
-    </>
+    </div>
   );
 }
 
-function TextCard({
+/** What it is about, and beside it what they wrote. */
+function AboutText({
   project,
   field,
   state,
@@ -109,12 +105,16 @@ function TextCard({
   placeholder: string;
 }) {
   const hintId = useId();
+  // Room for all of the example. It stays when they begin to write, or the page would move.
+  const [isNew] = useState(() => !(state.text ?? project[field]).trim());
   return (
-    <Card title={title}>
-      <p id={hintId} className="about-hint">
-        {hint}
-      </p>
+    <section>
+      <div>
+        <h2>{title}</h2>
+        <p id={hintId}>{hint}</p>
+      </div>
       <NoteField
+        minRows={isNew ? 4 : 2}
         note={projectNote(project, field)}
         state={state}
         maxChars={maxChars}
@@ -130,7 +130,7 @@ function TextCard({
           <Trans comment="Above the text as it was changed somewhere else">The other version</Trans>
         }
       />
-    </Card>
+    </section>
   );
 }
 
@@ -160,7 +160,7 @@ function Talk({ project, isEmpty }: { project: Project; isEmpty: boolean }) {
     );
   };
   return (
-    <section className="ov-card about-talk">
+    <section className="about-talk">
       <div>
         <h2>
           {isEmpty ? (

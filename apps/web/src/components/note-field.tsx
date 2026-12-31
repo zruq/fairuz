@@ -20,6 +20,8 @@ interface NoteFieldProps {
   /** The id of words that say more about it. */
   describedBy?: string;
   placeholder: string;
+  /** As high as so many lines at least. */
+  minRows?: number;
   /** Ready-made ones, offered below it. */
   lines?: readonly string[];
   /** Asks which version to keep, when it was changed elsewhere meanwhile. */
@@ -35,7 +37,7 @@ export function NoteField(props: NoteFieldProps) {
   return text !== null && saved ? (
     <Editor {...props} text={text} />
   ) : (
-    <div aria-hidden className={props.lines ? 'h-74' : 'h-44'} />
+    <div aria-hidden className={props.lines ? 'h-74' : 'h-16'} />
   );
 }
 
@@ -48,6 +50,7 @@ function Editor({
   label,
   describedBy,
   placeholder,
+  minRows = 6,
   lines = [],
   conflict,
   theirs: theirsTitle,
@@ -104,7 +107,7 @@ function Editor({
           value={text}
           onChange={(next) => note.write(next)}
           focusToken={focusToken}
-          minRows={6}
+          minRows={minRows}
           maxHeightClass="max-h-none"
           slashMenu={false}
           ariaLabel={label}
