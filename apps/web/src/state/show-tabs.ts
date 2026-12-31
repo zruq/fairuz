@@ -67,6 +67,9 @@ export async function showTabs(
     await router.navigate({
       to: '.',
       search: (prev) => ({ ...prev, ...chat }),
+      // Settings can be open, whose page is in the hash, and the way back out of it in the state.
+      hash: true,
+      state: true,
       replace,
     });
     return;

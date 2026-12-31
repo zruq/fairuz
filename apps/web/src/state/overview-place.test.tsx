@@ -85,6 +85,8 @@ async function open(address: string, resources: Resource[], threads: Thread[] = 
   await settled();
   return {
     path: () => router.state.location.pathname,
+    hash: () => router.state.location.hash,
+    state: () => router.state.location.state,
     setChats: async (now: Thread[]) => {
       queryClient.setQueryData(queryKeys.threads('p'), now);
       await settled();
@@ -357,9 +359,12 @@ describe('two chats', () => {
 
   it('leaves them in Settings when a chat begins by itself', async () => {
     const window = await reading();
-    await window.go('/settings');
+    await window.go('/settings', { hash: 'plugins', state: { from: 'here' } });
     await window.run((tabs) => void tabs.bringChat(c2));
     expect(window.path()).toBe('/settings');
+    // Its page, and the way back.
+    expect(window.hash()).toBe('plugins');
+    expect(window.state()).toMatchObject({ from: 'here' });
     expect(window.search()).toMatchObject({ threadId: 'c2' });
     expect(window.chats()).toEqual(['c2', 'c2']);
   });
