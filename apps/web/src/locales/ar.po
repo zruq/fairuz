@@ -24,21 +24,6 @@ msgstr "«{excerpt}»"
 msgid "“{name}” could not save something."
 msgstr "تعذّر على إضافة «{name}» حفظ شيء ما."
 
-#. {name} is something to do
-#: src/components/days/last-change.tsx
-msgid "“{name}” is done."
-msgstr "أنهيتَ «{name}»."
-
-#. {name} is something to do
-#: src/components/days/last-change.tsx
-msgid "“{name}” is no longer done."
-msgstr "«{name}» لم ينتهِ بعد."
-
-#. Something to do was moved to a day
-#: src/components/days/last-change.tsx
-msgid "“{name}” is now on {day}."
-msgstr "نُقل «{name}» إلى {day}."
-
 #. {name} is a plugin of the app, e.g. “Whiteboards”
 #: src/plugins/use-plugins.ts
 msgid "“{name}” is turned off in Settings."
@@ -114,6 +99,18 @@ msgstr "[صورة: {words}]"
 #: src/components/add-files/opened-files.tsx
 msgid "{0, plural, one {# file opens once this window is closed.} other {# files open once this window is closed.}}"
 msgstr "{0, plural, zero {لن يُفتح أي ملف بعد إغلاق هذه النافذة.} one {سيُفتح ملف واحد بعد إغلاق هذه النافذة.} two {سيُفتح ملفان بعد إغلاق هذه النافذة.} few {ستُفتح # ملفات بعد إغلاق هذه النافذة.} many {سيُفتح # ملفًا بعد إغلاق هذه النافذة.} other {سيُفتح # ملف بعد إغلاق هذه النافذة.}}"
+
+#. Under a day or several, on which nothing is planned any more
+#. placeholder {0}: days.length
+#: src/components/days/last-change.tsx
+msgid "{0, plural, one {Kept free.} other {Kept free.}}"
+msgstr "{0, plural, zero {يوم فارغ.} one {يوم فارغ.} two {يومان فارغان.} few {أيام فارغة.} many {أيام فارغة.} other {أيام فارغة.}}"
+
+#. Under a day or several, which can be planned with again
+#. placeholder {0}: days.length
+#: src/components/days/last-change.tsx
+msgid "{0, plural, one {No longer kept free.} other {No longer kept free.}}"
+msgstr "{0, plural, zero {لم يعد يومًا فارغًا.} one {لم يعد يومًا فارغًا.} two {لم يعودا يومين فارغين.} few {لم تعد أيامًا فارغة.} many {لم تعد أيامًا فارغة.} other {لم تعد أيامًا فارغة.}}"
 
 #. After signing out changed nothing. account is an AI service, such as Claude
 #: src/components/settings/provider-row.tsx
@@ -262,14 +259,6 @@ msgstr "{count, plural, zero {إلى أي مادة تريد إضافة هذه ا
 msgid "{count, plural, one {Wrote # comment} other {Wrote # comments}}"
 msgstr "{count, plural, zero {لم يكتب أي تعليق} one {كتب تعليقًا واحدًا} two {كتب تعليقين} few {كتب # تعليقات} many {كتب # تعليقًا} other {كتب # تعليق}}"
 
-#: src/components/days/last-change.tsx
-msgid "{day} is kept free."
-msgstr "يبقى {day} فارغًا."
-
-#: src/components/days/last-change.tsx
-msgid "{day} is no longer kept free."
-msgstr "لم يعد {day} يومًا فارغًا."
-
 #. In the list of what is deleted: pages of a file that the learner drew on
 #: src/components/delete-with-contents.tsx
 msgid "{drawnPages, plural, one {drawings on # page} other {drawings on # pages}}"
@@ -401,8 +390,8 @@ msgstr "{model}، التفكير: {effort}"
 
 #. Several things to do were moved to a day; {name} is the first one
 #: src/components/days/last-change.tsx
-msgid "{more, plural, one {“{name}” and # other thing are now on {day}.} other {“{name}” and # other things are now on {day}.}}"
-msgstr "{more, plural, zero {نُقل «{name}» إلى {day}.} one {نُقل «{name}» ومعه شيء آخر إلى {day}.} two {نُقل «{name}» ومعه شيئان آخران إلى {day}.} few {نُقل «{name}» ومعه # أشياء أخرى إلى {day}.} many {نُقل «{name}» ومعه # شيئًا آخر إلى {day}.} other {نُقل «{name}» ومعه # شيء آخر إلى {day}.}}"
+msgid "{more, plural, one {{name} and # more} other {{name} and # more}}"
+msgstr "{more, plural, zero {{name}} one {{name} وشيء آخر} two {{name} وشيئان آخران} few {{name} و# أشياء أخرى} many {{name} و# شيئًا آخر} other {{name} و# شيء آخر}}"
 
 #. After a few things that are listed: how many more there are
 #: src/components/projects/project-parts.tsx
@@ -2341,12 +2330,8 @@ msgstr "تجاهل التغييرات"
 
 #: src/components/chat/pane-notice.tsx
 #: src/components/chat/turn-failure.tsx
-#: src/components/days/last-change.tsx
-#: src/components/ink/drawings-aside.tsx
 #: src/components/notes/note-editor.tsx
-#: src/components/onboarding/reader-tip.tsx
-#: src/components/pdf/reader-frame.tsx
-#: src/components/report/crash-bar.tsx
+#: src/components/ui/message.tsx
 #: src/components/workbench-layout.tsx
 #: src/plugins/added/turned-off.tsx
 msgid "Dismiss"
@@ -2407,6 +2392,11 @@ msgstr "تم ({shortcut})"
 #: src/components/days/parts.tsx
 msgid "Done: {title}"
 msgstr "تم: {title}"
+
+#. Under the name of something to do that was ticked off
+#: src/components/days/last-change.tsx
+msgid "Done."
+msgstr "تمّ."
 
 #: src/plugins/items/item-stage.tsx
 msgid "Double-click to rename"
@@ -4159,6 +4149,11 @@ msgstr "نقل إلى"
 msgid "Move to the other side"
 msgstr "نقل إلى الجانب الآخر"
 
+#. Under the name of one or more things to do, which are of any gender. {day} is such as Friday, January 1
+#: src/components/days/last-change.tsx
+msgid "Moved to {day}."
+msgstr "الموعد الجديد: {day}."
+
 #: src/lib/labels.ts
 msgid "Multiple choice"
 msgstr "اختيار من متعدد"
@@ -4303,6 +4298,11 @@ msgstr "لا ملفات بعد"
 #: src/components/chat/tokens/preview.tsx
 msgid "No longer available"
 msgstr "لم يعد متاحًا"
+
+#. Under the name of something to do whose tick was taken away
+#: src/components/days/last-change.tsx
+msgid "No longer done."
+msgstr "لم ينتهِ بعد."
 
 #. {project} is a project or something in it, and {topics} what has no day there any more
 #: src/components/days/last-change.tsx
@@ -6842,7 +6842,7 @@ msgstr "تعذّر فتح الرسم."
 msgid "The sketch could not be saved."
 msgstr "تعذّر حفظ الرسم."
 
-#. Follows “X is now on Friday, January 1.”: later work on the same topic
+#. Follows “Moved to Friday, January 1.”: later work on the same topic
 #: src/components/days/last-change.tsx
 msgid "The steps after it moved too."
 msgstr "ونُقلت الخطوات التي بعده أيضًا."

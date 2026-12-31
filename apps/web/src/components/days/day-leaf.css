@@ -1,0 +1,57 @@
+.day-leaf {
+  display: grid;
+  min-width: 58px;
+  height: 100%;
+  overflow: hidden;
+}
+.day-leaf > span {
+  display: grid;
+  grid-area: 1 / 1;
+  align-content: center;
+  justify-items: center;
+  padding: 7px 10px 6px;
+}
+.day-leaf small {
+  color: #cfe3e8;
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 14px;
+}
+.day-leaf b {
+  font-family: var(--font-reading);
+  font-size: 25px;
+  font-weight: 500;
+  line-height: 27px;
+}
+/* The day it was goes off, and the new one comes after it: upwards to a later day. Both are there to
+   be seen first. */
+.day-leaf[data-turned] {
+  --way: 100%;
+}
+.day-leaf[data-turned='back'] {
+  --way: -100%;
+}
+.day-leaf[data-turned] > span {
+  animation: day-leaf-comes 0.5s 0.5s cubic-bezier(0.3, 0, 0.1, 1) both;
+}
+.day-leaf[data-turned] > span:first-child {
+  animation-name: day-leaf-goes;
+}
+@keyframes day-leaf-comes {
+  from {
+    translate: 0 var(--way);
+  }
+}
+@keyframes day-leaf-goes {
+  to {
+    translate: 0 calc(-1 * var(--way));
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .day-leaf[data-turned] > span {
+    animation: none;
+  }
+  .day-leaf[data-turned] > span:first-child {
+    display: none;
+  }
+}

@@ -235,7 +235,7 @@ describe('homework among study plans', () => {
     expect(await t.change({ kind: 'move', ids: ['Sheet 4'], day: TUE })).toBeNull();
     expect(t.tasks().map(({ on }) => on)).toEqual([TUE, TUE]);
     expect(t.on(TUE)).toMatch(/Sheet 4.*Essay/);
-    expect(t.says()).toMatch(/Sheet 4.* is now on Tuesday, December 22\./);
+    expect(t.says()).toMatch(/Sheet 4.*Moved to Tuesday, December 22\./);
     await t.press('Undo');
     expect(t.tasks()[0]?.on).toBeNull();
     expect(t.on(THU)).toContain('Sheet 4');
@@ -420,7 +420,7 @@ describe('homework among study plans', () => {
     expect(t.on(TUE)).toContain('Sheet 4');
     expect(t.on(WED)).toMatch(/Kept free/);
     // Plans moved nothing for it, and say it all the same.
-    expect(t.says()).toContain('Wednesday, December 23 is kept free.');
+    expect(t.says()).toMatch(/Wednesday, December 23.*Kept free\./);
     // The popup of the day is still open.
     await settle(() => t.undo()!.click());
     await settle();
@@ -529,7 +529,7 @@ describe('a plugin that fails with days', () => {
     expect(await t.change({ kind: 'tick', id: 'Essay', isDone: true })).toBeNull();
     expect(t.tasks()[0]?.doneOn).toBe(MON);
     expect(t.on(MON)).not.toContain('Essay');
-    expect(t.says()).toMatch(/“.*Essay.*” is done\./);
+    expect(t.says()).toMatch(/Essay.*Done\./);
     await t.press('Undo');
     expect(t.tasks()[0]?.doneOn).toBeNull();
     expect(t.on(MON)).toContain('Essay');
@@ -624,8 +624,7 @@ describe('days that come with a list the tutor wrote', () => {
     await settle(() => void keepDayFree([TUE, WED], false));
     await settle();
     expect(t.server.freeDays).toEqual([]);
-    expect(t.says()).toContain('Tuesday, December 22 is no longer kept free.');
-    expect(t.says()).toContain('Wednesday, December 23 is no longer kept free.');
+    expect(t.says()).toMatch(/Dec 22.*Dec 23.*No longer kept free\./);
     await t.press('Undo');
     expect(t.server.freeDays).toEqual([TUE, WED]);
   });

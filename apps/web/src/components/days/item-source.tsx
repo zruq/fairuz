@@ -179,6 +179,8 @@ export interface Moved {
   name: string;
   more: number;
   day: string;
+  /** Where the first of them was until then. */
+  from: string | null;
   /** What comes after it has other days as well, such as the later steps of a topic. */
   later: boolean;
 }
@@ -189,14 +191,15 @@ export function describeMove(
   { ids, day }: Extract<DayChange, { kind: 'move' }>,
 ): { action: Moved } & PlacesChanged {
   const was = new Map(before.map((e) => [e.id, e]));
-  const name = (now.find((e) => e.id === ids[0]) ?? was.get(ids[0]!))?.title ?? '';
+  const first = was.get(ids[0]!);
+  const name = (now.find((e) => e.id === ids[0]) ?? first)?.title ?? '';
   // Such as the later steps of a topic.
   const later = now.some(({ id, day: its, isDone }) => {
     const last = was.get(id)?.day;
     return !isDone && !ids.includes(id) && last && its && its !== last;
   });
   return {
-    action: { kind: 'moved', name, more: ids.length - 1, day, later },
+    action: { kind: 'moved', name, more: ids.length - 1, day, from: first?.day ?? null, later },
     ...placesChanged(before, now),
   };
 }

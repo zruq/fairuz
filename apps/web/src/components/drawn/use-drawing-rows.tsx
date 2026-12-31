@@ -4,6 +4,7 @@ import type { Crop, TutorDrawing } from '@fairuz/contracts';
 import type { ReactNode } from 'react';
 import { type ReaderDrawings, useTutorDrawings } from '../../state/tutor-drawings.ts';
 import type { ReaderNotice } from '../pdf/use-highlight-in-use.ts';
+import { PenIcon } from '../ui/icons.tsx';
 import { TutorDrawingRow } from './drawing-row.tsx';
 
 /** The tutor's drawings in the list of highlights, and what the learner can do with them there. */
@@ -38,6 +39,7 @@ export function useDrawingRows(
     const ids = drawings.map(({ id }) => id);
     put(ids, 'removed');
     setNotice({
+      Icon: PenIcon,
       text: t({
         message: plural(ph({ count: ids.length }), {
           one: '# drawing removed',

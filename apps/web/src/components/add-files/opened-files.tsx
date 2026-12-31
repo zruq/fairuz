@@ -9,6 +9,8 @@ import { useDayFormat, useToday } from '../../lib/day-format.ts';
 import { Cover, LastOpened, WhereReadingStopped } from '../projects/project-parts.tsx';
 import { Button } from '../ui/button.tsx';
 import { DialogClose, DialogContent, DialogFooter, DialogRoot } from '../ui/dialog.tsx';
+import { FileIcon } from '../ui/icons.tsx';
+import { Message } from '../ui/message.tsx';
 import { ProgressBar } from '../ui/progress-bar.tsx';
 import { LeftOutLines } from './left-out.tsx';
 
@@ -239,26 +241,21 @@ function ComesLater({ names }: { names: readonly string[] }) {
   const { t } = useLingui();
   const [name] = names;
   return (
-    <div
-      role="status"
-      className="pointer-events-none fixed inset-x-0 bottom-5 z-[70] flex justify-center px-4"
-    >
-      <div className="fairuz-message">
-        <p className="me-2 line-clamp-2 py-1 wrap-anywhere">
-          {names.length === 1
-            ? t({
-                message: `“${ph({ name: name! })}” opens once this window is closed.`,
-                comment: 'name of a file. This window is a dialog on the screen',
-              })
-            : t({
-                message: plural(names.length, {
-                  one: '# file opens once this window is closed.',
-                  other: '# files open once this window is closed.',
-                }),
-                comment: 'This window is a dialog on the screen',
-              })}
-        </p>
-      </div>
+    <div role="status" className="fairuz-message-place fixed bottom-5 z-[70]">
+      <Message sign={<FileIcon size={16} />}>
+        {names.length === 1
+          ? t({
+              message: `“${ph({ name: name! })}” opens once this window is closed.`,
+              comment: 'name of a file. This window is a dialog on the screen',
+            })
+          : t({
+              message: plural(names.length, {
+                one: '# file opens once this window is closed.',
+                other: '# files open once this window is closed.',
+              }),
+              comment: 'This window is a dialog on the screen',
+            })}
+      </Message>
     </div>
   );
 }

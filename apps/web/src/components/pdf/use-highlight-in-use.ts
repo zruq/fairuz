@@ -1,12 +1,20 @@
 import { ph, plural } from '@lingui/core/macro';
 import { useLingui } from '@lingui/react/macro';
 import { comparePlaced, type Crop, type NotePage } from '@fairuz/contracts';
-import { type RefObject, useCallback, useEffect, useMemo, useState } from 'react';
+import {
+  type ComponentType,
+  type RefObject,
+  useCallback,
+  useEffect,
+  useMemo,
+  useState,
+} from 'react';
 import { useReaderFocus } from '../../state/reader-focus.ts';
 import type { StudyAid } from '../../state/use-study-aids.ts';
 import { type WaitingPassages, writeAgainAbout } from '../../state/use-workbench-data.ts';
 import { workbenchStore } from '../../state/workbench-store.ts';
 import { useAttachmentNames } from '../chat/tokens/chat-items.tsx';
+import { CropIcon, HighlightIcon, MarksIcon, NoteIcon } from '../ui/icons.tsx';
 import type { BarTarget } from './action-bar.tsx';
 import type { CaptureSubmission, PendingSelection, TextSelection } from './capture.ts';
 import type { NoteIntent } from './highlight-note.tsx';
@@ -51,6 +59,8 @@ interface Options extends HighlightProps {
 
 /** What was just done, in a line over the pages, with a way back. */
 export interface ReaderNotice {
+  /** What it is about. */
+  Icon: ComponentType<{ size?: number }>;
   text: string;
   action: { label: string; run: () => void };
 }
@@ -197,6 +207,7 @@ export function useHighlightInUse<Selection extends PendingSelection | TextSelec
     setConfirmRemove(null);
     if (hasNote(crop)) return;
     setNotice({
+      Icon: crop.captureKind === 'crop' ? CropIcon : HighlightIcon,
       text: crop.captureKind === 'crop' ? t`Area removed` : t`Highlight removed`,
       action: {
         label: t`Undo`,
@@ -217,6 +228,7 @@ export function useHighlightInUse<Selection extends PendingSelection | TextSelec
     const removed = marks.filter(({ id }) => !left.some((c) => c.id === id && !c.onlyAsked));
     if (removed.length === 0) return;
     setNotice({
+      Icon: MarksIcon,
       text: t({
         message: plural(
           { count: removed.length },
@@ -309,6 +321,7 @@ export function useHighlightInUse<Selection extends PendingSelection | TextSelec
         const { target, seen } = await actions.copyToNote(crop, page);
         if (seen) return;
         setNotice({
+          Icon: NoteIcon,
           text: t({
             message: `Added to “${ph({ title: target.title })}”`,
             comment: 'The title of a note page',

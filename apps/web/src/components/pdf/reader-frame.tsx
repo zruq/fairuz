@@ -5,7 +5,8 @@ import type { KeyboardEvent, ReactNode, RefObject } from 'react';
 import { usePageNames } from '../../lib/page-names.ts';
 import { Button } from '../ui/button.tsx';
 import { DialogClose, DialogContent, DialogFooter, DialogRoot } from '../ui/dialog.tsx';
-import { ArrowUpIcon, CloseIcon } from '../ui/icons.tsx';
+import { ArrowUpIcon } from '../ui/icons.tsx';
+import { Message, MessageButton } from '../ui/message.tsx';
 import type { HighlightInUse } from './use-highlight-in-use.ts';
 
 type InUse = Pick<
@@ -43,7 +44,6 @@ export function ReaderFrame({
   /** The text itself, and what lies over it. */
   children: ReactNode;
 }) {
-  const { t } = useLingui();
   const pages = usePageNames();
   const { notice, setNotice } = inUse;
   return (
@@ -60,46 +60,37 @@ export function ReaderFrame({
           {children}
 
           {back && !notice ? (
-            <div className="pointer-events-none absolute inset-x-0 bottom-4 z-30 flex justify-center px-4">
-              <p className="fairuz-message pointer-events-auto gap-0.5 ps-1">
-                <Button
-                  variant="ghost"
-                  icon={<ArrowUpIcon size={16} className={back.below ? 'rotate-180' : undefined} />}
-                  onClick={back.onGo}
-                >
-                  <Trans comment="Button that returns to the page a link in the PDF was followed from, or a search started from">
-                    Back to p. {ph({ page: pages.name(resource.id, back.page) })}
-                  </Trans>
-                </Button>
-                <Button
-                  variant="ghost"
-                  icon={<CloseIcon size={12} />}
-                  aria-label={t`Dismiss`}
-                  onClick={back.onDismiss}
-                />
-              </p>
+            <div className="fairuz-message-place absolute bottom-4 z-30">
+              <MessageButton
+                sign={<ArrowUpIcon size={16} className={back.below ? 'rotate-180' : undefined} />}
+                onClick={back.onGo}
+                onDismiss={back.onDismiss}
+              >
+                <Trans comment="Button that returns to the page a link in the PDF was followed from, or a search started from">
+                  Back to p. {ph({ page: pages.name(resource.id, back.page) })}
+                </Trans>
+              </MessageButton>
             </div>
           ) : null}
           {!back && !notice ? tip : null}
 
           {notice ? (
-            <div
-              role="status"
-              className="pointer-events-none absolute inset-x-0 bottom-4 z-30 flex justify-center px-4"
-            >
-              <p className="fairuz-message pointer-events-auto min-w-0">
-                <span dir="auto" className="truncate">
-                  {notice.text}
-                </span>
-                <Button
-                  onClick={() => {
-                    setNotice(null);
-                    notice.action.run();
-                  }}
-                >
-                  {notice.action.label}
-                </Button>
-              </p>
+            <div role="status" className="fairuz-message-place absolute bottom-4 z-30">
+              <Message
+                sign={<notice.Icon size={16} />}
+                action={
+                  <Button
+                    onClick={() => {
+                      setNotice(null);
+                      notice.action.run();
+                    }}
+                  >
+                    {notice.action.label}
+                  </Button>
+                }
+              >
+                {notice.text}
+              </Message>
             </div>
           ) : null}
         </div>

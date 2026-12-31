@@ -350,6 +350,15 @@ export function PaperclipIcon(props: IconProps) {
   );
 }
 
+export function CalendarIcon(props: IconProps) {
+  return (
+    <Icon {...props}>
+      <rect x="2" y="3" width="12" height="11" rx="2" />
+      <path d="M2.25 6.75h11.5M5.25 1.75v2.5M10.75 1.75v2.5" />
+    </Icon>
+  );
+}
+
 export function PenIcon(props: IconProps) {
   return (
     <Icon {...props}>

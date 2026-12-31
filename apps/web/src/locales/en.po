@@ -24,21 +24,6 @@ msgstr "“{excerpt}”"
 msgid "“{name}” could not save something."
 msgstr "“{name}” could not save something."
 
-#. {name} is something to do
-#: src/components/days/last-change.tsx
-msgid "“{name}” is done."
-msgstr "“{name}” is done."
-
-#. {name} is something to do
-#: src/components/days/last-change.tsx
-msgid "“{name}” is no longer done."
-msgstr "“{name}” is no longer done."
-
-#. Something to do was moved to a day
-#: src/components/days/last-change.tsx
-msgid "“{name}” is now on {day}."
-msgstr "“{name}” is now on {day}."
-
 #. {name} is a plugin of the app, e.g. “Whiteboards”
 #: src/plugins/use-plugins.ts
 msgid "“{name}” is turned off in Settings."
@@ -114,6 +99,18 @@ msgstr "[image: {words}]"
 #: src/components/add-files/opened-files.tsx
 msgid "{0, plural, one {# file opens once this window is closed.} other {# files open once this window is closed.}}"
 msgstr "{0, plural, one {# file opens once this window is closed.} other {# files open once this window is closed.}}"
+
+#. Under a day or several, on which nothing is planned any more
+#. placeholder {0}: days.length
+#: src/components/days/last-change.tsx
+msgid "{0, plural, one {Kept free.} other {Kept free.}}"
+msgstr "{0, plural, one {Kept free.} other {Kept free.}}"
+
+#. Under a day or several, which can be planned with again
+#. placeholder {0}: days.length
+#: src/components/days/last-change.tsx
+msgid "{0, plural, one {No longer kept free.} other {No longer kept free.}}"
+msgstr "{0, plural, one {No longer kept free.} other {No longer kept free.}}"
 
 #. After signing out changed nothing. account is an AI service, such as Claude
 #: src/components/settings/provider-row.tsx
@@ -262,14 +259,6 @@ msgstr "{count, plural, one {Which project is this file for?} other {Which proje
 msgid "{count, plural, one {Wrote # comment} other {Wrote # comments}}"
 msgstr "{count, plural, one {Wrote # comment} other {Wrote # comments}}"
 
-#: src/components/days/last-change.tsx
-msgid "{day} is kept free."
-msgstr "{day} is kept free."
-
-#: src/components/days/last-change.tsx
-msgid "{day} is no longer kept free."
-msgstr "{day} is no longer kept free."
-
 #. In the list of what is deleted: pages of a file that the learner drew on
 #: src/components/delete-with-contents.tsx
 msgid "{drawnPages, plural, one {drawings on # page} other {drawings on # pages}}"
@@ -401,8 +390,8 @@ msgstr "{model}, {effort} effort"
 
 #. Several things to do were moved to a day; {name} is the first one
 #: src/components/days/last-change.tsx
-msgid "{more, plural, one {“{name}” and # other thing are now on {day}.} other {“{name}” and # other things are now on {day}.}}"
-msgstr "{more, plural, one {“{name}” and # other thing are now on {day}.} other {“{name}” and # other things are now on {day}.}}"
+msgid "{more, plural, one {{name} and # more} other {{name} and # more}}"
+msgstr "{more, plural, one {{name} and # more} other {{name} and # more}}"
 
 #. After a few things that are listed: how many more there are
 #: src/components/projects/project-parts.tsx
@@ -2341,12 +2330,8 @@ msgstr "Discard"
 
 #: src/components/chat/pane-notice.tsx
 #: src/components/chat/turn-failure.tsx
-#: src/components/days/last-change.tsx
-#: src/components/ink/drawings-aside.tsx
 #: src/components/notes/note-editor.tsx
-#: src/components/onboarding/reader-tip.tsx
-#: src/components/pdf/reader-frame.tsx
-#: src/components/report/crash-bar.tsx
+#: src/components/ui/message.tsx
 #: src/components/workbench-layout.tsx
 #: src/plugins/added/turned-off.tsx
 msgid "Dismiss"
@@ -2407,6 +2392,11 @@ msgstr "Done ({shortcut})"
 #: src/components/days/parts.tsx
 msgid "Done: {title}"
 msgstr "Done: {title}"
+
+#. Under the name of something to do that was ticked off
+#: src/components/days/last-change.tsx
+msgid "Done."
+msgstr "Done."
 
 #: src/plugins/items/item-stage.tsx
 msgid "Double-click to rename"
@@ -4159,6 +4149,11 @@ msgstr "Move to"
 msgid "Move to the other side"
 msgstr "Move to the other side"
 
+#. Under the name of one or more things to do, which are of any gender. {day} is such as Friday, January 1
+#: src/components/days/last-change.tsx
+msgid "Moved to {day}."
+msgstr "Moved to {day}."
+
 #: src/lib/labels.ts
 msgid "Multiple choice"
 msgstr "Multiple choice"
@@ -4303,6 +4298,11 @@ msgstr "No files yet"
 #: src/components/chat/tokens/preview.tsx
 msgid "No longer available"
 msgstr "No longer available"
+
+#. Under the name of something to do whose tick was taken away
+#: src/components/days/last-change.tsx
+msgid "No longer done."
+msgstr "No longer done."
 
 #. {project} is a project or something in it, and {topics} what has no day there any more
 #: src/components/days/last-change.tsx
@@ -6842,7 +6842,7 @@ msgstr "The sketch could not be opened."
 msgid "The sketch could not be saved."
 msgstr "The sketch could not be saved."
 
-#. Follows “X is now on Friday, January 1.”: later work on the same topic
+#. Follows “Moved to Friday, January 1.”: later work on the same topic
 #: src/components/days/last-change.tsx
 msgid "The steps after it moved too."
 msgstr "The steps after it moved too."

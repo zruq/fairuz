@@ -3,9 +3,11 @@ import { Trans, useLingui } from '@lingui/react/macro';
 import { isolate } from '../../lib/isolate.ts';
 import { MOD } from '../../lib/shortcuts.ts';
 import { Button } from '../ui/button.tsx';
+import { CalendarIcon, CheckIcon } from '../ui/icons.tsx';
+import { Message } from '../ui/message.tsx';
 import { useDayFormat } from '../../lib/day-format.ts';
 import { lastChange, NO_CHANGE, useLastChange } from './change-days.ts';
-import type { Moved } from './item-source.tsx';
+import { DayLeaf } from './day-leaf.tsx';
 import { useUndoKey } from './undo-key.ts';
 
 /**
@@ -17,120 +19,127 @@ import { useUndoKey } from './undo-key.ts';
 export function LastChange() {
   const isAny = lastChange((last) => last !== NO_CHANGE);
   return (
-    <div
-      role="status"
-      className="pointer-events-none absolute inset-x-0 bottom-5 z-20 flex justify-center px-4"
-    >
-      {isAny ? <Change /> : null}
+    <div role="status" className="fairuz-message-place absolute bottom-5 z-20">
+      {isAny ? <LastOne /> : null}
     </div>
   );
 }
 
-function Change() {
+type Change = NonNullable<ReturnType<typeof useLastChange>>;
+
+function LastOne() {
   const last = useLastChange();
   return last ? <ChangeBar {...last} /> : null;
 }
 
-function useMovedText(): (moved: Moved) => string {
+/** What was changed, by its name or its day, and what is with it now. */
+function useWhatChanged() {
   const { t } = useLingui();
   const format = useDayFormat();
-  return ({ more, later, ...moved }) => {
-    const name = isolate(moved.name);
-    const day = format.longDay(moved.day);
-    const where =
-      more > 0
-        ? t({
-            message: plural(more, {
-              one: `“${name}” and # other thing are now on ${day}.`,
-              other: `“${name}” and # other things are now on ${day}.`,
+  return ({ freeDays, item }: Pick<Change, 'freeDays' | 'item'>) => {
+    if (item?.action.kind === 'ticked') {
+      const { name, isDone } = item.action;
+      return {
+        sign: isDone ? <CheckIcon size={16} /> : <CalendarIcon size={16} />,
+        name: isolate(name),
+        detail: isDone
+          ? t({
+              message: 'Done.',
+              comment: 'Under the name of something to do that was ticked off',
+            })
+          : t({
+              message: 'No longer done.',
+              comment: 'Under the name of something to do whose tick was taken away',
             }),
-            comment: 'Several things to do were moved to a day; {name} is the first one',
+      };
+    }
+    if (item) {
+      const { more, later, day, from } = item.action;
+      const name = isolate(item.action.name);
+      const moved = t({
+        message: `Moved to ${ph({ day: format.longDay(day) })}.`,
+        comment:
+          'Under the name of one or more things to do, which are of any gender. {day} is such as Friday, January 1',
+      });
+      const stepsToo = t({
+        message: 'The steps after it moved too.',
+        comment: 'Follows “Moved to Friday, January 1.”: later work on the same topic',
+      });
+      return {
+        sign: <DayLeaf key={`${from} ${day} ${name}`} day={day} was={from} />,
+        name:
+          more > 0
+            ? t({
+                message: plural(more, { one: `${name} and # more`, other: `${name} and # more` }),
+                comment: 'Several things to do were moved to a day; {name} is the first one',
+              })
+            : name,
+        detail: later ? `${moved} ${stepsToo}` : moved,
+      };
+    }
+    const { days, isFree } = freeDays!;
+    return {
+      sign: days.length === 1 ? <DayLeaf day={days[0]!} /> : <CalendarIcon size={16} />,
+      name: days.length === 1 ? format.longDay(days[0]!) : format.names(days.map(format.dayMonth)),
+      detail: isFree
+        ? t({
+            message: plural(days.length, { one: 'Kept free.', other: 'Kept free.' }),
+            comment: 'Under a day or several, on which nothing is planned any more',
           })
         : t({
-            message: `“${name}” is now on ${day}.`,
-            comment: 'Something to do was moved to a day',
-          });
-    return later
-      ? `${where} ${t({
-          message: 'The steps after it moved too.',
-          comment: 'Follows “X is now on Friday, January 1.”: later work on the same topic',
-        })}`
-      : where;
+            message: plural(days.length, {
+              one: 'No longer kept free.',
+              other: 'No longer kept free.',
+            }),
+            comment: 'Under a day or several, which can be planned with again',
+          }),
+    };
   };
 }
 
-function ChangeBar({
-  freeDays,
-  item,
-  nowIn,
-  out,
-  undo,
-  dismiss,
-}: NonNullable<ReturnType<typeof useLastChange>>) {
+function ChangeBar({ freeDays, item, nowIn, out, undo, dismiss }: Change) {
   const { t } = useLingui();
   const format = useDayFormat();
-  const movedText = useMovedText();
+  const whatChanged = useWhatChanged();
   useUndoKey(undo);
-  const texts = new Set<string>();
-  if (item?.action.kind === 'ticked') {
-    const { isDone } = item.action;
-    const name = isolate(item.action.name);
-    texts.add(
-      isDone
-        ? t({ message: `“${ph({ name })}” is done.`, comment: '{name} is something to do' })
-        : t({
-            message: `“${ph({ name })}” is no longer done.`,
-            comment: '{name} is something to do',
+  const { sign, name, detail } = whatChanged({ freeDays, item });
+  const outcome = [
+    ...out.map((of) =>
+      t({
+        message: `No longer fits in ${ph({ project: format.names([of.name]) })}: ${ph({ topics: format.names(of.nowOut) })}.`,
+        comment:
+          '{project} is a project or something in it, and {topics} what has no day there any more',
+      }),
+    ),
+    ...(nowIn.length > 0
+      ? [
+          t({
+            message: `Fits again: ${ph({ topics: format.names(nowIn) })}.`,
+            comment: '{topics} is a list of topic names',
           }),
-    );
-  } else if (item) {
-    texts.add(movedText(item.action));
-  }
-  for (const each of freeDays?.days ?? []) {
-    const day = format.longDay(each);
-    texts.add(
-      freeDays!.isFree
-        ? t`${ph({ day })} is kept free.`
-        : t`${ph({ day })} is no longer kept free.`,
-    );
-  }
+        ]
+      : []),
+  ];
   return (
-    <div className="fairuz-message pointer-events-auto gap-0.5">
-      <div className="me-2 max-w-md py-1">
-        <p>
-          {[...texts].join(' ')}
-          {nowIn.length > 0 ? (
-            <>
-              {' '}
-              <Trans comment="{topics} is a list of topic names">
-                Fits again: {ph({ topics: format.names(nowIn) })}.
-              </Trans>
-            </>
-          ) : null}
-        </p>
-        {out.map(({ name, nowOut }) => (
-          <p key={name} className="font-medium">
-            {t({
-              message: `No longer fits in ${ph({ project: format.names([name]) })}: ${ph({ topics: format.names(nowOut) })}.`,
-              comment:
-                '{project} is a project or something in it, and {topics} what has no day there any more',
-            })}
-          </p>
-        ))}
-      </div>
-      <Button
-        title={t({
-          message: `Undo (${ph({ shortcut: `${MOD}Z` })})`,
-          comment: '{shortcut} is a key, e.g. Ctrl+Z',
-        })}
-        aria-keyshortcuts="Control+Z Meta+Z"
-        onClick={undo}
-      >
-        <Trans>Undo</Trans>
-      </Button>
-      <Button variant="ghost" onClick={dismiss}>
-        <Trans>Dismiss</Trans>
-      </Button>
-    </div>
+    <Message
+      sign={sign}
+      detail={detail}
+      outcome={outcome.length > 0 ? outcome.map((line) => <p key={line}>{line}</p>) : null}
+      action={
+        <Button
+          title={t({
+            message: `Undo (${ph({ shortcut: `${MOD}Z` })})`,
+            comment: '{shortcut} is a key, e.g. Ctrl+Z',
+          })}
+          aria-keyshortcuts="Control+Z Meta+Z"
+          onClick={undo}
+        >
+          <Trans>Undo</Trans>
+        </Button>
+      }
+      onDismiss={dismiss}
+    >
+      {name}
+    </Message>
   );
 }

@@ -59,7 +59,7 @@ it('says that a day is kept free also when no plan is about it, with Undo', asyn
   const { keepDayFree } = fairuzNextFor('calendar');
   await settle(() => void keepDayFree(THU, true));
   await settle();
-  expect(t.says()).toContain('Thursday, December 24 is kept free.');
+  expect(t.says()).toMatch(/Thursday, December 24.*Kept free\./);
   await t.press('Undo');
   expect(server.freeDays).toEqual([]);
   expect(t.says()).toBe('');
@@ -67,7 +67,7 @@ it('says that a day is kept free also when no plan is about it, with Undo', asyn
   server.keepFree(THU);
   await settle(() => void keepDayFree(THU, false));
   await settle();
-  expect(t.says()).toContain('Thursday, December 24 is no longer kept free.');
+  expect(t.says()).toMatch(/Thursday, December 24.*No longer kept free\./);
   await t.press('Dismiss');
   expect(t.says()).toBe('');
   expect(server.freeDays).toEqual([]);
@@ -87,7 +87,7 @@ describe('Undo of a day kept free', () => {
     await t.change(algebra, { kind: 'settings', exam: '2026-12-28' });
     await settle(() => void keepDayFree('2026-12-31', true));
     await settle();
-    expect(t.says()).toContain('Thursday, December 31 is kept free.');
+    expect(t.says()).toMatch(/Thursday, December 31.*Kept free\./);
     expect(t.says()).not.toContain('exam');
     await t.press('Undo');
     expect(server.freeDays).toEqual([]);
@@ -103,7 +103,7 @@ describe('Undo of a day kept free', () => {
       void keepDayFree(TUE, true);
     });
     await settle();
-    expect(t.says()).toContain('Tuesday, December 22 is kept free.');
+    expect(t.says()).toMatch(/Tuesday, December 22.*Kept free\./);
     await t.press('Undo');
     expect(server.freeDays).toEqual([]);
 
@@ -140,7 +140,7 @@ describe('a day kept free', () => {
     expect(t.days(history!)).toEqual({ 'History 1': MON, 'History 2': TUE });
     expect(t.on(NAMES[TUE])).toMatch(/Algebra 2.*History 2/);
     expect(t.on(NAMES[TUE])).not.toContain('Kept free');
-    expect(t.says()).toContain('Tuesday, December 22 is no longer kept free.');
+    expect(t.says()).toMatch(/Tuesday, December 22.*No longer kept free\./);
 
     await t.press('Undo');
     expect(server.freeDays).toEqual([TUE]);
