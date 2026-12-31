@@ -59,8 +59,26 @@ export const pleaseAdd = text(
 export const editTerm = text('Edit term', 'Modifier le terme', 'تعديل المصطلح');
 export const term = text('Term', 'Terme', 'المصطلح');
 export const otherNames = text('Other names', 'Autres noms', 'أسماء أخرى');
+/** In a field without any. */
+export const otherNamesHint = text(
+  'Other names, separated by commas',
+  'Autres noms, séparés par des virgules',
+  'أسماء أخرى، بينها فواصل',
+);
 export const meaning = text('Meaning', 'Définition', 'المعنى');
 export const examples = text('Examples', 'Exemples', 'أمثلة');
+/** These three stand in an empty field, and say what goes there. */
+export const meaningHint = text('What it means here', 'Ce que ce mot veut dire ici', 'معناه هنا');
+export const exampleHint = text(
+  'A sentence that uses it',
+  'Une phrase où ce mot est utilisé',
+  'جملة تستخدم هذه الكلمة',
+);
+export const warningHint = text(
+  'A mistake that is easy to make',
+  'Une erreur facile à faire',
+  'خطأ يسهل الوقوع فيه',
+);
 export const addExample = text('Add an example', 'Ajouter un exemple', 'إضافة مثال');
 /** One more thing to watch out for with a term. */
 export const addWarning = text('Add another', 'Ajouter une mise en garde', 'إضافة تنبيه آخر');

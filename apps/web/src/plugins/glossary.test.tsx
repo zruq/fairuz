@@ -435,6 +435,29 @@ describe('a term that the learner changes', () => {
     expect(t.now()[1]).toEqual(VECTOR);
   });
 
+  it('reads as on the page, and is written as it is saved', async () => {
+    const t = await open([LIST, VECTOR]);
+    await press(within(t.entry('vector'), 'Edit term'));
+    const meaning = dialog().querySelector('textarea')!;
+    expect(meaning.value).toBe(VECTOR.meaning);
+    expect(meaning.parentElement!.querySelector('[aria-hidden]')!.textContent).toBe(
+      'An element of a space, such as a row of <b>numbers</b>.',
+    );
+    // A text that is only words needs no second one.
+    await write(meaning, 'An element of a space.');
+    expect(meaning.parentElement!.querySelector('[aria-hidden]')).toBeNull();
+  });
+
+  it('is saved with Enter in its name too, which is on the cover', async () => {
+    const t = await open([LIST]);
+    await press(within(t.entry('list'), 'Edit term'));
+    const name = dialog().querySelector('input')!;
+    expect(name.closest('form')).toBeNull();
+    await write(name, 'Sequence');
+    await settle(() => name.form!.requestSubmit());
+    await t.saved(([list]) => list!.term === 'Sequence');
+  });
+
   it('is still linked to under another name, and goes at the second press', async () => {
     const t = await open([LIST, VECTOR]);
     await press(within(t.entry('list'), 'Edit term'));

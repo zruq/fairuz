@@ -151,10 +151,20 @@ export function Dialog({
 }: DialogProps) {
   return (
     <DialogRoot open onOpenChange={(isOpen) => !isOpen && onClose()}>
-      <DialogContent title={title} description={description} wide={wide} large={next?.isLarge}>
-        {children}
-        {buttons ? <DialogFooter>{buttons}</DialogFooter> : null}
-      </DialogContent>
+      {next?.cover ? (
+        <DialogContent title={title} description={description} flush>
+          <div className="fairuz-on-ink px-6 pt-5 pb-3">{next.cover}</div>
+          <div className="px-6 pt-4 pb-5">
+            {children}
+            {buttons ? <DialogFooter>{buttons}</DialogFooter> : null}
+          </div>
+        </DialogContent>
+      ) : (
+        <DialogContent title={title} description={description} wide={wide} large={next?.isLarge}>
+          {children}
+          {buttons ? <DialogFooter>{buttons}</DialogFooter> : null}
+        </DialogContent>
+      )}
     </DialogRoot>
   );
 }

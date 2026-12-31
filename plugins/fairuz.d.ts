@@ -981,6 +981,12 @@ declare module 'fairuz/next' {
      * belongs, and have a button that closes it: `buttons` is for the others.
      */
     isLarge?: boolean;
+    /**
+     * What stands at its top, on the ink of a cover: the name of what is changed in there, for one, in
+     * fields to change it. A field up there belongs to a form in `children` by the `form` it names. The
+     * title is only read aloud then.
+     */
+    cover?: ReactNode;
   }
   /** In the learner's language. Never call something known or learned only since an AI says so. */
   export interface Standing {

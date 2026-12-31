@@ -272,30 +272,88 @@
   color: var(--color-stone-600);
 }
 
-/* A term being changed. */
-.glossary-form-names {
-  display: grid;
-  gap: 0 0.75rem;
+/*
+ * A term being changed: its entry, to write in. The names are on the cover, and under them each text
+ * is on a line of its own beside what it is, as on the page.
+ */
+.glossary-line.fairuz-field {
+  display: block;
+  width: 100%;
+  min-height: 0;
+  border: 0;
+  border-bottom: 1px solid var(--color-tint);
+  border-radius: 0;
+  padding: 0 0 8px;
+  background: transparent;
+  font-size: 14px;
+  line-height: 24px;
+  transition: border-color 0.15s;
 }
-@media (min-width: 40rem) {
-  .glossary-form-names {
-    grid-template-columns: 1fr 1fr;
-  }
+.glossary-line.fairuz-field:hover {
+  border-color: var(--color-edge);
+}
+.glossary-line.fairuz-field:is(:focus, :focus-within) {
+  border-color: var(--color-nuqta);
+  box-shadow: 0 1px 0 var(--color-nuqta);
+}
+/* What it reads like lies on the field, whose own text can't be seen meanwhile. */
+.glossary-as-read {
+  display: grid;
+  min-width: 0;
+}
+.glossary-as-read > * {
+  grid-area: 1 / 1;
+}
+.glossary-as-read > div {
+  overflow: hidden;
+  pointer-events: none;
+  overflow-wrap: break-word;
+  font-size: 14px;
+  line-height: 24px;
+}
+.glossary-as-read:focus-within > div {
+  visibility: hidden;
+}
+.glossary-as-read:not(:focus-within):has(> div) > .glossary-line {
+  color: transparent;
+}
+.glossary-form-head > .glossary-term > * {
+  color: inherit;
+  font: inherit;
+  font-size: 27px;
+  line-height: 40px;
+}
+.glossary-form-head > .glossary-term > .glossary-line {
+  padding-bottom: 4px;
+}
+.glossary-form-head > .glossary-term + * {
+  margin-top: 6px;
+}
+/* On the cover they are a title first: its lines come under the pointer. */
+.glossary-form-head .glossary-line:not(:hover, :focus, :focus-within) {
+  border-color: transparent;
 }
 .glossary-field {
-  display: flex;
-  flex-direction: column;
-  gap: 0.375rem;
-  margin-bottom: 1rem;
+  display: grid;
+  grid-template-columns: minmax(5.25rem, max-content) minmax(0, 1fr);
+  column-gap: 20px;
+  padding-top: 12px;
 }
 .glossary-field > span {
-  font-size: 0.75rem;
-  font-weight: 500;
-  color: var(--color-stone-700);
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 24px;
+  color: var(--color-stone-950);
 }
-.glossary-field > button {
-  align-self: flex-start;
-  margin-inline-start: -0.625rem;
+.glossary-field[data-warning] > span {
+  color: var(--color-indigo-700);
+}
+.glossary-field > div > .glossary-as-read + .glossary-as-read {
+  margin-top: 12px;
+}
+.glossary-field > div > button {
+  margin-top: 6px;
+  margin-inline-start: -10px;
 }
 
 /* With room for the tools on one line, the section stays under them. */
